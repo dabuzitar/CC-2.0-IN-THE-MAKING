@@ -1,0 +1,121 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx, cull_back;
+
+// The one material used by all units and buildings. See pipeline/models/kit.py for what the vertex data means.
+// INSTANCE_CUSTOM: x = player number + 16 * condition, y = damage 0..1, z = visible up to this height, w = random number
+#include "res://shaders/shared.gdshaderinc"
+//DEFINES
+
+uniform vec3 team_color[10] : source_color;
+uniform vec3 camo_a[10] : source_color;
+uniform vec3 camo_b[10] : source_color;
+uniform vec3 camo_c[10] : source_color;
+uniform sampler2D camo_tex : repeat_enable, filter_linear_mipmap;
+uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
+
+varying vec3 opos;
+varying vec3 onorm;
+varying vec4 paint;
+varying vec4 surf;
+varying flat vec4 inst;
+varying vec3 world;
+
+void vertex() {
+	opos = VERTEX;
+	onorm = NORMAL;
+	paint = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a);
+	surf = vec4(UV, UV2);
+	inst = INSTANCE_CUSTOM;
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	int code = int(inst.x + 0.5);
+	int who = code & 15;
+	int state = code >> 4;
+#ifdef CLIP
+	if (opos.y > inst.z) discard;
+#endif
+	vec3 an = abs(onorm);
+	vec2 side = an.y > 0.6 ? opos.xz : (an.x > an.z ? opos.zy : opos.xy);
+	vec3 base = paint.rgb;
+	float metal = surf.x, rough = surf.y, glow = surf.z, ao = surf.w;
+	vec3 light = base * glow * (glow > 1.0 ? 1.0 : night);
+	float kind = paint.a;
+
+	if (kind > 0.87) {
+		base *= team_color[who];
+	} else if (kind > 0.62 || (kind > 0.12 && kind < 0.37)) {
+		// windows drawn by the shader: a grid of 2.4 x 3.2 m
+		bool curtain = kind > 0.5;
+		if (an.y < 0.6) {
+			vec2 cell = side / vec2(curtain ? 1.6 : 2.4, 3.2);
+			vec2 f = fract(cell), id = floor(cell);
+			vec2 w = fwidth(cell) * 0.75 + 0.001;
+			vec2 lo = curtain ? vec2(0.05, 0.14) : vec2(0.24, 0.30), hi = curtain ? vec2(0.95, 0.97) : vec2(0.76, 0.80);
+			vec2 m = smoothstep(lo - w, lo + w, f) * (1.0 - smoothstep(hi - w, hi + w, f));
+			float win = m.x * m.y * step(1.0, id.y + 1.0);
+			float r = hash12(id + inst.w * 91.0 + float(who));
+			vec3 glass = curtain ? base * (0.55 + 0.5 * r) : vec3(0.02, 0.03, 0.042) * (0.7 + r);
+			base = mix(base * (curtain ? 0.55 : 1.0), glass, win);
+			rough = mix(rough, 0.12, win); metal = mix(metal, 0.6, win);
+			float lit = step(0.62, hash12(id * 1.7 + inst.w * 37.0));
+			light += win * lit * night * mix(vec3(1.0, 0.72, 0.36), vec3(0.75, 0.88, 1.0), step(0.82, r)) * (0.5 + 0.7 * r);
+		} else if (curtain) base = vec3(0.16);
+	} else if (kind > 0.37) {
+		vec3 c = camo_a[who];
+#ifndef SIMPLE
+		vec2 p = texture(camo_tex, side * 0.11 + inst.w).rg;
+		c = mix(c, camo_b[who], p.r);
+		c = mix(c, camo_c[who], p.g * (1.0 - p.r * 0.4));
+#endif
+		base *= c * 1.25;
+	}
+
+#ifndef SIMPLE
+	// dust near the ground and general wear
+	float n = texture(noise_tex, side * 0.21 + inst.w * 3.0).g;
+	float n2 = texture(noise_tex, side * 0.9).b;
+	base *= 0.80 + 0.40 * n;
+	base = mix(base, vec3(0.19, 0.155, 0.11), (1.0 - smoothstep(0.1, 1.5, opos.y)) * n * 0.55 * step(0.1, kind + step(metal, 0.7)));
+	rough = clamp(rough + (n2 - 0.5) * 0.22, 0.05, 1.0);
+#else
+	float n = 0.5, n2 = 0.5;
+#endif
+	// battle damage: soot, then glowing holes
+	float hurt = inst.y;
+	if (hurt > 0.02) {
+		float burn = smoothstep(1.02 - hurt * 0.9, 1.22 - hurt * 0.9, n + n2 * 0.25);
+		base = mix(base, vec3(0.012, 0.011, 0.01), burn * 0.92);
+		rough = mix(rough, 0.95, burn); metal *= 1.0 - burn;
+		light *= 1.0 - burn;
+		light += vec3(1.0, 0.23, 0.03) * smoothstep(0.52, 0.9, hurt) * burn * smoothstep(0.62, 0.78, n2) * 1.6;
+	}
+	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	base = mix(base, vec3(0.82, 0.87, 0.93), snow_cover * smoothstep(0.55, 0.9, up.y) * smoothstep(0.25, 0.6, n + snow_cover * 0.3) * step(glow, 0.5));
+	rough = mix(rough, rough * 0.45, wet);
+	base *= 1.0 - wet * 0.25;
+
+	if (state == 1) { // switched off by an electronic attack
+		light = vec3(0.15, 0.5, 1.0) * step(0.93, hash12(floor(side * 5.0) + floor(TIME * 14.0))) * 2.0;
+		base *= 0.55;
+	} else if (state == 2) { // stealth: only the owner sees it like this
+		base = mix(base, vec3(0.05, 0.16, 0.2), 0.45); rough = 0.2;
+	} else if (state == 3) { // extra armour
+		light += vec3(0.15, 0.45, 0.9) * pow(1.0 - abs(dot(NORMAL, VIEW)), 3.0) * (0.6 + 0.3 * sin(TIME * 4.0 + opos.y));
+	} else if (state == 4) { // remembered or old satellite picture
+		base = vec3(dot(base, vec3(0.35))) * vec3(0.75, 0.9, 1.05); light = vec3(0.0); rough = 1.0; metal = 0.0;
+	}
+#ifdef CLIP
+	light += vec3(1.0, 0.62, 0.22) * smoothstep(0.28, 0.0, inst.z - opos.y) * 1.4 * step(inst.z, 900.0);
+#endif
+	float s = seen(world.xz);
+	float shade = cloud(world.xz, TIME) * s;
+	ALBEDO = base * mix(0.5, 1.0, ao) * shade;
+	METALLIC = metal;
+	ROUGHNESS = rough;
+	SPECULAR = 0.45 * s;
+	AO = ao;
+	AO_LIGHT_AFFECT = 0.35;
+	EMISSION = light * s;
+}

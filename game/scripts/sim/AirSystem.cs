@@ -19,7 +19,7 @@ public sealed class AirSystem(World w)
         Vector2 f = b.Forward, s = new(-f.Y, f.X);
         return b.Def.IsBuilding
             ? new Frame(b.Pos, f, s, b.Def.SizeX * GameMap.Cell / 2 - 2, -b.Def.SizeY * GameMap.Cell * 0.27f, b.Def.SizeY * GameMap.Cell * 0.2f, b.Alt + 0.3f)
-            : new Frame(b.Pos, f, s, b.Def.Radius, -2.2f, 3f, b.Def.Height * 0.55f);
+            : new Frame(b.Pos, f, s, b.Def.Radius * 1.7f, -4.6f, 4f, b.Def.Height * 0.52f);
     }
 
     public static Vector2 SlotPos(Entity b, int slot)

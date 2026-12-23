@@ -3,8 +3,8 @@ Building blocks for every 3D model in the game. Runs inside Blender (see build_m
 
 Directions: +X is forward, +Z is up, 1 unit is 1 metre.
 Every face carries its material in vertex data, so all models share one material in the game:
-  colour RGB   base colour
-  colour A     0 = plain, 0.5 = camouflage of the army, 1 = team colour
+  colour RGB   base colour (sRGB numbers, as in a paint program)
+  colour A     0 = plain, 0.25 = wall with windows, 0.5 = camouflage of the army, 0.75 = glass wall, 1 = team colour
   UV 1         metallic, roughness
   UV 2         glow, ambient shadow
 """
@@ -39,7 +39,7 @@ class Part:
     def __init__(self, name, pivot, parent=None):
         self.name, self.pivot, self.parent = name, Vector(pivot), parent
         self.bm = bmesh.new()
-        self.col = self.bm.loops.layers.color.new("Col") if hasattr(self.bm.loops.layers, "color") else None
+        self.col = self.bm.loops.layers.float_color.new("Col")
         self.uv1 = self.bm.loops.layers.uv.new("Mat")
         self.uv2 = self.bm.loops.layers.uv.new("Fx")
         self.shade = {}
@@ -287,6 +287,7 @@ class Model:
         for i in range(rays):  # even spread over the hemisphere
             z = math.sqrt((i + .5) / rays); a = i * 2.399963; q = math.sqrt(1 - z * z); dirs.append(Vector((math.cos(a) * q, math.sin(a) * q, z)))
         for p in self.parts:
+            if p.name == "leaves": continue  # leaf cards bring their own shading
             p.bm.normal_update()
             cache = {}
             for f in p.bm.faces:

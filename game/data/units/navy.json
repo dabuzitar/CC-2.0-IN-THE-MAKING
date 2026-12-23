@@ -60,7 +60,7 @@
     "description": "A floating air base with eight aircraft stands.",
     "kind": "ship", "role": "carrier", "section": "offence", "cost": 4800, "buildTime": 36, "health": 3400, "armor": "ship",
     "speed": 6.5, "move": "ship", "radius": 13, "height": 11, "turnRate": 16, "vision": 72, "acceleration": 1.6,
-    "group": "ships", "aircraftSlots": 8, "produces": ["fighter", "stealthFighter", "attackJet"], "requires": ["research"],
+    "group": "ships", "aircraftSlots": 6, "produces": ["fighter", "stealthFighter", "attackJet"], "requires": ["research"],
     "limit": 2, "weapons": [{"weapon": "point_defence"}]
   },
   {

@@ -15,3 +15,15 @@ obj/
 # Python
 __pycache__/
 *.pyc
+
+# Made by pipeline/make.py from the recipes; run "python pipeline/make.py all" to make them again
+/game/models/*
+/game/textures/*
+/game/icons/*
+/game/flags/*
+/game/sounds/*
+!/game/models/.gdignore
+!/game/textures/.gdignore
+!/game/icons/.gdignore
+!/game/flags/.gdignore
+!/game/sounds/.gdignore

@@ -30,6 +30,8 @@ public sealed class GameData
     public List<BroadcastDef> Broadcasts { get; } = [];
     public List<string> Problems { get; } = [];
     public string Root { get; private set; } = "";
+    /// <summary>Second folder whose entries replace those with the same id.</summary>
+    public string Custom { get; private set; } = "";
 
     public static readonly JsonSerializerOptions Json = new()
     {
@@ -41,9 +43,9 @@ public sealed class GameData
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
     };
 
-    public static GameData Load(string root)
+    public static GameData Load(string root, string custom = "")
     {
-        var d = new GameData { Root = root };
+        var d = new GameData { Root = root, Custom = custom };
         d.LoadInto("weapons", d.Weapons, x => x.Id);
         d.LoadInto("units", d.Entities, x => x.Id);
         d.LoadInto("buildings", d.Entities, x => x.Id);
@@ -58,8 +60,8 @@ public sealed class GameData
         d.LoadInto("weather", d.Weathers, x => x.Id);
         d.LoadInto("biomes", d.Biomes, x => x.Id);
         d.LoadInto("difficulty", d.Difficulties, x => x.Id);
-        foreach (var b in d.ReadAll<BroadcastDef>("broadcasts")) d.Broadcasts.Add(b);
-        foreach (var r in d.ReadAll<RulesDef>("rules")) d.Rules = r;
+        foreach (var b in d.ReadAll<BroadcastDef>(root, "broadcasts").Concat(d.ReadAll<BroadcastDef>(custom, "broadcasts"))) d.Broadcasts.Add(b);
+        foreach (var r in d.ReadAll<RulesDef>(root, "rules").Concat(d.ReadAll<RulesDef>(custom, "rules"))) d.Rules = r;
         foreach (var e in d.Entities.Values.Where(e => e.Model == "")) e.Model = e.Id;
         d.Validate();
         return d;
@@ -67,17 +69,19 @@ public sealed class GameData
 
     private void LoadInto<T>(string folder, Dictionary<string, T> target, Func<T, string> id)
     {
-        foreach (var item in ReadAll<T>(folder))
+        foreach (var item in ReadAll<T>(Root, folder))
         {
             if (id(item) == "") Problems.Add($"{folder}: an entry has no id");
             else if (!target.TryAdd(id(item), item)) Problems.Add($"{folder}: '{id(item)}' is defined twice");
         }
+        foreach (var item in ReadAll<T>(Custom, folder)) if (id(item) != "") target[id(item)] = item;
     }
 
-    private IEnumerable<T> ReadAll<T>(string folder)
+    private IEnumerable<T> ReadAll<T>(string root, string folder)
     {
-        string dir = Path.Combine(Root, folder);
-        if (!Directory.Exists(dir)) { Problems.Add($"missing folder data/{folder}"); yield break; }
+        if (root == "") yield break;
+        string dir = Path.Combine(root, folder);
+        if (!Directory.Exists(dir)) { if (root == Root) Problems.Add($"missing folder data/{folder}"); yield break; }
         foreach (string file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             List<T> items = [];
@@ -89,7 +93,7 @@ public sealed class GameData
             }
             catch (JsonException e)
             {
-                Problems.Add($"{Path.GetRelativePath(Root, file)}: {e.Message}");
+                Problems.Add($"{Path.GetRelativePath(root, file)}: {e.Message}");
             }
             foreach (var item in items) yield return item;
         }
