@@ -9,6 +9,8 @@ using Meridian.Sim;
 //   dotnet run -c Release --project tests -- match averica rusovia hard hard medium 1
 //   dotnet run -c Release --project tests -- ladder 24
 //   dotnet run -c Release --project tests -- countries
+//   dotnet run -c Release --project tests -- idle                 (how long does a player have who does nothing?)
+//   dotnet run -c Release --project tests -- sides                (are both starting places equally good?)
 //   dotnet run -c Release --project tests -- mirror doctrine      (or artillery, economy, intelligence, special, arsenal)
 
 //   dotnet run -c Release --project tests -- arena [unit]         (what each unit is worth for its price)
@@ -31,6 +33,8 @@ switch (Arg(0, "check"))
     case "ladder": return Ladder(int.Parse(Arg(1, "24")));
     case "countries": return Countries(int.Parse(Arg(1, "1")));
     case "arena": return Arena(Arg(1, ""));
+    case "sides": return Sides(int.Parse(Arg(1, "240")), int.Parse(Arg(2, "9000")));
+    case "idle": return Idle(int.Parse(Arg(1, "6")));
     case "mirror": return Mirror(Arg(1, "doctrine"), int.Parse(Arg(2, "5")));
     default: Console.WriteLine("unknown test"); return 2;
 }
@@ -153,6 +157,52 @@ int Countries(int rounds)
     By("doctrine", c => c.Doctrine); By("artillery", c => c.Artillery); By("economy", c => c.Economy); By("intelligence", c => c.Intelligence); By("special", c => c.Special);
     Console.WriteLine($"{jobs.Count} matches, {errors.Count} errors, {undecided} undecided, first side won {firstSide}, second side {secondSide}, average {minutes.Average():0.0} min, longest {minutes.Max():0.0} min");
     return errors.IsEmpty ? 0 : 1;
+}
+
+/// How long does a player have who does nothing at all? Shows the first shot at the base and the defeat, per level and map size.
+int Idle(int matches)
+{
+    foreach (string level in new[] { "easy", "medium", "hard" })
+        foreach (string size in new[] { "small", "medium", "large" })
+        {
+            var hits = new ConcurrentBag<float>(); var ends = new ConcurrentBag<float>();
+            Parallel.For(0, matches, parallel, i =>
+            {
+                string[] foes = ["rusovia", "sinovia", "averica", "polavia", "brazura", "turkara"];
+                var s = Settings("averica", foes[i % foes.Length], "medium", level, size, 300 + i, i % 2 == 0 ? "averica" : foes[i % foes.Length]);
+                s.Players[0].Computer = false;
+                var w = Match.Create(data, s);
+                float first = 0;
+                while (!w.Over && w.Tick < 20 * 60 * 40)
+                {
+                    w.Step(); w.Events.Clear();
+                    if (first == 0 && w.Entities.Any(e => e.Owner == 0 && e.Health < e.MaxHealth * 0.97f)) first = w.Time / 60;
+                }
+                hits.Add(first == 0 ? 40 : first); ends.Add(w.Time / 60);
+            });
+            Console.WriteLine($"{level,-7} {size,-7} first shots after {hits.Min():0.0} to {hits.Max():0.0} min (usually {hits.OrderBy(x => x).ElementAt(hits.Count / 2):0.0}), defeated after {ends.Min():0.0} to {ends.Max():0.0} min");
+        }
+    return 0;
+}
+
+/// The same country against itself: both starting places must win about equally often on every kind of map.
+int Sides(int matches, int seed)
+{
+    var ids = data.Countries.Keys.OrderBy(x => x).ToList();
+    var wins = new ConcurrentDictionary<string, int[]>();
+    Parallel.For(0, matches, parallel, i =>
+    {
+        string army = ids[i * 37 % ids.Count], place = ids[(i * 53 + 11) % ids.Count];
+        var s = Settings(army, army, "medium", "medium", "small", seed + i, place);
+        var r = Play(s, 40);
+        var count = wins.GetOrAdd(MapGenerator.Create(data.Countries[place], data.Biomes[data.Countries[place].Biome], "small", 2, seed + i).Layout, _ => new int[3]);
+        Interlocked.Increment(ref count[r.Winner < 0 ? 2 : r.Winner]);
+    });
+    foreach (var (layout, c) in wins.OrderBy(k => k.Key)) Console.WriteLine($"{layout,-8} first {c[0],3}, second {c[1],3}, undecided {c[2]}");
+    int one = wins.Values.Sum(c => c[0]), two = wins.Values.Sum(c => c[1]);
+    double sigma = Math.Abs(one - two) / Math.Sqrt(Math.Max(1, one + two));
+    Console.WriteLine($"together first {one}, second {two}: {(sigma < 2.5 ? "fair" : "NOT FAIR")} ({sigma:0.0} times the usual chance difference)");
+    return sigma < 2.5 ? 0 : 1;
 }
 
 /// Both sides are the same middle power and only one system differs, so the result shows how strong that system is by itself.

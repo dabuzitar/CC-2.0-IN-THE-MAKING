@@ -454,7 +454,7 @@ public partial class Commander : Control
             case Tool.Operation:
             {
                 var color = Look.Of(Operation!.Section);
-                if (Operation.Target == OperationTarget.Line && LineStart is { } from) _s.Terrain.SetStrip(from.To3().ToSim(), Ground, Operation.Radius, color);
+                if (Operation.Target == OperationTarget.Line && LineStart is { } from && V2.Distance(from, Ground) > 3) _s.Terrain.SetStrip(from, Ground, Operation.Radius, color);
                 else marks.Add(new(Ground, MathF.Max(6, Operation.Radius), color));
                 break;
             }

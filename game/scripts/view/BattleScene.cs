@@ -339,8 +339,8 @@ public partial class BattleScene : Node3D
         switch (o.Effect)
         {
             case OperationEffect.Smoke:
-                for (int i = 0; i < 90; i++)
-                    Later(_rng.NextDouble() * o.Seconds * 0.8, () => { float a = _rng.NextSingle() * Mathf.Tau, r = MathF.Sqrt(_rng.NextSingle()) * o.Radius; Fx.Puff(pos + new Vector3(MathF.Cos(a) * r, 1.5f, MathF.Sin(a) * r), new Vector3(0.6f, 0.4f, 0.2f), 6, 2.2f, 6, new Color(0.84f, 0.85f, 0.86f), 0.8f, 0.3f); });
+                for (int i = 0; i < 170; i++)
+                    Later(_rng.NextDouble() * o.Seconds * 0.8, () => { float a = _rng.NextSingle() * Mathf.Tau, r = MathF.Sqrt(_rng.NextSingle()) * o.Radius; Fx.Puff(pos + new Vector3(MathF.Cos(a) * r, 1.5f, MathF.Sin(a) * r), new Vector3(0.7f, 0.25f, 0.3f), 8 + _rng.NextSingle() * 7, 1.9f, 6.5f, new Color(0.78f, 0.79f, 0.80f) * (0.86f + 0.14f * _rng.NextSingle()), 0.42f, 0.3f); });
                 break;
             case OperationEffect.Paradrop when CanSee(at) || e.Player == Me:
                 Fly("bomber_cloudbreaker", World.Players[e.Player].Home, at, 46, 58, e.Player, 0);

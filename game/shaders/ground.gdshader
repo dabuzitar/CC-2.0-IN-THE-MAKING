@@ -119,7 +119,7 @@ void fragment() {
 		k = max(k, step(dist, marks[i].z) * (marks[i].w > 0.0 ? 0.10 : 0.34));
 		glow += mark_color[i].rgb * mark_color[i].a * k;
 	}
-	if (strip_color.a > 0.0) {
+	if (strip_color.a > 0.0 && distance(strip.xy, strip.zw) > 1.0) {
 		vec2 ab = strip.zw - strip.xy;
 		float len = max(length(ab), 0.01);
 		vec2 dir = ab / len;

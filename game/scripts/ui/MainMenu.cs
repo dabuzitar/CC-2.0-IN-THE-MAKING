@@ -65,6 +65,8 @@ public partial class FirstStart : Control
         var (level, ms) = await Hardware.Measure(this, data, GetWindow().Size);
         Settings.Now.AutoLevel = level;
         Settings.Now.Computer = Hardware.Fingerprint;
+        // small laptop screens: slightly larger letters
+        if (GetWindow().Size.Y < 900 && Settings.Now.InterfaceScale == 1) Settings.Now.InterfaceScale = 1.1f;
         Settings.Now.Save();
         GD.Print($"graphics level {level} ({ms:0.0} ms), {Hardware.Summary()}");
         result.Text = "Graphics: " + Quality.Of(level).Name;

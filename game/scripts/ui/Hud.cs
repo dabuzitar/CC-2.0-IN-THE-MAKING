@@ -86,6 +86,7 @@ public partial class Hud : Control
         _c.SectionWanted += s => Open(s);
         _c.MenuWanted += PauseMenu;
         scene.Happened += OnEvent;
+        Resized += Fit;
         Voice.Attach(this);
         var radio = new Radio(this);
         radio.Prepare(scene.World.Data.Entities.Values.Where(d => scene.Player.Arsenal.Contains(d.Id)));
@@ -273,7 +274,19 @@ public partial class Hud : Control
             Group("Research", mine.Where(i => i is Catalogue.UpgradeItem), Look.Of(_section));
         }
         Side();
+        Fit();
         RefreshButtons();
+    }
+
+    /// <summary>Makes the buttons narrower when a page is wider than the space for it, so that nothing hides behind the right panel.</summary>
+    private void Fit()
+    {
+        var grids = _grid.GetChildren().Select(box => box.GetChild(1)).OfType<GridContainer>().ToList();
+        if (grids.Count == 0) return;
+        float room = GetViewportRect().Size.X - RadarSize - 14 - CardWidth - (_side.Visible ? 206 : 0) - 8;
+        float gaps = (grids.Count - 1) * 14 + grids.Sum(g => (g.Columns - 1) * 4);
+        float width = Math.Clamp(MathF.Floor((room - gaps) / grids.Sum(g => g.Columns)), 54, 88);
+        foreach (var (b, _) in _buttons) b.CustomMinimumSize = new Vector2(width, 70);
     }
 
     private void Group(string title, IEnumerable<Item> items, Color color)
@@ -286,7 +299,7 @@ public partial class Hud : Control
         grid.AddThemeConstantOverride("h_separation", 4); grid.AddThemeConstantOverride("v_separation", 4);
         foreach (var item in list)
         {
-            var b = IconButton.Of(_s.World.Get(_context) is { Def.CanBuild: true } ? 80 : 88, 70);
+            var b = IconButton.Of(88, 70);
             b.Icon = item.Icon;
             b.Tint = Look.Of(item.Section);
             b.Clicked = () => { _s.Audio.Ui("click", -6); item.Click(Input.IsKeyPressed(Key.Shift)); _wait = 0; };

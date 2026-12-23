@@ -82,8 +82,12 @@ public sealed class EconomySystem(World w)
     /// <summary>Every truck has its own place at the edge of the field, on the side of its depot, so that they do not crowd together.</summary>
     private Vector2 LoadingSpot(Entity e, HarvestPart h, ResourceField f)
     {
+        // counted per side, so that neither side gets better places: straight ahead, then one to the left, one to the right and so on
+        int rank = 0;
+        foreach (var o in w.Of(e.Owner)) if (o.Id < e.Id && o.Harvest?.FieldId == f.Id) rank++;
+        rank %= 7;
         Vector2 from = (w.Get(h.DepotId)?.Pos ?? e.Pos) - f.Pos;
-        Vector2 spot = f.Pos + Geo.Dir(MathF.Atan2(from.Y, from.X) + (e.Id * 0.618034f % 1 - 0.5f) * 3.6f) * 7.2f;
+        Vector2 spot = f.Pos + Geo.Dir(MathF.Atan2(from.Y, from.X) + (rank + 1) / 2 * (rank % 2 == 1 ? 0.72f : -0.72f)) * 7.2f;
         return w.Map.Passable(spot, e.Def.Move) ? spot : f.Pos + Geo.Normalize(e.Pos - f.Pos) * 4.5f;
     }
 
