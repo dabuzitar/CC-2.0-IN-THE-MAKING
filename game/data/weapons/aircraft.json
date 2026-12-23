@@ -1,29 +1,29 @@
 // Weapons aircraft carry when no special strike is loaded.
 [
   {
-    "id": "air_missile", "name": "Air-to-air missile", "damage": "antiAir", "power": 135, "range": 88, "reload": 1.6,
-    "projectile": "missile", "splash": 2.5, "speed": 175, "hitsGround": false, "hitsSea": false, "hitsAir": true,
+    "id": "air_missile", "name": "Air-to-air missile", "damage": "antiAir", "power": 135, "range": 170, "reload": 1.6,
+    "projectile": "missile", "splash": 2.5, "speed": 230, "hitsGround": false, "hitsSea": false, "hitsAir": true,
     "effect": "airburst", "sound": "missile"
   },
   {
-    "id": "air_missile_long", "name": "Long-range air-to-air missile", "damage": "antiAir", "power": 150, "range": 112,
-    "reload": 1.8, "projectile": "missile", "splash": 2.5, "speed": 190, "hitsGround": false, "hitsSea": false,
+    "id": "air_missile_long", "name": "Long-range air-to-air missile", "damage": "antiAir", "power": 150, "range": 230,
+    "reload": 1.8, "projectile": "missile", "splash": 2.5, "speed": 260, "hitsGround": false, "hitsSea": false,
     "hitsAir": true, "effect": "airburst", "sound": "missile"
   },
   {
-    "id": "jet_cannon", "name": "Aircraft cannon", "damage": "bullet", "power": 15, "range": 46, "reload": 1.4,
+    "id": "jet_cannon", "name": "Aircraft cannon", "damage": "bullet", "power": 15, "range": 60, "reload": 1.4,
     "projectile": "bullet", "burst": 8, "burstDelay": 0.05, "hitsAir": true, "effect": "spark_big", "sound": "jet_gun"
   },
   {
-    "id": "jet_heavy_gun", "name": "Rotary tank-killer gun", "damage": "shell", "power": 19, "range": 52, "reload": 2.0,
+    "id": "jet_heavy_gun", "name": "Rotary tank-killer gun", "damage": "shell", "power": 19, "range": 72, "reload": 2.0,
     "projectile": "bullet", "burst": 16, "burstDelay": 0.05, "splash": 1, "effect": "spark_big", "sound": "jet_gun"
   },
   {
-    "id": "jet_ground_missile", "name": "Air-to-ground missile", "damage": "antiTank", "power": 235, "range": 78,
-    "reload": 0.9, "projectile": "missile", "splash": 3, "speed": 135, "effect": "medium", "sound": "missile"
+    "id": "jet_ground_missile", "name": "Air-to-ground missile", "damage": "antiTank", "power": 235, "range": 120,
+    "reload": 0.9, "projectile": "missile", "splash": 3, "speed": 170, "effect": "medium", "sound": "missile"
   },
   {
-    "id": "jet_bomb", "name": "General-purpose bomb", "damage": "bomb", "power": 320, "range": 34, "reload": 0.8,
+    "id": "jet_bomb", "crater": 0.8, "name": "General-purpose bomb", "damage": "bomb", "power": 320, "range": 46, "reload": 0.8,
     "projectile": "bomb", "splash": 8, "spread": 2, "effect": "large", "sound": "bomb_drop"
   },
   {
@@ -50,5 +50,9 @@
   {
     "id": "drone_charge", "name": "Flying charge", "damage": "blast", "power": 125, "range": 6, "reload": 1,
     "projectile": "shell", "splash": 4.5, "effect": "small", "sound": "charge"
+  },
+  {
+    "id": "visitor_beam", "name": "Unknown Beam", "damage": "antiTank", "power": 62, "splash": 3, "range": 85, "reload": 1.6, "burst": 6, "burstDelay": 0.08,
+    "projectile": "bullet", "hitsAir": true, "effect": "beam", "sound": "beam"
   }
 ]

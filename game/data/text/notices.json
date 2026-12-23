@@ -21,10 +21,21 @@
   { "key": "money_gained", "text": "We took ${0} from enemy accounts", "tone": "good", "sound": "cash", "say": "Funds acquired.", "every": 3 },
   { "key": "blackout", "text": "The enemy has shut down our power grid", "tone": "bad", "sound": "alarm", "say": "Our power grid is down.", "every": 3 },
   { "key": "radar_jammed", "text": "Our radar is jammed", "tone": "bad", "sound": "alarm", "say": "Our radar is jammed.", "every": 3 },
-  { "key": "rank_up", "text": "Command rank {0}: new operations available", "tone": "good", "sound": "ready", "say": "Command rank increased.", "every": 2 },
+  { "key": "rank_up", "text": "Promoted to {0}: new weapons and projects are open", "tone": "good", "sound": "ready", "say": "You have been promoted.", "every": 2 },
   { "key": "veteran", "text": "{0} promoted", "tone": "good", "sound": "" },
   { "key": "base_attacked", "text": "Our base is under attack", "tone": "bad", "sound": "alarm", "say": "Our base is under attack.", "every": 14, "ping": true },
   { "key": "truck_attacked", "text": "Our haulers are under attack", "tone": "bad", "sound": "alarm", "say": "Our haulers are under attack.", "every": 14, "ping": true },
   { "key": "unit_attacked", "text": "{0} under fire", "tone": "warn", "sound": "", "say": "Our forces are under attack.", "every": 25, "ping": true },
-  { "key": "player_defeated", "text": "{0} has been defeated", "tone": "warn", "sound": "ready" }
+  { "key": "player_defeated", "text": "{0} has been defeated", "tone": "warn", "sound": "ready" },
+  { "key": "power_low", "text": "Not enough electricity: everything works more slowly. Build a power station.", "tone": "warn", "sound": "alarm", "say": "Power is low.", "every": 20 },
+  { "key": "power_blackout", "text": "Blackout! Radar, defences and silos are switched off. Build power stations.", "tone": "bad", "sound": "alarm", "say": "Blackout. Our defences are down.", "every": 14 },
+  { "key": "stealth_noticed", "text": "{0} was noticed. It stayed above the enemy for too long.", "tone": "bad", "sound": "alarm", "say": "Our stealth aircraft has been noticed.", "every": 8, "ping": true },
+  { "key": "bridge_down", "text": "A bridge has been destroyed", "tone": "warn", "sound": "alarm", "say": "Bridge destroyed.", "every": 8, "ping": true },
+  { "key": "monument_down", "text": "{0}: the control tower lies in ruins. It earns less until somebody rebuilds it.", "tone": "warn", "sound": "alarm", "ping": true },
+  { "key": "rebuilt", "text": "{0} rebuilt", "tone": "good", "sound": "ready", "ping": true },
+  { "key": "reactor_leak", "text": "Radioactive leak at a nuclear power station of {0}", "tone": "alert", "sound": "siren", "say": "Warning. Radiation leak.", "every": 6, "ping": true },
+  { "key": "convoy_attacked", "text": "Our trade convoy is under attack", "tone": "bad", "sound": "alarm", "say": "Our convoy is under attack.", "every": 14, "ping": true },
+  { "key": "convoy_lost", "text": "A trade lorry with ${0} was destroyed", "tone": "bad", "sound": "alarm", "ping": true },
+  { "key": "convoy_raided", "text": "We captured goods worth ${0}", "tone": "good", "sound": "cash", "ping": true },
+  { "key": "ghost_signal", "text": "Some of our crews no longer answer. They follow a strange signal.", "tone": "bad", "sound": "alarm", "say": "Some of our crews have changed sides.", "every": 6, "ping": true }
 ]

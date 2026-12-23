@@ -18,13 +18,13 @@
     "id": "carpet", "name": "Carpet Run",
     "description": "Twelve bombs along a line you draw.",
     "bestAgainst": "Rows of buildings and large groups", "method": "aircraft", "pattern": "line",
-    "weapon": "strike_iron_bomb", "rounds": 12, "radius": 12, "lineLength": 95, "group": "aircraft"
+    "weapon": "strike_iron_bomb", "rounds": 12, "radius": 12, "lineLength": 150, "group": "aircraft"
   },
   {
     "id": "fire", "name": "Fire Strike",
     "description": "Six incendiary bombs that leave the ground burning.",
     "bestAgainst": "Infantry, artillery and supply lines", "method": "aircraft", "pattern": "line",
-    "weapon": "strike_fire_bomb", "rounds": 6, "radius": 11, "lineLength": 60, "group": "aircraft"
+    "weapon": "strike_fire_bomb", "rounds": 6, "radius": 11, "lineLength": 95, "group": "aircraft"
   },
   {
     "id": "scatter", "name": "Scatter Strike",
@@ -78,12 +78,30 @@
     "id": "salvo", "name": "Strategic Salvo",
     "description": "Six ballistic missiles from the missile complex.",
     "bestAgainst": "A whole quarter of a base", "method": "silo", "pattern": "area", "weapon": "silo_missile", "rounds": 6,
-    "radius": 30, "group": "longRange", "alarm": true
+    "radius": 36, "group": "longRange", "alarm": true
   },
   {
     "id": "nuclear", "name": "Nuclear Strike",
     "description": "One warhead. Nothing in the centre survives, and the world will not forget it.",
-    "bestAgainst": "Everything", "method": "silo", "pattern": "area", "weapon": "silo_nuclear", "rounds": 1, "radius": 52,
+    "bestAgainst": "Everything", "method": "silo", "pattern": "area", "weapon": "silo_nuclear", "rounds": 1, "radius": 66,
     "group": "nuclear", "alarm": true
+  },
+  {
+    "id": "tac_nuke", "name": "Tactical Nuclear Bomb",
+    "description": "A small nuclear bomb carried by a jet or bomber. $2500 for each bomb.",
+    "bestAgainst": "Several buildings close together", "method": "aircraft", "pattern": "point", "weapon": "strike_tac_nuke",
+    "rounds": 1, "radius": 34, "group": "nuclear", "cost": 2500, "cooldown": 75
+  },
+  {
+    "id": "hydrogen", "name": "Hydrogen Bomb",
+    "description": "The most powerful weapon there is. One warhead wipes out a whole base or city. $4000.",
+    "bestAgainst": "Everything within a very wide circle", "method": "silo", "pattern": "area", "weapon": "silo_hydrogen",
+    "rounds": 1, "radius": 128, "group": "nuclear", "cost": 4000, "alarm": true
+  },
+  {
+    "id": "hypersonic", "name": "Hypersonic Strike",
+    "description": "Three gliders so fast that nothing can shoot them down.",
+    "bestAgainst": "Silos and command buildings behind strong air defence", "method": "silo", "pattern": "area", "weapon": "silo_glider",
+    "rounds": 3, "radius": 11, "group": "longRange", "cost": 1200, "alarm": true
   }
 ]

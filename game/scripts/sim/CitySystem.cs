@@ -17,16 +17,15 @@ public sealed class CitySystem(World w)
 
     public void Populate()
     {
-        int perCity = w.Settings.MapSize switch { "small" => 26, "large" => 48, _ => 38 };
         var list = new List<Civilian>();
         foreach (var z in w.Map.Zones.Where(z => z.IsCity))
         {
             var streets = new List<Vector2>();
             var (cx, cy) = w.Map.CellOf(z.Pos);
-            int r = (int)(z.Radius / GameMap.Cell);
+            int r = (int)(z.Extent / GameMap.Cell), perCity = 14 + (int)(z.Extent * 0.32f);
             for (int y = cy - r; y <= cy + r; y++)
                 for (int x = cx - r; x <= cx + r; x++)
-                    if (w.Map.Inside(x, y) && w.Map.Kind[w.Map.Index(x, y)] == Ground.Road && Vector2.Distance(w.Map.Center(x, y), z.Pos) < z.Radius) streets.Add(w.Map.Center(x, y));
+                    if (w.Map.Inside(x, y) && w.Map.Kind[w.Map.Index(x, y)] == Ground.Road && Vector2.Distance(w.Map.Center(x, y), z.Pos) < z.Extent) streets.Add(w.Map.Center(x, y));
             _streets[z.Id] = streets;
             if (streets.Count < 8) continue;
             for (int i = 0; i < perCity; i++)
@@ -120,13 +119,13 @@ public sealed class CitySystem(World w)
     {
         if (b.Def.Population <= 0) return;
         foreach (var z in w.Map.Zones)
-            if (z.IsCity && Vector2.Distance(z.Pos, b.Pos) < z.Radius + 10) _alarmUntil[z.Id] = w.Tick + 600;
+            if (z.IsCity && Vector2.Distance(z.Pos, b.Pos) < z.Extent + 10) _alarmUntil[z.Id] = w.Tick + 600;
     }
 
     public void OnBuildingLost(Entity b, int byPlayer)
     {
         if (b.Def.Role == Role.OilWell || b.Def.Population <= 0) return;
-        var zone = w.Map.Zones.FirstOrDefault(z => z.IsCity && Vector2.Distance(z.Pos, b.Pos) < z.Radius + 10);
+        var zone = w.Map.Zones.FirstOrDefault(z => z.IsCity && Vector2.Distance(z.Pos, b.Pos) < z.Extent + 10);
         if (zone == null) return;
         zone.Population = Math.Max(0, zone.Population - b.Def.Population);
         // most people reach the shelters once the sirens are on
@@ -140,6 +139,9 @@ public sealed class CitySystem(World w)
         Blame(byPlayer, harmed, b.Pos);
     }
 
+    /// <summary>Sirens are on: something in this city was hit within the last half minute.</summary>
+    public bool Alarmed(Zone z) => _alarmUntil.GetValueOrDefault(z.Id) > w.Tick;
+
     private void Blame(int byPlayer, int harmed, Vector2 pos)
     {
         if (byPlayer < 0 || byPlayer >= w.Players.Count || w.Players[byPlayer].IsNeutral || harmed <= 0) return;
@@ -147,11 +149,5 @@ public sealed class CitySystem(World w)
         p.Stats.CiviliansHarmed += harmed;
         p.Opinion = MathF.Max(0, p.Opinion - harmed * w.Data.Rules.OpinionPerCivilian);
         w.Politics.OnCivilians(p, harmed, pos);
-    }
-
-    public void EvacuateAll()
-    {
-        foreach (var z in w.Map.Zones) if (z.IsCity) _alarmUntil[z.Id] = w.Tick + 1200;
-        for (int i = 0; i < People.Length; i++) People[i].PanicUntil = w.Tick + 200;
     }
 }

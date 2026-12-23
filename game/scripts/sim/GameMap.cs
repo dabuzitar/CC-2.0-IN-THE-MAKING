@@ -21,7 +21,13 @@ public sealed class Zone
     public bool Gate;
     /// <summary>Places of the two posts.</summary>
     public IEnumerable<Vector2> Posts => [Landmark + new Vector2(5.2f, -5.2f), Landmark - new Vector2(5.2f, -5.2f)];
+    /// <summary>Whoever stands inside this circle holds the place.</summary>
     public float Radius;
+    /// <summary>Size of the built-up area around it.</summary>
+    public float Extent;
+    /// <summary>Its landmark lies in ruins: the place earns only half until somebody rebuilds it.</summary>
+    public bool Ruined;
+    public int LandmarkId;
     public int Owner = -1;
     /// <summary>0..1 progress of <see cref="Claimant"/>.</summary>
     public float Progress;
@@ -40,6 +46,16 @@ public sealed class ResourceField
     public int Workers;
 }
 
+/// <summary>One piece of a bridge between two piers. It can be blown up and rebuilt by itself.</summary>
+public sealed class BridgeSection
+{
+    public Vector2 Pos, Dir;
+    public float Length;
+    public readonly List<int> Cells = [];
+    public bool Broken;
+    public int EntityId;
+}
+
 /// <summary>Scenery that only matters to the eye.</summary>
 public readonly record struct Prop(byte Kind, Vector2 Pos, float Angle, float Scale);
 
@@ -51,6 +67,8 @@ public sealed class GameMap
     public const float Cell = 4f;
     public const float SeaLevel = 0f;
     public const float DeckHeight = 2.2f;
+    /// <summary>Cells along one side of a block. Blocks are the unit in which changes of the ground are tracked.</summary>
+    public const int Block = 8;
 
     public readonly int W, H;
     public readonly float[] Heights;
@@ -58,6 +76,9 @@ public sealed class GameMap
     public readonly int[] Occupant;
     /// <summary>Goes up whenever something blocks or frees a cell, so stored routes can be refreshed.</summary>
     public int Version { get; private set; }
+    public readonly int BlocksX, BlocksY;
+    /// <summary>For every block the <see cref="Version"/> of its latest change.</summary>
+    public readonly int[] BlockStamp;
 
     public readonly List<Vector2> Starts = [];
     public readonly List<ResourceField> Fields = [];
@@ -66,6 +87,9 @@ public sealed class GameMap
     public readonly List<(string Def, Vector2 Pos, float Angle)> CityBuildings = [];
     public readonly List<Prop> Props = [];
     public readonly List<(Vector2 A, Vector2 B, float Width)> Roads = [];
+    public readonly List<BridgeSection> Bridges = [];
+    /// <summary>Anchorages beside the bases, on maps with a sea.</summary>
+    public readonly List<Vector2> Harbours = [];
     public bool HasSea;
     public string Layout = "";
 
@@ -78,6 +102,16 @@ public sealed class GameMap
         Heights = new float[(w + 1) * (h + 1)];
         Kind = new Ground[w * h];
         Occupant = new int[w * h];
+        BlocksX = (w + Block - 1) / Block; BlocksY = (h + Block - 1) / Block;
+        BlockStamp = new int[BlocksX * BlocksY];
+    }
+
+    /// <summary>Must be called after passable cells changed, so that stored routes are checked again.</summary>
+    public void Touch(int x0, int y0, int w, int h)
+    {
+        Version++;
+        for (int y = Math.Max(0, y0 / Block); y <= Math.Min(BlocksY - 1, (y0 + h - 1) / Block); y++)
+            for (int x = Math.Max(0, x0 / Block); x <= Math.Min(BlocksX - 1, (x0 + w - 1) / Block); x++) BlockStamp[y * BlocksX + x] = Version;
     }
 
     public int Index(int x, int y) => y * W + x;
@@ -142,7 +176,7 @@ public sealed class GameMap
         for (int y = y0; y < y0 + h; y++)
             for (int x = x0; x < x0 + w; x++)
                 if (Inside(x, y)) Occupant[Index(x, y)] = id;
-        Version++;
+        Touch(x0, y0, w, h);
     }
 
     /// <summary>Levels the ground under a building, as construction crews do.</summary>
@@ -155,11 +189,54 @@ public sealed class GameMap
         for (int y = y0; y <= y0 + h; y++) for (int x = x0; x <= x0 + w; x++) Heights[y * (W + 1) + x] = level;
     }
 
-    public void Free(int id)
+    /// <summary>Clears the ground under a building that is gone.</summary>
+    public void Free(int id, int x0, int y0, int w, int h)
     {
-        for (int i = 0; i < Occupant.Length; i++)
-            if (Occupant[i] == id) Occupant[i] = 0;
-        Version++;
+        for (int y = y0; y < y0 + h; y++)
+            for (int x = x0; x < x0 + w; x++)
+                if (Inside(x, y) && Occupant[Index(x, y)] == id) Occupant[Index(x, y)] = 0;
+        Touch(x0, y0, w, h);
+    }
+
+    /// <summary>What a cell is without anything built over it.</summary>
+    public Ground NaturalKind(int index)
+    {
+        float h = HeightAt(Center(index));
+        return h < -1.5f ? Ground.Water : h < -0.1f ? Ground.Shallow : Slope(index % W, index / W) > 4.4f ? Ground.Cliff : h < 1.1f ? Ground.Beach : Ground.Land;
+    }
+
+    /// <summary>Drops a piece of a bridge into the water, or puts it back.</summary>
+    public void SetBridge(BridgeSection s, bool whole)
+    {
+        s.Broken = !whole;
+        int x0 = W, y0 = H, x1 = 0, y1 = 0;
+        foreach (int i in s.Cells)
+        {
+            Kind[i] = whole ? Ground.Bridge : NaturalKind(i);
+            x0 = Math.Min(x0, i % W); x1 = Math.Max(x1, i % W); y0 = Math.Min(y0, i / W); y1 = Math.Max(y1, i / W);
+        }
+        if (s.Cells.Count > 0) Touch(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+    }
+
+    /// <summary>Digs a crater. Dry land stays dry, and buildings keep their level ground.</summary>
+    public bool Crater(Vector2 at, float radius, float depth)
+    {
+        bool changed = false;
+        var (x0, y0) = CellOf(at - new Vector2(radius)); var (x1, y1) = CellOf(at + new Vector2(radius));
+        for (int y = Math.Max(1, y0); y <= Math.Min(H - 1, y1 + 1); y++)
+            for (int x = Math.Max(1, x0); x <= Math.Min(W - 1, x1 + 1); x++)
+            {
+                float t = Vector2.Distance(new Vector2(x, y) * Cell, at) / radius;
+                if (t >= 1) continue;
+                if (Occupant[Index(x, y)] != 0 || Occupant[Index(x - 1, y)] != 0 || Occupant[Index(x, y - 1)] != 0 || Occupant[Index(x - 1, y - 1)] != 0) continue;
+                ref float h = ref Heights[y * (W + 1) + x];
+                if (h < 0.7f) continue;
+                // a bowl with a low rim of thrown-out earth
+                float shape = t < 0.72f ? 1 - (t / 0.72f) * (t / 0.72f) : -0.22f * MathF.Sin((t - 0.72f) / 0.28f * MathF.PI);
+                h = MathF.Max(h - depth * shape, 0.6f);
+                changed = true;
+            }
+        return changed;
     }
 
     /// <summary>Closest cell the given kind of unit can stand on, or -1.</summary>

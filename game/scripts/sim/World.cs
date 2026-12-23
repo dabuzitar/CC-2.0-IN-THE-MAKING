@@ -94,12 +94,9 @@ public sealed class World
         Location = data.Countries.GetValueOrDefault(settings.Location) ?? data.Countries.Values.First();
         Weather = data.Weathers.GetValueOrDefault(settings.Weather) ?? new WeatherDef { Id = "clear" };
         Map = MapGenerator.Create(Location, data.Biomes[Location.Biome], settings.MapSize, settings.Players.Count, settings.Seed);
-        // the monument of a city or trade route is solid; a gate over the road leaves the way free between its posts
+        // a gate over the road leaves the way free between its posts
         foreach (var z in Map.Zones)
-        {
             if (z.Gate) foreach (var p in z.Posts) Map.Occupy(Map.CellOf(p).X, Map.CellOf(p).Y, 1, 1, -1);
-            else Map.Occupy((int)MathF.Round(z.Landmark.X / GameMap.Cell) - 1, (int)MathF.Round(z.Landmark.Y / GameMap.Cell) - 1, 2, 2, -1);
-        }
         Paths = new Pathfinder(Map);
         Grid = new SpatialGrid(Map.SizeX, Map.SizeY);
 
@@ -152,6 +149,17 @@ public sealed class World
             if (Data.Entities.TryGetValue(def, out var d)) Create(d, NeutralId, pos, angle);
         if (Data.Entities.TryGetValue("oil_well", out var well))
             foreach (var pos in Map.OilWells) Create(well, NeutralId, pos, 0);
+        // the monument that marks a city or trade route, and every piece of a bridge, can be destroyed and rebuilt
+        foreach (var z in Map.Zones)
+            if (Data.Entities.TryGetValue("monument_" + (z.Kind == ZoneKind.Strait && !Map.HasSea ? ZoneKind.Canal : z.Kind).ToString().ToLowerInvariant() + (z.Gate ? "_gate" : ""), out var m))
+                z.LandmarkId = Create(m, NeutralId, z.Landmark, 0).Id;
+        if (Data.Entities.TryGetValue("bridge_section", out var piece))
+            foreach (var b in Map.Bridges)
+            {
+                var e = Create(piece, NeutralId, b.Pos, Geo.Angle(b.Dir));
+                e.Span = b;
+                b.EntityId = e.Id;
+            }
     }
 
     private void CreateBases()
@@ -195,12 +203,15 @@ public sealed class World
 
         if (def.IsBuilding)
         {
-            var (w, h) = Footprint(def, facing);
-            e.CellX = (int)MathF.Round(pos.X / GameMap.Cell - w / 2f);
-            e.CellY = (int)MathF.Round(pos.Y / GameMap.Cell - h / 2f);
-            e.Pos = e.PrevPos = new Vector2(e.CellX + w / 2f, e.CellY + h / 2f) * GameMap.Cell;
-            Map.Occupy(e.CellX, e.CellY, w, h, e.Id);
-            if (def.Role != Role.Shipyard) Map.Level(e.CellX, e.CellY, w, h);
+            if (!def.Open)
+            {
+                var (w, h) = Footprint(def, facing);
+                e.CellX = (int)MathF.Round(pos.X / GameMap.Cell - w / 2f);
+                e.CellY = (int)MathF.Round(pos.Y / GameMap.Cell - h / 2f);
+                e.Pos = e.PrevPos = new Vector2(e.CellX + w / 2f, e.CellY + h / 2f) * GameMap.Cell;
+                Map.Occupy(e.CellX, e.CellY, w, h, e.Id);
+                if (def.Role is not (Role.Shipyard or Role.Monument)) Map.Level(e.CellX, e.CellY, w, h);
+            }
             e.Alt = e.PrevAlt = MathF.Max(Map.HeightAt(e.Pos), 0.2f);
             if (def.Produces.Length > 0) e.Factory = new FactoryPart();
             if (def.AircraftSlots > 0) e.Slots = new int[def.AircraftSlots];
@@ -277,7 +288,7 @@ public sealed class World
 
     public void Damage(Entity e, float amount, DamageType type, int byPlayer, int byEntity)
     {
-        if (!e.Alive || amount <= 0) return;
+        if (!e.Alive || amount <= 0 || e.Ruined || Tick < e.BurningUntil) return;
         amount *= DamageFactor(type, e.Def.Armor);
         if (Tick < e.FortifiedUntil) amount *= 0.55f;
         if (e.Site != null) amount *= 1.4f;
@@ -292,13 +303,15 @@ public sealed class World
     public void Kill(Entity e, int byPlayer = -1, int byEntity = 0, bool quiet = false)
     {
         if (!e.Alive) return;
+        if (e.Def.Rebuildable && !quiet) { Ruin(e, byPlayer); return; }
+        if (e.Def.Role == Role.OilWell && !quiet) { SetAlight(e); return; }
         e.Alive = false;
         e.Health = 0;
         var owner = Players[e.Owner];
 
         if (e.Def.IsBuilding)
         {
-            Map.Free(e.Id);
+            if (!e.Def.Open) { var (fw, fh) = Footprint(e.Def, e.Facing); Map.Free(e.Id, e.CellX, e.CellY, fw, fh); }
             if (e.Site == null && !owner.IsNeutral) owner.Stats.BuildingsLost++;
         }
         else owner.Stats.UnitsLost++;
@@ -323,8 +336,53 @@ public sealed class World
         }
         if (!owner.IsNeutral && owner.Economy.LossRefund > 0 && !quiet && !e.Def.IsBuilding) owner.Earn(e.Def.Cost * owner.Economy.LossRefund);
         if (e.Owner == NeutralId) City.OnBuildingLost(e, byPlayer);
+        if (e.Convoy != null) Economy.OnConvoyLost(e, byPlayer);
+        if (e.Def.Role == Role.Derrick && !quiet) Production.RestoreWell(e.Pos, true);
+        if (e.Def.Fallout > 0 && e.Site == null)
+        {
+            Hazards.Add(new Hazard { Pos = e.Pos, Radius = e.Def.Radius * 2.1f, DamagePerSecond = 16, Remaining = e.Def.Fallout, Total = e.Def.Fallout, Type = DamageType.Radiation, Owner = e.Owner });
+            Notice(-1, "reactor_leak", e.Pos, owner.Name);
+        }
 
         Events.Add(new SimEvent(e.Def.IsBuilding ? SimEventKind.Collapse : SimEventKind.Death, e.Owner, e.Id, e.Center, e.Center, e.Def.Id, e.Def.Radius));
+    }
+
+    /// <summary>Bridges and monuments leave ruins that a construction rig can rebuild.</summary>
+    private void Ruin(Entity e, int byPlayer)
+    {
+        if (e.Site != null) return;
+        e.Health = e.MaxHealth * 0.1f;
+        e.Site = new SitePart();
+        e.IncomingDamage = 0;
+        Events.Add(new SimEvent(SimEventKind.Collapse, e.Owner, e.Id, e.Center, e.Center, e.Def.Id, e.Def.Radius));
+        if (e.Span != null)
+        {
+            Map.SetBridge(e.Span, false);
+            foreach (var u in Grid.Near(e.Pos, e.Span.Length / 2 + 6))
+                if (u.Alive && !u.Def.IsBuilding && !u.Def.IsAir && !u.Def.IsNaval && !u.Contained && !Map.Passable(u.Pos, u.Def.Move) && u.Alt > -1 && Vector2.Distance(u.Pos, e.Pos) < e.Span.Length / 2 + 5) Kill(u, byPlayer);
+            Notice(-1, "bridge_down", e.Pos);
+        }
+        foreach (var z in Map.Zones)
+            if (z.LandmarkId == e.Id) { z.Ruined = true; Notice(-1, "monument_down", e.Pos, z.Name); }
+    }
+
+    /// <summary>A builder has finished the ruin.</summary>
+    public void Rebuilt(Entity e)
+    {
+        e.Site = null;
+        e.Health = e.MaxHealth;
+        if (e.Span != null) Map.SetBridge(e.Span, true);
+        foreach (var z in Map.Zones) if (z.LandmarkId == e.Id) z.Ruined = false;
+    }
+
+    /// <summary>Oil keeps coming out of the ground, so a destroyed well burns for a while and is then free again.</summary>
+    public void SetAlight(Entity well)
+    {
+        float seconds = Data.Rules.WellFireSeconds;
+        well.BurningUntil = Tick + (int)(seconds * TicksPerSecond);
+        well.Health = well.MaxHealth;
+        Hazards.Add(new Hazard { Pos = well.Pos, Radius = 6.5f, DamagePerSecond = 12, Remaining = seconds, Total = seconds, Type = DamageType.Fire, Owner = NeutralId });
+        Events.Add(new SimEvent(SimEventKind.WellFire, well.Owner, well.Id, well.Center, well.Center, well.Def.Id, seconds));
     }
 
     /// <summary>Area damage that fades towards the edge.</summary>

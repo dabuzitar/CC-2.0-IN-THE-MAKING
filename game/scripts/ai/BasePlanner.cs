@@ -15,11 +15,13 @@ public sealed class BasePlanner(ComputerPlayer ai)
 
     /// <summary>Price of the building the base is saving for, so the army leaves enough money.</summary>
     public int Saving { get; set; }
+    private int _mendAt = 2400;
 
     public void Think()
     {
         Saving = 0;
         if (ai.Builders.Count == 0) return;
+        MendRoads();
         int sites = ai.Buildings.Count(b => b.Site != null);
         if (sites >= Math.Max(1, ai.Builders.Count)) return;
 
@@ -51,8 +53,13 @@ public sealed class BasePlanner(ComputerPlayer ai)
 
         yield return (Role.Headquarters, 1, 0);
         int spare = ai.Buildings.Sum(b => b.Def.Power); // what the base makes and needs when nothing is switched off
-        int power = ai.Have(Role.Power);
-        if (power == 0 || spare < 3) yield return (Role.Power, power + 1, 0);
+        int power = ai.Have(Role.Power), reactors = ai.Have(Role.Reactor);
+        // the next building must not switch off the lights
+        if (power == 0 || spare < (ai.Minutes < 4 ? 3 : 9))
+        {
+            if (power >= 3 && _me.Arsenal.Contains("reactor") && _me.Knows(_w.Data, "reactor")) yield return (Role.Reactor, reactors + 1, 0);
+            else yield return (Role.Power, power + 1, 0);
+        }
         yield return (Role.Logistics, 1, 0);
         yield return (Role.Barracks, 1, 0);
         yield return (Role.Factory, 1, 0);
@@ -63,7 +70,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
         yield return (Role.Airbase, 1, 600);
         yield return (Role.SamSite, 1, 500);
         yield return (Role.AntiTankTurret, 1, 500);
-        yield return (Role.Research, 1, 700);
+        yield return (Role.Research, 1, level.Aggression > 0.5f ? 300 : 700);
         bool sailor = ai.SeaValue > 0.5f && _me.Doctrine.Likes.Keys.Any(r => r is Role.Destroyer or Role.MissileBoat or Role.PatrolBoat);
         if (sailor) yield return (Role.Shipyard, 1, 700);
         if (level.MaxFactories >= 2) yield return (Role.Factory, 2, 900);
@@ -77,7 +84,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
         yield return (Role.SamSite, 1 + posts / 3, 900);
         if (level.Expands) yield return (Role.Trade, 2, 900);
         if (minutes > 9 && _me.Doctrine.Likes.Keys.Any(r => r is Role.Fighter or Role.StealthFighter)) yield return (Role.Airbase, 2, 1200);
-        if (level.UsesOperations && minutes > 8)
+        if (level.UsesOperations && minutes > 7)
         {
             yield return (Role.SatelliteUplink, 1, 1000);
             yield return (Role.MissileComplex, 1, 1000);
@@ -100,12 +107,13 @@ public sealed class BasePlanner(ComputerPlayer ai)
         Vector2 front = Geo.Normalize(ai.FoeBase - home);
         bool defence = d.Kind == EntityKind.Defence;
         Vector2 middle = d.Role == Role.Logistics ? BestFieldSpot(home) : home;
-        float near = d.Role == Role.Logistics ? 14 : defence ? 34 : 24, far = d.Role switch { Role.Shipyard => 190, Role.Logistics => 34, Role.Airbase => 125, _ => defence ? 72 : 90 };
+        float near = d.Role == Role.Logistics ? 14 : defence ? 34 : 24, far = d.Role switch { Role.Shipyard => 260, Role.Logistics => 36, Role.Airbase => 150, _ => defence ? 100 : 112 };
         float turn = MathF.Round(Geo.Angle(front) / (MathF.PI / 2)) * (MathF.PI / 2);
 
         (Vector2, float)? best = null;
         float bestScore = float.MinValue;
-        int tries = d.Role is Role.Shipyard or Role.Airbase ? 420 : 190;
+        int tries = d.Role is Role.Shipyard or Role.Airbase or Role.Reactor ? 520 : 220;
+        if (d.Role == Role.Shipyard && Harbour(home) is { } bay) { middle = bay; near = 4; far = 70; }
         for (int i = 0; i < tries; i++)
         {
             float r = near + (far - near) * MathF.Sqrt(i / (float)tries);
@@ -137,6 +145,29 @@ public sealed class BasePlanner(ComputerPlayer ai)
         return true;
     }
 
+    private Vector2? Harbour(Vector2 home)
+    {
+        Vector2? best = null;
+        foreach (var h in _w.Map.Harbours) if (Vector2.Distance(h, home) < 300 && (best == null || Vector2.Distance(h, home) < Vector2.Distance(best.Value, home))) best = h;
+        return best;
+    }
+
+    /// <summary>A destroyed bridge that cuts the way to the enemy or to the trade route is rebuilt.</summary>
+    private void MendRoads()
+    {
+        if (_w.Tick < _mendAt || ai.Builders.Count == 0) return;
+        _mendAt = _w.Tick + 400;
+        bool cut = !_w.Paths.Connected(_me.Home, ai.FoeBase, MoveClass.Tracked) || _w.Economy.Route is { } r && !_w.Paths.Connected(_me.Home, r.Pos, MoveClass.Tracked);
+        if (!cut) return;
+        Entity? best = null;
+        foreach (var e in _w.Entities)
+            if (e.Alive && e.Ruined && e.Span != null && !ai.Seen.Any(s => s.Armed && Vector2.Distance(s.Pos, e.Pos) < 110)
+                && (best == null || Vector2.Distance(e.Pos, _me.Home) < Vector2.Distance(best.Pos, _me.Home))) best = e;
+        if (best == null || !ai.CanSpend(best.Def.Cost, 200)) return;
+        var rig = ai.Builders.Where(b => b.Order.Kind == OrderKind.Idle).OrderBy(b => Vector2.Distance(b.Pos, best.Pos)).FirstOrDefault();
+        if (rig != null) ai.Order(new Command(CommandKind.AssistBuild, _me.Id) { Units = [rig.Id], Target = best.Id });
+    }
+
     private Vector2 BestFieldSpot(Vector2 home)
     {
         ResourceField? best = null;
@@ -145,7 +176,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
         {
             if (f.Amount < 3000) continue;
             float d = Vector2.Distance(f.Pos, home);
-            foreach (var b in ai.Buildings) if (b.Def.DropOff && b.Def.Role != Role.Headquarters && Vector2.Distance(b.Pos, f.Pos) < 45) d += 120;
+            foreach (var b in ai.Buildings) if (b.Def.DropOff && b.Def.Role != Role.Headquarters && Vector2.Distance(b.Pos, f.Pos) < 45) d += 260;
             if (Vector2.Distance(f.Pos, ai.FoeBase) < d) d += 200;
             if (d < score) { score = d; best = f; }
         }
@@ -158,7 +189,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
         float dist = _w.Map.SizeX * (ai.Level.Expands ? 0.5f : 0.3f);
         foreach (var e in _w.Entities)
         {
-            if (!e.Alive || e.Def.Role != Role.OilWell) continue;
+            if (!e.Alive || e.Def.Role != Role.OilWell || _w.Tick < e.BurningUntil) continue;
             float d = Vector2.Distance(e.Pos, _me.Home);
             if (d > dist || Vector2.Distance(e.Pos, ai.FoeBase) < d || ai.Seen.Any(s => Vector2.Distance(s.Pos, e.Pos) < 50)) continue;
             dist = d;

@@ -38,8 +38,8 @@
     "reload": 3.8, "projectile": "missile", "splash": 1.2, "speed": 85, "effect": "small", "sound": "missile"
   },
   {
-    "id": "shoulder_sam", "name": "Shoulder air-defence missile", "damage": "antiAir", "power": 95, "range": 64,
-    "reload": 3.0, "projectile": "missile", "splash": 2, "speed": 135, "hitsGround": false, "hitsSea": false,
+    "id": "shoulder_sam", "name": "Shoulder air-defence missile", "damage": "antiAir", "power": 95, "range": 84,
+    "reload": 3.0, "projectile": "missile", "splash": 2, "speed": 170, "hitsGround": false, "hitsSea": false,
     "hitsAir": true, "effect": "airburst", "sound": "missile"
   }
 ]

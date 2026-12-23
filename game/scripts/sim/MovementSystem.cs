@@ -7,7 +7,9 @@ namespace Meridian.Sim;
 /// <summary>Moves everything that is not a jet: soldiers, vehicles, ships, helicopters and drones.</summary>
 public sealed class MovementSystem(World w)
 {
-    private const int PathsPerStep = 8;
+    private const int PathsPerStep = 8, WorkPerStep = 22000;
+    /// <summary>Units with a long way ahead and no enemy near march faster.</summary>
+    private const float MarchFrom = 110;
     private readonly Queue<int> _waiting = new();
 
     /// <param name="groupCentre">Set when many units go to the same place; they then share one route map.</param>
@@ -21,7 +23,7 @@ public sealed class MovementSystem(World w)
         if (similar) return;
         e.LastCheckPos = e.Pos;
         if (e.Def.Move == MoveClass.Hover) { e.Path = null; e.Field = null; return; }
-        if (groupCentre is { } centre && w.Paths.GetField(centre, e.Def.Move, w.Tick) is { } field)
+        if (groupCentre is { } centre && w.Paths.GetField(centre, e.Def.Move, w.Tick, e.Pos) is { } field)
         {
             e.Field = field;
             e.Path = null;
@@ -54,7 +56,8 @@ public sealed class MovementSystem(World w)
 
     public void Step()
     {
-        for (int i = 0; i < PathsPerStep && _waiting.TryDequeue(out int id);)
+        long before = w.Paths.Work;
+        for (int i = 0; i < PathsPerStep && w.Paths.Work - before < WorkPerStep && _waiting.TryDequeue(out int id);)
         {
             if (w.Get(id) is not { } e) continue;
             e.WaitingForPath = false;
@@ -97,6 +100,7 @@ public sealed class MovementSystem(World w)
             float ground = 1f / w.Map.CostOf(w.Map.IndexOf(e.Pos), d.Move);
             top = d.Speed * e.SpeedMul * w.Weather.GroundSpeed * Math.Clamp(ground, 0.45f, 1.3f);
             if (w.Tick < e.BoostUntil) top *= 1.35f;
+            if (left > MarchFrom * 0.5f && Marching(e, left)) top *= d.Kind == EntityKind.Infantry ? 1.55f : d.IsNaval ? 1.35f : 1.28f;
             float want = Geo.Angle(dir), off = MathF.Abs(Geo.Wrap(want - e.Facing));
             float turn = d.TurnRate * (MathF.PI / 180) * World.Dt * (d.Move == MoveClass.Foot ? 4 : 1);
             e.Facing = Geo.TurnTowards(e.Facing, want, turn);
@@ -117,6 +121,15 @@ public sealed class MovementSystem(World w)
         if (e.Target == 0) e.Turret = Geo.TurnTowards(e.Turret, e.Facing, 2.2f * World.Dt);
     }
 
+    /// <summary>Column of march: far from the goal, not fighting and not under fire.</summary>
+    private bool Marching(Entity e, float left)
+    {
+        if (e.Harvest != null) return false;
+        bool calm = e.Target == 0 && w.Tick - e.LastHitTick > 120;
+        e.Marching = calm && (left > MarchFrom || e.Marching);
+        return e.Marching;
+    }
+
     private Vector2 Heading(Entity e, float left)
     {
         if (e.Field != null)
@@ -124,8 +137,8 @@ public sealed class MovementSystem(World w)
             if (left < 34 && w.Map.ClearLine(e.Pos, e.Goal, e.Def.Move)) { e.Field = null; e.Path = [e.Goal]; e.PathStep = 0; e.MapVersion = w.Map.Version; }
             else
             {
-                if (e.Field.Version != w.Map.Version && (w.Tick + e.Id) % 10 == 0)
-                    e.Field = w.Paths.GetField(w.Map.Center(e.Field.Target), e.Def.Move, w.Tick) ?? e.Field;
+                if (w.Tick % 10 == 0 && e.Field.Stale(w.Map))
+                    e.Field = w.Paths.GetField(w.Map.Center(e.Field.Target), e.Def.Move, w.Tick, e.Pos) ?? e.Field;
                 Vector2 f = w.Paths.Follow(e.Field, e.Pos);
                 if (f != Vector2.Zero) return f;
                 e.Field = null;
@@ -137,7 +150,10 @@ public sealed class MovementSystem(World w)
         if (e.MapVersion != w.Map.Version && (w.Tick + e.Id) % 15 == 0)
         {
             e.MapVersion = w.Map.Version;
-            if (e.PathStep < e.Path.Count && !w.Map.ClearLine(e.Pos, e.Path[e.PathStep], e.Def.Move, 0.5f)) { RequestPath(e); }
+            // look a few corners ahead: a blown bridge should not be a surprise on its bank
+            Vector2 at = e.Pos;
+            for (int k = e.PathStep; k < Math.Min(e.Path.Count, e.PathStep + 12); at = e.Path[k++])
+                if (!w.Map.ClearLine(at, e.Path[k], e.Def.Move, 0.5f)) { RequestPath(e); break; }
         }
         while (e.PathStep < e.Path.Count)
         {

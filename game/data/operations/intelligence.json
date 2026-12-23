@@ -35,5 +35,11 @@
     "description": "Agents blow up explosives inside one enemy building.",
     "section": "intelligence", "effect": "sabotage", "target": "point", "cost": 1300, "cooldown": 200, "radius": 10,
     "payload": "sabotage_charge", "rank": 3, "requires": ["intelCentre"]
+  },
+  {
+    "id": "ghost_signal", "name": "Ghost Signal",
+    "description": "A broadcast nobody can resist: up to six enemy crews in the circle change sides.",
+    "section": "intelligence", "effect": "convert", "target": "point", "cost": 2400, "cooldown": 260, "radius": 32, "amount": 6,
+    "requires": ["intelCentre"]
   }
 ]

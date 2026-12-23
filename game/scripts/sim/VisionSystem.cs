@@ -49,8 +49,29 @@ public sealed class VisionSystem(World w)
             foreach (var friend in w.Fighters) if (friend.Team == p.Team) Stamp(friend.Fog, e.Pos, r);
         }
         foreach (var r in _reveals) Stamp(w.Players[r.Player].Fog, r.Pos, r.Radius);
+        foreach (var e in w.Entities) if (e.Alive && e.Def.Stealth && e.Air != null) Expose(e);
         foreach (var e in w.Entities) if (e.Alive) e.SeenBy = SeenMask(e);
         foreach (var p in w.Fighters) Remember(p);
+    }
+
+    /// <summary>
+    /// Radar never sees a stealth aircraft. Eyes and ears do, once it has flown close above enemy forces for some seconds:
+    /// then it is noticed and can be attacked like any other aircraft for a while.
+    /// </summary>
+    private void Expose(Entity e)
+    {
+        var r = w.Data.Rules;
+        const float step = 0.25f;
+        bool near = false;
+        if (e.IsAirborne)
+            foreach (var o in w.Grid.Near(e.Pos, r.StealthDistance + 12))
+                if (o.Alive && !o.Contained && o.Site == null && w.Hostile(e, o) && o.GapTo(e.Pos) < r.StealthDistance) { near = true; break; }
+        bool noticed = w.Tick < e.RevealedUntil;
+        e.Exposure = near ? e.Exposure + step : MathF.Max(0, e.Exposure - step * 0.6f);
+        if (e.Exposure < r.StealthSeconds) return;
+        e.Exposure = r.StealthSeconds * 0.7f;
+        e.RevealedUntil = w.Tick + (int)(r.NoticedSeconds * World.TicksPerSecond);
+        if (!noticed) w.Notice(e.Owner, "stealth_noticed", e.Pos, w.Players[e.Owner].NameOf(e.Def));
     }
 
     private void Stamp(byte[] fog, Vector2 pos, float radius)
@@ -73,15 +94,15 @@ public sealed class VisionSystem(World w)
     {
         uint mask = 0;
         int cell = w.Map.IndexOf(w.Map.Clamp(e.Pos));
-        bool hidden = (e.Def.Stealth || e.Def.Kind == EntityKind.Submarine) && w.Tick > e.RevealedUntil;
+        bool jet = e.Air != null, hidden = (e.Def.Stealth || e.Def.Kind == EntityKind.Submarine) && w.Tick > e.RevealedUntil && (!jet || e.IsAirborne);
         foreach (var p in w.Fighters)
         {
             uint bit = 1u << p.Id;
             if (w.Players[e.Owner].Team == p.Team) { mask |= bit; continue; }
             bool seen = p.Fog[cell] == 2;
             // tall buildings and aircraft can be noticed at the edge of sight
-            if (!seen && e.IsAirborne && !e.Def.Stealth) seen = OnRadar(p, e.Pos);
-            if (seen && hidden) seen = Detected(p, e.Pos);
+            if (!seen && e.IsAirborne && !hidden) seen = OnRadar(p, e.Pos);
+            if (seen && hidden) seen = !jet && Detected(p, e.Pos);
             if (seen) mask |= bit;
         }
         return mask;
@@ -89,11 +110,32 @@ public sealed class VisionSystem(World w)
 
     private bool OnRadar(Player p, Vector2 pos)
     {
-        if (w.Tick < p.RadarJammedUntil || p.LowPower) return false;
+        if (w.Tick < p.RadarJammedUntil || p.Blackout) return false;
         foreach (var e in w.Entities)
             if (e.Alive && e.Def.RadarRange > 0 && e.Site == null && w.Players[e.Owner].Team == p.Team && w.Tick >= e.DisabledUntil && Vector2.Distance(e.Pos, pos) < e.Def.RadarRange * e.VisionMul) return true;
         return false;
     }
+
+    /// <summary>A working radar station of this side, which long-range air defence needs to see far.</summary>
+    public bool RadarWorks(int player)
+    {
+        if (_radarTick != w.Tick / 10 || _radar.Length == 0)
+        {
+            _radarTick = w.Tick / 10;
+            _radar = new bool[w.Players.Count];
+            foreach (var e in w.Entities)
+            {
+                if (!e.Alive || e.Def.Role != Role.Radar || e.Site != null || w.Tick < e.DisabledUntil) continue;
+                var o = w.Players[e.Owner];
+                if (o.Blackout || w.Tick < o.RadarJammedUntil) continue;
+                foreach (var q in w.Players) if (q.Team == o.Team) _radar[q.Id] = true;
+            }
+        }
+        return _radar[player];
+    }
+
+    private bool[] _radar = [];
+    private int _radarTick = -1;
 
     private bool Detected(Player p, Vector2 pos)
     {
@@ -119,7 +161,7 @@ public sealed class VisionSystem(World w)
     private void UpdateIntel(Player p)
     {
         float gain = p.IntelSystem.Passive;
-        foreach (var e in w.Of(p.Id)) if (e.Site == null && w.Tick >= e.DisabledUntil && !(e.Def.Power < 0 && p.LowPower)) gain += e.Def.IntelPerMinute;
+        foreach (var e in w.Of(p.Id)) if (e.Site == null && w.Tick >= e.DisabledUntil && !(e.Def.Power < 0 && p.Blackout)) gain += e.Def.IntelPerMinute;
         gain *= p.Bonus("intel.gain");
 
         foreach (var o in w.Fighters)
@@ -149,7 +191,7 @@ public sealed class VisionSystem(World w)
         if (e.Owner == player || CanSee(player, e)) return 4;
         var p = w.Players[player];
         if (w.Players[e.Owner].IsNeutral) return 2;
-        if (!w.Owns(player, Role.SatelliteUplink) || w.Tick < p.SatelliteJamUntil || p.LowPower) return p.Known.ContainsKey(e.Id) ? 1 : 0;
+        if (!w.Owns(player, Role.SatelliteUplink) || w.Tick < p.SatelliteJamUntil || p.Blackout) return p.Known.ContainsKey(e.Id) ? 1 : 0;
         int level = w.Tick < p.LiveFeedUntil ? 4 : p.IntelLevel(e.Owner);
         if (e.Def.IsBuilding) return Math.Min(level, 4);
         return e.Def.Stealth ? 0 : level >= 3 ? level : 0;

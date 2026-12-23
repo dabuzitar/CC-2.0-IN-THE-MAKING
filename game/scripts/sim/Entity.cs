@@ -75,6 +75,15 @@ public sealed class SitePart
     public int LastWorkTick;
 }
 
+public enum ConvoyPhase { Out, Trading, Back }
+
+/// <summary>A trade truck on its way to the crossing and back.</summary>
+public sealed class ConvoyPart
+{
+    public ConvoyPhase Phase;
+    public float Value, Timer;
+}
+
 public sealed class SuperPart
 {
     public float Charge;
@@ -119,6 +128,8 @@ public sealed class Entity
     public int MapVersion;
     public int StuckTicks;
     public Vector2 LastCheckPos;
+    /// <summary>On a long march, away from any enemy.</summary>
+    public bool Marching;
 
     // parts that only some entities have
     public AirPart? Air;
@@ -126,6 +137,8 @@ public sealed class Entity
     public FactoryPart? Factory;
     public SitePart? Site;
     public SuperPart? Super;
+    public ConvoyPart? Convoy;
+    public BridgeSection? Span;
     public List<int>? Cargo;
     public int ContainerId;
     public int[]? Slots;
@@ -141,6 +154,10 @@ public sealed class Entity
     public float IncomingDamage;
     public int CellX, CellY;
     public string Label = "";
+    /// <summary>Seconds a stealth aircraft has spent close to enemy eyes.</summary>
+    public float Exposure;
+    /// <summary>An oil well burns until this tick.</summary>
+    public int BurningUntil;
 
     public bool Contained => ContainerId != 0;
     public bool UnderConstruction => Site != null;
@@ -149,6 +166,8 @@ public sealed class Entity
     public float HealthShare => Health / MaxHealth;
     public bool Is(Role r) => Def.Role == r;
     public bool Armed => Weapons.Length > 0;
+    /// <summary>Destroyed, but its remains can be rebuilt.</summary>
+    public bool Ruined => Site != null && Def.Rebuildable;
 
     /// <summary>Gap between two outlines, never below zero.</summary>
     public float GapTo(Entity o) => MathF.Max(0, Vector2.Distance(Pos, o.Pos) - o.Def.Radius);
@@ -196,7 +215,10 @@ public struct Civilian
 public enum SimEventKind
 {
     Shot, Explosion, Death, Created, BuildingFinished, Launch, Intercept, Nuclear, Collapse, Notice, Broadcast,
-    BroadcastReply, Operation, ZoneTaken, CivilianHit, Sold, Captured, MatchOver
+    BroadcastReply, Operation, ZoneTaken, CivilianHit, Sold, Captured, MatchOver,
+    /// <summary>The ground was dug up; Size is the radius.</summary>
+    Crater,
+    WellFire, ConvoyHome, Converted
 }
 
 /// <summary>Something the picture, sound or interface may want to react to.</summary>

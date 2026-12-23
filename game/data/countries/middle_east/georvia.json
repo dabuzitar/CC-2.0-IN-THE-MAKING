@@ -14,10 +14,9 @@
   "bonuses": {"all.cost": -0.02, "economy.cityTax": 0.1, "operations.cost": -0.05, "inf_guided.health": 0.15},
 
   "arsenal": [
-    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
-    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
-    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
-    "scout_car", "apc", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch",
-    "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "inf_guided"
+    "hq", "power", "reactor", "logistics", "derrick", "trade", "barracks", "factory", "airbase", "research", "radar", "intel_centre",
+    "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint", "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle",
+    "inf_rocket", "inf_aa", "inf_engineer", "scout_car", "apc", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet",
+    "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "visitor_craft", "boat_cutter", "ship_corvette", "inf_guided"
   ]
 }

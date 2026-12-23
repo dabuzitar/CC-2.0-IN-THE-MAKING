@@ -14,13 +14,12 @@
   "bonuses": {"all.buildTime": -0.05, "heavy_monolith.health": 0.12},
 
   "arsenal": [
-    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
-    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
-    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "nuclear_silo", "builder", "hauler", "inf_rifle",
-    "inf_guard", "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_armoured",
-    "ifv_tracked", "ifv_wheeled", "apc", "tank_granit", "heavy_monolith", "howitzer_tracked", "mortar_carrier", "rockets_heavy",
-    "rockets_guided", "rockets_light", "aa_tracked", "sam_short", "sam_long", "ew_truck", "launcher_cruise", "launcher_ballistic",
-    "jet_northwind", "jet_swiftlet", "stealth_paleowl", "attack_mauler", "bomber_cloudbreaker", "heli_gryphon", "heli_dragonfly", "heli_stork",
-    "drone_albatross", "drone_condor", "boat_cutter", "ship_corvette", "ship_destroyer", "sub_deepwater", "carrier_seabridge"
+    "hq", "power", "reactor", "logistics", "derrick", "trade", "barracks", "factory", "airbase", "research", "radar", "intel_centre",
+    "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint", "shipyard", "coastal_battery", "interceptor_site", "missile_complex",
+    "nuclear_silo", "builder", "hauler", "inf_rifle", "inf_guard", "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "inf_marine",
+    "scout_armoured", "ifv_tracked", "ifv_wheeled", "apc", "tank_granit", "heavy_monolith", "howitzer_tracked", "mortar_carrier", "rockets_heavy",
+    "rockets_guided", "rockets_light", "aa_tracked", "sam_short", "sam_long", "ew_truck", "launcher_cruise", "launcher_ballistic", "jet_northwind",
+    "jet_swiftlet", "jet_fulcrum", "stealth_paleowl", "attack_mauler", "bomber_bear", "bomber_manta", "heli_gryphon", "heli_dragonfly", "heli_stork",
+    "drone_albatross", "drone_condor", "visitor_craft", "boat_cutter", "ship_corvette", "ship_destroyer", "sub_deepwater", "carrier_seabridge"
   ]
 }

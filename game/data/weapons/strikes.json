@@ -1,15 +1,15 @@
 // Weapons used by planned strikes, silos and special operations.
 [
   {
-    "id": "strike_guided_bomb", "name": "Laser-guided bomb", "damage": "bomb", "power": 440, "range": 42, "reload": 0.7,
+    "id": "strike_guided_bomb", "crater": 1.1, "name": "Laser-guided bomb", "damage": "bomb", "power": 440, "range": 42, "reload": 0.7,
     "projectile": "bomb", "splash": 8, "spread": 1, "effect": "large", "sound": "bomb_drop"
   },
   {
-    "id": "strike_iron_bomb", "name": "Free-fall bomb", "damage": "bomb", "power": 235, "range": 70, "reload": 0.2,
+    "id": "strike_iron_bomb", "crater": 0.9, "name": "Free-fall bomb", "damage": "bomb", "power": 235, "range": 70, "reload": 0.2,
     "projectile": "bomb", "splash": 10, "spread": 4, "effect": "large", "sound": "bomb_drop"
   },
   {
-    "id": "strike_deep_bomb", "name": "Ground-penetrating bomb", "damage": "bomb", "power": 1500, "range": 42, "reload": 1,
+    "id": "strike_deep_bomb", "crater": 2.4, "name": "Ground-penetrating bomb", "damage": "bomb", "power": 1500, "range": 42, "reload": 1,
     "projectile": "bomb", "splash": 7, "spread": 0.6, "effect": "huge", "sound": "bomb_drop"
   },
   {
@@ -22,46 +22,66 @@
     "projectile": "bomb", "splash": 18, "spread": 3, "effect": "scatter", "sound": "bomb_drop"
   },
   {
-    "id": "strike_sea_missile", "name": "Air-launched sea missile", "damage": "antiTank", "power": 560, "range": 135,
-    "reload": 1, "projectile": "missile", "splash": 4, "speed": 125, "hitsGround": false, "effect": "large",
+    "id": "strike_sea_missile", "name": "Air-launched sea missile", "damage": "antiTank", "power": 560, "range": 220,
+    "reload": 1, "projectile": "missile", "splash": 4, "speed": 150, "hitsGround": false, "effect": "large",
     "sound": "missile_heavy"
   },
   {
-    "id": "strike_radar_missile", "name": "Radar-hunting missile", "damage": "blast", "power": 520, "range": 135,
-    "reload": 1, "projectile": "missile", "splash": 5, "speed": 200, "evasion": 0.4, "effect": "medium", "sound": "missile"
+    "id": "strike_radar_missile", "name": "Radar-hunting missile", "damage": "blast", "power": 520, "range": 290,
+    "reload": 1, "projectile": "missile", "splash": 5, "speed": 270, "evasion": 0.4, "effect": "medium", "sound": "missile"
   },
   {
-    "id": "strike_air_cruise", "name": "Air-launched cruise missile", "damage": "bomb", "power": 520, "range": 240,
-    "reload": 1, "projectile": "cruise", "splash": 9, "speed": 78, "spread": 1, "effect": "large", "sound": "missile_heavy"
+    "id": "strike_air_cruise", "crater": 1.0, "name": "Air-launched cruise missile", "damage": "bomb", "power": 520, "range": 480,
+    "reload": 1, "projectile": "cruise", "splash": 9, "speed": 118, "spread": 1, "effect": "large", "sound": "missile_heavy"
   },
   {
     "id": "strike_blackout_bomb", "name": "Blackout bomb", "damage": "bomb", "power": 30, "range": 46, "reload": 1,
     "projectile": "bomb", "splash": 28, "disable": 22, "effect": "emp", "sound": "bomb_drop"
   },
   {
-    "id": "silo_missile", "name": "Medium-range ballistic missile", "damage": "bomb", "power": 640, "range": 2000,
+    "id": "silo_missile", "crater": 1.5, "name": "Medium-range ballistic missile", "damage": "bomb", "power": 640, "range": 5000,
     "reload": 1, "projectile": "ballistic", "splash": 14, "effect": "huge", "sound": "launch"
   },
   {
-    "id": "silo_nuclear", "name": "Strategic nuclear warhead", "damage": "nuclear", "power": 4300, "range": 2000,
-    "reload": 1, "projectile": "ballistic", "splash": 52, "hazardSeconds": 40, "hazardDamage": 14, "evasion": 0.35,
+    "id": "silo_nuclear", "crater": 5.2, "name": "Strategic nuclear warhead", "damage": "nuclear", "power": 5200, "range": 5000,
+    "reload": 1, "projectile": "ballistic", "splash": 66, "hazardSeconds": 40, "hazardDamage": 14, "evasion": 0.35,
     "effect": "nuke", "sound": "launch"
   },
   {
-    "id": "offmap_shell", "name": "Heavy shell", "damage": "blast", "power": 175, "range": 2000, "reload": 1,
-    "projectile": "artillery", "splash": 9, "speed": 150, "effect": "large", "sound": "howitzer_heavy"
+    "id": "offmap_shell", "crater": 0.6, "name": "Heavy shell", "damage": "blast", "power": 175, "range": 5000, "reload": 1,
+    "projectile": "artillery", "splash": 9, "speed": 190, "effect": "large", "sound": "howitzer_heavy"
   },
   {
-    "id": "offmap_rocket", "name": "Saturation rocket", "damage": "fire", "power": 95, "range": 2000, "reload": 1,
-    "projectile": "rocket", "splash": 8.5, "speed": 150, "hazardSeconds": 4, "hazardDamage": 10, "effect": "fire",
+    "id": "offmap_rocket", "name": "Saturation rocket", "damage": "fire", "power": 95, "range": 5000, "reload": 1,
+    "projectile": "rocket", "splash": 8.5, "speed": 190, "hazardSeconds": 4, "hazardDamage": 10, "effect": "fire",
     "sound": "rocket"
   },
   {
-    "id": "offmap_cruise", "name": "Fleet cruise missile", "damage": "bomb", "power": 470, "range": 2000, "reload": 1,
-    "projectile": "cruise", "splash": 9, "speed": 85, "effect": "large", "sound": "missile_heavy"
+    "id": "offmap_cruise", "crater": 1.0, "name": "Fleet cruise missile", "damage": "bomb", "power": 470, "range": 5000, "reload": 1,
+    "projectile": "cruise", "splash": 9, "speed": 125, "effect": "large", "sound": "missile_heavy"
   },
   {
-    "id": "sabotage_charge", "name": "Hidden explosives", "damage": "bomb", "power": 1100, "range": 10, "reload": 1,
+    "id": "sabotage_charge", "crater": 0.9, "name": "Hidden explosives", "damage": "bomb", "power": 1100, "range": 10, "reload": 1,
     "projectile": "shell", "splash": 7, "effect": "huge", "sound": "charge"
+  },
+  {
+    "id": "strike_tac_nuke", "name": "Tactical Nuclear Bomb", "damage": "nuclear", "power": 2300, "splash": 34, "range": 60, "reload": 1,
+    "projectile": "bomb", "hazardSeconds": 26, "hazardDamage": 16, "crater": 3.4, "effect": "nuke", "sound": "nuke"
+  },
+  {
+    "id": "silo_hydrogen", "name": "Hydrogen Warhead", "damage": "nuclear", "power": 12000, "splash": 128, "range": 5000, "reload": 1,
+    "projectile": "ballistic", "evasion": 0.35, "hazardSeconds": 60, "hazardDamage": 20, "crater": 8, "effect": "nuke", "sound": "nuke"
+  },
+  {
+    "id": "silo_glider", "name": "Hypersonic Glider", "damage": "bomb", "power": 1500, "splash": 13, "range": 5000, "reload": 1,
+    "projectile": "glider", "evasion": 1, "crater": 2, "effect": "huge", "sound": "boom_huge"
+  },
+  {
+    "id": "orbital_rod", "name": "Orbital Rod", "damage": "bomb", "power": 2600, "splash": 14, "range": 5000, "reload": 1,
+    "projectile": "rod", "evasion": 1, "crater": 3.2, "effect": "rod", "sound": "boom_huge"
+  },
+  {
+    "id": "lightning_bolt", "name": "Lightning", "damage": "blast", "power": 330, "splash": 8, "range": 5000, "reload": 1,
+    "projectile": "bomb", "crater": 0.4, "disable": 3, "effect": "lightning", "sound": "thunder"
   }
 ]

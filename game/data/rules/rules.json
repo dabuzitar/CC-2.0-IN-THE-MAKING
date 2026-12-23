@@ -1,24 +1,32 @@
 // General rules of a match.
 {
-  "unitCap": { "small": 60, "medium": 90, "large": 130 },
-  "lowPowerProduction": 0.45,      // production speed without enough electricity
+  "unitCap": { "small": 80, "medium": 110, "large": 150 },
+  "lowPowerProduction": 0.35,      // production speed with half of the needed electricity or less
+  "blackoutShare": 0.75,           // below this share of the needed electricity, defences, radars and silos switch off
   "sellRefund": 0.5,
   "zoneCaptureSeconds": 14,        // time to take a city or trade route
 
   // World trade, depending on who holds the contested route
   "routeHeld": 1.35, "routeNeutral": 0.75, "routeBlocked": 0.15, "routeDeal": 0.85,
-  "cityTaxPerThousand": 0.55,      // money per second
+  "cityTaxPerThousand": 0.36,      // money per second
+  "convoySeconds": 75, "convoyShare": 0.5, "convoyTrucks": 3, "convoyLoot": 0.5, // trade lorries: time between two convoys, their part of all trade, and what an attacker keeps
+  "wellFireSeconds": 75,           // how long a destroyed oil well burns
   "incomePerPower": 2.6,             // money per second for each level of national power above two (small nations get foreign aid instead)
   "harvestLoadSeconds": 9, "harvestUnloadSeconds": 3,
 
   // Command rank (opens special operations) and veteran crews
-  "experiencePerKillValue": 0.01,
-  "rankThresholds": [0, 55, 160, 340, 600],
+  "experiencePerKillValue": 0.01, "experiencePerBuildValue": 0.005, "experiencePerResearch": 12, "experiencePerZone": 18, "experiencePerConvoy": 4,
+  "rankThresholds": [0, 60, 170, 360, 650],
+  "rankNames": ["Colonel", "Brigadier", "Major General", "Lieutenant General", "Marshal"],
   "veterancyThresholds": [1.5, 4, 9],
   "veterancyBonus": 0.15,
 
+  // Stealth aircraft: seconds above the enemy until they are noticed, how close that is, and how long they stay noticed
+  "stealthSeconds": 7, "stealthDistance": 62, "noticedSeconds": 12,
+  "rangeWithoutRadar": 0.5,        // reach of long-range air defence without a radar station
+
   // World opinion, 0 to 100
-  "opinionStart": 60, "opinionPerCivilian": 0.045, "opinionPerCivilianBuilding": 0.7,
+  "opinionStart": 60, "opinionPerCivilian": 0.03, "opinionPerCivilianBuilding": 0.4,
   "opinionNuclear": 22, "opinionRecoveryPerMinute": 1.6,
 
   // How well each kind of damage works against each kind of armour (1 = full damage)

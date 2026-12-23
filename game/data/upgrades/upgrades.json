@@ -1,93 +1,252 @@
-// Permanent improvements from the research institute.
-// Bonuses are shares: 0.15 means 15% more. Groups: all, infantry, vehicle, tank, heavyTank, armour, guns,
-// airDefence, light, air, navy, jet, helicopter, drone, building, defence, or any unit id.
+// The research tree of the research institute.
+//   branch   row of the tree: air, land, sea, missiles, defence, intelligence, economy, secret
+//   tier     column of the tree, from 1
+//   needs    projects that must be finished before        rank   command rank that is needed
+//   unlocks  units, buildings, strikes and operations that only work after this project
+//   bonuses  shares: 0.15 means 15% more. Groups: all, infantry, vehicle, tank, heavyTank, armour, guns,
+//            airDefence, light, air, navy, jet, helicopter, drone, building, defence, or any unit id
 [
+  // ---- air
   {
-    "id": "composite_armour", "name": "Composite Armour",
+    "id": "jet_engines", "name": "New Jet Engines", "branch": "air", "tier": 1,
+    "description": "Aircraft fly 12% faster and rearm 25% sooner.",
+    "section": "offence", "cost": 1400, "time": 30,
+    "bonuses": {"air.speed": 0.12, "air.rearm": -0.25}
+  },
+  {
+    "id": "smart_bombs", "name": "Smart Bombs", "branch": "air", "tier": 1,
+    "description": "Aircraft do 20% more damage.",
+    "section": "offence", "cost": 1500, "time": 32,
+    "bonuses": {"air.damage": 0.2}
+  },
+  {
+    "id": "stealth_technology", "name": "Stealth Technology", "branch": "air", "tier": 2, "rank": 2, "needs": ["jet_engines"],
+    "description": "Opens stealth fighters. Radar cannot see them.",
+    "section": "offence", "cost": 2400, "time": 45,
+    "unlocks": ["stealth_nightglass", "stealth_paleowl", "stealth_heron"]
+  },
+  {
+    "id": "strategic_bombers", "name": "Strategic Bombers", "branch": "air", "tier": 2, "rank": 2, "needs": ["smart_bombs"],
+    "description": "Opens heavy bombers.",
+    "section": "offence", "cost": 2200, "time": 42,
+    "unlocks": ["bomber_cloudbreaker", "bomber_bear"]
+  },
+  {
+    "id": "bunker_busters", "name": "Bunker Busters", "branch": "air", "tier": 2, "needs": ["smart_bombs"],
+    "description": "Opens the Deep Strike: one bomb that digs in and breaks silos and headquarters.",
+    "section": "offence", "cost": 1500, "time": 32,
+    "unlocks": ["deep"]
+  },
+  {
+    "id": "flying_wing", "name": "Flying Wing", "branch": "air", "tier": 3, "rank": 3, "needs": ["stealth_technology", "strategic_bombers"],
+    "description": "Opens the stealth bomber: a heavy load that no radar can see.",
+    "section": "offence", "cost": 3400, "time": 60,
+    "unlocks": ["bomber_manta"]
+  },
+  {
+    "id": "tactical_nukes", "name": "Tactical Nuclear Bombs", "branch": "air", "tier": 3, "rank": 3, "needs": ["bunker_busters"], "group": "nuclear",
+    "description": "Jets and bombers can carry small nuclear bombs.",
+    "section": "offence", "cost": 3600, "time": 62,
+    "unlocks": ["tac_nuke"]
+  },
+
+  // ---- land
+  {
+    "id": "composite_armour", "name": "Composite Armour", "branch": "land", "tier": 1,
     "description": "Tanks and carriers have 15% more health.",
-    "section": "offence", "cost": 1500, "time": 38,
+    "section": "offence", "cost": 1500, "time": 34,
     "bonuses": {"tank.health": 0.15, "heavyTank.health": 0.15, "ifv.health": 0.15}
   },
   {
-    "id": "smart_shells", "name": "Smart Shells",
+    "id": "smart_shells", "name": "Smart Shells", "branch": "land", "tier": 1,
     "description": "Tanks, guns and rockets do 15% more damage.",
-    "section": "offence", "cost": 1700, "time": 42,
+    "section": "offence", "cost": 1600, "time": 36,
     "bonuses": {"tank.damage": 0.15, "heavyTank.damage": 0.15, "guns.damage": 0.15}
   },
   {
-    "id": "long_barrels", "name": "Longer Range",
-    "description": "Artillery and rockets reach 12% further.",
-    "section": "offence", "cost": 1500, "time": 36, "bonuses": {"guns.range": 0.12}
-  },
-  {
-    "id": "jet_engines", "name": "New Jet Engines",
-    "description": "Aircraft fly 12% faster and rearm 25% sooner.",
-    "section": "offence", "cost": 1500, "time": 36, "bonuses": {"air.speed": 0.12, "air.rearm": -0.25}
-  },
-  {
-    "id": "smart_bombs", "name": "Smart Bombs",
-    "description": "Aircraft do 20% more damage.",
-    "section": "offence", "cost": 1800, "time": 44, "bonuses": {"air.damage": 0.2}
-  },
-  {
-    "id": "missile_fuel", "name": "Fast Fuelling",
-    "description": "Silos and missile complexes charge 25% faster.",
-    "section": "offence", "cost": 2000, "time": 46, "bonuses": {"strategic.charge": 0.25}
-  },
-  {
-    "id": "ship_steel", "name": "Double Hulls",
-    "description": "Ships have 20% more health.",
-    "section": "offence", "cost": 1500, "time": 36, "bonuses": {"navy.health": 0.2}
-  },
-  {
-    "id": "body_armour", "name": "Body Armour",
+    "id": "body_armour", "name": "Body Armour", "branch": "land", "tier": 1,
     "description": "Soldiers have 25% more health.",
-    "section": "defence", "cost": 1100, "time": 28, "bonuses": {"infantry.health": 0.25}
+    "section": "defence", "cost": 1000, "time": 24,
+    "bonuses": {"infantry.health": 0.25}
   },
   {
-    "id": "hardened_walls", "name": "Hardened Walls",
+    "id": "heavy_armour", "name": "Heavy Tanks", "branch": "land", "tier": 2, "rank": 2, "needs": ["composite_armour"],
+    "description": "Opens the heaviest tank of your country.",
+    "section": "offence", "cost": 1900, "time": 40,
+    "unlocks": ["heavy_rampart", "heavy_monolith", "heavy_basalt"]
+  },
+  {
+    "id": "rocket_guidance", "name": "Rocket Guidance", "branch": "land", "tier": 2, "rank": 2, "needs": ["smart_shells"],
+    "description": "Opens guided rocket launchers and siege guns.",
+    "section": "offence", "cost": 1800, "time": 38,
+    "unlocks": ["rockets_guided", "siege_gun"]
+  },
+  {
+    "id": "long_barrels", "name": "Longer Range", "branch": "land", "tier": 3, "needs": ["smart_shells"],
+    "description": "Artillery and rockets reach 15% further.",
+    "section": "offence", "cost": 1700, "time": 36,
+    "bonuses": {"guns.range": 0.15}
+  },
+
+  // ---- sea
+  {
+    "id": "ship_steel", "name": "Double Hulls", "branch": "sea", "tier": 1,
+    "description": "Ships have 20% more health.",
+    "section": "offence", "cost": 1400, "time": 32,
+    "bonuses": {"navy.health": 0.2}
+  },
+  {
+    "id": "carrier_programme", "name": "Aircraft Carriers", "branch": "sea", "tier": 2, "rank": 2, "needs": ["ship_steel"],
+    "description": "Opens carriers: air bases that move.",
+    "section": "offence", "cost": 2400, "time": 46,
+    "unlocks": ["carrier_sovereign", "carrier_seabridge"]
+  },
+
+  // ---- missiles
+  {
+    "id": "cruise_missiles", "name": "Cruise Missiles", "branch": "missiles", "tier": 1,
+    "description": "Opens cruise missiles from trucks, ships and bombers.",
+    "section": "offence", "cost": 1800, "time": 38,
+    "unlocks": ["launcher_cruise", "cruise", "sea_cruise", "standoff"]
+  },
+  {
+    "id": "ballistic_missiles", "name": "Ballistic Missiles", "branch": "missiles", "tier": 2, "rank": 2, "needs": ["cruise_missiles"],
+    "description": "Opens missile launchers and the Missile Complex.",
+    "section": "offence", "cost": 2400, "time": 46,
+    "unlocks": ["launcher_ballistic", "missile_complex"]
+  },
+  {
+    "id": "missile_fuel", "name": "Fast Fuelling", "branch": "missiles", "tier": 2, "needs": ["cruise_missiles"],
+    "description": "Silos and missile complexes charge 25% faster.",
+    "section": "offence", "cost": 1800, "time": 40,
+    "bonuses": {"strategic.charge": 0.25}
+  },
+  {
+    "id": "nuclear_programme", "name": "Nuclear Programme", "branch": "missiles", "tier": 3, "rank": 3, "needs": ["ballistic_missiles"], "group": "nuclear",
+    "description": "Opens the Strategic Silo with its nuclear missile.",
+    "section": "offence", "cost": 3800, "time": 66,
+    "unlocks": ["nuclear_silo"]
+  },
+  {
+    "id": "hypersonic_gliders", "name": "Hypersonic Gliders", "branch": "missiles", "tier": 3, "rank": 3, "needs": ["ballistic_missiles"],
+    "description": "The Missile Complex can launch gliders that nothing can stop.",
+    "section": "offence", "cost": 3200, "time": 58,
+    "unlocks": ["hypersonic"]
+  },
+  {
+    "id": "hydrogen_bomb", "name": "Hydrogen Bomb", "branch": "missiles", "tier": 4, "rank": 4, "needs": ["nuclear_programme"], "group": "nuclear",
+    "description": "The Strategic Silo can launch the most powerful bomb there is.",
+    "section": "offence", "cost": 5200, "time": 85,
+    "unlocks": ["hydrogen"]
+  },
+
+  // ---- defence
+  {
+    "id": "hardened_walls", "name": "Hardened Walls", "branch": "defence", "tier": 1,
     "description": "Buildings and defences have 20% more health.",
-    "section": "defence", "cost": 1400, "time": 34, "bonuses": {"building.health": 0.2, "defence.health": 0.2}
+    "section": "defence", "cost": 1300, "time": 30,
+    "bonuses": {"building.health": 0.2, "defence.health": 0.2}
   },
   {
-    "id": "fast_radar", "name": "Fast-Tracking Radar",
+    "id": "fast_radar", "name": "Fast-Tracking Radar", "branch": "defence", "tier": 1,
     "description": "Air defence fires 25% faster.",
-    "section": "defence", "cost": 1300, "time": 32, "bonuses": {"airDefence.fireRate": 0.25}
+    "section": "defence", "cost": 1300, "time": 30,
+    "bonuses": {"airDefence.fireRate": 0.25}
   },
   {
-    "id": "night_optics", "name": "Night Optics",
+    "id": "missile_shield", "name": "Missile Shield", "branch": "defence", "tier": 2, "rank": 2, "needs": ["fast_radar"],
+    "description": "Air defence and interceptors reach 25% further, so missiles are stopped even earlier.",
+    "section": "defence", "cost": 2000, "time": 42,
+    "bonuses": {"airDefence.range": 0.25}
+  },
+
+  // ---- intelligence
+  {
+    "id": "night_optics", "name": "Night Optics", "branch": "intelligence", "tier": 1,
     "description": "Everyone sees 15% further.",
-    "section": "intelligence", "cost": 1100, "time": 28, "bonuses": {"all.vision": 0.15}
+    "section": "intelligence", "cost": 1000, "time": 26,
+    "bonuses": {"all.vision": 0.15}
   },
   {
-    "id": "signals_network", "name": "Signals Network",
+    "id": "signals_network", "name": "Signals Network", "branch": "intelligence", "tier": 1,
     "description": "You gain intelligence 35% faster.",
-    "section": "intelligence", "cost": 1300, "time": 32, "bonuses": {"intel.gain": 0.35}
+    "section": "intelligence", "cost": 1200, "time": 28,
+    "bonuses": {"intel.gain": 0.35}
   },
   {
-    "id": "cheap_operations", "name": "Trained Specialists",
+    "id": "satellite_network", "name": "Better Satellites", "branch": "intelligence", "tier": 2, "needs": ["signals_network"],
+    "description": "You gain intelligence 25% faster and see 8% further.",
+    "section": "satellite", "cost": 1500, "time": 34,
+    "bonuses": {"intel.gain": 0.25, "all.vision": 0.08}
+  },
+  {
+    "id": "cheap_operations", "name": "Trained Specialists", "branch": "intelligence", "tier": 2, "needs": ["signals_network"],
     "description": "Special operations cost 15% less and are ready 15% sooner.",
-    "section": "intelligence", "cost": 1500, "time": 36,
+    "section": "intelligence", "cost": 1500, "time": 34,
     "bonuses": {"operations.cost": -0.15, "operations.cooldown": -0.15}
   },
+
+  // ---- economy
   {
-    "id": "satellite_network", "name": "Better Satellites",
-    "description": "You gain intelligence 20% faster and see 8% further.",
-    "section": "satellite", "cost": 1500, "time": 36, "bonuses": {"intel.gain": 0.2, "all.vision": 0.08}
-  },
-  {
-    "id": "logistics_software", "name": "Logistics Software",
+    "id": "logistics_software", "name": "Logistics Software", "branch": "economy", "tier": 1,
     "description": "Haulers bring in 15% more.",
-    "section": "economy", "cost": 1300, "time": 32, "bonuses": {"economy.harvest": 0.15}
+    "section": "economy", "cost": 1200, "time": 28,
+    "bonuses": {"economy.harvest": 0.15}
   },
   {
-    "id": "deep_drilling", "name": "Deep Drilling",
+    "id": "deep_drilling", "name": "Deep Drilling", "branch": "economy", "tier": 1,
     "description": "Oil pumps earn 30% more.",
-    "section": "economy", "cost": 1200, "time": 30, "bonuses": {"economy.oil": 0.3}
+    "section": "economy", "cost": 1100, "time": 26,
+    "bonuses": {"economy.oil": 0.3}
   },
   {
-    "id": "free_ports", "name": "Free Ports",
-    "description": "World trade brings in 25% more.",
-    "section": "economy", "cost": 1500, "time": 36, "bonuses": {"economy.trade": 0.25}
+    "id": "free_ports", "name": "Free Ports", "branch": "economy", "tier": 2, "needs": ["logistics_software"],
+    "description": "World trade and convoys bring in 25% more.",
+    "section": "economy", "cost": 1500, "time": 34,
+    "bonuses": {"economy.trade": 0.25}
+  },
+  {
+    "id": "nuclear_energy", "name": "Nuclear Energy", "branch": "economy", "tier": 2, "rank": 2,
+    "description": "Opens the Nuclear Power Station: as much electricity as five power stations.",
+    "section": "economy", "cost": 1800, "time": 38,
+    "unlocks": ["reactor"]
+  },
+
+  // ---- secret projects. Nobody will ever confirm that they exist.
+  {
+    "id": "black_budget", "name": "Black Budget", "branch": "secret", "tier": 1, "rank": 2,
+    "description": "Money that appears in no report. Opens the door to the secret projects.",
+    "section": "intelligence", "cost": 1600, "time": 34,
+    "bonuses": {"operations.cooldown": -0.05}
+  },
+  {
+    "id": "storm_project", "name": "Project Thunderhead", "branch": "secret", "tier": 2, "rank": 3, "needs": ["black_budget"],
+    "description": "Those antennas in the north are for weather research. Officially. Opens the Storm Engine operation.",
+    "section": "offence", "cost": 3000, "time": 54,
+    "unlocks": ["storm_engine"]
+  },
+  {
+    "id": "signal_project", "name": "Project Lullaby", "branch": "secret", "tier": 2, "rank": 3, "needs": ["black_budget"],
+    "description": "A radio station that nobody remembers listening to. Opens the Ghost Signal operation.",
+    "section": "intelligence", "cost": 2800, "time": 50,
+    "unlocks": ["ghost_signal"]
+  },
+  {
+    "id": "orbital_project", "name": "Project Longfall", "branch": "secret", "tier": 3, "rank": 4, "needs": ["storm_project", "satellite_network"], "group": "satellites",
+    "description": "A satellite that carries only telephone calls and five very heavy metal rods. Opens Rods from Orbit.",
+    "section": "satellite", "cost": 4400, "time": 72,
+    "unlocks": ["orbital_rods"]
+  },
+  {
+    "id": "hangar_nine", "name": "Hangar Nine", "branch": "secret", "tier": 3, "rank": 4, "needs": ["signal_project"], "group": "aircraft",
+    "description": "It was a weather balloon. It was always a weather balloon. Opens the Visitor.",
+    "section": "offence", "cost": 4800, "time": 78,
+    "unlocks": ["visitor_craft"]
+  },
+  {
+    "id": "laser_shield", "name": "Light Shield", "branch": "secret", "tier": 4, "rank": 4, "needs": ["missile_shield", "black_budget"],
+    "description": "Interceptors receive experimental lasers: they fire 60% faster and reach 20% further.",
+    "section": "defence", "cost": 3600, "time": 60,
+    "bonuses": {"interceptorSite.fireRate": 0.6, "interceptorSite.range": 0.2, "sam.fireRate": 0.2}
   }
 ]

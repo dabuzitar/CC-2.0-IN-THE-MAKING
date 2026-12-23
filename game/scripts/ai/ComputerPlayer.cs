@@ -40,6 +40,8 @@ public sealed class ComputerPlayer : IBrain
     public Player Foe = null!;
     public Vector2 FoeBase;
     public float Minutes => W.Time / 60;
+    /// <summary>How far apart the two bases are.</summary>
+    public float Apart => MathF.Max(200, Vector2.Distance(Me.Home, FoeBase));
     /// <summary>0 = ships are useless here, 1 = they can fire on the enemy base from the sea.</summary>
     public float SeaValue { get; private set; }
     private Vector2 _seaFor = new(-1);
@@ -89,7 +91,7 @@ public sealed class ComputerPlayer : IBrain
                 else if (e.Harvest != null) Haulers.Add(e);
                 else if (e.Air != null) Jets.Add(e);
                 else if (e.Def.IsNaval) Ships.Add(e);
-                else if (e.Armed && !e.Def.Expendable) Fighters.Add(e);
+                else if (e.Armed && !e.Def.Expendable && e.Convoy == null) Fighters.Add(e);
             }
             else if (W.Hostile(Me.Id, e.Owner) && W.Vision.CanSee(Me.Id, e)) Seen.Add(e);
         }
@@ -105,8 +107,8 @@ public sealed class ComputerPlayer : IBrain
         FoeBase = Foe.Home;
         if (_seaFor == FoeBase) return;
         _seaFor = FoeBase;
-        int near = W.Map.HasSea ? W.Map.NearestPassable(FoeBase, MoveClass.Ship, 60) : -1;
-        SeaValue = near < 0 ? 0 : Math.Clamp((165 - Vector2.Distance(W.Map.Center(near), FoeBase)) / 85, 0.12f, 1);
+        int near = W.Map.HasSea ? W.Map.NearestPassable(FoeBase, MoveClass.Ship, 90) : -1;
+        SeaValue = near < 0 ? 0 : Math.Clamp((260 - Vector2.Distance(W.Map.Center(near), FoeBase)) / 110, 0.12f, 1);
     }
 
     public int Have(Role r, bool sites = true) => Buildings.Count(b => b.Def.Role == r && (sites || b.Site == null));

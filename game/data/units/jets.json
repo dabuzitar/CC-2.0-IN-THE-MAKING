@@ -2,92 +2,128 @@
 [
   {
     "id": "jet_stormcrow", "name": "Stormcrow Fighter",
-    "description": "Fast all-round fighter. Strong in the air, useful against the ground.",
-    "kind": "jet", "role": "fighter", "section": "offence", "cost": 1450, "buildTime": 13, "health": 420, "armor": "air",
-    "speed": 74, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 26, "turnRate": 105, "vision": 60,
+    "description": "Nimble single-engine fighter. Good against aircraft, and bombs ground targets. Your first jet.",
+    "kind": "jet", "role": "fighter", "section": "offence", "cost": 1300, "buildTime": 13, "health": 420, "armor": "air",
+    "speed": 98, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "evasion": 0.3, "rearmSeconds": 9,
     "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 4}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}],
-    "strikes": ["precision", "sea", "radar_hunt"]
+    "strikes": ["precision", "sea", "radar_hunt", "tac_nuke"]
   },
   {
     "id": "jet_northwind", "name": "Northwind Fighter",
-    "description": "Large fighter with very long-range missiles.",
+    "description": "Large twin-engine fighter. Its missiles reach very far.",
     "kind": "jet", "role": "fighter", "section": "offence", "cost": 1500, "buildTime": 13.5, "health": 470, "armor": "air",
-    "speed": 72, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 26, "turnRate": 105, "vision": 60,
+    "speed": 95, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "evasion": 0.27, "rearmSeconds": 10,
     "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 5}],
-    "strikes": ["precision", "sea"]
+    "strikes": ["precision", "sea", "tac_nuke"]
   },
   {
     "id": "jet_swiftlet", "name": "Swiftlet Light Fighter",
-    "description": "Cheap, small and ready again quickly.",
+    "description": "Small, cheap fighter. Rearms quickly.",
     "kind": "jet", "role": "fighter", "section": "offence", "cost": 980, "buildTime": 9, "health": 300, "armor": "air",
-    "speed": 70, "move": "jet", "radius": 3.4, "height": 2.6, "altitude": 26, "turnRate": 105, "vision": 60,
+    "speed": 92, "move": "jet", "radius": 3.4, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "evasion": 0.33, "rearmSeconds": 6,
     "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 2}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}],
     "strikes": ["precision"]
   },
   {
     "id": "stealth_nightglass", "name": "Nightglass Stealth Fighter",
-    "description": "Nearly invisible until it attacks. Carries the most strike types.",
+    "description": "Radar cannot see it. Strikes and returns unseen, if it does not circle above the enemy for long. Must be researched.",
     "kind": "jet", "role": "stealthFighter", "section": "offence", "cost": 2100, "buildTime": 18, "health": 380,
-    "armor": "air", "speed": 72, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 26, "turnRate": 105, "vision": 60,
+    "armor": "air", "speed": 95, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "stealth": true, "evasion": 0.38, "rearmSeconds": 11, "requires": ["research"],
     "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 4}, {"weapon": "jet_bomb", "turret": false, "ammo": 2}],
-    "strikes": ["precision", "deep", "blackout", "radar_hunt"]
+    "strikes": ["precision", "deep", "blackout", "radar_hunt", "tac_nuke"]
   },
   {
     "id": "stealth_paleowl", "name": "Pale Owl Stealth Fighter",
-    "description": "Agile stealth fighter that wins most air battles.",
+    "description": "Agile stealth fighter that wins most air battles. Radar cannot see it. Must be researched.",
     "kind": "jet", "role": "stealthFighter", "section": "offence", "cost": 1950, "buildTime": 17, "health": 410,
-    "armor": "air", "speed": 76, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 26, "turnRate": 105, "vision": 60,
+    "armor": "air", "speed": 100, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "stealth": true, "evasion": 0.36, "rearmSeconds": 11, "requires": ["research"],
     "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}],
-    "strikes": ["precision", "sea", "radar_hunt"]
+    "strikes": ["precision", "sea", "radar_hunt", "tac_nuke"]
   },
   {
     "id": "stealth_heron", "name": "Black Heron Stealth Fighter",
-    "description": "Long, quiet strike fighter with a heavy bomb bay.",
+    "description": "Long stealth strike fighter with a deep bomb bay. Radar cannot see it. Must be researched.",
     "kind": "jet", "role": "stealthFighter", "section": "offence", "cost": 2000, "buildTime": 17.5, "health": 400,
-    "armor": "air", "speed": 72, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 26, "turnRate": 105, "vision": 60,
+    "armor": "air", "speed": 95, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "stealth": true, "evasion": 0.35, "rearmSeconds": 11, "requires": ["research"],
     "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 4}, {"weapon": "jet_bomb", "turret": false, "ammo": 3}],
-    "strikes": ["precision", "deep", "sea"]
+    "strikes": ["precision", "deep", "sea", "tac_nuke"]
   },
   {
     "id": "attack_mauler", "name": "Mauler Attack Jet",
-    "description": "Slow, armoured and built around a tank-killing gun.",
+    "description": "Slow, armoured tank hunter built around a huge gun.",
     "kind": "jet", "role": "attackJet", "section": "offence", "cost": 1200, "buildTime": 12, "health": 640, "armor": "air",
-    "speed": 56, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 26, "turnRate": 120, "vision": 60,
+    "speed": 72, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 36, "turnRate": 120, "vision": 95,
     "acceleration": 30, "group": "aircraft", "evasion": 0.14, "rearmSeconds": 8,
     "weapons": [{"weapon": "jet_heavy_gun", "turret": false, "ammo": 5}, {"weapon": "jet_ground_missile", "turret": false, "ammo": 2}],
     "strikes": ["fire", "scatter", "precision"]
   },
   {
     "id": "attack_firefinch", "name": "Firefinch Attack Jet",
-    "description": "Light attack aircraft with two guided missiles.",
+    "description": "Armoured attack jet for bombs and rockets close to the front.",
     "kind": "jet", "role": "attackJet", "section": "offence", "cost": 950, "buildTime": 9.5, "health": 400, "armor": "air",
-    "speed": 62, "move": "jet", "radius": 3.6, "height": 2.6, "altitude": 26, "turnRate": 115, "vision": 60,
+    "speed": 80, "move": "jet", "radius": 3.6, "height": 2.6, "altitude": 36, "turnRate": 115, "vision": 95,
     "acceleration": 30, "group": "aircraft", "evasion": 0.22, "rearmSeconds": 7,
     "weapons": [{"weapon": "jet_ground_missile", "turret": false, "ammo": 2}, {"weapon": "jet_cannon", "turret": false, "ammo": 3}],
     "strikes": ["fire", "precision"]
   },
   {
     "id": "bomber_cloudbreaker", "name": "Cloudbreaker Bomber",
-    "description": "Flattens a long strip of ground, or fires cruise missiles from far away.",
+    "description": "Eight engines and a huge load: long rows of bombs, or cruise missiles from far away. Must be researched.",
     "kind": "jet", "role": "bomber", "section": "offence", "cost": 2500, "buildTime": 24, "health": 980, "armor": "air",
-    "speed": 52, "move": "jet", "radius": 7, "height": 4, "altitude": 32, "turnRate": 62, "vision": 60, "acceleration": 30,
+    "speed": 72, "move": "jet", "radius": 7, "height": 4, "altitude": 56, "turnRate": 62, "vision": 95, "acceleration": 30,
     "group": "aircraft", "evasion": 0.04, "rearmSeconds": 16, "requires": ["research"],
     "weapons": [{"weapon": "jet_bomb", "turret": false, "ammo": 6}],
-    "strikes": ["carpet", "standoff", "fire"]
+    "strikes": ["carpet", "standoff", "fire", "tac_nuke"]
   },
   {
     "id": "bomber_manta", "name": "Manta Wing Stealth Bomber",
-    "description": "A flying wing that slips past radar with a heavy load.",
+    "description": "Flying wing that radar cannot see. Drops heavy bombs and nuclear bombs, then slips away. Must be researched.",
     "kind": "jet", "role": "bomber", "section": "offence", "cost": 3100, "buildTime": 29, "health": 620, "armor": "air",
-    "speed": 54, "move": "jet", "radius": 7, "height": 2.6, "altitude": 32, "turnRate": 66, "vision": 60, "acceleration": 30,
+    "speed": 74, "move": "jet", "radius": 7, "height": 2.6, "altitude": 56, "turnRate": 66, "vision": 95, "acceleration": 30,
     "group": "aircraft", "stealth": true, "evasion": 0.15, "rearmSeconds": 18, "requires": ["research"],
     "weapons": [{"weapon": "jet_bomb", "turret": false, "ammo": 4}],
-    "strikes": ["carpet", "deep", "standoff"]
+    "strikes": ["carpet", "deep", "standoff", "tac_nuke"]
+  },
+  {
+    "id": "jet_eagle", "name": "Highland Fighter",
+    "description": "Big, fast twin-engine fighter. The best at clearing the sky before stealth jets arrive.",
+    "kind": "jet", "role": "fighter", "section": "offence", "cost": 1700, "buildTime": 15, "health": 520, "armor": "air",
+    "speed": 104, "move": "jet", "radius": 4.8, "height": 2.8, "altitude": 46, "turnRate": 104, "vision": 100,
+    "acceleration": 30, "group": "aircraft", "evasion": 0.3, "rearmSeconds": 10,
+    "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 6}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}],
+    "strikes": ["precision", "sea", "radar_hunt", "tac_nuke"]
+  },
+  {
+    "id": "jet_fulcrum", "name": "Taiga Fighter",
+    "description": "Tough twin-engine fighter that turns tightly. Cheap for its strength.",
+    "kind": "jet", "role": "fighter", "section": "offence", "cost": 1250, "buildTime": 11.5, "health": 420, "armor": "air",
+    "speed": 96, "move": "jet", "radius": 4.2, "height": 2.7, "altitude": 44, "turnRate": 116, "vision": 92,
+    "acceleration": 30, "group": "aircraft", "evasion": 0.3, "rearmSeconds": 9,
+    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 5}],
+    "strikes": ["precision", "fire"]
+  },
+  {
+    "id": "jet_delta", "name": "Gannet Fighter",
+    "description": "Modern delta-wing fighter. Quick to rearm and hard to hit.",
+    "kind": "jet", "role": "fighter", "section": "offence", "cost": 1500, "buildTime": 13, "health": 440, "armor": "air",
+    "speed": 100, "move": "jet", "radius": 4.4, "height": 2.7, "altitude": 44, "turnRate": 118, "vision": 96,
+    "acceleration": 32, "group": "aircraft", "evasion": 0.36, "rearmSeconds": 8,
+    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 6}, {"weapon": "jet_cannon", "turret": false, "ammo": 5}],
+    "strikes": ["precision", "sea", "tac_nuke"]
+  },
+  {
+    "id": "bomber_bear", "name": "Old Bear Bomber",
+    "description": "Giant propeller bomber. Slow, but carries six cruise missiles or a long row of bombs. Must be researched.",
+    "kind": "jet", "role": "bomber", "section": "offence", "cost": 2300, "buildTime": 22, "health": 1000, "armor": "air",
+    "speed": 66, "move": "jet", "radius": 7, "height": 4, "altitude": 56, "turnRate": 60, "vision": 95,
+    "acceleration": 24, "group": "aircraft", "evasion": 0.05, "rearmSeconds": 15, "requires": ["research"],
+    "weapons": [{"weapon": "jet_bomb", "turret": false, "ammo": 6}],
+    "strikes": ["standoff", "carpet", "tac_nuke"]
   }
 ]

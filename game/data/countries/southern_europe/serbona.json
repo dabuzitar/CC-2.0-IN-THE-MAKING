@@ -14,11 +14,10 @@
   "bonuses": {"rockets_light.damage": 0.12},
 
   "arsenal": [
-    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
-    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
-    "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
-    "inf_commando", "scout_armoured", "ifv_tracked", "tank_granit", "howitzer_tracked", "rockets_heavy", "rockets_light", "aa_tracked",
-    "sam_short", "ew_truck", "launcher_ballistic", "jet_northwind", "attack_firefinch", "heli_gryphon", "heli_stork", "drone_albatross",
-    "drone_kite"
+    "hq", "power", "reactor", "logistics", "derrick", "trade", "barracks", "factory", "airbase", "research", "radar", "intel_centre",
+    "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint", "interceptor_site", "missile_complex", "builder", "hauler",
+    "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_granit", "howitzer_tracked",
+    "rockets_heavy", "rockets_light", "aa_tracked", "sam_short", "ew_truck", "launcher_ballistic", "jet_northwind", "jet_fulcrum", "jet_delta",
+    "attack_firefinch", "heli_gryphon", "heli_stork", "drone_albatross", "drone_kite", "visitor_craft"
   ]
 }

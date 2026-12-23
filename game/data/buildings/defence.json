@@ -11,28 +11,28 @@
     "id": "missile_post", "name": "Anti-Armour Post",
     "description": "Guided missiles against tanks.",
     "kind": "defence", "role": "antiTankTurret", "section": "defence", "cost": 850, "buildTime": 11, "health": 850,
-    "armor": "fortified", "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 4, "power": -1, "vision": 62,
+    "armor": "fortified", "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 4, "power": -2, "vision": 62,
     "requires": ["barracks"], "weapons": [{"weapon": "post_missile"}]
   },
   {
     "id": "sam_site", "name": "Air-Defence Battery",
-    "description": "Long-range missiles against aircraft.",
+    "description": "Long-range missiles against aircraft. A radar station doubles their reach.",
     "kind": "defence", "role": "samSite", "section": "defence", "cost": 1200, "buildTime": 15, "health": 900,
-    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 5, "power": -2, "vision": 66,
+    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 5, "power": -4, "vision": 66,
     "requires": ["radar"], "detectRange": 30, "weapons": [{"weapon": "site_sam"}]
   },
   {
     "id": "interceptor_site", "name": "Interceptor Battery",
-    "description": "Shoots down ballistic missiles, cruise missiles and rockets.",
+    "description": "Shoots down ballistic and cruise missiles far away from your base. A radar station doubles its reach.",
     "kind": "defence", "role": "interceptorSite", "section": "defence", "cost": 1600, "buildTime": 19, "health": 850,
-    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 5, "power": -3, "vision": 60,
+    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 5, "power": -6, "vision": 60,
     "requires": ["radar", "factory"], "weapons": [{"weapon": "site_interceptor"}]
   },
   {
     "id": "coastal_battery", "name": "Coastal Battery",
     "description": "A heavy gun and sea missiles that keep ships away.",
     "kind": "defence", "role": "coastalBattery", "section": "defence", "cost": 1400, "buildTime": 17, "health": 1300,
-    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 5, "power": -1, "vision": 80, "group": "ships",
+    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 5, "power": -3, "vision": 80, "group": "ships",
     "requires": ["factory"],
     "weapons": [{"weapon": "coast_gun"}, {"weapon": "coast_missile"}]
   },

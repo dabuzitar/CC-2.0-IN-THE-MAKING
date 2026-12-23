@@ -61,9 +61,9 @@ void Single()
         step.Restart();
         w.Step();
         worst = Math.Max(worst, step.Elapsed.TotalMilliseconds);
-        foreach (var e in w.Events) if (e.Kind == SimEventKind.Notice) notices[e.Id] = notices.GetValueOrDefault(e.Id) + 1;
+        foreach (var e in w.Events) if (e.Kind == SimEventKind.Notice) { string k = e.Id is "cannot_build" or "not_available" ? e.Id + "[" + e.Text + "]" : e.Id; notices[k] = notices.GetValueOrDefault(k) + 1; }
         w.Events.Clear();
-        if (w.Tick % 1200 == 0) Report(w);
+        if (w.Tick % 6000 == 0) Report(w);
     }
     Report(w);
     Console.WriteLine($"winner team {w.WinnerTeam} after {w.Time / 60:0.0} min; {clock.Elapsed.TotalSeconds:0.0} s real time, {w.Tick / clock.Elapsed.TotalSeconds:0} steps/s, slowest step {worst:0.0} ms");

@@ -65,7 +65,7 @@ public sealed class CommandSystem(World w)
     private void ForUnits(Command c, Action<Entity> act)
     {
         foreach (int id in c.Units)
-            if (w.Get(id) is { } e && e.Owner == c.Player && !e.Contained) act(e);
+            if (w.Get(id) is { } e && e.Owner == c.Player && !e.Contained && e.Convoy == null) act(e);
     }
 
     public void Give(Entity e, Order o, bool queue)
@@ -107,7 +107,7 @@ public sealed class CommandSystem(World w)
             for (int k = 0; k < row.Count; k++)
             {
                 Vector2 slot = c.Pos + side * ((k - (row.Count - 1) / 2f) * gap) - dir * back;
-                Give(row[k], new Order(kind, w.Map.Clamp(slot), 0, units.Count >= 5 ? "group" : "", c.Pos), c.Queue);
+                Give(row[k], new Order(kind, w.Map.Clamp(slot), 0, units.Count >= 4 ? "group" : "", c.Pos), c.Queue);
             }
             back += gap;
         }

@@ -19,7 +19,7 @@ public sealed class StrategicSystem(World w)
         {
             if (!e.Alive || e.Super == null || e.Site != null || w.Tick < e.DisabledUntil) continue;
             var p = w.Players[e.Owner];
-            if (e.Super.Ready || p.LowPower) continue;
+            if (e.Super.Ready || p.Blackout) continue;
             e.Super.Charge += World.Dt / e.Def.Super!.ChargeSeconds * p.Bonus("strategic.charge");
             if (e.Super.Ready) w.Notice(p.Id, "super_ready", e.Pos, e.Def.Name);
         }
@@ -37,7 +37,7 @@ public sealed class StrategicSystem(World w)
     /// <summary>Everything of this player that could carry out the strike right now.</summary>
     public IEnumerable<Entity> Carriers(Player p, StrikeDef s)
     {
-        if (!w.Allowed(s.Group)) yield break;
+        if (!w.Allowed(s.Group) || !p.Knows(w.Data, s.Id)) yield break;
         foreach (var e in w.Of(p.Id))
         {
             if (e.Site != null || w.Tick < e.DisabledUntil) continue;
@@ -45,7 +45,7 @@ public sealed class StrategicSystem(World w)
             {
                 StrikeMethod.Aircraft => e.Air != null && e.Def.Strikes.Contains(s.Id) && AirSystem.Ready(e) && e.Order.Kind == OrderKind.Idle,
                 StrikeMethod.Launcher => e.Def.Strikes.Contains(s.Id) && !e.Contained && e.Weapons.Any(x => x.Def.Id == s.Weapon && x.HasAmmo && x.Cooldown <= 0),
-                _ => e.Super is { Ready: true } && e.Def.Super!.Strike == s.Id
+                _ => e.Super is { Ready: true } && e.Def.Super!.Fits(s.Id)
             };
             if (can) yield return e;
         }
@@ -58,6 +58,14 @@ public sealed class StrategicSystem(World w)
         var able = Carriers(p, s).ToList();
         var chosen = units.Length == 0 ? able.Take(1).ToList() : able.Where(e => units.Contains(e.Id)).ToList();
         if (chosen.Count == 0) { w.Notice(p.Id, "not_available", pos, "Nothing is ready for this strike"); return; }
+        if (w.Tick < p.StrikeReadyAt.GetValueOrDefault(s.Id)) { w.Notice(p.Id, "not_available", pos, WhyNot(p, s)); return; }
+        if (s.Cost > 0)
+        {
+            while (chosen.Count > 0 && p.Money < s.Cost * chosen.Count) chosen.RemoveAt(chosen.Count - 1);
+            if (chosen.Count == 0) { w.Notice(p.Id, "no_money", pos, "Not enough money"); return; }
+            p.Pay(s.Cost * chosen.Count);
+        }
+        if (s.Cooldown > 0) p.StrikeReadyAt[s.Id] = w.Tick + (int)(s.Cooldown * World.TicksPerSecond);
 
         var weapon = w.Data.Weapons[s.Weapon];
         if (s.Alarm) w.Notice(-1, s.Group == RuleGroup.Nuclear ? "nuclear_launch" : "missile_launch", pos, p.Name);
@@ -111,6 +119,16 @@ public sealed class StrategicSystem(World w)
         w.Events.Add(new SimEvent(SimEventKind.Operation, p.Id, chosen[0].Id, new Vector3(pos.X, 0, pos.Y), new Vector3(pos2.X, 0, pos2.Y), s.Id, s.Radius));
     }
 
+    /// <summary>Empty when the strike itself may be ordered, otherwise the reason in plain words.</summary>
+    public string WhyNot(Player p, StrikeDef s)
+    {
+        if (!w.Allowed(s.Group)) return "Switched off in this match";
+        if (!p.Knows(w.Data, s.Id)) return "Needs research: " + w.Data.LockedBy[s.Id].Name;
+        int ready = p.StrikeReadyAt.GetValueOrDefault(s.Id);
+        if (ready > w.Tick) return $"Ready in {(ready - w.Tick) / World.TicksPerSecond + 1} s";
+        return p.Money < s.Cost ? "Not enough money" : "";
+    }
+
     /// <summary>Hands every aircraft its own target when several are sent to one area.</summary>
     private int PickNear(Player p, WeaponDef d, Vector2 pos, float radius, int index)
     {
@@ -127,7 +145,8 @@ public sealed class StrategicSystem(World w)
     {
         if (o.Special && p.Country.Special != o.Id) return "Only for certain countries";
         if (!w.Allowed(o.Group)) return "Switched off in this match";
-        if (p.Rank < o.Rank) return $"Needs command rank {o.Rank}";
+        if (!p.Knows(w.Data, o.Id)) return "Needs research: " + w.Data.LockedBy[o.Id].Name;
+        if (p.Rank < o.Rank) return $"Needs rank: {w.Politics.RankName(o.Rank)}";
         foreach (var r in o.Requires) if (!w.Owns(p.Id, r)) return "Needs " + (w.FindDef(p, r)?.Name ?? r.ToString());
         int ready = p.OperationReadyAt.GetValueOrDefault(o.Id);
         if (ready > w.Tick) return $"Ready in {(ready - w.Tick) / World.TicksPerSecond + 1} s";
@@ -167,7 +186,7 @@ public sealed class StrategicSystem(World w)
             case OperationEffect.Blackout:
                 foreach (var f in foes)
                 {
-                    foreach (var e in w.Of(f.Id)) if (e.Def.Role == Role.Power) e.DisabledUntil = Math.Max(e.DisabledUntil, until);
+                    foreach (var e in w.Of(f.Id)) if (e.Def.Role is Role.Power or Role.Reactor) e.DisabledUntil = Math.Max(e.DisabledUntil, until);
                     w.Notice(f.Id, "blackout", f.Home);
                 }
                 break;
@@ -196,7 +215,8 @@ public sealed class StrategicSystem(World w)
             case OperationEffect.WarBonds: p.Earn(o.Amount); p.Opinion = MathF.Max(0, p.Opinion - 2); break;
             case OperationEffect.ForeignAid: p.Earn(o.Amount * (1 + (5 - p.Country.Power) * 0.15f)); break;
             case OperationEffect.TransitDeal: p.DealUntil = until; if (w.Economy.Route is { Owner: >= 0 } z && z.Owner != p.Id) w.Players[z.Owner].Earn(CostOf(p, o) * 0.6f); break;
-            case OperationEffect.Evacuate: w.City.EvacuateAll(); p.Opinion = MathF.Min(100, p.Opinion + o.Amount); break;
+            case OperationEffect.Storm: Barrage(p, o, pos, (int)o.Amount, o.Radius, o.Seconds); break;
+            case OperationEffect.Convert: Convert(p, o, pos); break;
             case OperationEffect.Overdrive: p.OverdriveUntil = until; foreach (var e in w.Of(p.Id)) if (!e.Def.IsBuilding) e.BoostUntil = until; break;
         }
     }
@@ -239,10 +259,31 @@ public sealed class StrategicSystem(World w)
             Vector2 aim = o.Target == OperationTarget.Line ? Vector2.Lerp(pos, pos2, share) + w.Rng.InCircle(3) : pos + w.Rng.InCircle(radius);
             After(1.2f + share * seconds, () =>
             {
-                Vector3 from = d.Projectile == ProjectileKind.Bomb ? new Vector3(aim.X - 12, 60, aim.Y - 6) : new Vector3(behind.X, 20, behind.Y);
+                if (o.Effect == OperationEffect.Storm) { w.Shots.Detonate(d, w.Map.Clamp(aim), MathF.Max(0, w.Map.SurfaceAt(w.Map.Clamp(aim))), p.Id, 0, null, d.Power); return; }
+                Vector3 from = d.Projectile == ProjectileKind.Bomb ? new Vector3(aim.X - 12, 60, aim.Y - 6)
+                    : d.Projectile == ProjectileKind.Rod ? new Vector3(aim.X - 60, 620, aim.Y - 90) : new Vector3(behind.X, 20, behind.Y);
                 w.Shots.Launch(d, p.Id, 0, from, null, aim, d.Power, 100);
             });
         }
+    }
+
+    /// <summary>A signal that enemy crews cannot resist: the closest ones change sides.</summary>
+    private void Convert(Player p, OperationDef o, Vector2 pos)
+    {
+        int left = (int)o.Amount;
+        foreach (var e in w.Grid.Near(pos, o.Radius).Where(e => e.Alive && w.Hostile(p.Id, e.Owner) && !e.Def.IsBuilding && !e.Contained && e.Air == null && e.Convoy == null && e.Def.Radius < 5)
+                     .OrderBy(e => Vector2.Distance(e.Pos, pos)).ToList())
+        {
+            if (left-- <= 0) break;
+            int old = e.Owner;
+            e.Owner = p.Id;
+            e.Target = 0;
+            if (e.Cargo != null) foreach (int id in e.Cargo) if (w.Get(id) is { } inside) inside.Owner = p.Id;
+            w.ApplyBonuses(e, p);
+            w.Orders.Begin(e, Order.Idle);
+            w.Events.Add(new SimEvent(SimEventKind.Converted, p.Id, e.Id, e.Center, default, e.Def.Id, old));
+        }
+        foreach (var f in w.Fighters) if (f.Team != p.Team) w.Notice(f.Id, "ghost_signal", pos);
     }
 
     private void Swarm(Player p, OperationDef o, Vector2 pos)

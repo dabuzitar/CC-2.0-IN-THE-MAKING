@@ -20,7 +20,7 @@ public sealed class CombatSystem(World w)
         return d.HitsGround;
     }
 
-    public float RangeOf(Entity e, WeaponDef d) => d.Range * e.RangeMul;
+    public float RangeOf(Entity e, WeaponDef d) => d.Range * e.RangeMul * (d.NeedsRadar && !w.Vision.RadarWorks(e.Owner) ? w.Data.Rules.RangeWithoutRadar : 1);
 
     /// <summary>Big missiles wait for a direct order; everything else may fire at will.</summary>
     public static bool Usable(Entity e, WeaponState s) => !s.Mount.StrikeOnly
@@ -73,7 +73,7 @@ public sealed class CombatSystem(World w)
             if (!e.Alive || e.Weapons.Length == 0 || e.Site != null || e.Air != null) continue;
             if (e.Contained && (w.Get(e.ContainerId) is not { } box || !box.Def.SeatsShoot)) continue;
             if (w.Tick < e.DisabledUntil) continue;
-            if (e.Def.Kind == EntityKind.Defence && e.Def.Power < 0 && w.Players[e.Owner].LowPower) { Cool(e); continue; }
+            if (e.Def.Kind == EntityKind.Defence && e.Def.Power < 0 && w.Players[e.Owner].Blackout) { Cool(e); continue; }
 
             Cool(e);
             if (e.Def.Expendable) { SelfDestruct(e); continue; }
@@ -183,7 +183,8 @@ public sealed class CombatSystem(World w)
             s.BurstTimer = s.Def.BurstDelay;
             if (s.Mount.Ammo > 0) s.Ammo--;
         }
-        if (e.Def.Stealth) e.RevealedUntil = w.Tick + 70;
+        if (e.Air != null) e.Exposure += e.Def.Stealth ? 1.2f : 0; // the bomb bay is open for a moment
+        else if (e.Def.Stealth) e.RevealedUntil = w.Tick + 70;
         w.Shots.Fire(e, s.Def, t, aim, from, s.Mount.Turret ? e.Turret : e.Facing);
         return true;
     }
@@ -222,7 +223,8 @@ public sealed class CombatSystem(World w)
                 if (p.Hunters >= (p.Def.Damage == DamageType.Nuclear ? 3 : 1)) continue;
                 var at = new Vector2(p.Pos.X, p.Pos.Z);
                 float d = Vector2.Distance(at, e.Pos);
-                if (d > bestDist || (p.Def.Projectile == ProjectileKind.Ballistic && p.Travel < 0.45f)) continue;
+                // rockets on their way up are out of reach, and those that fall somewhere else are left alone
+                if (d > bestDist || (p.Def.Projectile == ProjectileKind.Ballistic && p.Travel < 0.4f) || Vector2.Distance(p.Aim, e.Pos) > bestDist * 1.2f + 60) continue;
                 bestDist = d;
                 best = p;
             }

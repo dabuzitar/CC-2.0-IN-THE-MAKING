@@ -12,7 +12,14 @@ public enum EntityKind { Infantry, Vehicle, Jet, Helicopter, Drone, Ship, Submar
 public enum MoveClass { None, Foot, Wheeled, Tracked, Ship, Hover, Jet }
 public enum ArmorClass { Infantry, Light, Heavy, Air, Ship, Structure, Fortified }
 public enum DamageType { Bullet, Shell, Blast, AntiTank, AntiAir, Bomb, Fire, Nuclear, Radiation }
-public enum ProjectileKind { Bullet, Shell, Artillery, Rocket, Missile, Bomb, Cruise, Ballistic, Torpedo, Interceptor }
+public enum ProjectileKind
+{
+    Bullet, Shell, Artillery, Rocket, Missile, Bomb, Cruise, Ballistic, Torpedo, Interceptor,
+    /// <summary>Glides fast and low along the edge of the air; nothing can shoot it down.</summary>
+    Glider,
+    /// <summary>Falls straight out of orbit.</summary>
+    Rod
+}
 
 /// <summary>The five sections of the command bar.</summary>
 public enum Section { Economy, Defence, Offence, Intelligence, Satellite }
@@ -30,12 +37,14 @@ public enum Role
     Fighter, StealthFighter, AttackJet, Bomber, AttackHeli, TransportHeli, ReconDrone, StrikeDrone, SwarmDrone,
     // sea
     PatrolBoat, MissileBoat, Destroyer, Submarine, Carrier,
+    // special
+    Secret, Convoy,
     // buildings
     Headquarters, Power, Logistics, Derrick, Trade, Barracks, Factory, Airbase, Shipyard, Research,
-    Radar, IntelCentre, SatelliteUplink, MissileComplex, NuclearSilo,
+    Radar, IntelCentre, SatelliteUplink, MissileComplex, NuclearSilo, Reactor,
     GunTurret, AntiTankTurret, SamSite, InterceptorSite, CoastalBattery, Bunker,
     // neutral
-    House, Apartment, Office, Tower, Hospital, School, PowerStation, Plant, OilWell, Landmark
+    House, Apartment, Office, Tower, Hospital, School, PowerStation, Plant, OilWell, Landmark, Monument, Bridge
 }
 
 public sealed class WeaponDef
@@ -69,6 +78,10 @@ public sealed class WeaponDef
     public float HazardDamage { get; set; }
     /// <summary>How hard this projectile is to shoot down (0 easy, 1 impossible).</summary>
     public float Evasion { get; set; }
+    /// <summary>Only reaches its full range while a radar station of the same side works.</summary>
+    public bool NeedsRadar { get; set; }
+    /// <summary>Depth of the hole it leaves in open ground.</summary>
+    public float Crater { get; set; }
     public string Effect { get; set; } = "";
     public string Sound { get; set; } = "";
 }
@@ -89,7 +102,10 @@ public sealed class MountDef
 public sealed class SuperWeaponDef
 {
     public string Strike { get; set; } = "";
+    /// <summary>Other warheads the player may choose once they are researched.</summary>
+    public string[] Also { get; set; } = [];
     public float ChargeSeconds { get; set; } = 240;
+    public bool Fits(string strike) => Strike == strike || System.Array.IndexOf(Also, strike) >= 0;
 }
 
 public sealed class EntityDef
@@ -158,6 +174,12 @@ public sealed class EntityDef
     public int Limit { get; set; }
     public SuperWeaponDef? Super { get; set; }
     public int Population { get; set; }
+    /// <summary>Units can drive under or over it.</summary>
+    public bool Open { get; set; }
+    /// <summary>Falls into ruins that any construction rig can rebuild.</summary>
+    public bool Rebuildable { get; set; }
+    /// <summary>Destroying it leaves radioactive ground for this many seconds.</summary>
+    public float Fallout { get; set; }
 
     public bool IsBuilding => Kind is EntityKind.Building or EntityKind.Defence;
     public bool IsAir => Kind is EntityKind.Jet or EntityKind.Helicopter or EntityKind.Drone;
@@ -185,6 +207,10 @@ public sealed class StrikeDef
     public float LineLength { get; set; } = 60;
     /// <summary>Everyone on the map gets a warning when it is launched.</summary>
     public bool Alarm { get; set; }
+    /// <summary>Price of the weapon itself for every carrier that is sent.</summary>
+    public int Cost { get; set; }
+    /// <summary>Seconds before the same strike can be ordered again.</summary>
+    public float Cooldown { get; set; }
 }
 
 public enum OperationTarget { None, Point, Line }
@@ -192,7 +218,11 @@ public enum OperationTarget { None, Point, Line }
 public enum OperationEffect
 {
     Reveal, LiveFeed, StealMoney, StealPlans, Blackout, JamRadar, DisableArea, Paradrop, Barrage, AirRaid, DroneSwarm,
-    RepairAll, Fortify, Conscript, WarBonds, TransitDeal, ForeignAid, CounterIntel, Smoke, Sabotage, Evacuate, SatelliteJam, Overdrive
+    RepairAll, Fortify, Conscript, WarBonds, TransitDeal, ForeignAid, CounterIntel, Smoke, Sabotage, SatelliteJam, Overdrive,
+    /// <summary>Lightning over an area.</summary>
+    Storm,
+    /// <summary>Makes enemy crews change sides.</summary>
+    Convert
 }
 
 public sealed class OperationDef
@@ -225,11 +255,23 @@ public class BonusDef
     public Dictionary<string, float> Bonuses { get; set; } = [];
 }
 
+/// <summary>A research project. Projects form a tree: some need others first, and many open new weapons.</summary>
 public sealed class UpgradeDef : BonusDef
 {
     public int Cost { get; set; } = 1000;
     public float Time { get; set; } = 30;
     public Section Section { get; set; } = Section.Offence;
+    /// <summary>Row of the research tree: air, land, sea, missiles, defence, intelligence, economy or secret.</summary>
+    public string Branch { get; set; } = "land";
+    /// <summary>Column of the research tree, from 1.</summary>
+    public int Tier { get; set; } = 1;
+    /// <summary>Projects that must be finished before.</summary>
+    public string[] Needs { get; set; } = [];
+    /// <summary>Command rank that is needed.</summary>
+    public int Rank { get; set; } = 1;
+    /// <summary>Ids of units, buildings, strikes and operations that only work after this project.</summary>
+    public string[] Unlocks { get; set; } = [];
+    public RuleGroup Group { get; set; }
 }
 
 public sealed class EconomyDef : BonusDef
@@ -400,5 +442,30 @@ public sealed class RulesDef
     public float OpinionPerCivilianBuilding { get; set; } = 0.7f;
     public float OpinionNuclear { get; set; } = 22;
     public float OpinionRecoveryPerMinute { get; set; } = 1.6f;
+    /// <summary>Names of the command ranks, lowest first.</summary>
+    public string[] RankNames { get; set; } = ["Colonel", "Brigadier", "Major General", "Lieutenant General", "Marshal"];
+    /// <summary>Experience for every dollar of a finished building.</summary>
+    public float ExperiencePerBuildValue { get; set; } = 0.005f;
+    public float ExperiencePerResearch { get; set; } = 12;
+    public float ExperiencePerZone { get; set; } = 18;
+    public float ExperiencePerConvoy { get; set; } = 4;
+    /// <summary>Below this share of the needed electricity, defences, radars and silos switch off.</summary>
+    public float BlackoutShare { get; set; } = 0.75f;
+    /// <summary>Seconds between two trade convoys, and the part of world trade they carry.</summary>
+    public float ConvoySeconds { get; set; } = 75;
+    public float ConvoyShare { get; set; } = 0.5f;
+    public int ConvoyTrucks { get; set; } = 3;
+    /// <summary>Part of a destroyed convoy's goods that the attacker keeps.</summary>
+    public float ConvoyLoot { get; set; } = 0.5f;
+    /// <summary>A stealth aircraft is noticed after this many seconds close above enemy forces.</summary>
+    public float StealthSeconds { get; set; } = 7;
+    /// <summary>How close is close, in metres.</summary>
+    public float StealthDistance { get; set; } = 62;
+    /// <summary>Seconds a noticed aircraft can be seen and attacked like any other.</summary>
+    public float NoticedSeconds { get; set; } = 12;
+    /// <summary>Reach of interceptors and long-range air defence without a working radar station.</summary>
+    public float RangeWithoutRadar { get; set; } = 0.5f;
+    /// <summary>Seconds an oil well burns after a hit before it can be used again.</summary>
+    public float WellFireSeconds { get; set; } = 75;
     public Dictionary<DamageType, Dictionary<ArmorClass, float>> DamageTable { get; set; } = [];
 }

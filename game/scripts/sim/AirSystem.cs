@@ -8,7 +8,7 @@ namespace Meridian.Sim;
 /// <summary>Jets: taxi, take off, fly the mission, come home, rearm.</summary>
 public sealed class AirSystem(World w)
 {
-    private const float TaxiSpeed = 13, PatrolSeconds = 34;
+    private const float TaxiSpeed = 15, PatrolSeconds = 55, Gate = 150;
 
     // ----- bases ----------------------------------------------------------
 
@@ -18,7 +18,7 @@ public sealed class AirSystem(World w)
     {
         Vector2 f = b.Forward, s = new(-f.Y, f.X);
         return b.Def.IsBuilding
-            ? new Frame(b.Pos, f, s, b.Def.SizeX * GameMap.Cell / 2 - 2, -b.Def.SizeY * GameMap.Cell * 0.27f, b.Def.SizeY * GameMap.Cell * 0.2f, b.Alt + 0.3f)
+            ? new Frame(b.Pos, f, s, b.Def.SizeX * GameMap.Cell / 2 - 3, -b.Def.SizeY * GameMap.Cell * 0.3f, b.Def.SizeY * GameMap.Cell * 0.14f, b.Alt + 0.3f)
             : new Frame(b.Pos, f, s, b.Def.Radius * 1.7f, -4.6f, 4f, b.Def.Height * 0.52f);
     }
 
@@ -26,7 +26,10 @@ public sealed class AirSystem(World w)
     {
         var fr = FrameOf(b);
         int n = b.Slots!.Length;
-        return fr.Pos + fr.F * (-fr.Half * 0.86f + fr.Half * 1.72f * (slot + 0.5f) / n) + fr.S * fr.Stand;
+        // on an air base the control tower takes the right end of the apron
+        return b.Def.IsBuilding
+            ? fr.Pos + fr.F * (-fr.Half * 0.93f + fr.Half * 1.62f * (slot + 0.5f) / n) + fr.S * fr.Stand
+            : fr.Pos + fr.F * (-fr.Half * 0.86f + fr.Half * 1.72f * (slot + 0.5f) / n) + fr.S * fr.Stand;
     }
 
     private static Vector2 RunwayStart(Entity b) { var fr = FrameOf(b); return fr.Pos - fr.F * fr.Half + fr.S * fr.Runway; }
@@ -163,11 +166,11 @@ public sealed class AirSystem(World w)
     private void TakeOff(Entity e, AirPart a, Entity? b)
     {
         float cruise = e.Def.Speed * e.SpeedMul;
-        e.Speed = Geo.Approach(e.Speed, cruise, 34 * World.Dt);
+        e.Speed = Geo.Approach(e.Speed, cruise, 30 * World.Dt);
         e.Pos += e.Forward * (e.Speed * World.Dt);
-        float ground = MathF.Max(w.Map.SurfaceAt(e.Pos), 0);
+        float ground = MathF.Max(w.Map.SurfaceAt(w.Map.Clamp(e.Pos)), 0);
         bool rolling = b != null && Vector2.Dot(e.Pos - b.Pos, b.Forward) < FrameOf(b).Half * 0.35f;
-        if (!rolling) e.Alt = Geo.Approach(e.Alt, ground + e.Def.Altitude, 13 * World.Dt);
+        if (!rolling) e.Alt = Geo.Approach(e.Alt, ground + e.Def.Altitude, 17 * World.Dt);
         if (e.Alt > ground + e.Def.Altitude * 0.45f) a.Phase = AirPhase.Flying;
     }
 
@@ -181,8 +184,11 @@ public sealed class AirSystem(World w)
         a.Bank += (Geo.Wrap(e.Facing - before) / MathF.Max(turn, 1e-4f) - a.Bank) * 0.12f;
         e.Speed = Geo.Approach(e.Speed, cruise, 30 * World.Dt);
         e.Pos += e.Forward * (e.Speed * World.Dt);
-        float ground = MathF.Max(w.Map.SurfaceAt(w.Map.Clamp(e.Pos)), 0);
-        e.Alt = Geo.Approach(e.Alt, ground + e.Def.Altitude, 12 * World.Dt);
+        // looks ahead, so that it is already high enough when the mountains come
+        float ground = 0;
+        for (int k = 0; k < 4; k++) ground = MathF.Max(ground, w.Map.SurfaceAt(w.Map.Clamp(e.Pos + e.Forward * (k * 45))));
+        float want = ground + e.Def.Altitude;
+        e.Alt = Geo.Approach(e.Alt, want, (want > e.Alt ? 26 : 12) * World.Dt);
     }
 
     private void Mission(Entity e, AirPart a, Entity? b)
@@ -216,7 +222,7 @@ public sealed class AirSystem(World w)
     {
         a.Timer += World.Dt;
         if (a.Timer > PatrolSeconds) { if (e.Queue.Count > 0) w.Orders.Next(e); else GoHome(e); return; }
-        if (w.Get(e.Target) is { } t && w.Vision.CanSee(e.Owner, t) && Vector2.Distance(t.Pos, e.Order.Pos) < 110)
+        if (w.Get(e.Target) is { } t && w.Vision.CanSee(e.Owner, t) && Vector2.Distance(t.Pos, e.Order.Pos) < 260)
         {
             Pass(e, a, t, t.Pos);
             return;
@@ -224,13 +230,13 @@ public sealed class AirSystem(World w)
         e.Target = 0;
         Vector2 off = e.Pos - e.Order.Pos;
         float dist = off.Length();
-        Vector2 around = e.Order.Pos + Geo.Rotate(dist > 1 ? off / dist : e.Forward, 0.7f) * 30;
-        Steer(e, a, dist > 48 ? e.Order.Pos : around, dist > 48 ? 1 : 0.75f);
+        Vector2 around = e.Order.Pos + Geo.Rotate(dist > 1 ? off / dist : e.Forward, 0.7f) * 72;
+        Steer(e, a, dist > 105 ? e.Order.Pos : around, dist > 105 ? 1 : 0.75f);
 
         if ((w.Tick + e.Id) % 8 != 0) return;
         bool groundToo = e.Order.Kind != OrderKind.Move;
-        float best = 95;
-        foreach (var o in w.Grid.Near(e.Pos, 95))
+        float best = 230;
+        foreach (var o in w.Grid.Near(e.Pos, 230))
         {
             if (!o.Alive || !w.Hostile(e, o) || o.Contained || (!o.IsAirborne && !groundToo) || !w.Vision.CanSee(e.Owner, o)) continue;
             if (w.Combat.RangeAgainst(e, o) <= 0) continue;
@@ -244,7 +250,8 @@ public sealed class AirSystem(World w)
     {
         if (a.PassDone)
         {
-            Steer(e, a, e.Pos + e.Forward * 30);
+            // away from the target in a wide turn, not straight on over the guns
+            Steer(e, a, e.Pos + Geo.Rotate(e.Forward, (e.Id & 1) == 0 ? 0.5f : -0.5f) * 40);
             if ((a.Timer -= World.Dt) > 0) return;
             a.PassDone = false;
             a.Timer = 0;
@@ -296,12 +303,12 @@ public sealed class AirSystem(World w)
         Vector2 from = e.Order.Pos, to = e.Order.Pos2, dir = Geo.Normalize(to - from);
         if (a.DropsLeft == 0)
         {
-            Vector2 entry = from - dir * 34;
+            Vector2 entry = from - dir * 90;
             bool lined = MathF.Abs(Geo.Wrap(Geo.Angle(dir) - e.Facing)) < 0.35f;
-            if (Vector2.Distance(e.Pos, from) < 20 && lined) { a.DropsLeft = a.StrikeWeapon.Ammo; a.Timer = 0; }
-            else Steer(e, a, !a.PassDone && Vector2.Distance(e.Pos, entry) > 16 ? entry : from);
-            if (!a.PassDone && Vector2.Distance(e.Pos, entry) <= 16) a.PassDone = true;
-            if (a.PassDone && Vector2.Distance(e.Pos, from) > 70) a.PassDone = false;
+            if (Vector2.Distance(e.Pos, from) < 24 && lined) { a.DropsLeft = a.StrikeWeapon.Ammo; a.Timer = 0; }
+            else Steer(e, a, !a.PassDone && Vector2.Distance(e.Pos, entry) > 26 ? entry : from);
+            if (!a.PassDone && Vector2.Distance(e.Pos, entry) <= 26) a.PassDone = true;
+            if (a.PassDone && Vector2.Distance(e.Pos, from) > 150) a.PassDone = false;
             return;
         }
         Steer(e, a, to + dir * 40);
@@ -312,7 +319,7 @@ public sealed class AirSystem(World w)
         a.DropsLeft--;
         a.StrikeWeapon.Ammo--;
         w.Shots.Fire(e, a.StrikeWeapon.Def, null, w.Map.Clamp(e.Pos + e.Forward * 9), e.Pos, e.Facing);
-        if (e.Def.Stealth) e.RevealedUntil = w.Tick + 70;
+        if (e.Def.Stealth) e.Exposure += 0.12f;
         if (a.DropsLeft <= 0) { a.PassDone = false; GoHome(e); }
     }
 
@@ -322,10 +329,10 @@ public sealed class AirSystem(World w)
     {
         if (Flies(e.Order.Kind)) { a.Phase = AirPhase.Flying; return; }
         if (b == null) { a.Phase = AirPhase.Flying; return; }
-        Vector2 gate = RunwayStart(b) - b.Forward * 62;
+        Vector2 gate = RunwayStart(b) - b.Forward * Gate;
         float dist = Vector2.Distance(e.Pos, gate);
-        Steer(e, a, gate, dist < 90 ? 0.6f : 1);
-        if (dist < 13) { a.Phase = AirPhase.Landing; a.Timer = 0; }
+        Steer(e, a, gate, dist < 170 ? 0.6f : 1);
+        if (dist < 22) { a.Phase = AirPhase.Landing; a.Timer = 0; }
     }
 
     private void Land(Entity e, AirPart a, Entity? b)
@@ -335,9 +342,9 @@ public sealed class AirSystem(World w)
         float deck = FrameOf(b).Alt, left = Vector2.Dot(touch - e.Pos, b.Forward);
         if (left > 0)
         {
-            Vector2 line = touch - b.Forward * MathF.Max(0, left - 16);
+            Vector2 line = touch - b.Forward * MathF.Max(0, left - 24);
             e.Facing = Geo.TurnTowards(e.Facing, Geo.Angle(line - e.Pos), 3.4f * World.Dt);
-            e.Speed = Geo.Approach(e.Speed, 27, 22 * World.Dt);
+            e.Speed = Geo.Approach(e.Speed, 34, 22 * World.Dt);
             e.Pos += e.Forward * (e.Speed * World.Dt);
             e.Alt = MathF.Min(e.Alt, deck + left * 0.32f + 0.4f);
             a.Bank *= 0.9f;

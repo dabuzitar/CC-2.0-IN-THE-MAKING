@@ -14,12 +14,11 @@
   "bonuses": {"tank_citadel.damage": 0.12},
 
   "arsenal": [
-    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
-    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
-    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
-    "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_citadel", "heavy_rampart",
-    "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked", "sam_short", "sam_long", "ew_truck", "launcher_cruise",
-    "jet_stormcrow", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_cutter", "ship_corvette",
-    "ship_destroyer", "sub_deepwater"
+    "hq", "power", "reactor", "logistics", "derrick", "trade", "barracks", "factory", "airbase", "research", "radar", "intel_centre",
+    "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint", "shipyard", "coastal_battery", "interceptor_site", "missile_complex",
+    "builder", "hauler", "inf_rifle", "inf_guard", "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked",
+    "tank_citadel", "heavy_rampart", "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked", "sam_short", "sam_long", "ew_truck",
+    "launcher_cruise", "jet_stormcrow", "jet_delta", "jet_eagle", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor",
+    "visitor_craft", "boat_cutter", "ship_corvette", "ship_destroyer", "sub_deepwater"
   ]
 }

@@ -180,7 +180,7 @@ public sealed class OrderSystem(World w)
     {
         var t = w.Get(e.Order.Target);
         if (t?.Site == null) { Next(e); return; }
-        if (!Reach(e, t, 3)) { if (e.StuckTicks > 200) Next(e); return; }
+        if (!Reach(e, t, t.Span != null ? 9 : 3)) { if (e.StuckTicks > 200) Next(e); return; }
         w.Production.Work(t, e);
     }
 

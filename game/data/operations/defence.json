@@ -19,10 +19,5 @@
     "description": "Eight teams of soldiers report at your headquarters.",
     "section": "defence", "effect": "conscript", "target": "none", "cost": 850, "cooldown": 200, "amount": 8, "rank": 2,
     "requires": ["barracks"]
-  },
-  {
-    "id": "evacuate", "name": "Evacuate the Cities",
-    "description": "People reach shelters. Fewer civilian losses and a better reputation.",
-    "section": "defence", "effect": "evacuate", "target": "none", "cost": 450, "cooldown": 200, "amount": 6
   }
 ]

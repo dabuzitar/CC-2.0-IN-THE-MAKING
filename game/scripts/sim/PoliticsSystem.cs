@@ -43,7 +43,21 @@ public sealed class PoliticsSystem(World w)
         for (int i = 1; i < steps.Length; i++) if (p.Experience >= steps[i]) rank = i + 1;
         if (rank <= p.Rank) return;
         p.Rank = rank;
-        w.Notice(p.Id, "rank_up", p.Home, rank.ToString());
+        w.Notice(p.Id, "rank_up", p.Home, RankName(rank));
+    }
+
+    public string RankName(int rank)
+    {
+        var names = w.Data.Rules.RankNames;
+        return names.Length == 0 ? "Rank " + rank : names[Math.Clamp(rank - 1, 0, names.Length - 1)];
+    }
+
+    /// <summary>0..1 on the way to the next rank.</summary>
+    public float RankProgress(Player p)
+    {
+        var steps = w.Data.Rules.RankThresholds;
+        if (p.Rank >= steps.Length) return 1;
+        return Math.Clamp((p.Experience - steps[p.Rank - 1]) / Math.Max(1, steps[p.Rank] - steps[p.Rank - 1]), 0, 1);
     }
 
     /// <summary>Destroying valuable targets makes a crew more experienced.</summary>
@@ -66,15 +80,15 @@ public sealed class PoliticsSystem(World w)
         if (w.Tick - p.LastAlarmTick < 240 && Vector2.Distance(p.LastAlarmPos, e.Pos) < 70 || w.Tick - p.LastAlarmTick < 100) return;
         p.LastAlarmTick = w.Tick;
         p.LastAlarmPos = e.Pos;
-        w.Notice(p.Id, e.Def.IsBuilding ? "base_attacked" : e.Harvest != null ? "truck_attacked" : "unit_attacked", e.Pos, e.Def.Name);
+        w.Notice(p.Id, e.Def.IsBuilding ? "base_attacked" : e.Convoy != null ? "convoy_attacked" : e.Harvest != null ? "truck_attacked" : "unit_attacked", e.Pos, e.Def.Name);
     }
 
-    public void OnNuclear(int player, Vector2 pos)
+    public void OnNuclear(int player, Vector2 pos, float weight = 1)
     {
         if (player < 0 || w.Players[player].IsNeutral) return;
         var p = w.Players[player];
-        p.Opinion = MathF.Max(0, p.Opinion - w.Data.Rules.OpinionNuclear);
-        Show(p, "nuclear_used", true);
+        p.Opinion = MathF.Max(0, p.Opinion - w.Data.Rules.OpinionNuclear * weight);
+        if (weight > 0.7f) Show(p, "nuclear_used", true);
     }
 
     public void OnCivilians(Player p, int harmed, Vector2 pos)
@@ -86,6 +100,7 @@ public sealed class PoliticsSystem(World w)
 
     public void OnZone(Zone z, int old)
     {
+        if (z.Owner >= 0 && !w.Players[z.Owner].IsNeutral) GiveExperience(w.Players[z.Owner], w.Data.Rules.ExperiencePerZone);
         if (z.IsCity && z.Owner >= 0) Show(w.Players[z.Owner], "city_taken");
     }
 

@@ -14,13 +14,17 @@ public sealed class ProductionSystem(World w)
 
     // ----- questions the interface asks ------------------------------------
 
-    public bool Unlocked(Player p, EntityDef d) => d.Requires.All(r => w.Owns(p.Id, r));
+    public bool Unlocked(Player p, EntityDef d) => d.Requires.All(r => w.Owns(p.Id, r)) && p.Knows(w.Data, d.Id);
+
+    /// <summary>Production speed with the electricity at hand.</summary>
+    public float Pace(Player p) => float.Lerp(w.Data.Rules.LowPowerProduction, 1, Math.Clamp((p.PowerShare - 0.5f) * 2, 0, 1));
 
     /// <summary>Empty when the player can buy this now, otherwise the reason in plain words.</summary>
     public string WhyNot(Player p, EntityDef d)
     {
         if (!p.Arsenal.Contains(d.Id)) return "Not part of your arsenal";
         if (!w.Allowed(d.Group)) return "Switched off in this match";
+        if (!p.Knows(w.Data, d.Id)) return "Needs research: " + w.Data.LockedBy[d.Id].Name;
         foreach (var r in d.Requires) if (!w.Owns(p.Id, r)) return "Needs " + (w.FindDef(p, r)?.Name ?? r.ToString());
         if (d.Limit > 0 && w.Count(p.Id, d.Role, true) >= d.Limit) return $"Limit of {d.Limit} reached";
         if (!d.IsBuilding)
@@ -55,12 +59,13 @@ public sealed class ProductionSystem(World w)
             if (p.Researching == null) continue;
             var u = w.Data.Upgrades[p.Researching];
             if (!w.Owns(p.Id, Role.Research)) continue;
-            p.ResearchProgress += World.Dt / u.Time * (p.LowPower ? w.Data.Rules.LowPowerProduction : 1);
+            p.ResearchProgress += World.Dt / u.Time * Pace(p);
             if (p.ResearchProgress < 1) continue;
             p.Researching = null;
             p.Upgrades.Add(u.Id);
             p.AddBonuses(u.Bonuses);
             foreach (var e in w.Of(p.Id)) w.ApplyBonuses(e, p);
+            w.Politics.GiveExperience(p, w.Data.Rules.ExperiencePerResearch);
             w.Notice(p.Id, "research_done", p.Home, u.Name);
         }
         if (w.Tick % 20 == 0) RepairAuras();
@@ -73,11 +78,19 @@ public sealed class ProductionSystem(World w)
         foreach (var e in w.Entities)
         {
             if (!e.Alive) continue;
-            if (!e.Def.IsBuilding) { if (!e.Def.Expendable) _units[e.Owner]++; continue; }
+            if (!e.Def.IsBuilding) { if (!e.Def.Expendable && e.Convoy == null) _units[e.Owner]++; continue; }
             if (e.Site != null || w.Tick < e.DisabledUntil) continue;
             var p = w.Players[e.Owner];
             if (e.Def.Power > 0) p.PowerMade += (int)(e.Def.Power * p.Bonus("economy.power") * (0.4f + 0.6f * e.HealthShare));
             else p.PowerUsed -= e.Def.Power;
+        }
+        foreach (var p in w.Fighters)
+        {
+            // a little slack in both directions, so that the lights do not flicker
+            bool dark = p.PowerShare < w.Data.Rules.BlackoutShare + (p.Blackout ? 0.04f : 0);
+            if (dark && !p.Blackout) w.Notice(p.Id, "power_blackout", p.Home);
+            else if (p.LowPower && !p.Blackout && w.Tick - p.PowerWarnedTick > 1200) { p.PowerWarnedTick = w.Tick; w.Notice(p.Id, "power_low", p.Home); }
+            p.Blackout = dark;
         }
     }
 
@@ -85,7 +98,7 @@ public sealed class ProductionSystem(World w)
     {
         var p = w.Players[b.Owner];
         var item = f.Queue[0];
-        float speed = (p.LowPower ? w.Data.Rules.LowPowerProduction : 1) * (w.Tick < p.OverdriveUntil ? 1.6f : 1);
+        float speed = Pace(p) * (w.Tick < p.OverdriveUntil ? 1.6f : 1);
         if (item.Progress < 1) item.Progress += World.Dt / MathF.Max(0.5f, p.BuildTimeOf(item.Def)) * speed;
         if (item.Progress < 1) return;
 
@@ -137,7 +150,7 @@ public sealed class ProductionSystem(World w)
     {
         foreach (var b in w.Entities)
         {
-            if (!b.Alive || b.Def.RepairAura <= 0 || b.Site != null || w.Players[b.Owner].LowPower) continue;
+            if (!b.Alive || b.Def.RepairAura <= 0 || b.Site != null || w.Players[b.Owner].Blackout) continue;
             foreach (var u in w.Grid.Near(b.Pos, b.Def.RepairAura))
                 if (u.Alive && u.Owner == b.Owner && !u.Def.IsBuilding && u.HealthShare < 1 && u.Air == null && w.Tick - u.LastHitTick > 60)
                     u.Health = MathF.Min(u.MaxHealth, u.Health + u.MaxHealth * 0.04f);
@@ -167,11 +180,29 @@ public sealed class ProductionSystem(World w)
         f.Queue.RemoveAt(index);
     }
 
+    /// <summary>Projects that would give this country something: a bonus, or a weapon from its own arsenal.</summary>
+    public bool Useful(Player p, UpgradeDef u) =>
+        w.Allowed(u.Group) && (u.Bonuses.Count > 0 || u.Unlocks.Length == 0 || u.Unlocks.Any(id => p.Arsenal.Contains(id)
+            || w.Data.Operations.ContainsKey(id) || w.Data.Strikes.ContainsKey(id) && p.Arsenal.Any(a => w.Data.Entities[a] is var d && (d.Strikes.Contains(id) || d.Super != null && d.Super.Fits(id)))));
+
+    /// <summary>Empty when the project can start now, otherwise the reason in plain words.</summary>
+    public string WhyNot(Player p, UpgradeDef u)
+    {
+        if (p.Upgrades.Contains(u.Id)) return "Already finished";
+        if (!w.Allowed(u.Group)) return "Switched off in this match";
+        foreach (string n in u.Needs) if (!p.Upgrades.Contains(n) && Useful(p, w.Data.Upgrades[n])) return "Needs project: " + w.Data.Upgrades[n].Name;
+        if (p.Rank < u.Rank) return $"Needs rank: {w.Politics.RankName(u.Rank)}";
+        if (!w.Owns(p.Id, Role.Research)) return "Needs " + (w.FindDef(p, Role.Research)?.Name ?? "a research building");
+        if (p.Researching != null) return "Another project is running";
+        return p.Money < u.Cost ? "Not enough money" : "";
+    }
+
     public void Research(Player p, string id)
     {
-        if (!w.Data.Upgrades.TryGetValue(id, out var u) || p.Upgrades.Contains(id) || p.Researching != null) return;
-        if (!w.Owns(p.Id, Role.Research)) { w.Notice(p.Id, "not_available", p.Home, "Needs a research centre"); return; }
-        if (!p.Pay(u.Cost)) { w.Notice(p.Id, "no_money", p.Home); return; }
+        if (!w.Data.Upgrades.TryGetValue(id, out var u)) return;
+        string why = WhyNot(p, u);
+        if (why != "") { w.Notice(p.Id, why == "Not enough money" ? "no_money" : "not_available", p.Home, why); return; }
+        p.Pay(u.Cost);
         p.Researching = id;
         p.ResearchProgress = 0;
     }
@@ -183,7 +214,7 @@ public sealed class ProductionSystem(World w)
     {
         var (sw, sh) = World.Footprint(d, angle);
         int x0 = (int)MathF.Round(pos.X / GameMap.Cell - sw / 2f), y0 = (int)MathF.Round(pos.Y / GameMap.Cell - sh / 2f);
-        if (d.Role == Role.Derrick) return WellAt(pos) == null ? "Must stand on an oil well" : "";
+        if (d.Role == Role.Derrick) return WellAt(pos) is not { } spot ? "Must stand on an oil well" : w.Tick < spot.BurningUntil ? "The well is burning" : "";
 
         bool navy = d.Role == Role.Shipyard, nearWater = false;
         float low = float.MaxValue, high = float.MinValue;
@@ -217,7 +248,7 @@ public sealed class ProductionSystem(World w)
 
     public Entity? WellAt(Vector2 pos)
     {
-        foreach (var e in w.Entities) if (e.Alive && e.Def.Role == Role.OilWell && Vector2.Distance(e.Pos, pos) < 9) return e;
+        foreach (var e in w.Entities) if (e.Alive && e.Def.Role == Role.OilWell && Vector2.Distance(e.Pos, pos) < 11) return e;
         return null;
     }
 
@@ -233,7 +264,7 @@ public sealed class ProductionSystem(World w)
         int cost = p.CostOf(d);
         if (!p.Pay(cost)) return;
         Vector2 pos = c.Pos;
-        if (d.Role == Role.Derrick && WellAt(c.Pos) is { } well) { pos = well.Pos; w.Map.Free(well.Id); well.Alive = false; }
+        if (d.Role == Role.Derrick && WellAt(c.Pos) is { } well) { pos = well.Pos; w.Map.Free(well.Id, well.CellX, well.CellY, well.Def.SizeX, well.Def.SizeY); well.Alive = false; }
         var site = w.Create(d, p.Id, pos, c.Angle, false);
         site.Site!.Paid = cost;
         PushUnitsAway(site);
@@ -257,6 +288,7 @@ public sealed class ProductionSystem(World w)
     public void Work(Entity site, Entity builder)
     {
         var s = site.Site!;
+        if (site.Def.Rebuildable) { Restore(site, s, builder); return; }
         var p = w.Players[site.Owner];
         float step = World.Dt / MathF.Max(0.5f, p.BuildTimeOf(site.Def)) * p.Bonus(builder.Def, "work");
         s.Progress += step;
@@ -265,11 +297,27 @@ public sealed class ProductionSystem(World w)
         if (s.Progress < 1) return;
         site.Site = null;
         p.Stats.BuildingsBuilt++;
+        w.Politics.GiveExperience(p, site.Def.Cost * w.Data.Rules.ExperiencePerBuildValue);
         w.Events.Add(new SimEvent(SimEventKind.BuildingFinished, p.Id, site.Id, site.Center, default, site.Def.Id, site.Def.Radius));
         w.Notice(p.Id, "building_ready", site.Pos, site.Def.Name);
         if (site.Def.Super != null) w.Notice(-1, "super_detected", site.Pos, p.Name + ": " + site.Def.Name);
         // a new depot brings its first truck
         if (site.Def.DropOff && site.Def.Role != Role.Headquarters && w.FindDef(p, Role.Harvester) is { } truck && site.Factory != null) Deliver(site, truck, p);
+    }
+
+    /// <summary>Whoever repairs a bridge or monument pays for it while working.</summary>
+    private void Restore(Entity ruin, SitePart s, Entity builder)
+    {
+        var p = w.Players[builder.Owner];
+        float step = World.Dt / MathF.Max(0.5f, ruin.Def.BuildTime) * p.Bonus(builder.Def, "work");
+        if (!p.Pay(ruin.Def.Cost * step)) return;
+        s.Progress += step;
+        s.LastWorkTick = w.Tick;
+        ruin.Health = MathF.Min(ruin.MaxHealth, ruin.Health + ruin.MaxHealth * 0.9f * step);
+        if (s.Progress < 1) return;
+        w.Rebuilt(ruin);
+        w.Events.Add(new SimEvent(SimEventKind.BuildingFinished, p.Id, ruin.Id, ruin.Center, default, ruin.Def.Id, ruin.Def.Radius));
+        w.Notice(p.Id, "rebuilt", ruin.Pos, ruin.Def.Name);
     }
 
     public void Sell(Entity b)
@@ -284,9 +332,11 @@ public sealed class ProductionSystem(World w)
         if (b.Def.Role == Role.Derrick) RestoreWell(b.Pos);
     }
 
-    public void RestoreWell(Vector2 pos)
+    public void RestoreWell(Vector2 pos, bool burning = false)
     {
-        if (w.Data.Entities.TryGetValue("oil_well", out var d)) w.Create(d, w.NeutralId, pos, 0);
+        if (!w.Data.Entities.TryGetValue("oil_well", out var d)) return;
+        var well = w.Create(d, w.NeutralId, pos, 0);
+        if (burning) w.SetAlight(well);
     }
 
     public void ChangeOwner(Entity b, int player)

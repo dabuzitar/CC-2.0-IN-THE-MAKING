@@ -4,7 +4,7 @@
     "id": "barracks", "name": "Barracks",
     "description": "Trains soldiers.",
     "kind": "building", "role": "barracks", "section": "offence", "cost": 550, "buildTime": 10, "health": 1100,
-    "armor": "structure", "sizeX": 5, "sizeY": 4, "radius": 9.2, "height": 7, "power": -1, "vision": 44,
+    "armor": "structure", "sizeX": 5, "sizeY": 4, "radius": 9.2, "height": 7, "power": -2, "vision": 44,
     "requires": ["power"],
     "produces": ["rifle", "antiTankInfantry", "antiAirInfantry", "specialForces", "engineer"],
     "repairAura": 22
@@ -13,48 +13,48 @@
     "id": "factory", "name": "Vehicle Works",
     "description": "Builds every ground vehicle and drone.",
     "kind": "building", "role": "factory", "section": "offence", "cost": 1900, "buildTime": 23, "health": 2100,
-    "armor": "structure", "sizeX": 7, "sizeY": 6, "radius": 12.9, "height": 10, "power": -2, "vision": 44,
+    "armor": "structure", "sizeX": 7, "sizeY": 6, "radius": 12.9, "height": 10, "power": -5, "vision": 44,
     "requires": ["logistics"],
     "produces": ["scout", "ifv", "tank", "heavyTank", "artillery", "rocketArtillery", "antiAir", "sam", "electronic", "missileLauncher", "reconDrone", "strikeDrone", "harvester"],
     "repairAura": 26
   },
   {
     "id": "airbase", "name": "Air Base",
-    "description": "Runway, hangars and stands for six jets. Also builds helicopters.",
-    "kind": "building", "role": "airbase", "section": "offence", "cost": 1500, "buildTime": 20, "health": 1800,
-    "armor": "structure", "sizeX": 12, "sizeY": 8, "radius": 22.1, "height": 9, "power": -2, "vision": 44,
+    "description": "Long runway, two hangars and stands for eight jets. Jets take off, strike and come back here to rearm. Also builds helicopters.",
+    "kind": "building", "role": "airbase", "section": "offence", "cost": 2000, "buildTime": 24, "health": 2600,
+    "armor": "structure", "sizeX": 26, "sizeY": 13, "radius": 36, "height": 12, "power": -6, "vision": 44,
     "group": "aircraft", "requires": ["factory"],
-    "produces": ["fighter", "stealthFighter", "attackJet", "bomber", "attackHeli", "transportHeli"],
-    "aircraftSlots": 6
+    "produces": ["fighter", "stealthFighter", "attackJet", "bomber", "attackHeli", "transportHeli", "secret"],
+    "aircraftSlots": 8
   },
   {
     "id": "shipyard", "name": "Naval Yard",
     "description": "Builds ships and submarines. Must touch deep water.",
     "kind": "building", "role": "shipyard", "section": "offence", "cost": 1700, "buildTime": 21, "health": 2000,
-    "armor": "structure", "sizeX": 7, "sizeY": 6, "radius": 12.9, "height": 12, "power": -2, "vision": 44, "group": "ships",
+    "armor": "structure", "sizeX": 7, "sizeY": 6, "radius": 12.9, "height": 12, "power": -5, "vision": 44, "group": "ships",
     "requires": ["factory"],
     "produces": ["patrolBoat", "missileBoat", "destroyer", "submarine", "carrier"],
     "repairAura": 50
   },
   {
     "id": "research", "name": "Research Institute",
-    "description": "Opens advanced weapons and offers permanent improvements.",
+    "description": "Research projects here open stealth jets, bombers, missiles, nuclear weapons and secret projects.",
     "kind": "building", "role": "research", "section": "offence", "cost": 2000, "buildTime": 26, "health": 1500,
-    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 9.2, "height": 11, "power": -3, "vision": 44,
+    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 9.2, "height": 11, "power": -6, "vision": 44,
     "requires": ["factory"], "limit": 1
   },
   {
     "id": "missile_complex", "name": "Missile Complex",
-    "description": "Charges a salvo of six ballistic missiles.",
+    "description": "Click it, choose a target, launch: six ballistic missiles anywhere on the map. Charges by itself.",
     "kind": "building", "role": "missileComplex", "section": "offence", "cost": 3600, "buildTime": 42, "health": 1900,
-    "armor": "structure", "sizeX": 6, "sizeY": 6, "radius": 11.0, "height": 8, "power": -5, "vision": 44,
-    "group": "longRange", "requires": ["research"], "limit": 1, "super": {"strike": "salvo", "chargeSeconds": 270}
+    "armor": "structure", "sizeX": 6, "sizeY": 6, "radius": 11.0, "height": 8, "power": -10, "vision": 44,
+    "group": "longRange", "requires": ["research"], "limit": 1, "super": {"strike": "salvo", "also": ["hypersonic"], "chargeSeconds": 270}
   },
   {
     "id": "nuclear_silo", "name": "Strategic Silo",
-    "description": "Charges one nuclear missile. The whole world will know that it exists.",
+    "description": "Click it, choose a target, launch: one nuclear missile anywhere on the map. Everybody will know that it exists.",
     "kind": "building", "role": "nuclearSilo", "section": "offence", "cost": 5500, "buildTime": 60, "health": 2200,
-    "armor": "structure", "sizeX": 6, "sizeY": 6, "radius": 11.0, "height": 7, "power": -8, "vision": 44, "group": "nuclear",
-    "requires": ["research", "satelliteUplink"], "limit": 1, "super": {"strike": "nuclear", "chargeSeconds": 420}
+    "armor": "structure", "sizeX": 6, "sizeY": 6, "radius": 11.0, "height": 7, "power": -14, "vision": 44, "group": "nuclear",
+    "requires": ["research"], "limit": 1, "super": {"strike": "nuclear", "also": ["hydrogen"], "chargeSeconds": 420}
   }
 ]

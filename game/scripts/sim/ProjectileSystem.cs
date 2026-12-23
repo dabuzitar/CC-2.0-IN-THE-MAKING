@@ -65,7 +65,13 @@ public sealed class ProjectileSystem(World w)
                 p.Life = MathF.Max(0.5f, MathF.Sqrt(MathF.Max(origin.Y - p.AimHeight, 1) / 16f));
                 break;
             case ProjectileKind.Ballistic:
-                p.Life = 6f + dist / 80f;
+                p.Life = 7f + dist / 95f;
+                break;
+            case ProjectileKind.Glider:
+                p.Life = 2.5f + dist / 260f;
+                break;
+            case ProjectileKind.Rod:
+                p.Life = 1.5f;
                 break;
             default: // guided
                 p.Life = dist / speed * 2.4f + 2;
@@ -86,7 +92,7 @@ public sealed class ProjectileSystem(World w)
         w.Projectiles.Add(new Projectile
         {
             Id = _nextId++, Def = d, Owner = e.Owner, Source = e.Id, TargetProjectile = target.Id, Pos = origin, Prev = origin, Start = origin,
-            Speed = MathF.Max(150, d.Speed), Life = 4, Velocity = Vector3.UnitY, Aim = Flat(target.Pos)
+            Speed = MathF.Max(150, d.Speed), Life = 9, Velocity = Vector3.UnitY, Aim = Flat(target.Pos)
         });
         w.Events.Add(new SimEvent(SimEventKind.Shot, e.Owner, e.Id, origin, target.Pos, d.Id, d.Speed));
     }
@@ -106,7 +112,9 @@ public sealed class ProjectileSystem(World w)
                 case ProjectileKind.Shell: Along(p, 0.02f); break;
                 case ProjectileKind.Artillery: Along(p, 0.3f); break;
                 case ProjectileKind.Rocket: Along(p, 0.2f); break;
-                case ProjectileKind.Ballistic: Along(p, 0.35f, 95); break;
+                case ProjectileKind.Ballistic: Along(p, 0.2f, 70); break;
+                case ProjectileKind.Glider: Glide(p); break;
+                case ProjectileKind.Rod: Along(p, 0); break;
                 case ProjectileKind.Bomb: Drop(p); break;
                 case ProjectileKind.Interceptor when p.TargetProjectile != 0: Hunt(p); break;
                 default: Home(p); break;
@@ -122,6 +130,15 @@ public sealed class ProjectileSystem(World w)
         float height = Vector2.Distance(Flat(p.Start), p.Aim) * arc + extra;
         p.Pos = Vector3.Lerp(p.Start, end, t) + new Vector3(0, height * 4 * t * (1 - t), 0);
         if (t >= 1) Impact(p);
+    }
+
+    /// <summary>Up in a steep climb, then level and extremely fast, then down onto the target.</summary>
+    private void Glide(Projectile p)
+    {
+        float t = p.Travel, high = 105, share = t * t * (1.6f - 0.6f * t);
+        float height = t < 0.22f ? high * MathF.Sin(t / 0.22f * MathF.PI / 2) : t > 0.86f ? high * (1 - (t - 0.86f) / 0.14f * ((t - 0.86f) / 0.14f)) : high;
+        p.Pos = new Vector3(float.Lerp(p.Start.X, p.Aim.X, share), float.Lerp(p.Start.Y, p.AimHeight, share) + height, float.Lerp(p.Start.Z, p.Aim.Y, share));
+        if (t >= 1) { p.Pos = new Vector3(p.Aim.X, p.AimHeight, p.Aim.Y); Impact(p); }
     }
 
     private void Drop(Projectile p)
@@ -144,7 +161,14 @@ public sealed class ProjectileSystem(World w)
         if (p.Missed && left < 9) { p.Target = 0; p.Aim += w.Rng.InCircle(7); p.AimHeight = t is { IsAirborne: true } ? goal.Y + 6 : MathF.Max(w.Map.SurfaceAt(p.Aim), 0); p.Missed = false; if (t != null) t.IncomingDamage = MathF.Max(0, t.IncomingDamage - p.Damage); return; }
         if (left <= speed * World.Dt + 1.2f || p.Age >= p.Life) { p.Pos = left < 4 ? goal : p.Pos; Impact(p); return; }
 
-        if (cruise && flat > 24) to.Y = MathF.Max(w.Map.SurfaceAt(Flat(p.Pos)), 0) + 11 - p.Pos.Y;
+        if (cruise && flat > 34)
+        {
+            // hugs the ground, but looks ahead so that it climbs over ridges in time
+            Vector2 at = Flat(p.Pos), way = Geo.Normalize(p.Aim - at);
+            float ground = 0;
+            for (int k = 0; k < 3; k++) ground = MathF.Max(ground, w.Map.SurfaceAt(w.Map.Clamp(at + way * (k * 26))));
+            to.Y = (ground + 13 - p.Pos.Y) * 3;
+        }
         else if (p.Def.Projectile == ProjectileKind.Torpedo) to.Y = -0.8f - p.Pos.Y;
         Vector3 want = Vector3.Normalize(to);
         p.Velocity = Vector3.Normalize(Vector3.Lerp(p.Velocity, want, Math.Clamp(0.1f + p.Age * 0.5f, 0, 1)));
@@ -202,7 +226,16 @@ public sealed class ProjectileSystem(World w)
                 Pos = at, Radius = d.Splash * (nuclear ? 0.75f : 0.8f), DamagePerSecond = d.HazardDamage, Remaining = d.HazardSeconds, Total = d.HazardSeconds,
                 Type = nuclear ? DamageType.Radiation : DamageType.Fire, Owner = owner
             });
-        if (nuclear) w.Politics.OnNuclear(owner, at);
+        if (d.Crater > 0 && direct is not { IsAirborne: true } && height - w.Map.SurfaceAt(at) < 9)
+        {
+            float wide = MathF.Max(4.5f, MathF.Min(d.Crater * 3.4f, d.Splash));
+            if (w.Map.Crater(at, wide, d.Crater)) w.Events.Add(new SimEvent(SimEventKind.Crater, owner, 0, new Vector3(at.X, 0, at.Y), default, d.Effect, wide));
+        }
+        // raw materials burn and scatter too
+        if (damage >= 200)
+            foreach (var f in w.Map.Fields)
+                if (f.Amount > 0 && Vector2.Distance(f.Pos, at) < d.Splash + 6) f.Amount = MathF.Max(0, f.Amount - damage * (nuclear ? 6 : 3));
+        if (nuclear) w.Politics.OnNuclear(owner, at, MathF.Min(1.4f, d.Splash / 52));
     }
 
     private void StepHazards()

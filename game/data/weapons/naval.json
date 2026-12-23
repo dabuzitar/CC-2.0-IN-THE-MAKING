@@ -5,26 +5,26 @@
     "projectile": "bullet", "burst": 4, "burstDelay": 0.1, "hitsAir": true, "effect": "spark_big", "sound": "autocannon"
   },
   {
-    "id": "deck_gun", "name": "127 mm deck gun", "damage": "shell", "power": 88, "range": 78, "reload": 2.3,
+    "id": "deck_gun", "name": "127 mm deck gun", "damage": "shell", "power": 88, "range": 108, "reload": 2.3,
     "projectile": "shell", "splash": 4, "speed": 170, "spread": 1.5, "effect": "small", "sound": "cannon"
   },
   {
-    "id": "ship_missile", "name": "Ship-launched missile", "damage": "antiTank", "power": 225, "range": 112, "reload": 7.5,
-    "projectile": "missile", "splash": 4, "speed": 112, "effect": "medium", "sound": "missile_heavy"
+    "id": "ship_missile", "name": "Ship-launched missile", "damage": "antiTank", "power": 225, "range": 205, "reload": 7.5,
+    "projectile": "missile", "splash": 4, "speed": 140, "effect": "medium", "sound": "missile_heavy"
   },
   {
-    "id": "ship_sam", "name": "Fleet air-defence missile", "damage": "antiAir", "power": 175, "range": 108, "reload": 3.4,
-    "projectile": "missile", "splash": 3.5, "speed": 175, "hitsGround": false, "hitsSea": false, "hitsAir": true,
+    "id": "ship_sam", "name": "Fleet air-defence missile", "damage": "antiAir", "power": 175, "range": 235, "reload": 3.4,
+    "projectile": "missile", "splash": 3.5, "speed": 250, "hitsGround": false, "hitsSea": false, "hitsAir": true,
     "intercepts": ["cruise", "missile", "ballistic"], "interceptChance": 0.5, "effect": "airburst", "sound": "missile_heavy"
   },
   {
-    "id": "torpedo", "name": "Homing torpedo", "damage": "bomb", "power": 270, "range": 64, "reload": 6.0,
-    "projectile": "torpedo", "splash": 3, "speed": 27, "hitsGround": false, "hitsUnderwater": true, "effect": "water",
+    "id": "torpedo", "name": "Homing torpedo", "damage": "bomb", "power": 270, "range": 82, "reload": 6.0,
+    "projectile": "torpedo", "splash": 3, "speed": 32, "hitsGround": false, "hitsUnderwater": true, "effect": "water",
     "sound": "torpedo"
   },
   {
-    "id": "sea_cruise_missile", "name": "Naval cruise missile", "damage": "bomb", "power": 430, "range": 340, "reload": 40,
-    "projectile": "cruise", "minRange": 40, "splash": 8.5, "burst": 2, "burstDelay": 0.9, "speed": 66, "spread": 1,
+    "id": "sea_cruise_missile", "crater": 1.0, "name": "Naval cruise missile", "damage": "bomb", "power": 430, "range": 3000, "reload": 40,
+    "projectile": "cruise", "minRange": 60, "splash": 8.5, "burst": 2, "burstDelay": 0.9, "speed": 112, "spread": 1,
     "effect": "large", "sound": "launch"
   }
 ]

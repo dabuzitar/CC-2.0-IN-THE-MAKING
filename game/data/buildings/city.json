@@ -35,7 +35,47 @@
     "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 22, "vision": 0, "population": 50
   },
   {
-    "id": "oil_well", "name": "Oil Well", "kind": "building", "role": "oilWell", "health": 100000, "armor": "fortified",
+    "id": "oil_well", "description": "Build an oil pump on it to earn money.", "name": "Oil Well", "kind": "building", "role": "oilWell", "health": 700, "armor": "structure",
     "sizeX": 2, "sizeY": 2, "radius": 3.6, "height": 2, "vision": 0
+  },
+  {
+    "id": "monument_city", "name": "City Monument", "description": "Marks the centre of the city. Keep troops here to collect its taxes.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 3.6, "height": 12, "vision": 0, "model": "control_point", "rebuildable": true, "cost": 600, "buildTime": 14
+  },
+  {
+    "id": "monument_strait", "name": "Strait Control Tower", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 18, "vision": 0, "model": "route_strait", "rebuildable": true, "cost": 600, "buildTime": 14
+  },
+  {
+    "id": "monument_canal", "name": "Canal Control Tower", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 16, "vision": 0, "model": "route_canal", "rebuildable": true, "cost": 600, "buildTime": 14
+  },
+  {
+    "id": "monument_port", "name": "Port Control Tower", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 16, "vision": 0, "model": "route_port", "rebuildable": true, "cost": 600, "buildTime": 14
+  },
+  {
+    "id": "monument_pipeline", "name": "Pumping Station", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 12, "vision": 0, "model": "route_pipeline", "rebuildable": true, "cost": 600, "buildTime": 14
+  },
+  {
+    "id": "monument_pass", "name": "Mountain Gate", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 14, "vision": 0, "model": "route_pass", "rebuildable": true, "cost": 600, "buildTime": 14
+  },
+  {
+    "id": "monument_pass_gate", "name": "Mountain Gate", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 7, "height": 14, "vision": 0, "model": "route_pass", "rebuildable": true, "cost": 600, "buildTime": 14, "open": true
+  },
+  {
+    "id": "monument_bridge", "name": "Bridge Gate", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 14, "vision": 0, "model": "route_bridge", "rebuildable": true, "cost": 600, "buildTime": 14
+  },
+  {
+    "id": "monument_bridge_gate", "name": "Bridge Gate", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 7, "height": 14, "vision": 0, "model": "route_bridge", "rebuildable": true, "cost": 600, "buildTime": 14, "open": true
+  },
+  {
+    "id": "bridge_section", "name": "Bridge", "description": "Destroy it to cut the road. A construction rig can rebuild it.", "kind": "building", "role": "bridge", "health": 1900, "armor": "fortified",
+    "sizeX": 6, "sizeY": 3, "radius": 11, "height": 2, "vision": 0, "open": true, "rebuildable": true, "cost": 500, "buildTime": 11
   }
 ]

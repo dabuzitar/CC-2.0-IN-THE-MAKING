@@ -16,6 +16,8 @@ public sealed class IncomeReport
     public float TradePotential;
     public string TradeProblem = "";
     public string TradeAdvice = "";
+    /// <summary>Goods on the road at the moment.</summary>
+    public float OnTheRoad;
     public float Total => Materials + Oil + Cities + Trade + Domestic + Interest + Aid;
     public float TradeLoss => MathF.Max(0, TradePotential - Trade);
 }
@@ -39,7 +41,13 @@ public sealed class Player
     public bool Defeated;
     public int DefeatedTick;
     public int PowerMade, PowerUsed;
+    /// <summary>Not enough electricity: everything works more slowly.</summary>
     public bool LowPower => PowerUsed > PowerMade;
+    /// <summary>1 = everything is supplied.</summary>
+    public float PowerShare => PowerUsed <= 0 ? 1 : MathF.Min(1, PowerMade / (float)PowerUsed);
+    /// <summary>So little electricity that defences, radars and silos are switched off.</summary>
+    public bool Blackout;
+    public int PowerWarnedTick = -9999;
 
     public float Opinion = 60;
     public float Morale = 1;
@@ -52,6 +60,8 @@ public sealed class Player
     public readonly HashSet<string> Arsenal = [];
     public readonly HashSet<string> Upgrades = [];
     public readonly Dictionary<string, int> OperationReadyAt = [];
+    public readonly Dictionary<string, int> StrikeReadyAt = [];
+    public int NextConvoy;
     public readonly IncomeReport Income = new();
     public readonly MatchStats Stats = new();
     public string? Researching;
@@ -128,6 +138,9 @@ public sealed class Player
     public string NameOf(EntityDef d) => Country.Signature.Unit == d.Id ? Country.Signature.Name : d.Name;
 
     public bool Has(string upgrade) => Upgrades.Contains(upgrade);
+
+    /// <summary>True when no research project is missing for this unit, building, strike or operation.</summary>
+    public bool Knows(GameData data, string id) => !data.LockedBy.TryGetValue(id, out var u) || Upgrades.Contains(u.Id);
 
     public void Earn(float amount, bool count = true)
     {

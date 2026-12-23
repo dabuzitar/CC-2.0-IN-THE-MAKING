@@ -14,11 +14,11 @@
   "bonuses": {"boat_raider.cost": -0.2},
 
   "arsenal": [
-    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
-    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
-    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guided",
-    "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_wheeled",
-    "rockets_guided", "aa_tracked", "sam_short", "ew_truck", "launcher_cruise", "jet_stormcrow", "attack_firefinch", "heli_dragonfly",
-    "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "ship_corvette", "ship_frigate", "sub_stillwater"
+    "hq", "power", "reactor", "logistics", "derrick", "trade", "barracks", "factory", "airbase", "research", "radar", "intel_centre",
+    "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint", "shipyard", "coastal_battery", "interceptor_site", "missile_complex",
+    "builder", "hauler", "inf_rifle", "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_car", "ifv_wheeled",
+    "tank_citadel", "howitzer_wheeled", "rockets_guided", "aa_tracked", "sam_short", "ew_truck", "launcher_cruise", "jet_stormcrow",
+    "attack_firefinch", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_kite", "visitor_craft", "boat_raider", "ship_corvette",
+    "ship_frigate", "sub_stillwater"
   ]
 }
