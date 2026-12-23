@@ -110,7 +110,7 @@ void fragment() {
 #ifndef WALLS
 	snow *= 0.5;
 #endif
-	base = mix(base, INK(vec3(0.82, 0.87, 0.93)), snow);
+	base = mix(base, OUTPUT_IS_SRGB ? vec3(0.72, 0.77, 0.84) : vec3(0.82, 0.87, 0.93), snow);
 	rough = mix(rough, rough * 0.45, wet);
 	base *= 1.0 - wet * 0.25;
 
@@ -125,7 +125,7 @@ void fragment() {
 		base = vec3(dot(base, vec3(0.5))) * vec3(0.86, 1.0, 1.14) + vec3(0.02, 0.026, 0.034); light = vec3(0.0); rough = 1.0; metal = 0.0;
 	}
 #ifdef CLIP
-	light += vec3(1.0, 0.62, 0.22) * smoothstep(0.28, 0.0, inst.z - opos.y) * 1.4 * step(inst.z, 900.0);
+	light += vec3(1.0, 0.62, 0.22) * smoothstep(0.28, 0.0, inst.z - opos.y) * 1.4 * step(inst.z, 900.0) * step(0.45, opos.y);
 #endif
 	float s = seen(world.xz);
 	float shade = cloud(world.xz, TIME) * s;

@@ -96,7 +96,7 @@ void fragment() {
 	rough = mix(rough, 0.04, puddle);
 	nm.xy *= 1.0 - puddle;
 	float flake = snow_cover * smoothstep(0.35, 0.62, n2 * 0.5 + wnormal.y * 0.35 + snow_cover * 0.25 - road * (0.30 + 0.35 * n1) - h.y * 0.24);
-	color = mix(color, INK(vec3(0.80, 0.85, 0.92)) * (0.9 + 0.15 * n1), flake * step(0.05, world.y));
+	color = mix(color, (OUTPUT_IS_SRGB ? vec3(0.70, 0.75, 0.82) : vec3(0.80, 0.85, 0.92)) * (0.9 + 0.15 * n1), flake * step(0.05, world.y));
 	rough = mix(rough, 0.7, flake);
 
 	// war leaves traces

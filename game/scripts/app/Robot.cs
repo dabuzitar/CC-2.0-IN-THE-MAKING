@@ -89,7 +89,17 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
             case "money": Scene!.Player.Money = F(a); break;
             case "rank": Scene!.Player.Rank = int.Parse(a); break;
             case "intel": Scene!.Player.Intel[1] = F(a); break;
-            case "spawn": { var d = Scene!.World.Data.Entities[a]; for (int i = 0; i < (f.Length > 3 ? int.Parse(f[3]) : 1); i++) Scene.World.Create(d, Scene.Me, Place(b) + new V2(i % 4 * 6, i / 4 * 6), 0); await Frame(2); break; }
+            case "spawn":
+            {
+                var (w, d) = (Scene!.World, Scene.World.Data.Entities[a]);
+                for (int i = 0; i < (f.Length > 3 ? int.Parse(f[3]) : 1); i++)
+                {
+                    var made = w.Create(d, Scene.Me, Place(b) + new V2(i % 4 * 6, i / 4 * 6), 0);
+                    if (d.NeedsAirbase && w.Air.BaseWithRoom(Scene.Me, made.Pos) is { } home) w.Air.Park(made, home);
+                }
+                await Frame(2);
+                break;
+            }
             case "foe": { var d = Scene!.World.Data.Entities[a]; int foe = Scene.World.Fighters.First(q => q.Id != Scene.Me).Id; for (int i = 0; i < (f.Length > 3 ? int.Parse(f[3]) : 1); i++) Scene.World.Create(d, foe, Place(b) + new V2(i % 4 * 6, i / 4 * 6), 0); await Frame(2); break; }
             case "see": Scene!.SetSeeAll(true); await Frame(2); break;
             case "fx": { V2 at = Place(b); Scene!.Fx.Play(a, at.To3(Scene.World.Map.SurfaceAt(at) + 1), f.Length > 3 ? F(f[3]) : 1); break; }

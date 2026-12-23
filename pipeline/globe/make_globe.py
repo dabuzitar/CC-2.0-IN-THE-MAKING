@@ -17,6 +17,7 @@ HERE = Path(__file__).parent
 OWN_CODES = {"KOS": "XKX", "PSX": "PSE", "SDS": "SSD", "SOL": "SOM", "CYN": "CYP", "ALD": "FIN"}
 OVERSEAS = {"DN1": "DNK", "US1": "USA", "GB1": "GBR", "FR1": "FRA", "NL1": "NLD", "AU1": "AUS", "NZ1": "NZL", "FI1": "FIN", "CH1": "CHN"}
 MISSING = {"SMR": (43.94, 12.46), "TUV": (-8.5, 179.2), "VAT": (41.9, 12.45), "NRU": (-0.53, 166.9), "MCO": (43.74, 7.42), "KIR": (1.4, 173.0)}
+BEND = 1.75  # how far this world is bent away from the real one: 0 = real map, 1 = slightly, 2.5 = hardly recognisable
 ISLANDS_AT_LEAST, INLAND_AT_LEAST = 7.5, 5.0  # radius in points, so that tiny states can be clicked
 
 
@@ -115,8 +116,8 @@ def main(source, game):
     rng = np.random.default_rng(2031)
     lat = (0.5 - (np.arange(H) + 0.5) / H) * np.pi
     calm = np.clip(np.cos(lat) * 1.6, 0.12, 1)[:, None]  # less movement near the poles
-    dx = (smooth(rng, (H, W), 14) * 3.1 + smooth(rng, (H, W), 34) * 1.5 + smooth(rng, (H, W), 130) * 0.42 + smooth(rng, (H, W), 420) * 0.14) * calm
-    dy = (smooth(rng, (H, W), 12) * 2.6 + smooth(rng, (H, W), 34) * 1.3 + smooth(rng, (H, W), 130) * 0.42 + smooth(rng, (H, W), 420) * 0.14) * calm
+    dx = BEND * (smooth(rng, (H, W), 14) * 3.1 + smooth(rng, (H, W), 34) * 1.5 + smooth(rng, (H, W), 130) * 0.42 + smooth(rng, (H, W), 420) * 0.14) * calm
+    dy = BEND * (smooth(rng, (H, W), 12) * 2.6 + smooth(rng, (H, W), 34) * 1.3 + smooth(rng, (H, W), 130) * 0.42 + smooth(rng, (H, W), 420) * 0.14) * calm
     X, Y = np.meshgrid(np.arange(W), np.arange(H))
     sx = np.round((X + 0.5 + dx / 360 * W) * SRC).astype(int) % (W * SRC)
     sy = np.clip(np.round((Y + 0.5 + dy / 180 * H) * SRC).astype(int), 0, H * SRC - 1)

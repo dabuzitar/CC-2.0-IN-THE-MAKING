@@ -31,8 +31,10 @@ public sealed class Radio
     /// <summary>Speaks all lines of a country's army once in the background, so answers come without delay.</summary>
     public void Prepare(IEnumerable<EntityDef> army)
     {
-        foreach (var l in army.Select(d => _byRole.GetValueOrDefault(d.Role)).Where(l => l != null).Distinct())
-            foreach (string t in l!.Select.Concat(l.Move).Concat(l.Attack)) Voice.Make(t, false, _ => { });
+        var lines = new Queue<string>(army.Select(d => _byRole.GetValueOrDefault(d.Role)).Where(l => l != null).Distinct().SelectMany(l => l!.Select.Concat(l.Move).Concat(l.Attack)).Distinct());
+        // one after the other, so that a warning never has to wait behind them
+        void Next() { if (lines.TryDequeue(out string? t)) Voice.Make(t, false, _ => Next()); }
+        Next();
     }
 
     public enum Mood { Select, Move, Attack }

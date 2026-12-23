@@ -88,6 +88,7 @@ public partial class Hud : Control
         scene.Happened += OnEvent;
         Voice.Attach(this);
         var radio = new Radio(this);
+        radio.Prepare(scene.World.Data.Entities.Values.Where(d => scene.Player.Arsenal.Contains(d.Id)));
         _c.Spoken += mood => radio.Answer(_c.Units.FirstOrDefault(u => u.Owner == scene.Me && !u.Def.IsBuilding), mood);
         _moneyShown = scene.Player.Money;
         Open(Section.Offence, "Bases");
