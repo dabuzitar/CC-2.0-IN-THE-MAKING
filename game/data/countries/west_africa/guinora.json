@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "tropical", "coastal": true, "power": 2, "style": "tropical",
   "color": "#cf2a30", "accent": "#f3cf2f",
-  "leader": {"title": "Colonel", "name": "Mamadi Camarou", "face": 156},
+  "leader": {"title": "Colonel", "name": "Facely Tambadou", "face": 156},
 
   "doctrine": "peoples_army", "artillery": "old_guns",
   "intelligence": "security_state", "economy": "mining_nation",

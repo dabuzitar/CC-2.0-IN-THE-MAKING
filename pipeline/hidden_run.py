@@ -5,6 +5,9 @@ never show up on the real screen, take the focus or change the screen mode.
 Everything it starts is closed when this script ends.
 
     python pipeline/hidden_run.py [--timeout 60] [--log out.txt] -- program.exe args...
+
+With --as-player the game behaves as on a player's first start (full screen, saved settings, restart
+with another renderer), but still on the invisible desktop, with an empty profile and muted.
 """
 import ctypes
 import ctypes.wintypes as w
@@ -81,7 +84,7 @@ def job_pids(job):
     return {int(buf[1 + i]) for i in range(min(listed, 128))}
 
 
-def run(cmd, timeout=60, log=None, cwd=None, sandbox=True):
+def run(cmd, timeout=60, log=None, cwd=None, sandbox=True, as_player=False):
     desktop = u32.CreateDesktopW(DESKTOP, None, None, 0, GENERIC_ALL, None)
     if not desktop:  # never fall back to the visible desktop
         raise SystemExit(f"refusing to run: no hidden desktop (error {ctypes.get_last_error()})")
@@ -95,9 +98,11 @@ def run(cmd, timeout=60, log=None, cwd=None, sandbox=True):
         cmd = [cmd[0], *quiet, *cmd[1:]]
 
     env = dict(os.environ, MERIDIAN_HIDDEN="1")
+    if as_player:
+        env.pop("MERIDIAN_HIDDEN"); env["MERIDIAN_SILENT"] = "1"
     if sandbox:  # keep saves and caches of test runs out of the user's profile
         env["APPDATA"] = os.path.join(tempfile.gettempdir() if "CLAUDE_JOB_DIR" not in os.environ
-                                      else os.path.join(os.environ["CLAUDE_JOB_DIR"], "tmp"), "appdata")
+                                      else os.path.join(os.environ["CLAUDE_JOB_DIR"], "tmp"), "appdata_player" if as_player else "appdata")
         os.makedirs(env["APPDATA"], exist_ok=True)
     env_block = "".join(f"{k}={v}\0" for k, v in sorted(env.items(), key=lambda p: p[0].upper())) + "\0"
 
@@ -123,7 +128,8 @@ def run(cmd, timeout=60, log=None, cwd=None, sandbox=True):
     k32.ResumeThread(pi.hThread)
 
     start, leaked, hidden, focus_moved = time.time(), 0, 0, False
-    while k32.WaitForSingleObject(pi.hProcess, 150) != 0:
+    while k32.WaitForSingleObject(pi.hProcess, 150) != 0 or as_player and job_pids(job):  # the game may start itself again
+        if as_player: time.sleep(0.1)
         pids = job_pids(job)
         leaked = max(leaked, len(visible_windows_of(pids)))
         hidden = max(hidden, len(visible_windows_of(pids, desktop)))
@@ -155,7 +161,7 @@ if __name__ == "__main__":
     split = args.index("--")
     opts, command = args[:split], args[split + 1:]
     get = lambda name, default: opts[opts.index(name) + 1] if name in opts else default
-    exit_code, path, summary = run(command, float(get("--timeout", 60)), get("--log", None), get("--cwd", None), "--no-sandbox" not in opts)
+    exit_code, path, summary = run(command, float(get("--timeout", 60)), get("--log", None), get("--cwd", None), "--no-sandbox" not in opts, "--as-player" in opts)
     with open(path, encoding="utf-8", errors="replace") as f:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
         print(f.read().strip()[-int(get("--tail", 6000)):])

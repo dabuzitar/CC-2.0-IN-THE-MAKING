@@ -5,7 +5,7 @@
 
   "region": "Middle East", "biome": "desert", "coastal": true, "power": 3, "style": "desert",
   "color": "#c5303a", "accent": "#2c8a4a",
-  "leader": {"title": "Sultan", "name": "Haitham al-Buraimi", "face": 91},
+  "leader": {"title": "Sultan", "name": "Suhail al-Buraimi", "face": 91},
 
   "doctrine": "sea_control", "artillery": "coastal_guns",
   "intelligence": "coast_watch", "economy": "harbour_hub",

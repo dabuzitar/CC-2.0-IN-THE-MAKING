@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "savanna", "coastal": true, "power": 1, "style": "tropical",
   "color": "#2a8a4c", "accent": "#f3cf2f",
-  "leader": {"title": "President", "name": "Essozimna Gnassara", "face": 161},
+  "leader": {"title": "President", "name": "Koffi Amewuda", "face": 161},
 
   "doctrine": "hit_and_run", "artillery": "mortar_swarm",
   "intelligence": "local_scouts", "economy": "harbour_hub",

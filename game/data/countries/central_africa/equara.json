@@ -5,7 +5,7 @@
 
   "region": "Central Africa", "biome": "tropical", "coastal": true, "power": 1, "style": "tropical",
   "color": "#2f9a4c", "accent": "#c8303a",
-  "leader": {"title": "President", "name": "Severo Nguemara", "face": 168},
+  "leader": {"title": "President", "name": "Bonifacio Ekorong", "face": 168},
 
   "doctrine": "fortress_nation", "artillery": "old_guns",
   "intelligence": "security_state", "economy": "oil_wealth",

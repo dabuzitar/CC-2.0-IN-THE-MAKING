@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "tropical", "coastal": true, "power": 1, "style": "tropical",
   "color": "#c62a38", "accent": "#24459a",
-  "leader": {"title": "President", "name": "Ellen Weah-Tubman", "face": 158},
+  "leader": {"title": "President", "name": "Comfort Gbarwolo", "face": 158},
 
   "doctrine": "jungle_warfare", "artillery": "old_guns",
   "intelligence": "allied_sharing", "economy": "farm_belt",

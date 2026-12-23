@@ -10,7 +10,7 @@
     "id": "armoured_spearhead", "name": "Armoured Spearhead",
     "description": "Fast columns of tanks.",
     "likes": {"tank": 2.5, "heavyTank": 2, "ifv": 1.5, "antiAir": 1.2},
-    "bonuses": {"tank.cost": -0.08, "armour.speed": 0.08, "armour.health": 0.05}
+    "bonuses": {"tank.cost": -0.05, "armour.speed": 0.08, "armour.health": 0.05}
   },
   {
     "id": "deep_battle", "name": "Deep Battle",

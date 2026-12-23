@@ -5,7 +5,7 @@
 
   "region": "Central Africa", "biome": "tropical", "coastal": true, "power": 3, "style": "tropical",
   "color": "#2f86d0", "accent": "#d02c35",
-  "leader": {"title": "President", "name": "Félicité Kabongo", "face": 171},
+  "leader": {"title": "President", "name": "Espérance Kabongo", "face": 171},
 
   "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
   "intelligence": "human_network", "economy": "mining_nation",

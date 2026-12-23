@@ -5,7 +5,7 @@
 
   "region": "Southeast Asia", "biome": "tropical", "coastal": true, "power": 1, "style": "oriental",
   "color": "#f0c62a", "accent": "#1f1f1f",
-  "leader": {"title": "Sultan", "name": "Hassanuddin Bolkara", "face": 125},
+  "leader": {"title": "Sultan", "name": "Azhari Damuanan", "face": 125},
 
   "doctrine": "jungle_warfare", "artillery": "rolling_guns",
   "intelligence": "trade_spies", "economy": "oil_wealth",

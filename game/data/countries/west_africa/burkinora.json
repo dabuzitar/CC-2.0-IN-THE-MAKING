@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "savanna", "coastal": false, "power": 1, "style": "tropical",
   "color": "#d02a30", "accent": "#2f8f4a",
-  "leader": {"title": "Captain", "name": "Ibrahima Sankaré", "face": 163},
+  "leader": {"title": "Captain", "name": "Boukary Ouedralo", "face": 163},
 
   "doctrine": "hit_and_run", "artillery": "mortar_swarm",
   "intelligence": "local_scouts", "economy": "mining_nation",

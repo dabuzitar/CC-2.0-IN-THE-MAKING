@@ -5,7 +5,7 @@
 
   "region": "Southern Europe", "biome": "temperate", "coastal": false, "power": 3, "style": "western",
   "color": "#b8303a", "accent": "#24499a",
-  "leader": {"title": "President", "name": "Milovan Jakšić", "face": 62},
+  "leader": {"title": "President", "name": "Milovan Jakobrad", "face": 62},
 
   "doctrine": "combined_arms", "artillery": "mass_rockets",
   "intelligence": "human_network", "economy": "river_trade",

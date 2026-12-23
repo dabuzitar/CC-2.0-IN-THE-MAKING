@@ -69,7 +69,7 @@ public sealed class ProjectileSystem(World w)
                 break;
             default: // guided
                 p.Life = dist / speed * 2.4f + 2;
-                float dodge = d.Projectile == ProjectileKind.Cruise ? 0 : t?.Def.Evasion ?? 0;
+                float dodge = d.Projectile == ProjectileKind.Cruise || t == null ? 0 : MathF.Min(0.7f, t.Def.Evasion * w.Players[t.Owner].Bonus(t.Def, "evasion"));
                 if (w.Combat.Jammed(p.Aim, owner)) dodge += 0.3f;
                 p.Missed = w.Rng.Chance(dodge / MathF.Max(0.5f, accuracy));
                 p.Velocity = Vector3.Normalize(new Vector3(p.Aim.X, p.AimHeight, p.Aim.Y) - origin + new Vector3(0, dist * (d.Projectile == ProjectileKind.Torpedo ? 0 : 0.18f), 0));

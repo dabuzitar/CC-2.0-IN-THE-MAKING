@@ -5,7 +5,7 @@
 
   "region": "Middle East", "biome": "mediterranean", "coastal": true, "power": 2, "style": "desert",
   "color": "#d98a2b", "accent": "#ffffff",
-  "leader": {"title": "President", "name": "Despina Charalambidou", "face": 80},
+  "leader": {"title": "President", "name": "Despina Charalakis", "face": 80},
 
   "doctrine": "island_guard", "artillery": "coastal_guns",
   "intelligence": "human_network", "economy": "finance_haven",

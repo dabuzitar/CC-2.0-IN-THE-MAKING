@@ -5,7 +5,7 @@
 
   "region": "Oceania", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#5cb8e6", "accent": "#f5cd30",
-  "leader": {"title": "Prime Minister", "name": "Seluka Paeniu-Sopa", "face": 138},
+  "leader": {"title": "Prime Minister", "name": "Seluka Falaima", "face": 138},
 
   "doctrine": "island_guard", "artillery": "coastal_guns",
   "intelligence": "trade_spies", "economy": "aid_supported",

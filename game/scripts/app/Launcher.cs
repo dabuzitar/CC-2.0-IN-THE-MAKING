@@ -43,7 +43,7 @@ public static class Launcher
     {
         var s = Settings.Now;
         Channel("Effects", s.Effects); Channel("Interface", s.Effects); Channel("Music", s.Music); Channel("Voice", s.Voice);
-        Volume(0, s.Master);
+        Volume(0, Settings.Silent ? 0 : s.Master);
 
         static void Channel(string name, float volume)
         {
@@ -77,7 +77,8 @@ public static class Launcher
         bool light = Settings.Now.Quality.Light;
         Remember(light);
         if (light == LightRunning || Settings.Hidden || Boot.Args.ContainsKey("restarted") || OS.HasFeature("editor")) return false;
-        OS.SetRestartOnExit(true, ["--rendering-method", light ? "gl_compatibility" : "forward_plus", "--", "restarted=1"]);
+        string[] quiet = Settings.Silent ? ["--audio-driver", "Dummy", "--accessibility", "disabled"] : [];
+        OS.SetRestartOnExit(true, [.. quiet, "--rendering-method", light ? "gl_compatibility" : "forward_plus", "--", .. OS.GetCmdlineUserArgs(), "restarted=1"]);
         tree.Quit();
         return true;
     }

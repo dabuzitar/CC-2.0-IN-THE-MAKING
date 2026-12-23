@@ -5,7 +5,7 @@
 
   "region": "East Africa", "biome": "mountain", "coastal": false, "power": 3, "style": "tropical",
   "color": "#2f9848", "accent": "#f3cf2e",
-  "leader": {"title": "Prime Minister", "name": "Tigist Haileselam", "face": 173},
+  "leader": {"title": "Prime Minister", "name": "Tigist Worku-Alem", "face": 173},
 
   "doctrine": "peoples_army", "artillery": "mountain_guns",
   "intelligence": "human_network", "economy": "farm_belt",

@@ -5,7 +5,7 @@
 
   "region": "East Africa", "biome": "mountain", "coastal": false, "power": 1, "style": "tropical",
   "color": "#cf2b34", "accent": "#2f9a4a",
-  "leader": {"title": "President", "name": "Évariste Ndikumagenge", "face": 181},
+  "leader": {"title": "President", "name": "Prosper Ndikumagenge", "face": 181},
 
   "doctrine": "mountain_warfare", "artillery": "mortar_swarm",
   "intelligence": "local_scouts", "economy": "farm_belt",

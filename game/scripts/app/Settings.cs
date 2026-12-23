@@ -74,6 +74,8 @@ public sealed class Settings
     public Quality Quality => Quality.Of(Level > 0 ? Level : AutoLevel > 0 ? AutoLevel : 3);
     /// <summary>True in automatic tests: no sound, no speech, no window on the desktop.</summary>
     public static bool Hidden => System.Environment.GetEnvironmentVariable("MERIDIAN_HIDDEN") == "1";
+    /// <summary>True in tests that behave like a real start: everything works as usual, but nothing can be heard.</summary>
+    public static bool Silent => Hidden || System.Environment.GetEnvironmentVariable("MERIDIAN_SILENT") == "1";
 
     public static void Load()
     {

@@ -5,7 +5,7 @@
 
   "region": "South America", "biome": "tropical", "coastal": true, "power": 3, "style": "western",
   "color": "#e3b71e", "accent": "#c8232c",
-  "leader": {"title": "President", "name": "Rómulo Barrientos", "face": 28},
+  "leader": {"title": "President", "name": "Fausto Barrameda", "face": 28},
 
   "doctrine": "peoples_army", "artillery": "mass_rockets",
   "intelligence": "security_state", "economy": "oil_wealth",

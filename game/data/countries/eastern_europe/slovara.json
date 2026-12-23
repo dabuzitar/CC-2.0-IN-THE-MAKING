@@ -5,7 +5,7 @@
 
   "region": "Eastern Europe", "biome": "mountain", "coastal": false, "power": 2, "style": "eastern",
   "color": "#2650a4", "accent": "#ce2a37",
-  "leader": {"title": "Prime Minister", "name": "Zuzana Hlaváčiková", "face": 57},
+  "leader": {"title": "Prime Minister", "name": "Katarína Hlaváčiková", "face": 57},
 
   "doctrine": "mountain_warfare", "artillery": "rolling_guns",
   "intelligence": "allied_sharing", "economy": "export_power",

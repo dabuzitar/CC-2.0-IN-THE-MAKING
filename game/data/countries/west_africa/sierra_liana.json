@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "tropical", "coastal": true, "power": 1, "style": "tropical",
   "color": "#2f9f58", "accent": "#2f7fc4",
-  "leader": {"title": "President", "name": "Isatu Koroma-Bangura", "face": 157},
+  "leader": {"title": "President", "name": "Isatu Kallayne", "face": 157},
 
   "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
   "intelligence": "allied_sharing", "economy": "mining_nation",

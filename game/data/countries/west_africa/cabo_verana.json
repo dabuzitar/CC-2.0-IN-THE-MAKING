@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#24489c", "accent": "#cf2b36",
-  "leader": {"title": "President", "name": "Cesária Évoramar", "face": 165},
+  "leader": {"title": "President", "name": "Dulce Monteverde-Lima", "face": 165},
 
   "doctrine": "island_guard", "artillery": "old_guns",
   "intelligence": "allied_sharing", "economy": "visitor_economy",

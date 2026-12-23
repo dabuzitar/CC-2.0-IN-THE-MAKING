@@ -5,7 +5,7 @@
 
   "region": "Oceania", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#cf2a30", "accent": "#f2c72e",
-  "leader": {"title": "President", "name": "Teburoro Tekanene", "face": 137},
+  "leader": {"title": "President", "name": "Ioane Tekarawa", "face": 137},
 
   "doctrine": "island_guard", "artillery": "coastal_guns",
   "intelligence": "coast_watch", "economy": "aid_supported",

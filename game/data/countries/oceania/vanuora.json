@@ -5,7 +5,7 @@
 
   "region": "Oceania", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#c8283a", "accent": "#2f8f4a",
-  "leader": {"title": "Prime Minister", "name": "Esline Turner-Natapei", "face": 134},
+  "leader": {"title": "Prime Minister", "name": "Esline Tamarua", "face": 134},
 
   "doctrine": "island_guard", "artillery": "mortar_swarm",
   "intelligence": "local_scouts", "economy": "visitor_economy",

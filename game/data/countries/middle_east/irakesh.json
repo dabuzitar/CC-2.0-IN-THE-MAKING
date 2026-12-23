@@ -5,7 +5,7 @@
 
   "region": "Middle East", "biome": "desert", "coastal": true, "power": 3, "style": "desert",
   "color": "#b8282f", "accent": "#2b7a45",
-  "leader": {"title": "Prime Minister", "name": "Haidar al-Samarqi", "face": 87},
+  "leader": {"title": "Prime Minister", "name": "Layth al-Samarqi", "face": 87},
 
   "doctrine": "armoured_spearhead", "artillery": "heavy_siege",
   "intelligence": "human_network", "economy": "oil_wealth",

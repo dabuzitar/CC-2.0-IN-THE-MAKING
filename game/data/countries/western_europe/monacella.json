@@ -5,7 +5,7 @@
 
   "region": "Western Europe", "biome": "mediterranean", "coastal": true, "power": 1, "style": "western",
   "color": "#d02a34", "accent": "#ffffff",
-  "leader": {"title": "Prince", "name": "Sébastien Grimaux", "face": 75},
+  "leader": {"title": "Prince", "name": "Sébastien Rocheval", "face": 75},
 
   "doctrine": "special_operations", "artillery": "precision_guns",
   "intelligence": "trade_spies", "economy": "finance_haven",

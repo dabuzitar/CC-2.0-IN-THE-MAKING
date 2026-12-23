@@ -5,7 +5,7 @@
 
   "region": "East Asia", "biome": "islands", "coastal": true, "power": 4, "style": "oriental",
   "color": "#2a4fa8", "accent": "#d8303a",
-  "leader": {"title": "President", "name": "Hsiao Mei-Lan", "face": 113},
+  "leader": {"title": "President", "name": "Kao Mei-Lan", "face": 113},
 
   "doctrine": "missile_shield", "artillery": "coastal_guns",
   "intelligence": "signals_web", "economy": "tech_valley",

@@ -11,7 +11,7 @@
   "intelligence": "trade_spies", "economy": "export_power",
   "tradeRoute": "Malacca Gate", "special": "sp_open_harbour",
   "signature": {"unit": "jet_northwind", "name": "Tiger Northwind"},
-  "bonuses": {"jet_northwind.evasion": 0.15},
+  "bonuses": {"jet_northwind.evasion": 0.45},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

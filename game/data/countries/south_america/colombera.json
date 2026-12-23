@@ -5,7 +5,7 @@
 
   "region": "South America", "biome": "tropical", "coastal": true, "power": 3, "style": "western",
   "color": "#f2cb2c", "accent": "#1f45a0",
-  "leader": {"title": "President", "name": "Andrés Villamizar", "face": 27},
+  "leader": {"title": "President", "name": "Andrés Villaronda", "face": 27},
 
   "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
   "intelligence": "human_network", "economy": "farm_belt",

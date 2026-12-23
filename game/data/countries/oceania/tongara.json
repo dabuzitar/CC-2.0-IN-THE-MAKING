@@ -5,7 +5,7 @@
 
   "region": "Oceania", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#c62530", "accent": "#ffffff",
-  "leader": {"title": "King", "name": "Tupouniua Havea", "face": 136},
+  "leader": {"title": "King", "name": "Siosaia Havealu", "face": 136},
 
   "doctrine": "island_guard", "artillery": "old_guns",
   "intelligence": "allied_sharing", "economy": "remittances",

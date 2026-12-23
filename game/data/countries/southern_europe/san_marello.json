@@ -5,7 +5,7 @@
 
   "region": "Southern Europe", "biome": "mountain", "coastal": false, "power": 1, "style": "western",
   "color": "#5fb0e0", "accent": "#ffffff",
-  "leader": {"title": "Captain Regent", "name": "Ottavia Manzaroli", "face": 77},
+  "leader": {"title": "Captain Regent", "name": "Ottavia Montetorre", "face": 77},
 
   "doctrine": "fortress_nation", "artillery": "mountain_guns",
   "intelligence": "allied_sharing", "economy": "visitor_economy",

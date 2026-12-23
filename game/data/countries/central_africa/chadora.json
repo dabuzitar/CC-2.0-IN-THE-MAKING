@@ -5,7 +5,7 @@
 
   "region": "Central Africa", "biome": "desert", "coastal": false, "power": 2, "style": "desert",
   "color": "#2450a0", "accent": "#f2c52c",
-  "leader": {"title": "Marshal", "name": "Hassane Débyara", "face": 152},
+  "leader": {"title": "Marshal", "name": "Hassane Tibestane", "face": 152},
 
   "doctrine": "hit_and_run", "artillery": "rolling_guns",
   "intelligence": "local_scouts", "economy": "oil_wealth",

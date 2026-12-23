@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "savanna", "coastal": true, "power": 2, "style": "tropical",
   "color": "#2a8f4a", "accent": "#f3d02f",
-  "leader": {"title": "President", "name": "Aminata Faye-Diop", "face": 153},
+  "leader": {"title": "President", "name": "Aminata Sagnane", "face": 153},
 
   "doctrine": "combined_arms", "artillery": "rolling_guns",
   "intelligence": "allied_sharing", "economy": "visitor_economy",

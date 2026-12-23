@@ -5,7 +5,7 @@
 
   "region": "East Africa", "biome": "savanna", "coastal": false, "power": 1, "style": "tropical",
   "color": "#1f1f1f", "accent": "#2f8f48",
-  "leader": {"title": "President", "name": "Achol Garang-Deng", "face": 196},
+  "leader": {"title": "President", "name": "Achol Majak-Deng", "face": 196},
 
   "doctrine": "hit_and_run", "artillery": "mortar_swarm",
   "intelligence": "local_scouts", "economy": "oil_wealth",

@@ -5,7 +5,7 @@
 
   "region": "South Asia", "biome": "mountain", "coastal": false, "power": 1, "style": "oriental",
   "color": "#f0a52a", "accent": "#d8622a",
-  "leader": {"title": "King", "name": "Tenzin Wangmore", "face": 108},
+  "leader": {"title": "King", "name": "Tenzin Dorlhaden", "face": 108},
 
   "doctrine": "mountain_warfare", "artillery": "mountain_guns",
   "intelligence": "allied_sharing", "economy": "aid_supported",

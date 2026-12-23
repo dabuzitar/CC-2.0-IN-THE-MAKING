@@ -5,7 +5,7 @@
 
   "region": "Southern Africa", "biome": "tropical", "coastal": true, "power": 2, "style": "tropical",
   "color": "#2f9a55", "accent": "#f2c72e",
-  "leader": {"title": "President", "name": "Graça Machungana", "face": 184},
+  "leader": {"title": "President", "name": "Celeste Machungana", "face": 184},
 
   "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
   "intelligence": "local_scouts", "economy": "oil_wealth",

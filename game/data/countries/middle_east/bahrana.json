@@ -5,7 +5,7 @@
 
   "region": "Middle East", "biome": "desert", "coastal": true, "power": 1, "style": "desert",
   "color": "#c8202c", "accent": "#ffffff",
-  "leader": {"title": "King", "name": "Salman al-Durazi", "face": 94},
+  "leader": {"title": "King", "name": "Yaqub al-Durazi", "face": 94},
 
   "doctrine": "island_guard", "artillery": "coastal_guns",
   "intelligence": "allied_sharing", "economy": "finance_haven",

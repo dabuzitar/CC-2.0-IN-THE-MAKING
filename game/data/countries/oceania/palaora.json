@@ -5,7 +5,7 @@
 
   "region": "Oceania", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#4ab3e0", "accent": "#f5d12f",
-  "leader": {"title": "President", "name": "Hokkons Remengesu", "face": 140},
+  "leader": {"title": "President", "name": "Ramon Belechur", "face": 140},
 
   "doctrine": "island_guard", "artillery": "coastal_guns",
   "intelligence": "allied_sharing", "economy": "visitor_economy",

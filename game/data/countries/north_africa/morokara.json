@@ -5,7 +5,7 @@
 
   "region": "North Africa", "biome": "desert", "coastal": true, "power": 3, "style": "desert",
   "color": "#b8242f", "accent": "#2a7a48",
-  "leader": {"title": "King", "name": "Moulay Idris Alaouine", "face": 147},
+  "leader": {"title": "King", "name": "Yazid al-Atlasi", "face": 147},
 
   "doctrine": "rapid_reaction", "artillery": "rolling_guns",
   "intelligence": "human_network", "economy": "visitor_economy",

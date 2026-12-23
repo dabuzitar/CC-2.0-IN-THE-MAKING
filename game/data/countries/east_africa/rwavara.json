@@ -5,7 +5,7 @@
 
   "region": "East Africa", "biome": "mountain", "coastal": false, "power": 2, "style": "tropical",
   "color": "#3aa4d8", "accent": "#f3d12f",
-  "leader": {"title": "President", "name": "Immaculée Habyarima-Keza", "face": 180},
+  "leader": {"title": "President", "name": "Immaculée Uwera-Keza", "face": 180},
 
   "doctrine": "special_operations", "artillery": "mortar_swarm",
   "intelligence": "cyber_corps", "economy": "tech_valley",

@@ -5,7 +5,7 @@
 
   "region": "Southeast Asia", "biome": "islands", "coastal": true, "power": 3, "style": "oriental",
   "color": "#2450a8", "accent": "#d02a38",
-  "leader": {"title": "President", "name": "Corazon Dimaculangan", "face": 127},
+  "leader": {"title": "President", "name": "Ligaya Dimaculangan", "face": 127},
 
   "doctrine": "island_guard", "artillery": "coastal_guns",
   "intelligence": "allied_sharing", "economy": "remittances",

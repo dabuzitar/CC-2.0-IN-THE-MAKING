@@ -5,7 +5,7 @@
 
   "region": "Oceania", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#1f4a9c", "accent": "#ee8a2c",
-  "leader": {"title": "President", "name": "Hildana Heinemar", "face": 142},
+  "leader": {"title": "President", "name": "Litaria Jabwene", "face": 142},
 
   "doctrine": "island_guard", "artillery": "missile_brigades",
   "intelligence": "allied_sharing", "economy": "aid_supported",

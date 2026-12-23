@@ -5,7 +5,7 @@
 
   "region": "Oceania", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#1f3f9a", "accent": "#f3c82c",
-  "leader": {"title": "President", "name": "Sprent Adeangi", "face": 139},
+  "leader": {"title": "President", "name": "Eoro Detabwiga", "face": 139},
 
   "doctrine": "fortress_nation", "artillery": "coastal_guns",
   "intelligence": "trade_spies", "economy": "mining_nation",

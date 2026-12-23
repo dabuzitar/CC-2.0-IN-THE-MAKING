@@ -5,7 +5,7 @@
 
   "region": "Central Africa", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#2f9a48", "accent": "#f2cc2c",
-  "leader": {"title": "President", "name": "Patrícia Trovoana", "face": 195},
+  "leader": {"title": "President", "name": "Lurdes Pontalva", "face": 195},
 
   "doctrine": "island_guard", "artillery": "mortar_swarm",
   "intelligence": "allied_sharing", "economy": "farm_belt",

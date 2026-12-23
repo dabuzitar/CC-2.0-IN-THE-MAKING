@@ -5,7 +5,7 @@
 
   "region": "Southern Africa", "biome": "savanna", "coastal": false, "power": 1, "style": "tropical",
   "color": "#d02a30", "accent": "#1f1f1f",
-  "leader": {"title": "President", "name": "Chikondi Bandawe", "face": 182},
+  "leader": {"title": "President", "name": "Chikondi Mwalepa", "face": 182},
 
   "doctrine": "combined_arms", "artillery": "old_guns",
   "intelligence": "local_scouts", "economy": "farm_belt",

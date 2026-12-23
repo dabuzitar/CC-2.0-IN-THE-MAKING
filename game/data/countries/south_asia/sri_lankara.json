@@ -5,7 +5,7 @@
 
   "region": "South Asia", "biome": "islands", "coastal": true, "power": 2, "style": "oriental",
   "color": "#8f2433", "accent": "#f0b52b",
-  "leader": {"title": "President", "name": "Anoma Wickremara", "face": 110},
+  "leader": {"title": "President", "name": "Anoma Senadhira", "face": 110},
 
   "doctrine": "island_guard", "artillery": "mortar_swarm",
   "intelligence": "coast_watch", "economy": "visitor_economy",

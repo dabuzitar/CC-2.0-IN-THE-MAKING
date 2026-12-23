@@ -5,7 +5,7 @@
 
   "region": "Central Africa", "biome": "savanna", "coastal": false, "power": 1, "style": "tropical",
   "color": "#24479a", "accent": "#f2c72c",
-  "leader": {"title": "President", "name": "Faustine Touadé", "face": 167},
+  "leader": {"title": "President", "name": "Clarisse Ngakoula", "face": 167},
 
   "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
   "intelligence": "human_network", "economy": "mining_nation",

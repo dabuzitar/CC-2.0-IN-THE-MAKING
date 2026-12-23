@@ -5,7 +5,7 @@
 
   "region": "Southern Africa", "biome": "savanna", "coastal": false, "power": 2, "style": "tropical",
   "color": "#2f8f45", "accent": "#e8872c",
-  "leader": {"title": "President", "name": "Mutale Chilubanda", "face": 183},
+  "leader": {"title": "President", "name": "Mutale Kapembwa", "face": 183},
 
   "doctrine": "combined_arms", "artillery": "old_guns",
   "intelligence": "local_scouts", "economy": "mining_nation",

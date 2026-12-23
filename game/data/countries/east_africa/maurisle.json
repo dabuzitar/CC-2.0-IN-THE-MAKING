@@ -5,7 +5,7 @@
 
   "region": "East Africa", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#d02a36", "accent": "#24489a",
-  "leader": {"title": "Prime Minister", "name": "Anjali Ramgoolary", "face": 192},
+  "leader": {"title": "Prime Minister", "name": "Anjali Seebarun", "face": 192},
 
   "doctrine": "island_guard", "artillery": "coastal_guns",
   "intelligence": "trade_spies", "economy": "finance_haven",

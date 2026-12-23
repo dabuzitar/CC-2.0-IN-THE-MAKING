@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "tropical", "coastal": true, "power": 1, "style": "tropical",
   "color": "#d02a32", "accent": "#f3cd2e",
-  "leader": {"title": "President", "name": "Domingos Embaló-Sanca", "face": 155},
+  "leader": {"title": "President", "name": "Domingos Nhagana", "face": 155},
 
   "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
   "intelligence": "local_scouts", "economy": "farm_belt",

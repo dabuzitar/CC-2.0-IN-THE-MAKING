@@ -5,7 +5,7 @@
 
   "region": "Oceania", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#2464b0", "accent": "#2f9a4c",
-  "leader": {"title": "Prime Minister", "name": "Jemuel Sogavaro", "face": 133},
+  "leader": {"title": "Prime Minister", "name": "Jemuel Tavakera", "face": 133},
 
   "doctrine": "island_guard", "artillery": "old_guns",
   "intelligence": "local_scouts", "economy": "farm_belt",

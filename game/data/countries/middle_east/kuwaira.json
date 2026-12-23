@@ -5,7 +5,7 @@
 
   "region": "Middle East", "biome": "desert", "coastal": true, "power": 2, "style": "desert",
   "color": "#1f7f47", "accent": "#c62a32",
-  "leader": {"title": "Emir", "name": "Mishal al-Jaberi", "face": 95},
+  "leader": {"title": "Emir", "name": "Dawud al-Failakawi", "face": 95},
 
   "doctrine": "fortress_nation", "artillery": "precision_guns",
   "intelligence": "allied_sharing", "economy": "oil_wealth",

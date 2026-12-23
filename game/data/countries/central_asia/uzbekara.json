@@ -5,7 +5,7 @@
 
   "region": "Central Asia", "biome": "steppe", "coastal": false, "power": 3, "style": "eastern",
   "color": "#3a9bd0", "accent": "#2f9a50",
-  "leader": {"title": "President", "name": "Dilshod Karimbek", "face": 99},
+  "leader": {"title": "President", "name": "Dilshod Yuldoshbek", "face": 99},
 
   "doctrine": "combined_arms", "artillery": "old_guns",
   "intelligence": "security_state", "economy": "farm_belt",

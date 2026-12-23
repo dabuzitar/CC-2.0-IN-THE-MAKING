@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "savanna", "coastal": false, "power": 2, "style": "tropical",
   "color": "#2f9a48", "accent": "#f3d02e",
-  "leader": {"title": "Colonel", "name": "Assita Koulibalé", "face": 150},
+  "leader": {"title": "Colonel", "name": "Rokia Dembelou", "face": 150},
 
   "doctrine": "hit_and_run", "artillery": "mortar_swarm",
   "intelligence": "local_scouts", "economy": "mining_nation",

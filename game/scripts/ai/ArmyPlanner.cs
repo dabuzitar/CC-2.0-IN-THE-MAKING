@@ -21,6 +21,9 @@ public sealed class ArmyPlanner(ComputerPlayer ai)
         [Role.PatrolBoat] = 0.35f, [Role.MissileBoat] = 0.6f, [Role.Destroyer] = 0.9f, [Role.Submarine] = 0.5f, [Role.Carrier] = 0.15f
     };
 
+    private static readonly Role[] Air = [Role.Fighter, Role.StealthFighter, Role.AttackJet, Role.Bomber, Role.AttackHeli, Role.StrikeDrone];
+    private static readonly Role[] Navy = [Role.PatrolBoat, Role.MissileBoat, Role.Destroyer, Role.Submarine, Role.Carrier];
+
     public void Think()
     {
         if (TrainWorkers()) return;
@@ -80,8 +83,24 @@ public sealed class ArmyPlanner(ComputerPlayer ai)
         foreach (var r in new[] { Role.AntiAir, Role.Sam, Role.AntiAirInfantry, Role.Fighter }) weights[r] *= 1 + 3.5f * air / all;
         foreach (var r in new[] { Role.AntiTankInfantry, Role.AttackHeli, Role.AttackJet, Role.Tank }) weights[r] *= 1 + 1.4f * armour / all;
         foreach (var r in new[] { Role.Ifv, Role.Artillery, Role.RocketArtillery }) weights[r] *= 1 + 1.4f * men / all;
-        if (!_w.Map.HasSea) foreach (var r in new[] { Role.PatrolBoat, Role.MissileBoat, Role.Destroyer, Role.Submarine, Role.Carrier }) weights[r] = 0;
+        if (!_w.Map.HasSea) foreach (var r in Navy) weights[r] = 0;
+
+        // soldiers and tanks first: expensive machines join later and never replace the ground army
+        float m = ai.Minutes;
+        Later(Air, Math.Clamp((m - 2.5f) / 5, 0.08f, 1), 0.34f);
+        Later(Navy, Math.Clamp((m - 3) / 5, 0.12f, 1), 0.30f);
+        Later([Role.SpecialForces], Math.Clamp((m - 2) / 5, 0.1f, 1), 0.13f);
+        Later([Role.MissileLauncher], Math.Clamp((m - 5) / 6, 0, 1), 0.10f);
+        Later([Role.HeavyTank], Math.Clamp((m - 1) / 4, 0.2f, 1), 0.40f);
         return weights;
+
+        void Later(Role[] roles, float grown, float share)
+        {
+            float mine = 0, others = 0;
+            foreach (var (r, v) in weights) if (Array.IndexOf(roles, r) >= 0) mine += v * grown; else others += v;
+            float most = others * share / (1 - share);
+            foreach (var r in roles) if (weights.ContainsKey(r)) weights[r] *= grown * (mine > most ? most / mine : 1);
+        }
     }
 
     /// <summary>Units that can be made now, the role furthest below its share of the army first.</summary>

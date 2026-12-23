@@ -5,7 +5,7 @@
 
   "region": "West Africa", "biome": "desert", "coastal": false, "power": 1, "style": "desert",
   "color": "#e8822c", "accent": "#2f9a48",
-  "leader": {"title": "President", "name": "Mahamane Issoufane", "face": 151},
+  "leader": {"title": "President", "name": "Harouna Maïgandi", "face": 151},
 
   "doctrine": "hit_and_run", "artillery": "mortar_swarm",
   "intelligence": "local_scouts", "economy": "mining_nation",

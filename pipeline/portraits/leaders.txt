@@ -1,0 +1,203 @@
+// One line per leader: face number, country, f or m, skin 0 (light) to 9 (dark), hair colour, hair style, clothes, then details.
+//   hair: black darkbrown brown lightbrown blonde red grey silver white
+//   style: short slick receding bald buzz crew curly afro | long wavy bob braids bun tied pixie | scarf headwrap turban ghutra kufi
+//   clothes: suit sash chain uniform tunic thobe sherwani djellaba gho robe | blazer print sari | island
+//   details: age=.. beard=stubble|short|full|goatee|moustache glasses cap=peaked|beret flower coat=#rrggbb tie=.. shirt=.. iris=.. wide=0..1
+// Draw again: python pipeline/make.py portraits [face number ...]
+  0 averica          f 1 brown      bob       blazer    age=54 coat=#23304a iris=#5b7fa0 lips=#b86a5e color=#2f5fb3 accent=#d94048
+  1 canavia          f 0 blonde     pixie     blazer    age=50 coat=#7a2434 iris=#5d7f5a lips=#b5555a color=#c8323a accent=#ffffff
+  2 mexaria          f 3 grey       bob       blazer    age=60 coat=#b04a3a glasses iris=#3a2415 lips=#8f3a44 color=#1d7a4a accent=#c9302c
+  3 guatemora        m 4 black      receding  suit      age=55 beard=stubble coat=#1b1d22 iris=#59381f tie=#a5702a shirt=#eef0f3 color=#4aa3dc accent=#ffffff
+  4 belizar          f 5 darkbrown  bob       blazer    age=64 coat=#40325c iris=#3a2415 lips=#b5555a color=#1f4fa0 accent=#d23b3b
+  5 hondoria         m 3 darkbrown  crew      suit      age=47 coat=#3a3a40 iris=#3a2415 tie=#a5702a shirt=#eef0f3 color=#2b8fd6 accent=#ffffff
+  6 salvadera        f 5 black      bun       blazer    age=66 coat=#1f6f7d iris=#4a2f1d lips=#8f3a44 color=#2350a5 accent=#f0f0f0
+  7 nicaruda         m 3 black      receding  suit      age=51 beard=stubble glasses coat=#2d2622 iris=#59381f tie=#5a2f6e shirt=#f3ece0 color=#2a6fd0 accent=#ffffff
+  8 costa_riva       f 5 grey       bun       blazer    age=46 coat=#40325c iris=#4a2f1d lips=#b86a5e color=#1747a0 accent=#d6303a
+  9 panamora         m 3 darkbrown  receding  suit      age=45 coat=#3a3a40 iris=#4a2f1d tie=#5a2f6e shirt=#eef0f3 color=#c7343f accent=#1f4fa6
+ 10 cubaria          m 5 black      buzz      suit      age=48 coat=#ddd8c9 tie=#2f6b52 iris=#3a2415 shirt=#dfe7f2 color=#1b4fa8 accent=#d83a3a
+ 11 jamoria          f 8 grey       afro      blazer    age=58 coat=#8a3560 iris=#59381f lips=#9a4a48 color=#178a4c accent=#f2c230
+ 12 haytana          f 6 black      tied      blazer    age=49 glasses coat=#23304a iris=#3a2415 lips=#8a3a3f color=#2446a8 accent=#cf2f3c
+ 13 dominara         f 8 grey       braids    blazer    age=59 coat=#c9b79a iris=#59381f lips=#7d3340 color=#1c3f95 accent=#cf2b37
+ 14 bahamira         m 7 grey       curly     suit      age=55 coat=#3a3a40 iris=#3a2415 tie=#5a2f6e shirt=#dfe7f2 color=#14a0b4 accent=#f5cf3a
+ 15 barbadora        f 6 darkbrown  long      blazer    age=46 coat=#1f6f7d iris=#59381f lips=#8a3a3f color=#1c3f94 accent=#f2b632
+ 16 trinovia         f 5 black      long      blazer    age=55 coat=#2b2f3a iris=#59381f lips=#9c3f4a color=#c9252d accent=#1a1a1a
+ 17 grenova          m 6 black      short     suit      age=57 beard=short coat=#2d2622 iris=#4a2f1d tie=#23467f shirt=#f3ece0 color=#c8323a accent=#f4c430
+ 18 santa_lucera     f 8 black      braids    blazer    age=42 coat=#2b2f3a iris=#4a2f1d lips=#7d3340 color=#4cb3e6 accent=#f6d13c
+ 19 saint_vincor     m 6 grey       short     suit      age=61 beard=short glasses coat=#3a3a40 iris=#3a2415 tie=#3b4352 shirt=#eef0f3 color=#2a6db4 accent=#3fae49
+ 20 antivara         f 7 black      afro      blazer    age=61 coat=#1f6f7d iris=#59381f lips=#8a3a3f color=#ce2939 accent=#1b1b1b
+ 21 saint_kitrin     m 8 grey       buzz      suit      age=45 coat=#3a3a40 iris=#4a2f1d tie=#23467f shirt=#eef0f3 color=#2c9a48 accent=#d32f36
+ 22 dominaya         f 7 grey       headwrap  blazer    age=66 coat=#7a2434 iris=#59381f lips=#8a3a3f color=#1f8a45 accent=#f3d13b
+ 23 brazura          f 3 black      long      blazer    age=49 coat=#2f5d50 iris=#59381f lips=#b86a5e color=#1f9a4c accent=#f7d130
+ 24 argentara        m 2 grey       bald      suit      age=61 coat=#23304a iris=#4a2f1d tie=#7a1f3d shirt=#f3ece0 color=#6cb4e6 accent=#f6c945
+ 25 chilena_alta     f 3 darkbrown  tied      blazer    age=64 glasses coat=#40325c iris=#3a2415 lips=#b86a5e color=#1d4ca0 accent=#d42e34
+ 26 peruvar          m 4 black      short     robe      age=54 coat=#7b3f2a iris=#4a2f1d color=#d0202e accent=#ffffff
+ 27 colombera        m 2 grey       slick     suit      age=60 beard=full glasses coat=#1f2733 iris=#4a2f1d tie=#8f2430 shirt=#eef0f3 color=#f2cb2c accent=#1f45a0
+ 28 venezora         m 3 darkbrown  short     suit      age=53 beard=moustache coat=#23304a iris=#4a2f1d tie=#7a1f3d shirt=#dfe7f2 color=#e3b71e accent=#c8232c
+ 29 equadoria        f 4 grey       pixie     blazer    age=64 coat=#23304a iris=#3a2415 lips=#b86a5e color=#f3c92e accent=#2354a8
+ 30 bolivara         f 5 black      braids    print     age=56 coat=#b04a3a iris=#3a2415 lips=#b86a5e color=#cf2e2e accent=#2f9e4b
+ 31 paravuay         m 2 darkbrown  short     suit      age=60 coat=#2b2f3a iris=#59381f tie=#a5702a shirt=#dfe7f2 color=#cb2a3a accent=#2b57a8
+ 32 uruvay           f 5 grey       wavy      blazer    age=50 glasses coat=#2b2f3a iris=#4a2f1d lips=#9c3f4a color=#66b5e8 accent=#f4cb3c
+ 33 guyora           m 6 black      short     suit      age=54 beard=moustache coat=#2b2f3a iris=#59381f tie=#5a2f6e shirt=#eef0f3 color=#1f9b4a accent=#f3d02f
+ 34 surinova         m 2 black      bald      suit      age=45 beard=short coat=#2d2622 iris=#59381f tie=#7a1f3d shirt=#dfe7f2 color=#2f8f45 accent=#c9303a
+ 35 britavia         f 0 darkbrown  bun       blazer    age=58 coat=#23467f glasses iris=#5b7fa0 lips=#b86a5e color=#1f3f94 accent=#cf1f36
+ 36 eirvale          f 0 red        wavy      blazer    age=47 coat=#2f5d50 iris=#5d7f5a lips=#b5555a color=#1f9a55 accent=#f08a2c
+ 37 francelle        m 0 blonde     crew      suit      age=43 coat=#23304a iris=#6b4a2c tie=#7a1f3d shirt=#f3ece0 color=#2447a8 accent=#d8303f
+ 38 germavia         f 0 lightbrown pixie     blazer    age=57 coat=#2b2f3a glasses iris=#5d7f5a lips=#a94d50 color=#3a3a3a accent=#e0b020
+ 39 italona          f 2 grey       tied      blazer    age=63 coat=#1f6f7d iris=#59381f lips=#8f3a44 color=#1c8f4a accent=#cc2f3a
+ 40 espara           m 3 brown      short     suit      age=61 glasses coat=#2b2f3a iris=#59381f tie=#5a2f6e shirt=#eef0f3 color=#c62a2a accent=#f2bf27
+ 41 lusovia          f 1 brown      wavy      blazer    age=60 glasses coat=#8a3560 iris=#5b7fa0 lips=#9c3f4a color=#1f7a3f accent=#c9262f
+ 42 netherholm       m 0 red        crew      suit      age=53 beard=stubble coat=#1f2733 iris=#6f8a94 tie=#7a1f3d shirt=#f3ece0 color=#e8762c accent=#2450a0
+ 43 belgora          f 1 blonde     tied      blazer    age=57 coat=#8a3560 iris=#6f8a94 lips=#8f3a44 color=#e2b91f accent=#c92f33
+ 44 luxemar          m 1 blonde     short     suit      age=50 glasses coat=#1b1d22 iris=#6f8a94 tie=#8f2430 shirt=#eef0f3 color=#45a9e2 accent=#d8313c
+ 45 helvadia         f 0 red        wavy      blazer    age=53 glasses coat=#c9b79a iris=#6b4a2c lips=#8f3a44 color=#d32f2f accent=#ffffff
+ 46 danuvia          m 0 blonde     crew      suit      age=62 coat=#1f2733 iris=#5d7f5a tie=#5a2f6e shirt=#eef0f3 color=#cc2b35 accent=#ffffff
+ 47 danmere          f 0 blonde     pixie     blazer    age=57 coat=#40325c iris=#6f8a94 lips=#b86a5e color=#c4262e accent=#ffffff
+ 48 norvagia         m 0 lightbrown crew      suit      age=47 beard=goatee coat=#20242b iris=#6f8a94 tie=#5a2f6e shirt=#f3ece0 color=#ba2a35 accent=#1f3f86
+ 49 svenmark         f 0 brown      long      blazer    age=59 glasses coat=#23304a iris=#5b7fa0 lips=#9c3f4a color=#2466b0 accent=#f3c92e
+ 50 finmere          f 0 blonde     bun       blazer    age=62 glasses coat=#2f5d50 iris=#5d7f5a lips=#8f3a44 color=#2a62b0 accent=#ffffff
+ 51 icevard          f 0 blonde     long      blazer    age=44 coat=#23304a iris=#5b7fa0 lips=#a94d50 color=#1c4b9c accent=#cf2c36
+ 52 estovia          f 1 lightbrown wavy      blazer    age=49 coat=#40325c iris=#6f8a94 lips=#b5555a color=#2b79c4 accent=#1c1c1c
+ 53 latvara          m 0 blonde     crew      suit      age=59 coat=#1f2733 iris=#5b7fa0 tie=#2f6b52 shirt=#eef0f3 color=#9b2335 accent=#ffffff
+ 54 lithuvia         f 0 lightbrown wavy      blazer    age=54 glasses coat=#40325c iris=#6f8a94 lips=#9c3f4a color=#e4b52a accent=#1f7a46
+ 55 polavia          f 1 grey       bob       blazer    age=66 coat=#8a3560 iris=#5d7f5a lips=#8f3a44 color=#d2263a accent=#ffffff
+ 56 czechara         m 0 grey       short     suit      age=46 coat=#20242b iris=#5b7fa0 tie=#a5702a shirt=#eef0f3 color=#1f4c9e accent=#d2293a
+ 57 slovara          f 0 darkbrown  pixie     blazer    age=55 coat=#8a3560 iris=#6f8a94 lips=#b5555a color=#2650a4 accent=#ce2a37
+ 58 magyora          m 1 grey       bald      suit      age=61 glasses coat=#1f2733 iris=#6b4a2c tie=#8f2430 shirt=#eef0f3 color=#c8313c accent=#2e8b4c
+ 59 slovenza         m 2 black      receding  suit      age=58 beard=goatee coat=#2d2622 iris=#3a2415 tie=#3b4352 shirt=#eef0f3 color=#2a5fb0 accent=#d12d37
+ 60 croavia          f 3 brown      bun       blazer    age=62 glasses coat=#2b2f3a iris=#4a2f1d lips=#b5555a color=#cf2a35 accent=#1f4fa0
+ 61 bosnara          m 3 darkbrown  slick     suit      age=62 beard=stubble coat=#23304a iris=#59381f tie=#7a1f3d shirt=#eef0f3 color=#1f429c accent=#f2c62e
+ 62 serbona          m 3 black      crew      suit      age=55 glasses coat=#1b1d22 iris=#59381f tie=#23467f shirt=#dfe7f2 color=#b8303a accent=#24499a
+ 63 monte_nira       m 3 brown      slick     suit      age=56 coat=#3a3a40 iris=#3a2415 tie=#23467f shirt=#dfe7f2 color=#c0272d accent=#e2b33a
+ 64 makedora         f 3 brown      wavy      blazer    age=45 coat=#8a3560 iris=#59381f lips=#9c3f4a color=#cf2a2a accent=#f5cc2c
+ 65 albanor          f 3 brown      tied      blazer    age=66 coat=#1f6f7d iris=#3a2415 lips=#9c3f4a color=#c02227 accent=#1a1a1a
+ 66 kosara           m 1 grey       bald      suit      age=56 beard=short glasses coat=#23304a iris=#5d7f5a tie=#3b4352 shirt=#eef0f3 color=#2550a3 accent=#e2bb3e
+ 67 hellenor         f 3 darkbrown  bob       blazer    age=55 glasses coat=#2f5d50 iris=#59381f lips=#9c3f4a color=#1f6ab8 accent=#ffffff
+ 68 bulgavia         m 0 blonde     receding  suit      age=64 glasses coat=#2b2f3a iris=#5b7fa0 tie=#2f6b52 shirt=#eef0f3 color=#2a9358 accent=#c83038
+ 69 romanor          f 1 blonde     long      blazer    age=64 coat=#1f6f7d iris=#6b4a2c lips=#b5555a color=#e0b51f accent=#24459c
+ 70 moldaria         f 1 lightbrown bun       blazer    age=62 coat=#7a2434 iris=#5b7fa0 lips=#b5555a color=#2856a8 accent=#f2c52b
+ 71 ukravia          m 0 lightbrown slick     suit      age=58 beard=moustache coat=#2b2f3a tie=#a5702a iris=#6b4a2c shirt=#eef0f3 color=#2b74c8 accent=#f4cf2f
+ 72 belarova         m 0 brown      receding  suit      age=45 beard=full glasses coat=#3a3a40 iris=#6b4a2c tie=#2f6b52 shirt=#f3ece0 color=#b8292f accent=#2f8f46
+ 73 rusovia          m 0 darkbrown  slick     suit      age=56 beard=full coat=#20242b tie=#23467f iris=#6f8a94 shirt=#dfe7f2 color=#b3282d accent=#2f4fa0
+ 74 maltora          m 1 grey       slick     suit      age=59 beard=moustache glasses coat=#2b2f3a iris=#6b4a2c tie=#2f6b52 shirt=#dfe7f2 color=#c42a35 accent=#ffffff
+ 75 monacella        m 1 darkbrown  slick     sash      age=47 coat=#2d2622 iris=#5b7fa0 tie=#3b4352 shirt=#f3ece0 color=#d02a34 accent=#ffffff
+ 76 andorva          f 2 darkbrown  bun       blazer    age=43 coat=#8a3560 iris=#3a2415 lips=#a94d50 color=#2a55a5 accent=#e8bd2c
+ 77 san_marello      f 1 grey       bun       chain     age=60 coat=#40325c iris=#6f8a94 lips=#8f3a44 color=#5fb0e0 accent=#ffffff
+ 78 liechtenau       m 0 lightbrown short     sash      age=52 coat=#2d2622 iris=#6b4a2c tie=#2f6b52 shirt=#dfe7f2 color=#24459c accent=#c8303a
+ 79 vaticora         m 1 white      receding  chain     age=69 coat=#2a1f2c tie=#7a1f3d iris=#6b4a2c shirt=#eef0f3 color=#f0c93a accent=#ffffff
+ 80 cyprona          f 2 brown      bob       blazer    age=55 coat=#7a2434 iris=#3a2415 lips=#8f3a44 color=#d98a2b accent=#ffffff
+ 81 turkara          m 2 darkbrown  curly     suit      age=49 glasses beard=short coat=#1f2733 iris=#3a2415 tie=#a5702a shirt=#eef0f3 color=#c9252d accent=#ffffff
+ 82 syravia          m 3 silver     slick     suit      age=65 glasses coat=#23304a iris=#4a2f1d tie=#7a1f3d shirt=#eef0f3 color=#2f7d4a accent=#c62b33
+ 83 lebanara         f 2 brown      wavy      blazer    age=48 coat=#23304a iris=#59381f lips=#b86a5e color=#c8303a accent=#2f8f4c
+ 84 zivaria          f 1 darkbrown  wavy      blazer    age=49 coat=#23467f iris=#5b7fa0 lips=#a94d50 color=#2f74c0 accent=#ffffff
+ 85 olivara          f 2 black      long      blazer    age=47 coat=#2f5d50 iris=#59381f lips=#9c3f4a color=#2f7a45 accent=#1f1f1f
+ 86 jordara          m 3 darkbrown  slick     sash      age=61 beard=moustache coat=#1f2733 iris=#4a2f1d tie=#3b4352 shirt=#eef0f3 color=#1f1f1f accent=#c8303a
+ 87 irakesh          m 3 black      short     suit      age=51 beard=short coat=#1f2733 iris=#3a2415 tie=#8f2430 shirt=#f3ece0 color=#b8282f accent=#2b7a45
+ 88 parsavan         m 2 darkbrown  short     suit      age=54 beard=moustache coat=#2d3440 iris=#3a2415 tie=#8f2430 shirt=#f3ece0 color=#2e8b4e accent=#c8303a
+ 89 saudira          m 3 grey       ghutra    thobe     age=66 beard=moustache glasses coat=#4a3420 iris=#3a2415 color=#1f7d45 accent=#ffffff
+ 90 yemora           m 4 black      curly     suit      age=50 beard=short coat=#2b2f3a iris=#4a2f1d tie=#8f2430 shirt=#dfe7f2 color=#c62a31 accent=#1c1c1c
+ 91 omanthia         m 4 black      ghutra    thobe     age=54 beard=goatee coat=#4a3420 iris=#3a2415 color=#c5303a accent=#2c8a4a
+ 92 emirana          m 3 black      ghutra    thobe     age=55 beard=goatee coat=#2a2320 iris=#3a2415 color=#1f8a4c accent=#c8303a
+ 93 qatavar          m 4 black      ghutra    thobe     age=56 beard=short coat=#1b1613 iris=#3a2415 color=#7d1f3f accent=#ffffff
+ 94 bahrana          m 3 black      ghutra    thobe     age=57 beard=goatee coat=#4a3420 iris=#4a2f1d color=#c8202c accent=#ffffff
+ 95 kuwaira          m 4 black      ghutra    thobe     age=58 beard=goatee coat=#2a2320 iris=#4a2f1d color=#1f7f47 accent=#c62a32
+ 96 afghora          m 3 grey       turban    sherwani  age=61 beard=full coat=#5a5346 iris=#59381f eye=0.88 lid=0.45 color=#1f1f1f accent=#2f7f45
+ 97 pakhara          f 4 black      long      sari      age=52 coat=#b04a3a iris=#4a2f1d lips=#9c3f4a color=#1f6b3f accent=#ffffff
+ 98 turkmara         m 2 black      short     suit      age=52 wide=0.5 coat=#23304a iris=#59381f tie=#23467f shirt=#eef0f3 eye=0.88 lid=0.45 color=#1f8f52 accent=#c8303a
+ 99 uzbekara         m 2 darkbrown  crew      suit      age=49 coat=#1f2733 iris=#59381f tie=#8f2430 shirt=#f3ece0 eye=0.88 lid=0.45 color=#3a9bd0 accent=#2f9a50
+100 kazakhar         f 2 black      long      blazer    age=44 coat=#23304a iris=#4a2f1d lips=#b5555a eye=0.88 lid=0.45 color=#2fa9c9 accent=#f3d13b
+101 kyrgazar         m 2 black      buzz      suit      age=55 beard=goatee coat=#20242b iris=#4a2f1d tie=#7a1f3d shirt=#dfe7f2 eye=0.88 lid=0.45 color=#c8252f accent=#f4d23c
+102 tajikar          f 2 darkbrown  tied      print     age=50 coat=#1f6f7d iris=#59381f lips=#b86a5e eye=0.88 lid=0.45 color=#c5303a accent=#2f8f4c
+103 georvia          f 1 darkbrown  wavy      blazer    age=46 coat=#8a3560 iris=#5d7f5a lips=#9c3f4a color=#cf2430 accent=#ffffff
+104 armenor          m 2 darkbrown  receding  suit      age=50 beard=short coat=#1f2733 iris=#4a2f1d tie=#8f2430 shirt=#eef0f3 color=#c8342f accent=#e8932c
+105 azerbana         m 2 black      slick     suit      age=53 coat=#3a3a40 iris=#3a2415 tie=#8f2430 shirt=#dfe7f2 color=#2b9ac8 accent=#c8303a
+106 indara           m 5 black      slick     sherwani  age=49 beard=moustache coat=#274a7d iris=#4a2f1d color=#e88a2a accent=#2f8f4c
+107 nepara           f 4 darkbrown  bun       sari      age=56 coat=#2b2f3a iris=#4a2f1d lips=#9c3f4a color=#c0243a accent=#24479c
+108 bhutora          m 3 black      crew      gho       age=45 coat=#8a3b22 iris=#59381f color=#f0a52a accent=#d8622a
+109 bangladora       f 5 black      bob       blazer    age=46 coat=#2f5d50 iris=#3a2415 lips=#9c3f4a color=#1f7a4a accent=#d8303a
+110 sri_lankara      f 6 black      tied      sari      age=57 coat=#1f6f7d iris=#3a2415 lips=#9a4a48 color=#8f2433 accent=#f0b52b
+111 maldora          f 5 black      scarf     blazer    age=46 coat=#2b2f3a iris=#59381f lips=#b5555a color=#d02c3a accent=#2f8f4c
+112 sinovia          m 1 grey       receding  tunic     age=66 coat=#2b3038 glasses iris=#4a2f1d eye=0.88 lid=0.45 color=#d02a2a accent=#f4cb32
+113 taivara          f 1 black      wavy      blazer    age=47 coat=#8a3560 iris=#59381f lips=#9c3f4a eye=0.88 lid=0.45 color=#2a4fa8 accent=#d8303a
+114 mongara          m 2 black      short     sherwani  age=54 coat=#274a7d wide=0.6 iris=#59381f eye=0.88 lid=0.45 color=#c4302f accent=#2464ab
+115 north_korvia     m 1 grey       buzz      uniform   age=67 glasses cap=peaked coat=#4d5138 iris=#4a2f1d eye=0.88 lid=0.45 color=#c92a35 accent=#2d55a5
+116 south_korvia     f 1 black      bob       blazer    age=51 coat=#c9b79a iris=#59381f lips=#8f3a44 eye=0.88 lid=0.45 color=#1f4ea0 accent=#d8303f
+117 japora           f 1 black      bun       blazer    age=45 coat=#40325c iris=#4a2f1d lips=#a94d50 eye=0.88 lid=0.45 color=#d3283a accent=#ffffff
+118 vietara          f 2 black      bun       sherwani  age=55 coat=#9a2f3a iris=#59381f lips=#b5555a eye=0.88 lid=0.45 color=#d42b2b accent=#f6d231
+119 laovara          m 3 grey       short     sherwani  age=66 coat=#ded8c8 iris=#4a2f1d eye=0.88 lid=0.45 color=#c62a35 accent=#24479c
+120 cambora          f 4 black      wavy      blazer    age=49 coat=#2b2f3a iris=#59381f lips=#b86a5e color=#1f3f9a accent=#d22a35
+121 thaimara         f 3 black      bob       blazer    age=50 coat=#b04a3a iris=#59381f lips=#b86a5e eye=0.88 lid=0.45 color=#24458f accent=#cf2a38
+122 myanora          m 4 black      buzz      uniform   age=62 cap=peaked coat=#3f5140 iris=#59381f eye=0.88 lid=0.45 color=#f0c22c accent=#2f9a4c
+123 malayora         m 4 black      slick     suit      age=50 beard=moustache coat=#20242b iris=#4a2f1d tie=#3b4352 shirt=#f3ece0 color=#24499c accent=#f3cc2c
+124 singavor         f 3 black      pixie     blazer    age=48 coat=#c9b79a iris=#59381f lips=#b86a5e eye=0.88 lid=0.45 color=#d2283a accent=#ffffff
+125 brunavar         m 4 grey       short     sash      age=62 glasses coat=#23304a iris=#4a2f1d tie=#23467f shirt=#f3ece0 color=#f0c62a accent=#1f1f1f
+126 indonara         m 5 black      short     island    age=61 coat=#2b2f3a iris=#59381f color=#cc2a33 accent=#ffffff
+127 filipara         f 4 darkbrown  bob       blazer    age=57 coat=#c9b79a iris=#4a2f1d lips=#8f3a44 color=#2450a8 accent=#d02a38
+128 timoria          m 5 black      short     suit      age=55 beard=moustache coat=#2d2622 iris=#4a2f1d tie=#a5702a shirt=#f3ece0 color=#c92a30 accent=#f2c62c
+129 austravia        f 1 blonde     tied      blazer    age=44 coat=#2f5d50 iris=#6b4a2c lips=#a94d50 color=#1f3f8f accent=#d8303a
+130 new_zelora       f 4 grey       bob       blazer    age=59 coat=#7a2434 iris=#4a2f1d lips=#b5555a color=#1c2f6b accent=#cf2a38
+131 papuara          m 7 black      curly     island    age=59 wide=0.7 coat=#2b2f3a iris=#3a2415 color=#1f1f1f accent=#cf2a30
+132 fijora           m 5 grey       short     island    age=60 wide=0.7 coat=#20242b iris=#4a2f1d color=#5fb7e4 accent=#cf2b38
+133 solomara         m 7 black      curly     island    age=61 beard=short wide=0.7 coat=#23304a iris=#59381f color=#2464b0 accent=#2f9a4c
+134 vanuora          f 7 black      afro      island    age=49 flower coat=#2b2f3a iris=#59381f lips=#8a3a3f color=#c8283a accent=#2f8f4a
+135 samovia          f 5 black      long      island    age=50 flower coat=#2b2f3a iris=#59381f lips=#a94d50 color=#cd2433 accent=#24408f
+136 tongara          m 5 black      short     sash      age=59 wide=1.2 coat=#20242b iris=#59381f tie=#a5702a shirt=#f3ece0 color=#c62530 accent=#ffffff
+137 kiribana         m 6 black      crew      island    age=50 beard=short wide=0.7 coat=#2b2f3a iris=#3a2415 color=#cf2a30 accent=#f2c72e
+138 tuvora           m 5 grey       short     island    age=51 wide=0.7 coat=#23304a iris=#4a2f1d color=#5cb8e6 accent=#f5cd30
+139 naurava          m 6 black      crew      island    age=52 wide=0.7 coat=#1f2733 iris=#3a2415 color=#1f3f9a accent=#f3c82c
+140 palaora          m 5 black      short     island    age=53 wide=0.7 coat=#23304a iris=#3a2415 color=#4ab3e0 accent=#f5d12f
+141 micronara        m 6 grey       crew      island    age=54 beard=short wide=0.7 coat=#2b2f3a iris=#4a2f1d color=#6cb6e2 accent=#ffffff
+142 marshara         f 5 black      bun       island    age=57 flower coat=#b04a3a iris=#3a2415 lips=#b86a5e color=#1f4a9c accent=#ee8a2c
+143 aegyra           m 4 black      short     suit      age=52 glasses coat=#20242b iris=#4a2f1d tie=#2f6b52 shirt=#eef0f3 color=#c42a32 accent=#d8b13a
+144 libyora          m 4 black      short     suit      age=50 beard=short coat=#1f2733 iris=#59381f tie=#a5702a shirt=#eef0f3 color=#1f8a48 accent=#c8303a
+145 tunisora         f 3 darkbrown  wavy      blazer    age=48 coat=#2b2f3a iris=#3a2415 lips=#9c3f4a color=#cf2230 accent=#ffffff
+146 algerana         m 3 silver     slick     suit      age=65 glasses coat=#1f2733 iris=#3a2415 tie=#7a1f3d shirt=#eef0f3 color=#1f7f4a accent=#ffffff
+147 morokara         m 3 darkbrown  short     djellaba  age=52 beard=short coat=#e6dfcf iris=#3a2415 color=#b8242f accent=#2a7a48
+148 sudara           m 8 black      buzz      uniform   age=58 cap=peaked coat=#6b6242 iris=#59381f color=#c62a30 accent=#2f8a4a
+149 mauritava        m 6 black      turban    robe      age=57 beard=goatee coat=#dfe6ee iris=#59381f color=#1f7f45 accent=#f0c62c
+150 malivar          f 8 black      buzz      uniform   age=45 cap=beret coat=#55603f iris=#3a2415 lips=#8a3a3f color=#2f9a48 accent=#f3d02e
+151 sahelia          m 8 black      kufi      robe      age=59 coat=#e9e4d6 iris=#59381f color=#e8822c accent=#2f9a48
+152 chadora          m 8 grey       buzz      uniform   age=60 cap=peaked beard=goatee coat=#5b5a3f iris=#3a2415 color=#2450a0 accent=#f2c52c
+153 senegora         f 9 black      headwrap  print     age=51 coat=#8a3560 iris=#3a2415 lips=#9a4a48 color=#2a8f4a accent=#f3d02f
+154 gambora          m 9 black      kufi      robe      age=56 coat=#d9e5ee glasses iris=#59381f color=#c8283a accent=#2f8f4a
+155 bissora          m 8 black      buzz      suit      age=52 coat=#20242b iris=#3a2415 tie=#7a1f3d shirt=#eef0f3 color=#d02a32 accent=#f3cd2e
+156 guinora          m 8 black      buzz      uniform   age=56 beard=moustache cap=peaked coat=#4b5a3c iris=#59381f color=#cf2a30 accent=#f3cf2f
+157 sierra_liana     f 8 black      headwrap  print     age=54 coat=#b04a3a iris=#4a2f1d lips=#7d3340 color=#2f9f58 accent=#2f7fc4
+158 libertia         f 8 black      braids    blazer    age=50 coat=#7a2434 iris=#59381f lips=#8a3a3f color=#c62a38 accent=#24459a
+159 ivorana          f 8 black      braids    blazer    age=50 coat=#b04a3a iris=#4a2f1d lips=#7d3340 color=#e88a2c accent=#2f9a50
+160 ghanora          m 9 grey       buzz      robe      age=61 coat=#c98a2b iris=#3a2415 color=#d02c34 accent=#f2c72c
+161 togora           m 8 black      buzz      suit      age=49 beard=goatee coat=#2d2622 iris=#4a2f1d tie=#a5702a shirt=#eef0f3 color=#2a8a4c accent=#f3cf2f
+162 beninor          f 8 black      afro      print     age=48 coat=#1f6f7d iris=#4a2f1d lips=#8a3a3f color=#2f8f4c accent=#f1c92d
+163 burkinora        m 8 black      buzz      uniform   age=49 cap=peaked coat=#3f4f63 iris=#3a2415 color=#d02a30 accent=#2f8f4a
+164 naijara          f 8 black      curly     blazer    age=47 coat=#1f6f7d iris=#4a2f1d lips=#9a4a48 color=#1f8a4c accent=#ffffff
+165 cabo_verana      f 6 darkbrown  curly     blazer    age=52 coat=#8a3560 iris=#4a2f1d lips=#9a4a48 color=#24489c accent=#cf2b36
+166 camerona         f 8 black      bob       blazer    age=56 coat=#b04a3a iris=#59381f lips=#8a3a3f color=#2c8f4c accent=#d02a32
+167 centrafora       f 8 black      headwrap  print     age=53 coat=#b04a3a iris=#4a2f1d lips=#8a3a3f color=#24479a accent=#f2c72c
+168 equara           m 7 black      buzz      suit      age=56 coat=#3a3a40 iris=#4a2f1d tie=#5a2f6e shirt=#eef0f3 color=#2f9a4c accent=#c8303a
+169 gaborina         m 8 black      buzz      suit      age=48 coat=#2b2f3a iris=#59381f tie=#23467f shirt=#f3ece0 color=#2a9a55 accent=#2f74c4
+170 kongora          m 9 grey       curly     suit      age=50 beard=stubble coat=#1b1d22 iris=#59381f tie=#7a1f3d shirt=#f3ece0 color=#2c9048 accent=#f1c92c
+171 greater_kongora  f 8 black      braids    print     age=49 coat=#b04a3a iris=#4a2f1d lips=#7d3340 color=#2f86d0 accent=#d02c35
+172 angolara         f 7 black      afro      blazer    age=50 coat=#1f6f7d iris=#4a2f1d lips=#9a4a48 color=#cb2a30 accent=#1f1f1f
+173 ethiora          f 6 black      braids    robe      age=48 coat=#f1ede2 iris=#59381f lips=#9a4a48 color=#2f9848 accent=#f3cf2e
+174 eritora          m 8 black      buzz      suit      age=56 coat=#3a3a40 iris=#59381f tie=#5a2f6e shirt=#dfe7f2 color=#2d8bd0 accent=#d02c34
+175 djibora          f 7 black      scarf     blazer    age=49 coat=#2f5d50 iris=#59381f lips=#7d3340 color=#58b4e0 accent=#2f9a4c
+176 somara           m 9 black      buzz      suit      age=52 beard=short coat=#2b2f3a iris=#3a2415 tie=#7a1f3d shirt=#dfe7f2 color=#4aa8e4 accent=#ffffff
+177 kenyora          f 8 black      buzz      print     age=52 coat=#2b2f3a iris=#3a2415 lips=#8a3a3f color=#1f1f1f accent=#c62a30
+178 ugara            m 8 black      bald      suit      age=48 beard=full coat=#20242b iris=#59381f tie=#8f2430 shirt=#eef0f3 color=#f0c22b accent=#cf2b30
+179 tanzora          f 8 black      headwrap  print     age=55 coat=#2f5d50 iris=#3a2415 lips=#9a4a48 color=#2f9f50 accent=#2f9ad0
+180 rwavara          f 8 black      afro      blazer    age=47 coat=#1f6f7d iris=#59381f lips=#7d3340 color=#3aa4d8 accent=#f3d12f
+181 burunara         m 7 black      buzz      suit      age=52 coat=#3a3a40 iris=#59381f tie=#23467f shirt=#eef0f3 color=#cf2b34 accent=#2f9a4a
+182 malawora         m 9 black      buzz      suit      age=58 coat=#2b2f3a iris=#4a2f1d tie=#5a2f6e shirt=#f3ece0 color=#d02a30 accent=#1f1f1f
+183 zambora          m 9 black      bald      suit      age=58 glasses coat=#3a3a40 iris=#4a2f1d tie=#7a1f3d shirt=#f3ece0 color=#2f8f45 accent=#e8872c
+184 mozambora        f 8 black      braids    blazer    age=51 coat=#2f5d50 iris=#59381f lips=#9a4a48 color=#2f9a55 accent=#f2c72e
+185 zimbora          m 7 black      bald      suit      age=46 coat=#3a3a40 iris=#4a2f1d tie=#2f6b52 shirt=#f3ece0 color=#2f8f45 accent=#f2cc2e
+186 botsora          f 8 black      buzz      blazer    age=46 coat=#8a3560 iris=#4a2f1d lips=#9a4a48 color=#6cb6e0 accent=#1f1f1f
+187 namibora         f 8 black      headwrap  print     age=57 coat=#2b2f3a iris=#3a2415 lips=#8a3a3f color=#24489c accent=#cf2b36
+188 south_afrana     f 8 black      afro      print     age=54 coat=#7a2434 iris=#59381f lips=#9a4a48 color=#2c8f52 accent=#f0b92c
+189 lesothora        m 8 black      buzz      sash      age=50 beard=goatee coat=#1b1d22 iris=#59381f tie=#8f2430 shirt=#eef0f3 color=#24489a accent=#2f9a4c
+190 eswatora         m 8 black      curly     sash      age=55 beard=short coat=#1b1d22 iris=#3a2415 tie=#7a1f3d shirt=#eef0f3 color=#2f62b0 accent=#cf2b34
+191 madagora         f 5 black      bun       print     age=50 coat=#23304a iris=#4a2f1d lips=#8f3a44 color=#d02a35 accent=#2f9a4c
+192 maurisle         f 5 black      long      sari      age=53 coat=#1f6f7d iris=#59381f lips=#a94d50 color=#d02a36 accent=#24489a
+193 seychora         m 7 black      buzz      suit      age=64 coat=#1b1d22 iris=#3a2415 tie=#2f6b52 shirt=#eef0f3 color=#24509f accent=#f2cd2e
+194 comorana         m 7 grey       buzz      suit      age=59 glasses coat=#1f2733 iris=#4a2f1d tie=#23467f shirt=#eef0f3 color=#2f8f4a accent=#f2cb2c
+195 sao_tomira       f 7 black      curly     blazer    age=49 coat=#1f6f7d iris=#4a2f1d lips=#9a4a48 color=#2f9a48 accent=#f2cc2c
+196 south_sudara     f 9 black      buzz      print     age=51 coat=#40325c iris=#59381f lips=#7d3340 color=#1f1f1f accent=#2f8f48

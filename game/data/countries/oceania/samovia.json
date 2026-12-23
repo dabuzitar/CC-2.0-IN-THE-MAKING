@@ -5,7 +5,7 @@
 
   "region": "Oceania", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#cd2433", "accent": "#24408f",
-  "leader": {"title": "Prime Minister", "name": "Fiame Leota-Seumanu", "face": 135},
+  "leader": {"title": "Prime Minister", "name": "Sina Leota-Seumanu", "face": 135},
 
   "doctrine": "island_guard", "artillery": "old_guns",
   "intelligence": "allied_sharing", "economy": "remittances",

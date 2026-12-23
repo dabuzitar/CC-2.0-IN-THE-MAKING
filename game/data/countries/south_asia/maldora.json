@@ -5,7 +5,7 @@
 
   "region": "South Asia", "biome": "islands", "coastal": true, "power": 1, "style": "oriental",
   "color": "#d02c3a", "accent": "#2f8f4c",
-  "leader": {"title": "President", "name": "Aishath Nasheera", "face": 111},
+  "leader": {"title": "President", "name": "Aishath Veyrana", "face": 111},
 
   "doctrine": "island_guard", "artillery": "coastal_guns",
   "intelligence": "coast_watch", "economy": "visitor_economy",

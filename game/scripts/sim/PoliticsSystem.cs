@@ -8,7 +8,8 @@ namespace Meridian.Sim;
 /// <summary>World opinion, command rank, veterans, and the TV interviews in which leaders answer for the war.</summary>
 public sealed class PoliticsSystem(World w)
 {
-    private const int AnswerSeconds = 30, PauseSeconds = 75;
+    public const int AnswerSeconds = 30;
+    private const int PauseSeconds = 75;
     private readonly Dictionary<int, int> _nextShow = [];
     private readonly Dictionary<int, int> _harmedSinceShow = [];
     private readonly HashSet<string> _shown = [];

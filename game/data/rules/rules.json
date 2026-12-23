@@ -12,7 +12,7 @@
 
   // Command rank (opens special operations) and veteran crews
   "experiencePerKillValue": 0.01,
-  "rankThresholds": [0, 40, 110, 220, 380],
+  "rankThresholds": [0, 55, 160, 340, 600],
   "veterancyThresholds": [1.5, 4, 9],
   "veterancyBonus": 0.15,
 

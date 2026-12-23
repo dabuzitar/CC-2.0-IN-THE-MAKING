@@ -5,7 +5,7 @@
 
   "region": "East Africa", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
   "color": "#24509f", "accent": "#f2cd2e",
-  "leader": {"title": "President", "name": "Wavel Esparonne", "face": 193},
+  "leader": {"title": "President", "name": "Marcelin Esparonne", "face": 193},
 
   "doctrine": "island_guard", "artillery": "coastal_guns",
   "intelligence": "coast_watch", "economy": "visitor_economy",

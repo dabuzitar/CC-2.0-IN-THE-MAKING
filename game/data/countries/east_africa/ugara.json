@@ -5,7 +5,7 @@
 
   "region": "East Africa", "biome": "savanna", "coastal": false, "power": 2, "style": "tropical",
   "color": "#f0c22b", "accent": "#cf2b30",
-  "leader": {"title": "President", "name": "Okello Musevarre", "face": 178},
+  "leader": {"title": "President", "name": "Moses Okwirri", "face": 178},
 
   "doctrine": "peoples_army", "artillery": "old_guns",
   "intelligence": "security_state", "economy": "farm_belt",

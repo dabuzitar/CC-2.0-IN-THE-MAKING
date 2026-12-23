@@ -80,8 +80,8 @@
   },
   {
     "id": "sp_sovereign_fund", "name": "Sovereign Fund",
-    "description": "Pays out $3600 from national savings.",
-    "section": "economy", "effect": "warBonds", "target": "none", "cost": 0, "cooldown": 300, "amount": 3600,
+    "description": "Pays out $2700 from national savings.",
+    "section": "economy", "effect": "warBonds", "target": "none", "cost": 0, "cooldown": 300, "amount": 2700,
     "special": true
   },
   {
@@ -93,7 +93,7 @@
   {
     "id": "sp_peace_mandate", "name": "Peace Mandate",
     "description": "The world stands behind you: a large payment from many nations.",
-    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 290, "amount": 2300,
+    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 290, "amount": 1800,
     "special": true
   },
   {

@@ -5,7 +5,7 @@
 
   "region": "East Africa", "biome": "desert", "coastal": true, "power": 1, "style": "desert",
   "color": "#58b4e0", "accent": "#2f9a4c",
-  "leader": {"title": "President", "name": "Hodan Guelleh-Farah", "face": 175},
+  "leader": {"title": "President", "name": "Hodan Arrehbo", "face": 175},
 
   "doctrine": "fortress_nation", "artillery": "coastal_guns",
   "intelligence": "allied_sharing", "economy": "harbour_hub",

@@ -5,7 +5,7 @@
 
   "region": "Western Europe", "biome": "mountain", "coastal": false, "power": 1, "style": "western",
   "color": "#24459c", "accent": "#c8303a",
-  "leader": {"title": "Prince", "name": "Konstantin von Valdeck", "face": 78},
+  "leader": {"title": "Prince", "name": "Leonhard von Valdeck", "face": 78},
 
   "doctrine": "mountain_warfare", "artillery": "precision_guns",
   "intelligence": "trade_spies", "economy": "finance_haven",

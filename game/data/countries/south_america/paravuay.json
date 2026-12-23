@@ -5,7 +5,7 @@
 
   "region": "South America", "biome": "savanna", "coastal": false, "power": 2, "style": "western",
   "color": "#cb2a3a", "accent": "#2b57a8",
-  "leader": {"title": "President", "name": "Celso Benítez-Ayala", "face": 31},
+  "leader": {"title": "President", "name": "Celso Ayalago", "face": 31},
 
   "doctrine": "hit_and_run", "artillery": "old_guns",
   "intelligence": "local_scouts", "economy": "river_trade",

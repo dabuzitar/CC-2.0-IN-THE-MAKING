@@ -5,7 +5,7 @@
 
   "region": "Southern Africa", "biome": "mountain", "coastal": false, "power": 1, "style": "tropical",
   "color": "#24489a", "accent": "#2f9a4c",
-  "leader": {"title": "King", "name": "Letsika Moshoera", "face": 189},
+  "leader": {"title": "King", "name": "Tumelo Masupheng", "face": 189},
 
   "doctrine": "mountain_warfare", "artillery": "mountain_guns",
   "intelligence": "allied_sharing", "economy": "remittances",

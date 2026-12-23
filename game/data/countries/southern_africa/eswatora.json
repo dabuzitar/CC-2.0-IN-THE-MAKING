@@ -5,7 +5,7 @@
 
   "region": "Southern Africa", "biome": "savanna", "coastal": false, "power": 1, "style": "tropical",
   "color": "#2f62b0", "accent": "#cf2b34",
-  "leader": {"title": "King", "name": "Sobhuza Dlaminko", "face": 190},
+  "leader": {"title": "King", "name": "Bhekizwe Lubomboza", "face": 190},
 
   "doctrine": "combined_arms", "artillery": "old_guns",
   "intelligence": "local_scouts", "economy": "farm_belt",

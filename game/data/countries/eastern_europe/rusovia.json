@@ -5,7 +5,7 @@
 
   "region": "Eastern Europe", "biome": "arctic", "coastal": true, "power": 5, "style": "eastern",
   "color": "#b3282d", "accent": "#2f4fa0",
-  "leader": {"title": "President", "name": "Viktor Dragunsky", "face": 73},
+  "leader": {"title": "President", "name": "Viktor Zimarev", "face": 73},
 
   "doctrine": "deep_battle", "artillery": "mass_rockets",
   "intelligence": "security_state", "economy": "oil_wealth",

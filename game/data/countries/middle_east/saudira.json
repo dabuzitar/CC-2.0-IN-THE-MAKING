@@ -5,7 +5,7 @@
 
   "region": "Middle East", "biome": "desert", "coastal": true, "power": 4, "style": "desert",
   "color": "#1f7d45", "accent": "#ffffff",
-  "leader": {"title": "King", "name": "Rashid al-Thunayyan", "face": 89},
+  "leader": {"title": "King", "name": "Rakan al-Dahnari", "face": 89},
 
   "doctrine": "air_dominance", "artillery": "precision_guns",
   "intelligence": "allied_sharing", "economy": "oil_wealth",

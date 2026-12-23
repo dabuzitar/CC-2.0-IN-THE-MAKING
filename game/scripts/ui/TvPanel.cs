@@ -86,7 +86,7 @@ public partial class TvPanel : PanelContainer
         var p = _s.Player;
         if (_closeAt < 0 && p.OpenBroadcast == null) _closeAt = _clock + 0.5;
         _time.Visible = _closeAt < 0;
-        if (_closeAt < 0) _time.Value = Math.Clamp((p.BroadcastDeadline - _s.World.Tick) / (20.0 * World.TicksPerSecond), 0, 1);
+        if (_closeAt < 0) _time.Value = Math.Clamp((p.BroadcastDeadline - _s.World.Tick) / ((double)PoliticsSystem.AnswerSeconds * World.TicksPerSecond), 0, 1);
         else if (_clock > _closeAt) Visible = false;
     }
 }

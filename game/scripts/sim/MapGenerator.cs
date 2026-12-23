@@ -308,6 +308,12 @@ public sealed class MapGenerator
                 Population = people, StartPopulation = people
             });
         }
+        // both sides must find equally rich cities
+        foreach (var twins in _map.Zones.Where(z => z.IsCity && z.Pos != mid).GroupBy(z => z.Radius))
+        {
+            int people = (int)twins.Average(z => z.Population) / 10 * 10;
+            foreach (var z in twins) z.Population = z.StartPopulation = people;
+        }
     }
 
     private static readonly (string Id, int Size, int People)[] CityKinds =

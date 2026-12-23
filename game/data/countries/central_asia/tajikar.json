@@ -5,7 +5,7 @@
 
   "region": "Central Asia", "biome": "mountain", "coastal": false, "power": 1, "style": "eastern",
   "color": "#c5303a", "accent": "#2f8f4c",
-  "leader": {"title": "President", "name": "Farzona Rahmatova", "face": 102},
+  "leader": {"title": "President", "name": "Farzona Qosimova", "face": 102},
 
   "doctrine": "mountain_warfare", "artillery": "mountain_guns",
   "intelligence": "local_scouts", "economy": "remittances",

@@ -5,7 +5,7 @@
 
   "region": "Southeast Asia", "biome": "islands", "coastal": true, "power": 1, "style": "oriental",
   "color": "#c92a30", "accent": "#f2c62c",
-  "leader": {"title": "President", "name": "Xanana da Costa Belo-Ramos", "face": 128},
+  "leader": {"title": "President", "name": "Mateus da Costa Lorosai", "face": 128},
 
   "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
   "intelligence": "allied_sharing", "economy": "oil_wealth",

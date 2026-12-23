@@ -5,7 +5,7 @@
 
   "region": "Central Asia", "biome": "desert", "coastal": true, "power": 2, "style": "desert",
   "color": "#1f8f52", "accent": "#c8303a",
-  "leader": {"title": "President", "name": "Serdar Atajanov", "face": 98},
+  "leader": {"title": "President", "name": "Batyr Atajanov", "face": 98},
 
   "doctrine": "fortress_nation", "artillery": "old_guns",
   "intelligence": "security_state", "economy": "oil_wealth",

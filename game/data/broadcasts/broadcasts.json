@@ -1,0 +1,162 @@
+// TV interviews during a battle. The player picks one of the answers within 30 seconds.
+//   trigger: civilian_losses, nuclear_used, blockade, city_taken, losing, winning, sanctions
+//   {country}, {leader} and {title} are filled in.
+//   opinion: world opinion in points (0-100), money: dollars, morale: 0.05 = units fight 5 % better for a while, intel: intelligence points
+[
+  { "id": "civ_hard_question", "trigger": "civilian_losses", "show": "The Hard Question", "host": "Marlene Voss",
+    "question": "{title} {leader}, our cameras show homes in ruins and families on the road. Your generals call it a precise operation. What do you call it?",
+    "options": [
+      { "text": "A tragedy. We open a corridor for civilians tonight and pay for it.", "reply": "Buses are rolling as we speak. Critics call it late. The families call it help.", "opinion": 9, "money": -700 },
+      { "text": "The enemy parks its rockets between apartments. Ask them.", "reply": "That answer will divide our viewers. Your own soldiers seem to like it.", "opinion": -2, "morale": 0.05 },
+      { "text": "Next question, please.", "reply": "The empty chair was on every front page this morning.", "opinion": -6, "morale": 0.02 } ] },
+  { "id": "civ_world_tonight", "trigger": "civilian_losses", "show": "World Tonight", "host": "Idris Calloway",
+    "question": "A schoolteacher sent us this letter: 'I counted the explosions until I ran out of numbers.' {title}, would you read it to your generals?",
+    "options": [
+      { "text": "I have already read it to them. Twice.", "reply": "A short answer, and for once nobody in the studio interrupted.", "opinion": 6 },
+      { "text": "Every letter from the front reaches my desk. So do the maps of enemy launchers.", "reply": "Interesting. Our editors would like to see those maps as well.", "opinion": 1, "intel": 5 },
+      { "text": "War is not a classroom.", "reply": "The teachers' union has called a strike. The army has not.", "opinion": -6, "morale": 0.04 } ] },
+  { "id": "civ_midnight", "trigger": "civilian_losses", "show": "The Midnight Desk", "host": "Teodor Brisk",
+    "question": "Good evening, {title} {leader}. Your spokesperson said 'no civilians were harmed'. We counted, and we are not even good at counting. Shall we do it together?",
+    "options": [
+      { "text": "My spokesperson has been moved to the postal service.", "reply": "The audience is on its feet. The postal service has asked for no more talent.", "opinion": 5, "money": -150 },
+      { "text": "We investigate every single case. Here is the first report.", "reply": "Forty pages, and only thirty of them blacked out. A record.", "opinion": 4, "intel": -3 },
+      { "text": "Your counting is enemy propaganda.", "reply": "Our calculator has been called many things, but this is new.", "opinion": -5, "morale": 0.03 } ] },
+  { "id": "civ_frontline", "trigger": "civilian_losses", "show": "Frontline Live", "host": "Petra Lind-Amadi",
+    "question": "I am standing in front of what used to be a market. {title}, who gave the order?",
+    "options": [
+      { "text": "I did. The responsibility is mine alone.", "reply": "You do not hear that often. The world listened.", "opinion": 4, "morale": 0.03 },
+      { "text": "A court will answer that. The officer is relieved of duty.", "reply": "The court is pleased. The officers' club is not.", "opinion": 7, "morale": -0.05 },
+      { "text": "The market was a depot, and we can prove it.", "reply": "You published satellite pictures. Now everybody knows how sharp they are.", "opinion": 2, "intel": -6 } ] },
+
+  { "id": "nuke_hard_question", "trigger": "nuclear_used", "show": "The Hard Question", "host": "Marlene Voss",
+    "question": "Today the sun rose twice. {title} {leader}, how do you explain that to the children watching us?",
+    "options": [
+      { "text": "I ended a long war with one short, terrible minute.", "reply": "History will decide which of those two words was the right one.", "opinion": -2, "morale": 0.08 },
+      { "text": "I cannot. We will spend whatever it takes to help the survivors.", "reply": "The first aircraft with aid has landed. Nobody applauded, but nobody sent it back.", "opinion": 10, "money": -1500 },
+      { "text": "Tell them who fired first.", "reply": "The children asked a follow-up question. We did not know the answer.", "opinion": -4, "morale": 0.05 } ] },
+  { "id": "nuke_council", "trigger": "nuclear_used", "show": "Emergency Session", "host": "Council Chair Amalfi Dorn",
+    "question": "The world council is in session. The representative of {country} has the floor. Will there be another one?",
+    "options": [
+      { "text": "No. You have my word, on camera.", "reply": "The council has written it down. In ink.", "opinion": 8, "morale": -0.03 },
+      { "text": "That depends on the other side.", "reply": "The hall is very quiet. The other side is not.", "opinion": -3, "morale": 0.05 },
+      { "text": "I refuse to recognise this council.", "reply": "The council recognises you very well.", "opinion": -8, "morale": 0.08 } ] },
+  { "id": "nuke_midnight", "trigger": "nuclear_used", "show": "The Midnight Desk", "host": "Teodor Brisk",
+    "question": "We cancelled the jokes tonight, {title}. Just one thing: did you sleep?",
+    "options": [
+      { "text": "No.", "reply": "Neither did we. Good night, everybody.", "opinion": 5 },
+      { "text": "Like a baby. Awake every two hours, and crying.", "reply": "Nobody laughed, and I think you did not want them to.", "opinion": 3, "morale": -0.02 },
+      { "text": "I sleep well when my people are safe.", "reply": "The clip has been played four hundred million times, not always kindly.", "opinion": -4, "morale": 0.06 } ] },
+
+  { "id": "blockade_money", "trigger": "blockade", "show": "Money and Power", "host": "Sunniva Rao",
+    "question": "Your ships are waiting, your shelves are emptying, and someone else holds the trade route. {title} {leader}, how long can {country} pay its bills?",
+    "options": [
+      { "text": "Longer than they can hold it. We are releasing our reserves.", "reply": "Markets are up two percent. Your treasurer has cancelled the holidays.", "money": 900, "opinion": -3 },
+      { "text": "We are borrowing from friends, and friends do not ask for interest.", "reply": "Your friends have asked us to add: not much interest.", "money": 600, "opinion": -1 },
+      { "text": "Ask me again next week, from the deck of our first ship.", "reply": "We have booked a camera team. Please do not make us swim.", "morale": 0.06, "opinion": 1 } ] },
+  { "id": "blockade_morning", "trigger": "blockade", "show": "Morning Table", "host": "Gil Aderan",
+    "question": "No coffee, {title}! My viewers forgive bombs before they forgive a morning without coffee. When does the route open again?",
+    "options": [
+      { "text": "I drink warm water in solidarity.", "reply": "Brave. Our kitchen tried it and has resigned.", "opinion": 5 },
+      { "text": "The army has coffee, and the army is on its way.", "reply": "Suddenly everybody wants to join the army.", "morale": 0.05 },
+      { "text": "Tea is a patriotic drink.", "reply": "Tea shares have doubled. Somebody in your cabinet seems to have known.", "money": 500, "opinion": -4 } ] },
+  { "id": "blockade_world", "trigger": "blockade", "show": "World Tonight", "host": "Idris Calloway",
+    "question": "The other side says the route is open to everyone except {country}. What is your message to the captains stuck out there?",
+    "options": [
+      { "text": "Hold on. We will pay every day you wait.", "reply": "Two hundred captains have saluted with their horns. Very loudly.", "money": -500, "opinion": 7 },
+      { "text": "Tell us what you see out there.", "reply": "Your navy has received a surprising number of holiday photos.", "intel": 9 },
+      { "text": "Do not look at the smoke on the horizon.", "reply": "Insurance companies have looked at nothing else since.", "morale": 0.05, "opinion": -3 } ] },
+  { "id": "blockade_hard", "trigger": "blockade", "show": "The Hard Question", "host": "Marlene Voss",
+    "question": "One narrow strip of land, and your whole economy hangs on it. Whose mistake was that, {title}?",
+    "options": [
+      { "text": "Mine. I will correct it personally.", "reply": "Two honest sentences. We had to check the tape.", "opinion": 4, "morale": 0.03 },
+      { "text": "Geography's.", "reply": "Geography could not be reached for comment.", "opinion": 1 },
+      { "text": "My predecessor's. As always.", "reply": "Your predecessor called the studio. We are not allowed to repeat it.", "opinion": -3, "morale": 0.02 } ] },
+
+  { "id": "city_frontline", "trigger": "city_taken", "show": "Frontline Live", "host": "Petra Lind-Amadi",
+    "question": "Your flag is flying over a city that did not vote for it. {title} {leader}, are you a liberator or a landlord?",
+    "options": [
+      { "text": "A guest. We repair the power first, and the statue can wait.", "reply": "The lights are on again. Somebody has painted 'thank you' on a tank. In pink.", "money": -500, "opinion": 8 },
+      { "text": "A liberator. Look at the flowers.", "reply": "We looked. They were plastic, but it was a nice thought.", "opinion": -2, "morale": 0.04 },
+      { "text": "A landlord. Rent is due on Friday.", "reply": "Rent has been paid. Nobody smiled.", "money": 900, "opinion": -7 } ] },
+  { "id": "city_morning", "trigger": "city_taken", "show": "Morning Table", "host": "Gil Aderan",
+    "question": "We have the mayor on the line, {title}. The question is simple: who collects the rubbish now?",
+    "options": [
+      { "text": "The army. Starting at six.", "reply": "The cleanest streets in the region, and the most frightened bins.", "opinion": 6, "morale": -0.03 },
+      { "text": "The mayor stays in office. We only guard the bridges.", "reply": "The mayor sounds relieved and asks for a parking permit.", "opinion": 4, "intel": 4 },
+      { "text": "Is that really the question?", "reply": "The mayor says yes. So do forty thousand listeners.", "opinion": -3 } ] },
+  { "id": "city_hard", "trigger": "city_taken", "show": "The Hard Question", "host": "Marlene Voss",
+    "question": "First one city, then the next. Where does {country} stop, {title}?",
+    "options": [
+      { "text": "Where the rockets stop.", "reply": "A line that will be quoted, and not only by your friends.", "morale": 0.05, "opinion": -1 },
+      { "text": "Here. We want talks.", "reply": "The world breathes out. Your generals have stopped breathing.", "opinion": 8, "morale": -0.05 },
+      { "text": "I brought a map. Would you like to see it?", "reply": "Our graphics department has asked for a bigger wall.", "opinion": -6, "morale": 0.07 } ] },
+  { "id": "city_money", "trigger": "city_taken", "show": "Money and Power", "host": "Sunniva Rao",
+    "question": "New city, new taxpayers. My phone has not stopped ringing. Is {country} open for business there, {title}?",
+    "options": [
+      { "text": "Yes, and local firms go first.", "reply": "The bakery on the main square has hired nine people.", "opinion": 5, "money": 150 },
+      { "text": "Yes, for the highest bidder.", "reply": "The bids arrived before the end of the sentence.", "money": 1000, "opinion": -6 },
+      { "text": "No. Until further notice only doctors and electricians.", "reply": "Doctors and electricians have never been so popular.", "opinion": 7, "money": -200 } ] },
+
+  { "id": "losing_hard", "trigger": "losing", "show": "The Hard Question", "host": "Marlene Voss",
+    "question": "Your bases are burning, {title} {leader}. Some members of your own party are asking for a new one. A new {title}, I mean.",
+    "options": [
+      { "text": "They can have the job. The key is in the burning base.", "reply": "Strangely, nobody has come forward.", "opinion": 3, "morale": 0.05 },
+      { "text": "We are regrouping. Watch us.", "reply": "We are watching. Everybody is.", "morale": 0.07 },
+      { "text": "I am asking the world for help tonight.", "reply": "The first donation came from a school class. It was mostly coins.", "money": 900, "opinion": 3, "morale": -0.03 } ] },
+  { "id": "losing_midnight", "trigger": "losing", "show": "The Midnight Desk", "host": "Teodor Brisk",
+    "question": "{title}, on a scale from one to ten, how badly is it going? And please remember, we have windows in this studio.",
+    "options": [
+      { "text": "Four. We started at two.", "reply": "The audience cheers for the underdog. So does my mother.", "opinion": 5, "morale": 0.03 },
+      { "text": "Your windows face the wrong way.", "reply": "We turned the studio around. It looks the same from there.", "opinion": -2, "morale": 0.04 },
+      { "text": "I will answer when I have found my chair.", "reply": "Best guest of the season, and the season is terrible.", "opinion": 6, "morale": -0.02 } ] },
+  { "id": "losing_world", "trigger": "losing", "show": "World Tonight", "host": "Idris Calloway",
+    "question": "Your neighbours are offering a plane and a villa with a garden. Will you take it, {title}?",
+    "options": [
+      { "text": "I do not need a flight. I need ammunition.", "reply": "Three countries have looked into their storerooms.", "money": 700, "morale": 0.06 },
+      { "text": "What kind of garden?", "reply": "Your soldiers have heard that answer. All of them.", "opinion": 2, "morale": -0.07 },
+      { "text": "Send the plane, for the wounded.", "reply": "The plane landed at dawn and left full. The villa is still empty.", "opinion": 9 } ] },
+  { "id": "losing_frontline", "trigger": "losing", "show": "Frontline Live", "host": "Petra Lind-Amadi",
+    "question": "The soldiers here have one question for you, {title}: does anybody have a plan?",
+    "options": [
+      { "text": "Yes. It is in the envelope your driver is carrying.", "reply": "The driver had no idea. The soldiers are smiling again.", "morale": 0.08 },
+      { "text": "Two plans. The enemy knows one of them.", "reply": "The enemy is now looking for the second one, and shows itself doing so.", "intel": 8 },
+      { "text": "The plan is double pay.", "reply": "The soldiers think it is an excellent plan.", "money": -600, "morale": 0.10 } ] },
+
+  { "id": "winning_midnight", "trigger": "winning", "show": "The Midnight Desk", "host": "Teodor Brisk",
+    "question": "{title} {leader}, you are winning. My writers hate it, because winners are not funny. Would you please make one small mistake?",
+    "options": [
+      { "text": "I came to your show.", "reply": "Four minutes of applause. The writers have asked for your number.", "opinion": 6, "morale": 0.02 },
+      { "text": "Mistakes are for the other side.", "reply": "The other side sent flowers. We had them checked.", "opinion": -3, "morale": 0.05 },
+      { "text": "I promised my team not to count the days.", "reply": "Modesty. That will confuse everybody.", "opinion": 3 } ] },
+  { "id": "winning_hard", "trigger": "winning", "show": "The Hard Question", "host": "Marlene Voss",
+    "question": "Victory is close. What happens to your enemy the day after, {title}?",
+    "options": [
+      { "text": "We rebuild together. The first hundred million are ready.", "reply": "Even your enemy's newspapers printed it. On page nine.", "money": -800, "opinion": 11 },
+      { "text": "They pay for everything.", "reply": "The bill is being written. It is a long bill.", "money": 700, "opinion": -6 },
+      { "text": "First there is today.", "reply": "Spoken like somebody who has seen a few wars.", "morale": 0.04 } ] },
+  { "id": "winning_money", "trigger": "winning", "show": "Money and Power", "host": "Sunniva Rao",
+    "question": "Investors love a winner. {country} bonds sold out in eleven minutes. What will you do with the money, {title}?",
+    "options": [
+      { "text": "Everything goes to the front.", "reply": "The front says thank you. The hospitals say nothing, very loudly.", "money": 1000, "opinion": -5 },
+      { "text": "Half for the front, half for schools.", "reply": "Teachers and generals agree on something. Mark the day.", "money": 450, "opinion": 4 },
+      { "text": "Give it back. We have enough.", "reply": "Investors had to sit down.", "opinion": 9 } ] },
+
+  { "id": "sanctions_world", "trigger": "sanctions", "show": "World Tonight", "host": "Idris Calloway",
+    "question": "Forty countries have stopped trading with {country} since this morning. {title} {leader}, are you alone?",
+    "options": [
+      { "text": "We will let observers in, everywhere.", "reply": "The first observers have arrived. They observe a lot.", "opinion": 12, "intel": -5 },
+      { "text": "There are more than forty countries.", "reply": "True. The others are pretending to be on the phone.", "opinion": -1, "morale": 0.05 },
+      { "text": "We will buy what we need, at any price.", "reply": "The price has heard you.", "money": -600, "opinion": 5 } ] },
+  { "id": "sanctions_hard", "trigger": "sanctions", "show": "The Hard Question", "host": "Marlene Voss",
+    "question": "A court has your name on its list, {title}. Will you appear?",
+    "options": [
+      { "text": "Yes, after the war, on foot.", "reply": "The court has made a note of the shoes.", "opinion": 9, "morale": -0.02 },
+      { "text": "The court may come here. We have good hotels.", "reply": "Had. We had good hotels.", "opinion": -2, "morale": 0.05 },
+      { "text": "I have a list as well.", "reply": "The microphone was still on after that. We cut the rest.", "opinion": -6, "morale": 0.07 } ] },
+  { "id": "sanctions_morning", "trigger": "sanctions", "show": "Morning Table", "host": "Gil Aderan",
+    "question": "We asked people in the street what they think of you, {title}. We can broadcast eleven seconds of it. Do you want to hear them?",
+    "options": [
+      { "text": "Play all of it.", "reply": "It took two hours. You stayed until the end, and people noticed.", "opinion": 10 },
+      { "text": "Eleven seconds is plenty.", "reply": "Beep. Beep. Beep. And that was the polite part.", "opinion": 3 },
+      { "text": "Which street?", "reply": "The street has asked us not to say.", "opinion": -6, "intel": 7 } ] }
+]
