@@ -19,8 +19,10 @@ def hull(m, L, W, deck, draft=1.2, bow=.36, color="navy", flare=1.12, sheer=.5, 
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         return bm
     m._emit(build, (0, 0, 0), (0, 0, 0), color)
-    m.box((L * .8, W * .012 + .04, .16), (-L * .06, h * .985, deck * .55), "navy2", bevel=0, mirror=True)
-    m.box((L * .74, W * .9, .05), (-L * .09, 0, deck + .02), "concrete2", bevel=0)
+    # trim and deck planks end where the bow gets narrow
+    front, back = L * (.49 - bow), -L * .42
+    m.box((front - back, W * .012 + .04, .16), ((front + back) / 2, h * .985, deck * .55), "navy2", bevel=0, mirror=True)
+    m.box((front - back, W * .9, .05), ((front + back) / 2, 0, deck + .02), "concrete2", bevel=0)
     for i in range(int(L / 2.2)):  # railing posts
         x = -L * .44 + i * 2.2
         if x < L * .22: m.box((.05, .05, .6), (x, h * .94, deck + .3), "steel", bevel=0, mirror=True)
@@ -116,7 +118,7 @@ def carrier(m, L, W, deck, half, slots, ramp, big):
     b, s, w = L * .5, -L * .5, W * .5
     outline = [(b, 1.5), (b * .8, w * .72), (b * .45, w), (s * .55, w), (s, w * .86), (s, -w * .8), (s * .5, -w), (b * .55, -w), (b * .86, -w * .6), (b, -1.0)]
     m.plan(outline, .7, (0, 0, deck - .72), "navy2", bevel=.05); m.plan([(x * .995, y * .985) for x, y in outline], .03, (0, 0, deck - .015), "asphalt", bevel=0)
-    m.box((L * .9, .12, .02), (-L * .03, 4.6, deck + .02), "line", bevel=0); m.box((L * .9, .14, .02), (-L * .03, 7.0 if big else 6.6, deck + .02), "yellow", bevel=0); m.box((L * .9, .14, .02), (-L * .03, 2.1, deck + .02), "yellow", bevel=0)
+    m.box((L * .88, .12, .02), (-L * .04, 4.6, deck + .02), "line", bevel=0); m.box((L * .8, .14, .02), (-L * .08, 7.0 if big else 6.6, deck + .02), "yellow", bevel=0); m.box((L * .9, .14, .02), (-L * .03, 2.1, deck + .02), "yellow", bevel=0)
     for i in range(int(L * .8 / 3)): m.box((1.4, .22, .021), (-L * .42 + i * 3, 4.6, deck + .022), "line", bevel=0)
     for i in range(slots):
         x = -half * .86 + half * 1.72 * (i + .5) / slots
@@ -130,7 +132,7 @@ def carrier(m, L, W, deck, half, slots, ramp, big):
     with m.part("mast", (ix + .2, -w + 1.0, deck + 4.6)): m.cyl(.12, 3.0, (ix + .2, -w + 1.0, deck + 6.0), "steel", seg=8); m.box((.08, 2.0, .08), (ix + .2, -w + 1.0, deck + 6.6), "steel", bevel=0)
     with m.part("spinner", (ix + .2, -w + 1.0, deck + 7.5)): m.box((.14, 2.2, .7), (ix + .3, -w + 1.0, deck + 7.8), "grey", bevel=.03)
     if ramp: m.prism([(-3.5, 0), (0, 0), (0, 1.1)], W * .5, (b - .4, 2.4, deck - .02), "asphalt", bevel=0)
-    for x, y in ((b * .82, -w * .74), (s * .92, -w * .74), (s * .92, w * .74)): m.box((1.3, 1.3, .5), (x, y, deck - .5), "navy2", bevel=.05); m.ball(.34, (x, y, deck + .2), "white", scale=(1, 1, 1.3), seg=10); m.cyl(.07, .9, (x + .5, y, deck + .1), "gun", "x", seg=6)
+    for x, y in ((b * .77, -w * .71), (s * .92, -w * .74), (s * .92, w * .74)): m.box((1.3, 1.3, .5), (x, y, deck - .5), "navy2", bevel=.05); m.ball(.34, (x, y, deck + .2), "white", scale=(1, 1, 1.3), seg=10); m.cyl(.07, .9, (x + .5, y, deck + .1), "gun", "x", seg=6)
     m.mark("muzzle", (b * .8, -w * .7, deck + .4)); m.mark("wake", (-L / 2, 0, 0))
 
 

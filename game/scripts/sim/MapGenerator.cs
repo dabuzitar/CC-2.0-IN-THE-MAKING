@@ -272,7 +272,29 @@ public sealed class MapGenerator
                 if (along <= reach && across <= 6.2f && _map.Kind[i] is Ground.Water or Ground.Shallow or Ground.Beach) _map.Kind[i] = Ground.Bridge;
                 else if (along <= reach + 10 && across <= 9 && _map.Kind[i] == Ground.Cliff) _map.Kind[i] = Ground.Land;
             }
+        RaiseBanks(center, dir, reach);
         _map.Roads.Add((center - dir * reach, center + dir * reach, 9));
+    }
+
+    /// <summary>Raises the banks to the height of the deck, so that the road runs onto the bridge without a step.</summary>
+    private void RaiseBanks(Vector2 center, Vector2 dir, float reach)
+    {
+        float first = float.MaxValue, last = float.MinValue;
+        for (float t = -reach; t <= reach; t++)
+            if (_map.Kind[_map.IndexOf(center + dir * t)] == Ground.Bridge) { first = MathF.Min(first, t); last = MathF.Max(last, t); }
+        if (first > last) return;
+        const float ramp = 20;
+        int n1 = _n + 1;
+        for (int y = 0; y < n1; y++)
+            for (int x = 0; x < n1; x++)
+            {
+                Vector2 d = new Vector2(x, y) * GameMap.Cell - center;
+                float along = Vector2.Dot(d, dir), across = MathF.Abs(d.X * dir.Y - d.Y * dir.X), beyond = MathF.Max(first - along, along - last);
+                if (beyond is < -5 or > ramp || across > 15) continue;
+                ref float h = ref _map.Heights[y * n1 + x];
+                float want = Lerp(GameMap.DeckHeight, h, Smooth(beyond / ramp));
+                if (want > h) h = Lerp(want, h, Smooth((across - 7) / 8));
+            }
     }
 
     // ----- cities ---------------------------------------------------------
@@ -483,6 +505,7 @@ public sealed class MapGenerator
         {
             float best = float.MinValue;
             z.Landmark = z.Pos;
+            if (z.Gate = _players <= 2 && z.Kind is ZoneKind.Bridge or ZoneKind.Pass) continue;
             for (int i = 0; i < 40; i++)
             {
                 float r = i == 0 ? 0 : 5 + i * 0.35f;
@@ -490,7 +513,8 @@ public sealed class MapGenerator
                 if (!_map.Inside(p)) continue;
                 float road = _map.Roads.Count == 0 ? 99 : _map.Roads.Min(k => Geo.SegmentDistance(p, k.A, k.B) - k.Width / 2);
                 bool wet = _map.Kind[_map.IndexOf(p)] is Ground.Water or Ground.Shallow or Ground.Bridge or Ground.Cliff;
-                float score = -r + (road < 4 ? -60 : 0) + (wet ? -25 : 0);
+                bool taken = _map.Zones.Any(o => o.Gate && Vector2.Distance(o.Pos, p) < 13);
+                float score = -r + (road < 4 ? -60 : 0) + (wet ? -25 : 0) + (taken ? -40 : 0);
                 if (score > best) { best = score; z.Landmark = p; }
             }
         }

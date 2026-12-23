@@ -150,6 +150,8 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
         {
             "home" => Scene.Player.Home, "foe" => w.Players[1].Home, "mid" => new V2(w.Map.SizeX, w.Map.SizeY) / 2, "city" => w.Map.Zones.Where(z => z.IsCity).OrderBy(z => V2.Distance(z.Pos, Scene.Player.Home)).First().Pos, "route" => w.Map.Zones.First(z => z.IsRoute).Pos,
             "field" => w.Map.Fields.OrderBy(x => V2.Distance(x.Pos, Scene.Player.Home)).First().Pos, "well" => w.Map.OilWells.OrderBy(x => V2.Distance(x, Scene.Player.Home)).First(),
+            // open water nearest to the own base
+            "sea" => Enumerable.Range(0, w.Map.W * w.Map.H).Select(i => w.Map.Center(i)).Where(p => Enumerable.Range(0, 8).All(k => w.Map.Passable(p + 34 * new V2(MathF.Cos(k * 0.785f), MathF.Sin(k * 0.785f)), MoveClass.Ship))).OrderBy(p => V2.Distance(p, Scene.Player.Home)).First(),
             _ when s.StartsWith("way") => V2.Lerp(Scene.Player.Home, w.Fighters.First(q => q.Id != Scene.Me).Home, F(s[3..])),
             _ when s.StartsWith("own=") => w.Of(Scene.Me).First(e => e.Def.Id == s[4..]).Pos, _ => new V2(F(s.Split(',')[0]), F(s.Split(',')[1]))
         });

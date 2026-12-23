@@ -179,5 +179,7 @@ def route(m, n):
     elif kind == "pipeline":
         m.box((6, 6, .4), (0, 0, .2), "concrete2", bevel=.05); [m.cyl(.45, 8, (0, y, 1.5), "copper", "x", seg=14) for y in (-1.6, 0, 1.6)]; [m.cyl(.62, .3, (x, y, 1.5), "steel", "x", seg=14) for x in (-2, 0, 2) for y in (-1.6, 0, 1.6)]; [m.cyl(.45, .1, (0, y, 2.9), "warhead", seg=14) for y in (-1.6, 0, 1.6)]; [m.cyl(.07, 1.0, (0, y, 2.3), "steel", seg=6) for y in (-1.6, 0, 1.6)]; m.box((2.2, 2, 2.4), (-2.2, 4.2, 1.2), "camo", bevel=.06); m.cyl(.08, 8, (2.6, 3.4, 4), "chrome", seg=7); m.mark("flag", (2.6, 3.4, 7.9)); m.mark("beacon", (-2.2, 4.2, 2.8)); m.mark("smoke", (0, 0, 3))
     else:
-        for s in (-1, 1): m.box((2.2, 2.0, 6), (0, s * (3.6 if kind == "pass" else 7.4), 3), "concrete", bevel=.12); m.box((2.6, 2.4, .6), (0, s * (3.6 if kind == "pass" else 7.4), 6.2), "camo2", bevel=.05); m.box((.08, 1.2, .6), (1.14, s * (3.6 if kind == "pass" else 7.4), 4.6), "window", bevel=0)
-        w = 7.4 if kind == "pass" else 15; m.box((1.2, w, .9), (0, 0, 6.6), "concrete", bevel=.06); m.box((.1, w * .5, .6), (.64, 0, 6.6), "lamp", bevel=0); y = 3.6 if kind == "pass" else 7.4; m.cyl(.08, 5, (0, y, 8.8), "chrome", seg=7); m.mark("flag", (0, y, 11.2)); m.mark("beacon", (0, -y, 7.0))
+        # a gate over the road; its posts reach down to the bed of a river
+        y = 7.4
+        for s in (-1, 1): m.box((2.2, 2.0, 15), (0, s * y, -1.5), "concrete", bevel=.12); m.box((2.6, 2.4, .6), (0, s * y, 6.2), "camo2", bevel=.05); m.box((.08, 1.2, .6), (1.14, s * y, 4.6), "window", bevel=0)
+        m.box((1.2, 15, .9), (0, 0, 6.6), "concrete", bevel=.06); m.box((.1, 7.5, .6), (.64, 0, 6.6), "lamp", bevel=0); m.cyl(.08, 5, (0, y, 8.8), "chrome", seg=7); m.mark("flag", (0, y, 11.2)); m.mark("beacon", (0, -y, 7.0))

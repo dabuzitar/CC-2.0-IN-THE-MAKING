@@ -15,8 +15,12 @@ public sealed class Zone
     public ZoneKind Kind;
     public string Name = "";
     public Vector2 Pos;
-    /// <summary>Where its landmark stands: close to the middle, but never on a road.</summary>
+    /// <summary>Where its landmark stands: close to the middle, but never in the way of the road.</summary>
     public Vector2 Landmark;
+    /// <summary>The landmark spans the road, and only its two posts are solid.</summary>
+    public bool Gate;
+    /// <summary>Places of the two posts.</summary>
+    public IEnumerable<Vector2> Posts => [Landmark + new Vector2(5.2f, -5.2f), Landmark - new Vector2(5.2f, -5.2f)];
     public float Radius;
     public int Owner = -1;
     /// <summary>0..1 progress of <see cref="Claimant"/>.</summary>
@@ -46,6 +50,7 @@ public sealed class GameMap
 {
     public const float Cell = 4f;
     public const float SeaLevel = 0f;
+    public const float DeckHeight = 2.2f;
 
     public readonly int W, H;
     public readonly float[] Heights;
@@ -99,7 +104,7 @@ public sealed class GameMap
     public float SurfaceAt(Vector2 p)
     {
         float h = HeightAt(p);
-        return Kind[IndexOf(p)] == Ground.Bridge ? MathF.Max(h, 2.2f) : MathF.Max(h, SeaLevel - 0.6f);
+        return Kind[IndexOf(p)] == Ground.Bridge ? MathF.Max(h, DeckHeight) : MathF.Max(h, SeaLevel - 0.6f);
     }
 
     public float Slope(int x, int y)

@@ -39,8 +39,11 @@ public sealed class EconomySystem(World w)
             {
                 var f = Field(h.FieldId);
                 if (f == null || f.Amount <= 0) { h.Phase = HarvestPhase.FindField; return; }
-                if (Vector2.Distance(e.Pos, f.Pos) < 8.5f) { w.Movement.Halt(e); h.Phase = HarvestPhase.Loading; h.Timer = w.Data.Rules.HarvestLoadSeconds; }
-                else if (!e.HasGoal) w.Movement.GoTo(e, f.Pos + Geo.Normalize(e.Pos - f.Pos) * 4.5f, 2);
+                var spot = LoadingSpot(e, h, f);
+                bool near = Vector2.Distance(e.Pos, f.Pos) < 10;
+                // at its own place, or as close as the other trucks let it come
+                if (near && (Vector2.Distance(e.Pos, spot) < 2.5f || (h.Timer += World.Dt) > 2.5f)) { w.Movement.Halt(e); h.Phase = HarvestPhase.Loading; h.Timer = w.Data.Rules.HarvestLoadSeconds; }
+                else if (!e.HasGoal) w.Movement.GoTo(e, spot, 1.5f);
                 break;
             }
             case HarvestPhase.Loading:
@@ -69,11 +72,19 @@ public sealed class EconomySystem(World w)
                 float money = h.Load * p.Bonus("economy.harvest") * (p.Difficulty?.IncomeBonus ?? 1);
                 p.Earn(money);
                 _materials[p.Id] += money;
-                h.Load = 0;
+                h.Load = h.Timer = 0;
                 h.Phase = Field(h.FieldId) is { Amount: > 0 } ? HarvestPhase.ToField : HarvestPhase.FindField;
                 break;
             }
         }
+    }
+
+    /// <summary>Every truck has its own place at the edge of the field, on the side of its depot, so that they do not crowd together.</summary>
+    private Vector2 LoadingSpot(Entity e, HarvestPart h, ResourceField f)
+    {
+        Vector2 from = (w.Get(h.DepotId)?.Pos ?? e.Pos) - f.Pos;
+        Vector2 spot = f.Pos + Geo.Dir(MathF.Atan2(from.Y, from.X) + (e.Id * 0.618034f % 1 - 0.5f) * 3.6f) * 7.2f;
+        return w.Map.Passable(spot, e.Def.Move) ? spot : f.Pos + Geo.Normalize(e.Pos - f.Pos) * 4.5f;
     }
 
     private ResourceField? Field(int id) { foreach (var f in w.Map.Fields) if (f.Id == id) return f; return null; }

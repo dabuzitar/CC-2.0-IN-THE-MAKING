@@ -93,7 +93,7 @@ public partial class BattleScene : Node3D
         {
             var at = World.Map.Clamp(p.ToSim());
             float ground = World.Map.HeightAt(at);
-            if (ground > -0.2f && p.Y - ground < 5 && World.Map.Kind[World.Map.IndexOf(at)] != Ground.Bridge) Terrain.Scorch(at, r);
+            if (ground > -0.2f && p.Y - ground < 5 && World.Map.Kind[World.Map.IndexOf(at)] != Ground.Bridge) { Terrain.Scorch(at, r); Scenery.Mow(at, r, s => V2.Distance(s, at) < r * 0.8f); }
         };
         Sky.Thunder += () => Later(0.4 + _rng.NextDouble() * 1.6, () => Audio.At("thunder", Rig.Focus + new Vector3(80, 60, -90), 4, 0.15f));
 
@@ -105,7 +105,7 @@ public partial class BattleScene : Node3D
         Paint.Share("fog_of_war", 1f);
         RefreshFog(true);
         foreach (var z in world.Map.Zones) Scenery.SetOwner(z.Id, z.Owner);
-        foreach (var e in world.Entities) if (e.Def.IsBuilding) Scenery.Clear(e.Pos, e.Def.Radius * 1.12f);
+        foreach (var e in world.Entities) if (e.Def.IsBuilding) Scenery.Clear(e);
         foreach (var f in world.Map.Fields) Scenery.Clear(f.Pos, 8);
         world.Events.Clear();
         var ambience = new Ambience { Name = "Ambience" };
@@ -232,7 +232,7 @@ public partial class BattleScene : Node3D
             if (!e.Def.IsBuilding) continue;
             var (w, h) = World.Footprint(e.Def, e.Facing);
             Terrain.Reshape(e.CellX, e.CellY, w, h);
-            Scenery.Clear(e.Pos, e.Def.Radius * 1.12f);
+            Scenery.Clear(e);
         }
     }
 
@@ -277,8 +277,7 @@ public partial class BattleScene : Node3D
             case SimEventKind.Created:
                 if (World.Data.Entities.TryGetValue(e.Id, out var made) && made.IsBuilding)
                 {
-                    Scenery.Clear(new V2(e.From.X, e.From.Z), made.Radius * 1.12f);
-                    if (World.Get(e.Entity) is { } house) { var (hw, hh) = World.Footprint(made, house.Facing); Terrain.Reshape(house.CellX, house.CellY, hw, hh); }
+                    if (World.Get(e.Entity) is { } house) { Scenery.Clear(house); var (hw, hh) = World.Footprint(made, house.Facing); Terrain.Reshape(house.CellX, house.CellY, hw, hh); }
                 }
                 break;
             case SimEventKind.CivilianHit:

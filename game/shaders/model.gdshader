@@ -110,7 +110,7 @@ void fragment() {
 #ifndef WALLS
 	snow *= 0.5;
 #endif
-	base = mix(base, OUTPUT_IS_SRGB ? vec3(0.72, 0.77, 0.84) : vec3(0.82, 0.87, 0.93), snow);
+	base = mix(base, OUTPUT_IS_SRGB ? vec3(0.66, 0.72, 0.80) : vec3(0.82, 0.87, 0.93), snow);
 	rough = mix(rough, rough * 0.45, wet);
 	base *= 1.0 - wet * 0.25;
 

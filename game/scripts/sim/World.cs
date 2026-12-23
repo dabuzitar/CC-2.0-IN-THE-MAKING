@@ -94,10 +94,11 @@ public sealed class World
         Location = data.Countries.GetValueOrDefault(settings.Location) ?? data.Countries.Values.First();
         Weather = data.Weathers.GetValueOrDefault(settings.Weather) ?? new WeatherDef { Id = "clear" };
         Map = MapGenerator.Create(Location, data.Biomes[Location.Biome], settings.MapSize, settings.Players.Count, settings.Seed);
-        // the monument in the middle of a city or trade route is solid; on a bridge it stands beside the road
+        // the monument of a city or trade route is solid; a gate over the road leaves the way free between its posts
         foreach (var z in Map.Zones)
         {
-            Map.Occupy((int)MathF.Round(z.Landmark.X / GameMap.Cell) - 1, (int)MathF.Round(z.Landmark.Y / GameMap.Cell) - 1, 2, 2, -1);
+            if (z.Gate) foreach (var p in z.Posts) Map.Occupy(Map.CellOf(p).X, Map.CellOf(p).Y, 1, 1, -1);
+            else Map.Occupy((int)MathF.Round(z.Landmark.X / GameMap.Cell) - 1, (int)MathF.Round(z.Landmark.Y / GameMap.Cell) - 1, 2, 2, -1);
         }
         Paths = new Pathfinder(Map);
         Grid = new SpatialGrid(Map.SizeX, Map.SizeY);

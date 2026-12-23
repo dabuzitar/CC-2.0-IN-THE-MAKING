@@ -272,7 +272,7 @@ public partial class TerrainView : Node3D
             float len = V2.Distance(a, b);
             if (width < 8 || len < 8) continue;
             V2 dir = (b - a) / len;
-            // the deck spans from the first to the last bridge cell and ramps down to the banks
+            // the deck spans from the first to the last bridge cell; the banks are as high as the deck
             float first = -1, last = -1;
             for (float t = 0; t <= len; t += 1) if (_map.Kind[_map.IndexOf(a + dir * t)] == Ground.Bridge) { if (first < 0) first = t; last = t; }
             if (first < 0) continue;
@@ -291,8 +291,6 @@ public partial class TerrainView : Node3D
         AddChild(node);
     }
 
-    private const float DeckHeight = 2.2f;
-
     private void Deck(SurfaceTool st, V2 a, V2 dir, float from, float to, float width)
     {
         V2 side = new(-dir.Y, dir.X);
@@ -301,7 +299,7 @@ public partial class TerrainView : Node3D
         // the ground must never poke through the deck, neither in the middle nor at the kerbs
         float Height(float t)
         {
-            float h = DeckHeight * Smooth(from, from + 7, t) * Smooth(to, to - 7, t) + 0.02f;
+            float h = GameMap.DeckHeight + 0.02f;
             for (int k = -2; k <= 2; k++) h = MathF.Max(h, _map.HeightAt(_map.Clamp(a + dir * t + side * (half * 0.5f * k))));
             return h + 0.09f;
         }
@@ -362,7 +360,7 @@ public partial class TerrainView : Node3D
                 float a = _stamp[sy * 256 + sx] * strength;
                 if (a < 0.02f) continue;
                 ref byte burnt = ref _damage[(py * _damageW + px) * 2];
-                burnt = (byte)Math.Min(255, burnt + a * (255 - burnt * 0.6f));
+                burnt = (byte)Math.Min(255, burnt + a * 0.8f * (255 - burnt)); // many small marks add up, but their edges stay soft
             }
         _damageDirty = true;
     }

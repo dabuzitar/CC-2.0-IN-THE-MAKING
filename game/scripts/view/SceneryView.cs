@@ -146,10 +146,38 @@ public partial class SceneryView : Node3D
         Knock(pos, radius * 0.72f, V2.Zero);
     }
 
-    /// <summary>Clears the ground for a building.</summary>
-    public void Clear(V2 pos, float radius) { foreach (var p in Near(pos, radius).ToList()) { p.Gone = true; Refresh(p); } }
+    /// <summary>Removes all plants around a place.</summary>
+    public void Clear(V2 pos, float radius) { foreach (var p in Near(pos, radius).ToList()) { p.Gone = true; Refresh(p); } Mow(pos, radius, s => V2.Distance(s, pos) < radius); }
+
+    /// <summary>Clears the whole yard of a building.</summary>
+    public void Clear(Entity house)
+    {
+        var (w, h) = World.Footprint(house.Def, house.Facing);
+        V2 half = new V2(w, h) * GameMap.Cell / 2;
+        bool Inside(V2 p, float margin) => MathF.Abs(p.X - house.Pos.X) < half.X + margin && MathF.Abs(p.Y - house.Pos.Y) < half.Y + margin;
+        foreach (var p in Near(house.Pos, half.Length() + 1).ToList()) if (Inside(p.Pos, 0.6f + p.Radius * 0.6f)) { p.Gone = true; Refresh(p); }
+        Mow(house.Pos, half.Length() + 1, p => Inside(p, 0.8f));
+    }
 
     // ----- grass --------------------------------------------------------------
+
+    private const float GrassTile = 42;
+    private readonly List<(V2 Corner, MultiMesh Multi, V2[] Spots)> _grass = [];
+
+    /// <summary>Takes away tufts of grass, for a building or after a blast.</summary>
+    public void Mow(V2 pos, float reach, Func<V2, bool> inside)
+    {
+        foreach (var (corner, multi, spots) in _grass)
+        {
+            if (pos.X + reach < corner.X || pos.Y + reach < corner.Y || pos.X - reach > corner.X + GrassTile || pos.Y - reach > corner.Y + GrassTile) continue;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (spots[i].X < 0 || !inside(spots[i])) continue;
+                multi.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.001f), spots[i].To3(-60)));
+                spots[i] = new V2(-1, -1);
+            }
+        }
+    }
 
     private void Grass(Quality q)
     {
@@ -168,7 +196,7 @@ public partial class SceneryView : Node3D
         mat.SetShaderParameter("tint", Color.FromHtml(tint).Lightened(0.06f));
         var mesh = Tuft(height);
         var rng = new Random(4);
-        const float tile = 42;
+        const float tile = GrassTile;
         for (float ty = 0; ty < _w.Map.SizeY; ty += tile)
             for (float tx = 0; tx < _w.Map.SizeX; tx += tile)
             {
@@ -192,6 +220,7 @@ public partial class SceneryView : Node3D
                 if (list.Count == 0) continue;
                 var multi = Copies.Of(mesh, list.Count);
                 for (int i = 0; i < list.Count; i++) { multi.SetInstanceTransform(i, list[i].Item1); multi.SetInstanceCustomData(i, new Color(0, 0, list[i].Item2, list[i].Item2)); }
+                _grass.Add((new V2(tx, ty), multi, [.. list.Select(l => new V2(l.Item1.Origin.X, l.Item1.Origin.Z))]));
                 AddChild(new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 105 + 60 * q.Grass, VisibilityRangeEndMargin = 12 });
             }
     }
@@ -245,7 +274,7 @@ public partial class SceneryView : Node3D
             string id = z.IsCity ? "control_point" : "route_" + z.Kind.ToString().ToLowerInvariant();
             if (!ModelLibrary.Exists(id)) id = "control_point";
             V2 at = z.Landmark;
-            var s = Still.Create(this, _paint, id, at.To3(_w.Map.SurfaceAt(at)), z.IsCity ? 0.4f : -Mathf.Pi / 4);
+            var s = Still.Create(this, _paint, id, at.To3(_w.Map.SurfaceAt(at)), z.IsCity ? 0.4f : z.Gate ? Mathf.Pi / 4 : -Mathf.Pi / 4);
             _markers[z.Id] = s;
         }
     }
