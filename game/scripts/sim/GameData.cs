@@ -1,0 +1,127 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Meridian.Sim;
+
+/// <summary>
+/// Loads every JSON file in the data folder. Each file holds one object or a list of objects,
+/// so content can be split over as many files as is comfortable to edit.
+/// </summary>
+public sealed class GameData
+{
+    public RulesDef Rules { get; private set; } = new();
+    public Dictionary<string, WeaponDef> Weapons { get; } = [];
+    public Dictionary<string, EntityDef> Entities { get; } = [];
+    public Dictionary<string, StrikeDef> Strikes { get; } = [];
+    public Dictionary<string, OperationDef> Operations { get; } = [];
+    public Dictionary<string, UpgradeDef> Upgrades { get; } = [];
+    public Dictionary<string, CountryDef> Countries { get; } = [];
+    public Dictionary<string, EconomyDef> Economies { get; } = [];
+    public Dictionary<string, IntelDef> IntelSystems { get; } = [];
+    public Dictionary<string, BonusDef> Artilleries { get; } = [];
+    public Dictionary<string, DoctrineDef> Doctrines { get; } = [];
+    public Dictionary<string, WeatherDef> Weathers { get; } = [];
+    public Dictionary<string, BiomeDef> Biomes { get; } = [];
+    public Dictionary<string, DifficultyDef> Difficulties { get; } = [];
+    public List<BroadcastDef> Broadcasts { get; } = [];
+    public List<string> Problems { get; } = [];
+    public string Root { get; private set; } = "";
+
+    public static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, // catches typing mistakes in data files
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+    };
+
+    public static GameData Load(string root)
+    {
+        var d = new GameData { Root = root };
+        d.LoadInto("weapons", d.Weapons, x => x.Id);
+        d.LoadInto("units", d.Entities, x => x.Id);
+        d.LoadInto("buildings", d.Entities, x => x.Id);
+        d.LoadInto("strikes", d.Strikes, x => x.Id);
+        d.LoadInto("operations", d.Operations, x => x.Id);
+        d.LoadInto("upgrades", d.Upgrades, x => x.Id);
+        d.LoadInto("countries", d.Countries, x => x.Id);
+        d.LoadInto("economies", d.Economies, x => x.Id);
+        d.LoadInto("intelligence", d.IntelSystems, x => x.Id);
+        d.LoadInto("artillery", d.Artilleries, x => x.Id);
+        d.LoadInto("doctrines", d.Doctrines, x => x.Id);
+        d.LoadInto("weather", d.Weathers, x => x.Id);
+        d.LoadInto("biomes", d.Biomes, x => x.Id);
+        d.LoadInto("difficulty", d.Difficulties, x => x.Id);
+        foreach (var b in d.ReadAll<BroadcastDef>("broadcasts")) d.Broadcasts.Add(b);
+        foreach (var r in d.ReadAll<RulesDef>("rules")) d.Rules = r;
+        foreach (var e in d.Entities.Values.Where(e => e.Model == "")) e.Model = e.Id;
+        d.Validate();
+        return d;
+    }
+
+    private void LoadInto<T>(string folder, Dictionary<string, T> target, Func<T, string> id)
+    {
+        foreach (var item in ReadAll<T>(folder))
+        {
+            if (id(item) == "") Problems.Add($"{folder}: an entry has no id");
+            else if (!target.TryAdd(id(item), item)) Problems.Add($"{folder}: '{id(item)}' is defined twice");
+        }
+    }
+
+    private IEnumerable<T> ReadAll<T>(string folder)
+    {
+        string dir = Path.Combine(Root, folder);
+        if (!Directory.Exists(dir)) { Problems.Add($"missing folder data/{folder}"); yield break; }
+        foreach (string file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            List<T> items = [];
+            try
+            {
+                string text = File.ReadAllText(file);
+                if (text.AsSpan().TrimStart().StartsWith("[")) items = JsonSerializer.Deserialize<List<T>>(text, Json) ?? [];
+                else if (JsonSerializer.Deserialize<T>(text, Json) is { } one) items.Add(one);
+            }
+            catch (JsonException e)
+            {
+                Problems.Add($"{Path.GetRelativePath(Root, file)}: {e.Message}");
+            }
+            foreach (var item in items) yield return item;
+        }
+    }
+
+    /// <summary>Reports references to things that do not exist, with the name of the file entry.</summary>
+    private void Validate()
+    {
+        void Check(bool ok, string message) { if (!ok) Problems.Add(message); }
+
+        foreach (var e in Entities.Values)
+        {
+            foreach (var m in e.Weapons) Check(Weapons.ContainsKey(m.Weapon), $"{e.Id}: unknown weapon '{m.Weapon}'");
+            foreach (var s in e.Strikes) Check(Strikes.ContainsKey(s), $"{e.Id}: unknown strike '{s}'");
+            if (e.Super != null) Check(Strikes.ContainsKey(e.Super.Strike), $"{e.Id}: unknown strike '{e.Super.Strike}'");
+            Check(e.Health > 0, $"{e.Id}: health must be above 0");
+            Check(!e.IsBuilding || (e.SizeX > 0 && e.SizeY > 0), $"{e.Id}: buildings need sizeX and sizeY");
+        }
+        foreach (var s in Strikes.Values) Check(Weapons.ContainsKey(s.Weapon), $"strike {s.Id}: unknown weapon '{s.Weapon}'");
+        foreach (var o in Operations.Values.Where(o => o.Payload != ""))
+            Check(Weapons.ContainsKey(o.Payload) || Entities.ContainsKey(o.Payload), $"operation {o.Id}: unknown payload '{o.Payload}'");
+        foreach (var i in IntelSystems.Values)
+            foreach (var f in i.Favoured) Check(Operations.ContainsKey(f), $"intelligence {i.Id}: unknown operation '{f}'");
+        foreach (var c in Countries.Values)
+        {
+            Check(Doctrines.ContainsKey(c.Doctrine), $"{c.Id}: unknown doctrine '{c.Doctrine}'");
+            Check(Artilleries.ContainsKey(c.Artillery), $"{c.Id}: unknown artillery '{c.Artillery}'");
+            Check(IntelSystems.ContainsKey(c.Intelligence), $"{c.Id}: unknown intelligence '{c.Intelligence}'");
+            Check(Economies.ContainsKey(c.Economy), $"{c.Id}: unknown economy '{c.Economy}'");
+            Check(Biomes.ContainsKey(c.Biome), $"{c.Id}: unknown biome '{c.Biome}'");
+            Check(Operations.ContainsKey(c.Special), $"{c.Id}: unknown special operation '{c.Special}'");
+            foreach (var a in c.Arsenal) Check(Entities.ContainsKey(a), $"{c.Id}: unknown unit '{a}'");
+        }
+    }
+}

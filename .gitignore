@@ -1,0 +1,17 @@
+# Downloaded programs and finished builds are not part of the source
+/tools/
+/build/
+/shots/
+
+# Godot and .NET working files
+.godot/
+.import/
+bin/
+obj/
+*.tmp
+*.user
+.vs/
+
+# Python
+__pycache__/
+*.pyc

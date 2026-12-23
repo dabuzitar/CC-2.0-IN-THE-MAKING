@@ -1,0 +1,387 @@
+using System.Collections.Generic;
+
+namespace Meridian.Sim;
+
+// ---------------------------------------------------------------------------
+// Everything in this file mirrors the JSON files in game/data.
+// To add or change content, edit the JSON. Code only needs to change when a
+// completely new kind of behaviour is required.
+// ---------------------------------------------------------------------------
+
+public enum EntityKind { Infantry, Vehicle, Jet, Helicopter, Drone, Ship, Submarine, Building, Defence }
+public enum MoveClass { None, Foot, Wheeled, Tracked, Ship, Hover, Jet }
+public enum ArmorClass { Infantry, Light, Heavy, Air, Ship, Structure, Fortified }
+public enum DamageType { Bullet, Shell, Blast, AntiTank, AntiAir, Bomb, Fire, Nuclear, Radiation }
+public enum ProjectileKind { Bullet, Shell, Artillery, Rocket, Missile, Bomb, Cruise, Ballistic, Torpedo, Interceptor }
+
+/// <summary>The five sections of the command bar.</summary>
+public enum Section { Economy, Defence, Offence, Intelligence, Satellite }
+
+/// <summary>Weapon groups that can be switched off before a match.</summary>
+public enum RuleGroup { None, Nuclear, LongRange, Aircraft, Ships, Drones, Satellites }
+
+public enum Role
+{
+    None,
+    // ground units
+    Builder, Harvester, Rifle, AntiTankInfantry, AntiAirInfantry, SpecialForces, Engineer,
+    Scout, Ifv, Tank, HeavyTank, Artillery, RocketArtillery, AntiAir, Sam, Electronic, MissileLauncher,
+    // air
+    Fighter, StealthFighter, AttackJet, Bomber, AttackHeli, TransportHeli, ReconDrone, StrikeDrone, SwarmDrone,
+    // sea
+    PatrolBoat, MissileBoat, Destroyer, Submarine, Carrier,
+    // buildings
+    Headquarters, Power, Logistics, Derrick, Trade, Barracks, Factory, Airbase, Shipyard, Research,
+    Radar, IntelCentre, SatelliteUplink, MissileComplex, NuclearSilo,
+    GunTurret, AntiTankTurret, SamSite, InterceptorSite, CoastalBattery, Bunker,
+    // neutral
+    House, Apartment, Office, Tower, Hospital, School, PowerStation, Plant, OilWell, Landmark
+}
+
+public sealed class WeaponDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public DamageType Damage { get; set; }
+    public float Power { get; set; } = 10;
+    public float Splash { get; set; }
+    public float Range { get; set; } = 30;
+    public float MinRange { get; set; }
+    public float Reload { get; set; } = 1;
+    public int Burst { get; set; } = 1;
+    public float BurstDelay { get; set; } = 0.12f;
+    public ProjectileKind Projectile { get; set; } = ProjectileKind.Bullet;
+    public float Speed { get; set; } = 120;
+    /// <summary>Landing error in metres at maximum range.</summary>
+    public float Spread { get; set; }
+    public bool HitsGround { get; set; } = true;
+    public bool HitsAir { get; set; }
+    public bool HitsSea { get; set; } = true;
+    public bool HitsUnderwater { get; set; }
+    public bool FireOnMove { get; set; } = true;
+    /// <summary>Projectile kinds this weapon can shoot down.</summary>
+    public ProjectileKind[] Intercepts { get; set; } = [];
+    public float InterceptChance { get; set; } = 0.6f;
+    /// <summary>Seconds that victims are switched off (electronic weapons).</summary>
+    public float Disable { get; set; }
+    /// <summary>Leaves a burning or radioactive area for this many seconds.</summary>
+    public float HazardSeconds { get; set; }
+    public float HazardDamage { get; set; }
+    /// <summary>How hard this projectile is to shoot down (0 easy, 1 impossible).</summary>
+    public float Evasion { get; set; }
+    public string Effect { get; set; } = "";
+    public string Sound { get; set; } = "";
+}
+
+public sealed class MountDef
+{
+    public string Weapon { get; set; } = "";
+    /// <summary>True when the weapon turns separately from the hull.</summary>
+    public bool Turret { get; set; } = true;
+    /// <summary>0 means unlimited. Aircraft and launchers use limited ammunition.</summary>
+    public int Ammo { get; set; }
+    /// <summary>Seconds to regain one round without returning to base (0 = needs a base).</summary>
+    public float Regain { get; set; }
+}
+
+public sealed class SuperWeaponDef
+{
+    public string Strike { get; set; } = "";
+    public float ChargeSeconds { get; set; } = 240;
+}
+
+public sealed class EntityDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public EntityKind Kind { get; set; }
+    public Role Role { get; set; }
+    public Section Section { get; set; } = Section.Offence;
+    public RuleGroup Group { get; set; }
+    /// <summary>File name in game/models without extension. Defaults to the id.</summary>
+    public string Model { get; set; } = "";
+    public float ModelScale { get; set; } = 1;
+
+    public int Cost { get; set; }
+    public float BuildTime { get; set; } = 5;
+    public Role[] Requires { get; set; } = [];
+
+    public float Health { get; set; } = 100;
+    public ArmorClass Armor { get; set; }
+    public float Vision { get; set; } = 40;
+    public float Radius { get; set; } = 2;
+    public float Height { get; set; } = 3;
+
+    public MoveClass Move { get; set; }
+    public float Speed { get; set; }
+    public float TurnRate { get; set; } = 180;
+    public float Acceleration { get; set; } = 12;
+    public float Altitude { get; set; }
+
+    public MountDef[] Weapons { get; set; } = [];
+    /// <summary>Strike types this unit can carry out (see data/strikes).</summary>
+    public string[] Strikes { get; set; } = [];
+
+    public bool Stealth { get; set; }
+    public float DetectRange { get; set; }
+    /// <summary>Range at which aircraft show up even without line of sight.</summary>
+    public float RadarRange { get; set; }
+    /// <summary>Radius in which hostile guided weapons lose accuracy.</summary>
+    public float JamRange { get; set; }
+
+    public bool CanCapture { get; set; }
+    public bool CanBuild { get; set; }
+    public bool CanRepair { get; set; }
+    public int Carry { get; set; }
+    public int Seats { get; set; }
+    public bool SeatsShoot { get; set; }
+    public bool Expendable { get; set; }
+
+    // ---- buildings ----
+    public int SizeX { get; set; }
+    public int SizeY { get; set; }
+    public int Power { get; set; }
+    public EntityKind[] Produces { get; set; } = [];
+    public int AircraftSlots { get; set; }
+    public bool DropOff { get; set; }
+    public float Income { get; set; }
+    public float IntelPerMinute { get; set; }
+    public float RepairAura { get; set; }
+    public int Limit { get; set; }
+    public SuperWeaponDef? Super { get; set; }
+    public int Population { get; set; }
+
+    public bool IsBuilding => Kind is EntityKind.Building or EntityKind.Defence;
+    public bool IsAir => Kind is EntityKind.Jet or EntityKind.Helicopter or EntityKind.Drone;
+    public bool IsNaval => Kind is EntityKind.Ship or EntityKind.Submarine;
+    /// <summary>Flies from a runway and must return to rearm.</summary>
+    public bool NeedsAirbase => Move == MoveClass.Jet;
+}
+
+public enum StrikeMethod { Aircraft, Launcher, Silo }
+public enum StrikePattern { Point, Line, Area }
+
+public sealed class StrikeDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public string BestAgainst { get; set; } = "";
+    public StrikeMethod Method { get; set; }
+    public StrikePattern Pattern { get; set; }
+    public RuleGroup Group { get; set; }
+    public string Weapon { get; set; } = "";
+    /// <summary>Rounds carried by each aircraft for this strike.</summary>
+    public int Rounds { get; set; } = 2;
+    public float Radius { get; set; } = 10;
+    public float LineLength { get; set; } = 60;
+    /// <summary>Everyone on the map gets a warning when it is launched.</summary>
+    public bool Alarm { get; set; }
+}
+
+public enum OperationTarget { None, Point, Line }
+
+public enum OperationEffect
+{
+    Reveal, LiveFeed, StealMoney, StealPlans, Blackout, JamRadar, DisableArea, Paradrop, Barrage, AirRaid, DroneSwarm,
+    RepairAll, Fortify, Conscript, WarBonds, TransitDeal, ForeignAid, CounterIntel, Smoke, Sabotage, Evacuate, SatelliteJam, Overdrive
+}
+
+public sealed class OperationDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public Section Section { get; set; }
+    public OperationTarget Target { get; set; }
+    public OperationEffect Effect { get; set; }
+    public RuleGroup Group { get; set; }
+    public int Cost { get; set; }
+    public float Cooldown { get; set; } = 120;
+    public int Rank { get; set; } = 1;
+    public Role[] Requires { get; set; } = [];
+    public float Radius { get; set; } = 30;
+    public float Seconds { get; set; } = 20;
+    public float Amount { get; set; }
+    public string Payload { get; set; } = "";
+    /// <summary>Only countries that list it as their special operation can use it.</summary>
+    public bool Special { get; set; }
+}
+
+/// <summary>Named bundle of percentage bonuses, e.g. "tank.cost": -0.1.</summary>
+public class BonusDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public Dictionary<string, float> Bonuses { get; set; } = [];
+}
+
+public sealed class UpgradeDef : BonusDef
+{
+    public int Cost { get; set; } = 1000;
+    public float Time { get; set; } = 30;
+    public Section Section { get; set; } = Section.Offence;
+}
+
+public sealed class EconomyDef : BonusDef
+{
+    /// <summary>Money per second from world trade before modifiers.</summary>
+    public float Trade { get; set; } = 6;
+    /// <summary>How much trade depends on the contested route (0 none, 1 all).</summary>
+    public float RouteDependence { get; set; } = 0.6f;
+    /// <summary>Share of saved money earned per minute.</summary>
+    public float InterestPerMinute { get; set; }
+    /// <summary>Money per second that no blockade can stop.</summary>
+    public float Domestic { get; set; }
+    /// <summary>Share of a lost unit's price that is paid back.</summary>
+    public float LossRefund { get; set; }
+    /// <summary>Share of a destroyed enemy unit's price earned.</summary>
+    public float Bounty { get; set; }
+}
+
+public sealed class IntelDef : BonusDef
+{
+    /// <summary>Intelligence points gained per minute with no buildings.</summary>
+    public float Passive { get; set; } = 2;
+    /// <summary>Operations that are cheaper and faster for this system.</summary>
+    public string[] Favoured { get; set; } = [];
+}
+
+public sealed class DoctrineDef : BonusDef
+{
+    /// <summary>What the computer player likes to build, by role.</summary>
+    public Dictionary<Role, float> Likes { get; set; } = [];
+}
+
+public sealed class LeaderDef
+{
+    public string Name { get; set; } = "";
+    public string Title { get; set; } = "";
+    public int Face { get; set; }
+}
+
+public sealed class CountryDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string People { get; set; } = "";
+    public string Capital { get; set; } = "";
+    public string Region { get; set; } = "";
+    public string Biome { get; set; } = "temperate";
+    public string Style { get; set; } = "western";
+    public string Color { get; set; } = "#3f7fd0";
+    public string Accent { get; set; } = "#ffffff";
+    /// <summary>1 = tiny state, 5 = superpower. Smaller states get outside help.</summary>
+    public int Power { get; set; } = 3;
+    public LeaderDef Leader { get; set; } = new();
+    public string Doctrine { get; set; } = "";
+    public string Artillery { get; set; } = "";
+    public string Intelligence { get; set; } = "";
+    public string Economy { get; set; } = "";
+    public string TradeRoute { get; set; } = "";
+    public string Special { get; set; } = "";
+    public string Summary { get; set; } = "";
+    /// <summary>Unit and building ids this country can build.</summary>
+    public string[] Arsenal { get; set; } = [];
+    public Dictionary<string, float> Bonuses { get; set; } = [];
+    public string[] Cities { get; set; } = [];
+    public bool Coastal { get; set; } = true;
+}
+
+public sealed class WeatherDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public float Vision { get; set; } = 1;
+    public float GroundSpeed { get; set; } = 1;
+    public float AirSpeed { get; set; } = 1;
+    public float Accuracy { get; set; } = 1;
+    public float SatelliteQuality { get; set; } = 1;
+    public string[] Biomes { get; set; } = [];
+}
+
+public sealed class BiomeDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public float Hills { get; set; } = 6;
+    public float Trees { get; set; } = 1;
+    public float Rocks { get; set; } = 0.3f;
+    public float GroundSpeed { get; set; } = 1;
+    public string[] Layouts { get; set; } = ["river"];
+    // look
+    public string[] Ground { get; set; } = ["grass", "dirt", "rock", "sand"];
+    public string TreeKind { get; set; } = "broadleaf";
+    public string Tint { get; set; } = "#ffffff";
+    public string WaterColor { get; set; } = "#1c5a78";
+    public string MapColor { get; set; } = "#5a7a3a";
+}
+
+public sealed class DifficultyDef
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Description { get; set; } = "";
+    public float ThinkSeconds { get; set; } = 1;
+    public float IncomeBonus { get; set; } = 1;
+    public float BuildSpeed { get; set; } = 1;
+    public float AttackDelay { get; set; } = 240;
+    public float AttackSize { get; set; } = 1;
+    public int MaxHarvesters { get; set; } = 4;
+    public int MaxFactories { get; set; } = 1;
+    public float StrikeInterval { get; set; } = 120;
+    public float Aggression { get; set; } = 0.5f;
+    public bool UsesFocusFire { get; set; }
+    public bool Retreats { get; set; }
+    public bool UsesOperations { get; set; } = true;
+    public bool Expands { get; set; } = true;
+}
+
+public sealed class BroadcastOption
+{
+    public string Text { get; set; } = "";
+    public string Reply { get; set; } = "";
+    public float Opinion { get; set; }
+    public int Money { get; set; }
+    public float Morale { get; set; }
+    public float Intel { get; set; }
+}
+
+public sealed class BroadcastDef
+{
+    public string Id { get; set; } = "";
+    /// <summary>civilian_losses, nuclear_used, blockade, city_taken, losing, winning, sanctions.</summary>
+    public string Trigger { get; set; } = "";
+    public string Show { get; set; } = "";
+    public string Host { get; set; } = "";
+    public string Question { get; set; } = "";
+    public BroadcastOption[] Options { get; set; } = [];
+}
+
+public sealed class RulesDef
+{
+    public int StartPopulationCap { get; set; } = 120;
+    public float LowPowerProduction { get; set; } = 0.45f;
+    public float SellRefund { get; set; } = 0.5f;
+    public float ZoneCaptureSeconds { get; set; } = 14;
+    public float RouteHeld { get; set; } = 1.35f;
+    public float RouteNeutral { get; set; } = 0.75f;
+    public float RouteBlocked { get; set; } = 0.15f;
+    public float RouteDeal { get; set; } = 0.85f;
+    public float CityTaxPerThousand { get; set; } = 0.55f;
+    public float HarvestLoadSeconds { get; set; } = 3.5f;
+    public float HarvestUnloadSeconds { get; set; } = 1.5f;
+    public float ExperiencePerKillValue { get; set; } = 0.01f;
+    public int[] RankThresholds { get; set; } = [0, 40, 110, 220, 380];
+    public float[] VeterancyThresholds { get; set; } = [1.5f, 4f, 9f];
+    public float VeterancyBonus { get; set; } = 0.15f;
+    public float OpinionStart { get; set; } = 60;
+    public float OpinionPerCivilian { get; set; } = 0.045f;
+    public float OpinionPerCivilianBuilding { get; set; } = 0.7f;
+    public float OpinionNuclear { get; set; } = 22;
+    public float OpinionRecoveryPerMinute { get; set; } = 1.6f;
+    public Dictionary<DamageType, Dictionary<ArmorClass, float>> DamageTable { get; set; } = [];
+}
