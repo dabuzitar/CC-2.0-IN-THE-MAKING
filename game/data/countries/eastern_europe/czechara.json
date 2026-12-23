@@ -11,7 +11,7 @@
   "intelligence": "signals_web", "economy": "export_power",
   "tradeRoute": "Elbe Gate", "special": "sp_airlift",
   "signature": {"unit": "howitzer_wheeled", "name": "Bohem Drumfire"},
-  "bonuses": {"all.cost": -0.03, "howitzer_wheeled.cost": -0.12},
+  "bonuses": {"howitzer_wheeled.cost": -0.12},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

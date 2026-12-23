@@ -11,7 +11,7 @@
   "intelligence": "human_network", "economy": "oil_wealth",
   "tradeRoute": "Gulf of Sidra", "special": "sp_desert_raiders",
   "signature": {"unit": "gun_truck", "name": "Sahar Gun Truck"},
-  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "gun_truck.damage": 0.18},
+  "bonuses": {"all.cost": -0.02, "economy.cityTax": 0.1, "operations.cost": -0.05, "gun_truck.damage": 0.18},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

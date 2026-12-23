@@ -11,7 +11,7 @@
   "intelligence": "cyber_corps", "economy": "export_power",
   "tradeRoute": "Taihai", "special": "sp_mobilise",
   "signature": {"unit": "heavy_basalt", "name": "Great River Basalt"},
-  "bonuses": {"heavy_basalt.health": 0.12},
+  "bonuses": {"all.buildTime": -0.05, "heavy_basalt.health": 0.12},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

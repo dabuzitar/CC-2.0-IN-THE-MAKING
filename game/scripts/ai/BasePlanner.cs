@@ -71,17 +71,19 @@ public sealed class BasePlanner(ComputerPlayer ai)
         yield return (Role.IntelCentre, 1, 900);
         yield return (Role.Trade, 1, 700);
         if (FoeHas(Role.MissileComplex) || FoeHas(Role.NuclearSilo) || FoeHas(Role.MissileLauncher)) yield return (Role.InterceptorSite, 2, 600);
-        if (level.UsesOperations)
-        {
-            yield return (Role.SatelliteUplink, 1, 1200);
-            yield return (Role.MissileComplex, 1, 1500);
-            yield return (Role.NuclearSilo, 1, 1500);
-        }
         int posts = (int)Math.Min(2 + minutes * 0.5f, 9);
         yield return (Role.GunTurret, 1 + posts / 3, 900);
         yield return (Role.AntiTankTurret, 1 + posts / 3, 900);
         yield return (Role.SamSite, 1 + posts / 3, 900);
-        if (level.Expands) yield return (Role.Trade, rich ? 3 : 2, 1200);
+        if (level.Expands) yield return (Role.Trade, 2, 900);
+        if (ai.Me.Doctrine.Likes.Keys.Any(r => r is Role.Fighter or Role.StealthFighter)) yield return (Role.Airbase, 2, 900);
+        if (level.UsesOperations && minutes > 8)
+        {
+            yield return (Role.SatelliteUplink, 1, 1000);
+            yield return (Role.MissileComplex, 1, 1000);
+            yield return (Role.NuclearSilo, 1, 1000);
+        }
+        if (level.Expands && rich) yield return (Role.Trade, 4, 1200);
         if (_w.Map.HasSea && rich) yield return (Role.Shipyard, 1, 1500);
         if (level.MaxFactories >= 3) { yield return (Role.Airbase, 2, 2000); yield return (Role.Factory, 3, 2500); }
         if (level.Expands) yield return (Role.InterceptorSite, 1, 2500);

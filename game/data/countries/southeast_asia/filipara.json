@@ -11,7 +11,7 @@
   "intelligence": "allied_sharing", "economy": "remittances",
   "tradeRoute": "Luzora", "special": "sp_airlift",
   "signature": {"unit": "coastal_battery", "name": "Coral Battery"},
-  "bonuses": {"all.cost": -0.03, "coastal_battery.damage": 0.15},
+  "bonuses": {"coastal_battery.damage": 0.15},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

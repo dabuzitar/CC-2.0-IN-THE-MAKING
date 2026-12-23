@@ -11,7 +11,7 @@
   "intelligence": "local_scouts", "economy": "mining_nation",
   "tradeRoute": "Uranium Road", "special": "sp_desert_raiders",
   "signature": {"unit": "gun_truck", "name": "Tent Rider Trucks"},
-  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "gun_truck.speed": 0.15},
+  "bonuses": {"all.cost": -0.03, "economy.cityTax": 0.2, "operations.cost": -0.1, "gun_truck.speed": 0.15},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

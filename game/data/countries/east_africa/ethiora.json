@@ -11,7 +11,7 @@
   "intelligence": "human_network", "economy": "farm_belt",
   "tradeRoute": "Blue Falls", "special": "sp_mobilise",
   "signature": {"unit": "howitzer_tracked", "name": "Highland Thunderhead"},
-  "bonuses": {"all.cost": -0.03, "howitzer_tracked.cost": -0.12},
+  "bonuses": {"howitzer_tracked.cost": -0.12},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

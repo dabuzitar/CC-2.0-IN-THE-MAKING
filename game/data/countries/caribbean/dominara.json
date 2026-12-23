@@ -11,7 +11,7 @@
   "intelligence": "local_scouts", "economy": "visitor_economy",
   "tradeRoute": "Mona", "special": "sp_airlift",
   "signature": {"unit": "heli_gadfly", "name": "Palm Gadfly"},
-  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "heli_gadfly.cost": -0.12},
+  "bonuses": {"all.cost": -0.02, "economy.cityTax": 0.1, "operations.cost": -0.05, "heli_gadfly.cost": -0.12},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

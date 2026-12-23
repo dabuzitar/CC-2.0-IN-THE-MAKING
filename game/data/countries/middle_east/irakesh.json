@@ -11,7 +11,7 @@
   "intelligence": "human_network", "economy": "oil_wealth",
   "tradeRoute": "Two Rivers", "special": "sp_friendly_militias",
   "signature": {"unit": "tank_citadel", "name": "River Citadel"},
-  "bonuses": {"all.cost": -0.03, "tank_citadel.cost": -0.1},
+  "bonuses": {"tank_citadel.cost": -0.1},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

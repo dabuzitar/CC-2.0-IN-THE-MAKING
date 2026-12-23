@@ -11,7 +11,7 @@
   "intelligence": "human_network", "economy": "visitor_economy",
   "tradeRoute": "Otranta", "special": "sp_resistance",
   "signature": {"unit": "strongpoint", "name": "Mushroom Bunker"},
-  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "strongpoint.cost": -0.35},
+  "bonuses": {"all.cost": -0.02, "economy.cityTax": 0.1, "operations.cost": -0.05, "strongpoint.cost": -0.35},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

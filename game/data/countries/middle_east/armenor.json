@@ -11,7 +11,7 @@
   "intelligence": "human_network", "economy": "remittances",
   "tradeRoute": "Lachina", "special": "sp_mountain_hold",
   "signature": {"unit": "howitzer_tracked", "name": "Ararat Thunderhead"},
-  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "howitzer_tracked.damage": 0.12},
+  "bonuses": {"all.cost": -0.02, "economy.cityTax": 0.1, "operations.cost": -0.05, "howitzer_tracked.damage": 0.12},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

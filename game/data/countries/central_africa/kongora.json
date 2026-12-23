@@ -11,7 +11,7 @@
   "intelligence": "security_state", "economy": "oil_wealth",
   "tradeRoute": "Kongo River", "special": "sp_friendly_militias",
   "signature": {"unit": "boat_cutter", "name": "Rapids Cutter"},
-  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "boat_cutter.health": 0.2},
+  "bonuses": {"all.cost": -0.02, "economy.cityTax": 0.1, "operations.cost": -0.05, "boat_cutter.health": 0.2},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

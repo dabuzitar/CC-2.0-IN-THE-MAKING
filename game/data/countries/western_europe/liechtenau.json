@@ -11,7 +11,7 @@
   "intelligence": "trade_spies", "economy": "finance_haven",
   "tradeRoute": "Upper Rhena", "special": "sp_sovereign_fund",
   "signature": {"unit": "inf_guard", "name": "Castle Guard"},
-  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_guard.health": 0.2},
+  "bonuses": {"all.cost": -0.03, "economy.cityTax": 0.2, "operations.cost": -0.1, "inf_guard.health": 0.2},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

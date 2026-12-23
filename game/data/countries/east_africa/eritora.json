@@ -11,7 +11,7 @@
   "intelligence": "security_state", "economy": "mining_nation",
   "tradeRoute": "Red Coast", "special": "sp_resistance",
   "signature": {"unit": "strongpoint", "name": "Trench Fortress"},
-  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "strongpoint.cost": -0.3},
+  "bonuses": {"all.cost": -0.02, "economy.cityTax": 0.1, "operations.cost": -0.05, "strongpoint.cost": -0.3},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

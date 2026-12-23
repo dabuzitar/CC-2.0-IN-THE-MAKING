@@ -11,7 +11,7 @@
   "intelligence": "signals_web", "economy": "tech_valley",
   "tradeRoute": "Malaccan", "special": "sp_mobilise",
   "signature": {"unit": "jet_northwind", "name": "Monsoon Northwind"},
-  "bonuses": {"jet_northwind.cost": -0.12},
+  "bonuses": {"all.buildTime": -0.05, "jet_northwind.cost": -0.12},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

@@ -11,7 +11,7 @@
   "intelligence": "signals_web", "economy": "farm_belt",
   "tradeRoute": "Magellar", "special": "sp_peace_mandate",
   "signature": {"unit": "tank_civet", "name": "Pampas Tank"},
-  "bonuses": {"all.cost": -0.03, "tank_civet.damage": 0.1},
+  "bonuses": {"tank_civet.damage": 0.1},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

@@ -11,7 +11,7 @@
   "intelligence": "global_eyes", "economy": "open_market",
   "tradeRoute": "Carib Gate", "special": "sp_carrier_group",
   "signature": {"unit": "carrier_sovereign", "name": "Liberty Carrier"},
-  "bonuses": {"carrier_sovereign.health": 0.12},
+  "bonuses": {"all.buildTime": -0.05, "carrier_sovereign.health": 0.12},
 
   "arsenal": [
     "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",

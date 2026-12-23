@@ -39,7 +39,10 @@ public sealed class StrikePlanner(ComputerPlayer ai)
     {
         var targets = ai.KnownBuildings().Select(k => (k.Id, k.G, k.Def, Value: ValueOf(k.Def))).ToList();
         if (targets.Count == 0) { _nextStrike = _w.Tick + 100; return; }
-        _nextStrike = _w.Tick + (int)(ai.Level.StrikeInterval * World.TicksPerSecond * ai.Rng.Range(0.7f, 1.2f));
+        // the more aircraft and launchers are ready, the more often they fly
+        int crews = ai.Jets.Count(AirSystem.Ready) + ai.Mine.Count(m => m.Def.Role == Role.MissileLauncher);
+        float pace = Math.Clamp(3f / (1 + crews), 0.3f, 1);
+        _nextStrike = _w.Tick + (int)(ai.Level.StrikeInterval * pace * World.TicksPerSecond * ai.Rng.Range(0.7f, 1.2f));
 
         // mobile launchers and ships first: they cost nothing to use
         foreach (var s in _w.Data.Strikes.Values.Where(s => s.Method == StrikeMethod.Launcher))
