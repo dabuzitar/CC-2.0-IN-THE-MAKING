@@ -5,11 +5,11 @@
     "projectile": "bullet", "burst": 4, "burstDelay": 0.08, "effect": "spark", "sound": "mg"
   },
   {
-    "id": "autocannon", "name": "Autocannon", "damage": "bullet", "power": 13, "range": 37, "reload": 1.1,
+    "id": "autocannon", "name": "Autocannon", "damage": "bullet", "power": 16, "range": 37, "reload": 1.1,
     "projectile": "bullet", "burst": 4, "burstDelay": 0.1, "effect": "spark_big", "sound": "autocannon"
   },
   {
-    "id": "autocannon_heavy", "name": "Heavy autocannon", "damage": "bullet", "power": 17, "range": 39, "reload": 1.15,
+    "id": "autocannon_heavy", "name": "Heavy autocannon", "damage": "bullet", "power": 20, "range": 39, "reload": 1.15,
     "projectile": "bullet", "burst": 4, "burstDelay": 0.11, "effect": "spark_big", "sound": "autocannon"
   },
   {

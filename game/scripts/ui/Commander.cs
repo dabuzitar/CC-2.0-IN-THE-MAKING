@@ -33,6 +33,8 @@ public partial class Commander : Control
 
     public event Action? Changed;
     public event Action<V2, Color>? Ordered;
+    /// <summary>The player clicked or commanded units; the troops answer over the radio.</summary>
+    public event Action<Audio.Radio.Mood>? Spoken;
     public event Action<string>? Refused;
     public event Action? MenuWanted;
     /// <summary>F1 to F5 open the five sections.</summary>
@@ -73,7 +75,7 @@ public partial class Commander : Control
         if (!add) Selected.Clear();
         foreach (int id in ids) if (!Selected.Contains(id)) Selected.Add(id);
         Changed?.Invoke();
-        if (Selected.Count > 0) Sound("select");
+        if (Selected.Count > 0) { Sound("select"); Spoken?.Invoke(Audio.Radio.Mood.Select); }
     }
 
     public void ClearSelection() { Selected.Clear(); Changed?.Invoke(); }
@@ -297,7 +299,9 @@ public partial class Commander : Control
         if (ids.Length == 0) return;
         _s.Order(new Command(kind, _s.Me) { Units = ids, Pos = pos, Target = target, Queue = queue });
         Ordered?.Invoke(pos, color);
-        Sound(kind is CommandKind.Attack or CommandKind.AttackMove or CommandKind.AttackGround ? "order_attack" : "order");
+        bool fight = kind is CommandKind.Attack or CommandKind.AttackMove or CommandKind.AttackGround;
+        Sound(fight ? "order_attack" : "order");
+        Spoken?.Invoke(fight ? Audio.Radio.Mood.Attack : Audio.Radio.Mood.Move);
     }
 
     /// <summary>The usual order for a click on this spot: move, attack, capture, repair, board, harvest ...</summary>
@@ -323,6 +327,7 @@ public partial class Commander : Control
             _s.Order(new Command(kind, _s.Me) { Units = OwnIds(who), Pos = t?.Pos ?? g, Target = target, Queue = queue });
             Ordered?.Invoke(t?.Pos ?? g, color);
             Sound("order");
+            Spoken?.Invoke(kind is CommandKind.Capture or CommandKind.Harvest ? Audio.Radio.Mood.Attack : Audio.Radio.Mood.Move);
         }
         if (t != null)
         {

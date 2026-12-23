@@ -19,7 +19,7 @@
   {
     "id": "heli_gadfly", "name": "Gadfly Light Helicopter",
     "description": "Small and cheap scout helicopter with a chin gun and rockets.",
-    "kind": "helicopter", "role": "attackHeli", "section": "offence", "cost": 950, "buildTime": 9, "health": 300,
+    "kind": "helicopter", "role": "attackHeli", "section": "offence", "cost": 1000, "buildTime": 9, "health": 300,
     "armor": "air", "speed": 25, "move": "hover", "radius": 2.8, "height": 3, "altitude": 15, "turnRate": 130, "vision": 62,
     "acceleration": 11, "group": "aircraft", "evasion": 0.18,
     "weapons": [{"weapon": "heli_gun"}, {"weapon": "heli_rockets"}]
@@ -42,7 +42,7 @@
   {
     "id": "drone_kite", "name": "Kite Strike Drone",
     "description": "Light armed drone. Losing one costs no crew.",
-    "kind": "drone", "role": "strikeDrone", "section": "offence", "cost": 850, "buildTime": 8.5, "health": 200,
+    "kind": "drone", "role": "strikeDrone", "section": "offence", "cost": 620, "buildTime": 8.5, "health": 230,
     "armor": "air", "speed": 18, "move": "hover", "radius": 2.4, "height": 1.4, "altitude": 22, "turnRate": 130,
     "vision": 68, "acceleration": 11, "group": "drones", "evasion": 0.2, "requires": ["radar"],
     "weapons": [{"weapon": "drone_missile"}]
@@ -50,7 +50,7 @@
   {
     "id": "drone_condor", "name": "Condor Strike Drone",
     "description": "Large armed drone with stronger missiles.",
-    "kind": "drone", "role": "strikeDrone", "section": "offence", "cost": 1250, "buildTime": 12, "health": 300,
+    "kind": "drone", "role": "strikeDrone", "section": "offence", "cost": 950, "buildTime": 12, "health": 350,
     "armor": "air", "speed": 17, "move": "hover", "radius": 3.2, "height": 1.4, "altitude": 24, "turnRate": 130,
     "vision": 74, "acceleration": 11, "group": "drones", "evasion": 0.16, "requires": ["radar"],
     "weapons": [{"weapon": "drone_missile_heavy"}]

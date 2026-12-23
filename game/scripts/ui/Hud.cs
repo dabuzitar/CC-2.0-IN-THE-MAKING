@@ -87,6 +87,8 @@ public partial class Hud : Control
         _c.MenuWanted += PauseMenu;
         scene.Happened += OnEvent;
         Voice.Attach(this);
+        var radio = new Radio(this);
+        _c.Spoken += mood => radio.Answer(_c.Units.FirstOrDefault(u => u.Owner == scene.Me && !u.Def.IsBuilding), mood);
         _moneyShown = scene.Player.Money;
         Open(Section.Offence, "Bases");
         BuildCard();

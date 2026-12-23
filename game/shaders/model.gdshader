@@ -70,7 +70,8 @@ void fragment() {
 		c = mix(c, camo_c[who], p.g * (1.0 - p.r * 0.4));
 #endif
 #ifdef WALLS
-		c = mix(c, vec3(0.34, 0.33, 0.30), 0.42) * 1.12;
+		// buildings are lighter and warmer than vehicles and carry a breath of the national colour
+		c = mix(mix(c, vec3(0.50, 0.46, 0.39), 0.46), team_color[who], 0.07) * 1.18;
 #endif
 #ifdef AIRCRAFT
 		c = mix(vec3(dot(c, vec3(0.30, 0.45, 0.25))) * vec3(0.92, 1.0, 1.10) * 1.15 + vec3(0.02, 0.024, 0.03), c, 0.18);
@@ -91,8 +92,14 @@ void fragment() {
 	// battle damage: soot, then glowing holes
 	float hurt = inst.y;
 	if (hurt > 0.02) {
-		float burn = smoothstep(1.02 - hurt * 0.9, 1.22 - hurt * 0.9, n + n2 * 0.25);
-		base = mix(base, vec3(0.012, 0.011, 0.01), burn * 0.92);
+#ifndef SIMPLE
+		float patches = texture(noise_tex, side * 0.05 + inst.w * 5.0).r * 0.8 + n * 0.28;
+#else
+		float patches = 0.35 + 0.4 * hash12(floor(side * 0.35) + inst.w * 9.0);
+#endif
+		float burn = smoothstep(1.0 - hurt * 0.92, 1.42 - hurt * 0.92, patches);
+		burn *= mix(1.0, 0.4, step(opos.y, 0.4) * step(0.7, an.y)); // yards stay cleaner than walls
+		base = mix(base, base * 0.12 + vec3(0.016, 0.014, 0.012), burn * 0.93);
 		rough = mix(rough, 0.95, burn); metal *= 1.0 - burn;
 		light *= 1.0 - burn;
 		light += vec3(1.0, 0.23, 0.03) * smoothstep(0.52, 0.9, hurt) * burn * smoothstep(0.62, 0.78, n2) * 1.6;
@@ -110,7 +117,7 @@ void fragment() {
 	} else if (state == 3) { // extra armour
 		light += vec3(0.15, 0.45, 0.9) * pow(1.0 - abs(dot(NORMAL, VIEW)), 3.0) * (0.6 + 0.3 * sin(TIME * 4.0 + opos.y));
 	} else if (state == 4) { // remembered or old satellite picture
-		base = vec3(dot(base, vec3(0.35))) * vec3(0.75, 0.9, 1.05); light = vec3(0.0); rough = 1.0; metal = 0.0;
+		base = vec3(dot(base, vec3(0.5))) * vec3(0.86, 1.0, 1.14) + vec3(0.02, 0.026, 0.034); light = vec3(0.0); rough = 1.0; metal = 0.0;
 	}
 #ifdef CLIP
 	light += vec3(1.0, 0.62, 0.22) * smoothstep(0.28, 0.0, inst.z - opos.y) * 1.4 * step(inst.z, 900.0);

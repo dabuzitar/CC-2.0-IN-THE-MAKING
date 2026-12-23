@@ -194,6 +194,6 @@ public partial class Overlay : Control
             DrawLine(k, k + dx, line, 2.5f); DrawLine(k, k + dy, line, 2.5f);
         }
         var f = _s.Rig.Focus;
-        DrawString(Look.Font, new Vector2(70, 100), $"SATELLITE  N {f.Z:0000}  E {f.X:0000}  ALT {_s.Rig.Camera.GlobalPosition.Y:000} m", HorizontalAlignment.Left, -1, 15, new Color(0.6f, 1, 0.85f, 0.8f));
+        DrawString(Look.Font, new Vector2(c.X - 170, 84), $"SATELLITE  N {f.Z:0000}  E {f.X:0000}  ALT {_s.Rig.Camera.GlobalPosition.Y:000} m", HorizontalAlignment.Left, -1, 15, new Color(0.6f, 1, 0.85f, 0.8f));
     }
 }

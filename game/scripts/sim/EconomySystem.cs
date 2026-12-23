@@ -172,7 +172,7 @@ public sealed class EconomySystem(World w)
 
         float interest = MathF.Min(p.Money * eco.InterestPerMinute / 60, 14);
         float aid = p.Opinion >= 70 ? (6 - p.Country.Power) * 0.9f : p.Country.Power <= 2 && p.Opinion >= 40 ? (3 - p.Country.Power) * 2.2f : 0;
-        float domestic = eco.Domestic * boost + buildings;
+        float domestic = (eco.Domestic + MathF.Max(0, p.Country.Power - 2) * r.IncomePerPower) * boost + buildings;
 
         p.Earn(oil + tax + trade + domestic + interest + aid);
         ref float hauled = ref _materials[p.Id];

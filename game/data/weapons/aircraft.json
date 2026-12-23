@@ -15,15 +15,15 @@
     "projectile": "bullet", "burst": 8, "burstDelay": 0.05, "hitsAir": true, "effect": "spark_big", "sound": "jet_gun"
   },
   {
-    "id": "jet_heavy_gun", "name": "Rotary tank-killer gun", "damage": "shell", "power": 15, "range": 52, "reload": 2.0,
+    "id": "jet_heavy_gun", "name": "Rotary tank-killer gun", "damage": "shell", "power": 19, "range": 52, "reload": 2.0,
     "projectile": "bullet", "burst": 16, "burstDelay": 0.05, "splash": 1, "effect": "spark_big", "sound": "jet_gun"
   },
   {
-    "id": "jet_ground_missile", "name": "Air-to-ground missile", "damage": "antiTank", "power": 195, "range": 78,
+    "id": "jet_ground_missile", "name": "Air-to-ground missile", "damage": "antiTank", "power": 235, "range": 78,
     "reload": 0.9, "projectile": "missile", "splash": 3, "speed": 135, "effect": "medium", "sound": "missile"
   },
   {
-    "id": "jet_bomb", "name": "General-purpose bomb", "damage": "bomb", "power": 270, "range": 34, "reload": 0.8,
+    "id": "jet_bomb", "name": "General-purpose bomb", "damage": "bomb", "power": 320, "range": 34, "reload": 0.8,
     "projectile": "bomb", "splash": 8, "spread": 2, "effect": "large", "sound": "bomb_drop"
   },
   {
@@ -40,11 +40,11 @@
     "sound": "rocket_salvo"
   },
   {
-    "id": "drone_missile", "name": "Light drone missile", "damage": "antiTank", "power": 88, "range": 56, "reload": 4.6,
+    "id": "drone_missile", "name": "Light drone missile", "damage": "antiTank", "power": 105, "range": 56, "reload": 4.6,
     "projectile": "missile", "splash": 2, "speed": 105, "effect": "small", "sound": "missile"
   },
   {
-    "id": "drone_missile_heavy", "name": "Drone missile", "damage": "antiTank", "power": 125, "range": 60, "reload": 4.4,
+    "id": "drone_missile_heavy", "name": "Drone missile", "damage": "antiTank", "power": 150, "range": 60, "reload": 4.4,
     "projectile": "missile", "splash": 2.5, "speed": 105, "effect": "small", "sound": "missile"
   },
   {

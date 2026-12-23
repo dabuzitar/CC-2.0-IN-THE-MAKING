@@ -1,22 +1,22 @@
 // Guns, rockets and missiles that fire over long distances.
 [
   {
-    "id": "howitzer_tracked", "name": "155 mm howitzer", "damage": "blast", "power": 125, "range": 128, "reload": 5.0,
+    "id": "howitzer_tracked", "name": "155 mm howitzer", "damage": "blast", "power": 146, "range": 128, "reload": 5.0,
     "projectile": "artillery", "minRange": 30, "splash": 7, "speed": 78, "spread": 6, "fireOnMove": false,
     "effect": "medium", "sound": "howitzer"
   },
   {
-    "id": "howitzer_wheeled", "name": "Truck howitzer", "damage": "blast", "power": 105, "range": 122, "reload": 4.4,
+    "id": "howitzer_wheeled", "name": "Truck howitzer", "damage": "blast", "power": 122, "range": 122, "reload": 4.4,
     "projectile": "artillery", "minRange": 30, "splash": 6.5, "speed": 78, "spread": 5.5, "fireOnMove": false,
     "effect": "medium", "sound": "howitzer"
   },
   {
-    "id": "mortar", "name": "Automatic mortar", "damage": "blast", "power": 58, "range": 84, "reload": 2.8,
+    "id": "mortar", "name": "Automatic mortar", "damage": "blast", "power": 68, "range": 84, "reload": 2.8,
     "projectile": "artillery", "minRange": 16, "splash": 5.5, "speed": 58, "spread": 5, "fireOnMove": false,
     "effect": "small", "sound": "mortar"
   },
   {
-    "id": "siege_gun", "name": "203 mm siege gun", "damage": "blast", "power": 280, "range": 145, "reload": 9.0,
+    "id": "siege_gun", "name": "203 mm siege gun", "damage": "blast", "power": 330, "range": 145, "reload": 9.0,
     "projectile": "artillery", "minRange": 42, "splash": 10, "speed": 80, "spread": 7, "fireOnMove": false,
     "effect": "large", "sound": "howitzer_heavy"
   },

@@ -15,6 +15,8 @@ public sealed class Zone
     public ZoneKind Kind;
     public string Name = "";
     public Vector2 Pos;
+    /// <summary>Where its landmark stands: close to the middle, but never on a road.</summary>
+    public Vector2 Landmark;
     public float Radius;
     public int Owner = -1;
     /// <summary>0..1 progress of <see cref="Claimant"/>.</summary>
@@ -136,6 +138,16 @@ public sealed class GameMap
             for (int x = x0; x < x0 + w; x++)
                 if (Inside(x, y)) Occupant[Index(x, y)] = id;
         Version++;
+    }
+
+    /// <summary>Levels the ground under a building, as construction crews do.</summary>
+    public void Level(int x0, int y0, int w, int h)
+    {
+        if (!Inside(x0, y0) || !Inside(x0 + w - 1, y0 + h - 1)) return;
+        float sum = 0;
+        for (int y = y0; y <= y0 + h; y++) for (int x = x0; x <= x0 + w; x++) sum += Heights[y * (W + 1) + x];
+        float level = MathF.Max(sum / ((w + 1) * (h + 1)), 0.3f);
+        for (int y = y0; y <= y0 + h; y++) for (int x = x0; x <= x0 + w; x++) Heights[y * (W + 1) + x] = level;
     }
 
     public void Free(int id)

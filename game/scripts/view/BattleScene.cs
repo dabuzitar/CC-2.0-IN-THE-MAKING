@@ -108,6 +108,9 @@ public partial class BattleScene : Node3D
         foreach (var e in world.Entities) if (e.Def.IsBuilding) Scenery.Clear(e.Pos, e.Def.Radius * 1.12f);
         foreach (var f in world.Map.Fields) Scenery.Clear(f.Pos, 8);
         world.Events.Clear();
+        var ambience = new Ambience { Name = "Ambience" };
+        AddChild(ambience);
+        ambience.Setup(this);
     }
 
     /// <summary>National colour, lifted a little so that it stays visible on the battlefield.</summary>
@@ -218,7 +221,19 @@ public partial class BattleScene : Node3D
         SatelliteView = on;
         Rig.SetSatellite(on);
         Paint.Share("satellite", on ? 1f : 0f);
-        Sky.SetVisible(!on);
+        Sky.FromOrbit(on);
+    }
+
+    /// <summary>Brings ground and plants up to date after the rules ran without being watched.</summary>
+    public void Resync()
+    {
+        foreach (var e in World.Entities)
+        {
+            if (!e.Def.IsBuilding) continue;
+            var (w, h) = World.Footprint(e.Def, e.Facing);
+            Terrain.Reshape(e.CellX, e.CellY, w, h);
+            Scenery.Clear(e.Pos, e.Def.Radius * 1.12f);
+        }
     }
 
     // ----- reacting to the rules ---------------------------------------------------------
@@ -260,7 +275,11 @@ public partial class BattleScene : Node3D
                     Audio.Boom(e.Kind == SimEventKind.Collapse ? e.Size > 6 ? "collapse_large" : "collapse_small" : "vehicle_death", e.From.To3());
                 break;
             case SimEventKind.Created:
-                if (World.Data.Entities.TryGetValue(e.Id, out var made) && made.IsBuilding) Scenery.Clear(new V2(e.From.X, e.From.Z), made.Radius * 1.12f);
+                if (World.Data.Entities.TryGetValue(e.Id, out var made) && made.IsBuilding)
+                {
+                    Scenery.Clear(new V2(e.From.X, e.From.Z), made.Radius * 1.12f);
+                    if (World.Get(e.Entity) is { } house) { var (hw, hh) = World.Footprint(made, house.Facing); Terrain.Reshape(house.CellX, house.CellY, hw, hh); }
+                }
                 break;
             case SimEventKind.CivilianHit:
                 if (e.Id == "car" && CanSee(new V2(e.From.X, e.From.Z))) Fx.Play("small", World.Map.Clamp(new V2(e.From.X, e.From.Z)).To3(World.Map.SurfaceAt(new V2(e.From.X, e.From.Z)) + 0.5f));
@@ -386,7 +405,7 @@ public partial class BattleScene : Node3D
                 float a = _rng.NextSingle() * Mathf.Tau, r = MathF.Sqrt(_rng.NextSingle()) * h.Radius;
                 V2 p = World.Map.Clamp(h.Pos + new V2(MathF.Cos(a), MathF.Sin(a)) * r, 0);
                 Vector3 at = p.To3(MathF.Max(0, World.Map.SurfaceAt(p)));
-                if (h.Type == DamageType.Radiation) Fx.Puff(at + Vector3.Up, new Vector3(0.4f, 0.8f, 0), 5, 2, 5, new Color(0.62f, 0.70f, 0.30f), 0.20f);
+                if (h.Type == DamageType.Radiation) Fx.Puff(at + Vector3.Up, new Vector3(0.5f, 0.6f, 0.2f), 8, 1.8f, 6.5f, new Color(0.60f, 0.68f, 0.34f), 0.11f);
                 else { Fx.Flame(at + Vector3.Up * 0.8f, 1.7f + _rng.NextSingle() * 1.4f); if (_rng.Next(4) == 0) Fx.Puff(at + Vector3.Up * 2, new Vector3(0.7f, 3.4f, 0.2f), 2.4f, 3, 3, new Color(0.08f, 0.08f, 0.08f), 0.6f, 0.2f); }
             }
         }

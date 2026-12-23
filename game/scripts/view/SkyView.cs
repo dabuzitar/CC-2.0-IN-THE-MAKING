@@ -12,9 +12,9 @@ public partial class SkyView : Node3D
 
     private static Light Of(string time) => time switch
     {
-        "dawn" => new(17, 118, "#ffc08a", 1.55f, "#5f87b8", "#f3c39c", 0.85f, 0.35f),
-        "dusk" => new(16, -112, "#ff9a5c", 1.8f, "#5a70aa", "#f0a57e", 1.15f, 0.6f),
-        "night" => new(50, 40, "#9db8ff", 0.62f, "#101c40", "#27395f", 1.0f, 1),
+        "dawn" => new(19, 118, "#ffd2a8", 1.6f, "#6a93c4", "#e6cdb8", 0.95f, 0.3f),
+        "dusk" => new(18, -112, "#ffb88a", 1.75f, "#6478b4", "#d3aeb0", 1.1f, 0.55f),
+        "night" => new(48, 40, "#b4c8ff", 0.86f, "#1a2a55", "#364c7c", 1.35f, 1),
         _ => new(54, 38, "#fff2dc", 1.75f, "#4f86c4", "#b9d2e6", 1.0f, 0)
     };
 
@@ -23,7 +23,7 @@ public partial class SkyView : Node3D
     private Light _light;
     private MeshInstance3D? _fall;
     private ShaderMaterial? _fallMat;
-    private float _baseSun, _baseAmbient;
+    private float _baseSun, _baseAmbient, _saturation;
     private double _nextBolt = 6, _bolt;
     private readonly Random _rng = new(7);
 
@@ -65,7 +65,7 @@ public partial class SkyView : Node3D
             AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightEnergy = _baseAmbient = _light.Ambient * (1 + gloom * 0.25f), AmbientLightSkyContribution = 0.75f, AmbientLightColor = skyTop.Lerp(Colors.White, 0.4f),
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
             TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 1.05f, TonemapWhite = 5.5f,
-            AdjustmentEnabled = true, AdjustmentContrast = 1.04f, AdjustmentSaturation = _weather.Id is "sandstorm" or "fog" or "blizzard" ? 0.92f : 1.14f,
+            AdjustmentEnabled = true, AdjustmentContrast = 1.04f, AdjustmentSaturation = _saturation = _weather.Id is "sandstorm" or "fog" or "blizzard" ? 0.92f : 1.14f,
             FogEnabled = true, FogLightColor = horizon.Lerp(haze, gloom), FogLightEnergy = 0.9f, FogSunScatter = 0.08f, FogAerialPerspective = 0.3f,
             FogDensity = _weather.Id switch { "fog" => 0.0068f, "blizzard" => 0.0062f, "sandstorm" => 0.0072f, "storm" => 0.0024f, "snow" => 0.0026f, "rain" => 0.0020f, "heat" => 0.0011f, _ => 0.0006f },
             GlowEnabled = q.Glow, GlowIntensity = 0.75f, GlowStrength = 1.0f, GlowBloom = 0.02f, GlowHdrThreshold = 1.15f, GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
@@ -142,5 +142,12 @@ public partial class SkyView : Node3D
         Env.TonemapExposure = 1.05f + amount * 0.6f;
     }
 
-    public void SetVisible(bool rain) { if (_fall != null) _fall.Visible = rain; }
+    /// <summary>A satellite looks down from above the rain and has no haze between itself and the ground.</summary>
+    public void FromOrbit(bool on)
+    {
+        if (_fall != null) _fall.Visible = !on;
+        Env.FogEnabled = !on;
+        Env.AdjustmentSaturation = on ? 0.95f : _saturation;
+        Env.AdjustmentContrast = on ? 1.12f : 1.04f;
+    }
 }

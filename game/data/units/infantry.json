@@ -44,18 +44,18 @@
   },
   {
     "id": "inf_commando", "name": "Shadow Team",
-    "description": "Hard to see. Captures buildings quickly and beats other infantry.",
-    "kind": "infantry", "role": "specialForces", "section": "intelligence", "cost": 750, "buildTime": 11, "health": 210,
+    "description": "Hard to see. Captures buildings quickly, beats other infantry and carries a small launcher against vehicles.",
+    "kind": "infantry", "role": "specialForces", "section": "intelligence", "cost": 620, "buildTime": 11, "health": 280,
     "armor": "infantry", "speed": 6.4, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
     "vision": 60, "stealth": true, "detectRange": 30, "canCapture": true, "intelPerMinute": 2, "requires": ["intelCentre"],
-    "weapons": [{"weapon": "commando_rifle"}]
+    "weapons": [{"weapon": "commando_rifle"}, {"weapon": "raider_launcher"}]
   },
   {
     "id": "inf_marine", "name": "Shore Raiders",
-    "description": "Tough assault troops with machine guns.",
-    "kind": "infantry", "role": "specialForces", "section": "offence", "cost": 520, "buildTime": 8, "health": 260,
+    "description": "Tough assault troops with machine guns and a small launcher.",
+    "kind": "infantry", "role": "specialForces", "section": "offence", "cost": 430, "buildTime": 8, "health": 290,
     "armor": "infantry", "speed": 5.8, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
-    "vision": 46, "canCapture": true, "requires": ["research"], "weapons": [{"weapon": "marine_gun"}]
+    "vision": 46, "canCapture": true, "requires": ["research"], "weapons": [{"weapon": "marine_gun"}, {"weapon": "raider_launcher"}]
   },
   {
     "id": "inf_engineer", "name": "Field Engineer",

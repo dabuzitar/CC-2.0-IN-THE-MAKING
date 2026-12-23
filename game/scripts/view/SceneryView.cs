@@ -165,7 +165,7 @@ public partial class SceneryView : Node3D
         var mat = _paint.Make("leaves");
         mat.SetShaderParameter("leaf_tex", Content.Texture("textures/leaves")!);
         mat.SetShaderParameter("mid_height", -3f);
-        mat.SetShaderParameter("tint", Color.FromHtml(tint).Darkened(0.14f));
+        mat.SetShaderParameter("tint", Color.FromHtml(tint).Lightened(0.06f));
         var mesh = Tuft(height);
         var rng = new Random(4);
         const float tile = 42;
@@ -200,13 +200,14 @@ public partial class SceneryView : Node3D
     {
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
-        for (int k = 0; k < 3; k++)
+        // the cards lean outwards like a real clump, because the camera mostly looks down on them
+        for (int k = 0; k < 5; k++)
         {
-            float a = k * Mathf.Pi / 3, w = height * 0.95f;
-            Vector3 d = new(MathF.Cos(a) * w, 0, MathF.Sin(a) * w);
-            void V(Vector3 p, float u, float v) { st.SetColor(Colors.White); st.SetNormal(Vector3.Up); st.SetUV(new Vector2(0.752f + u * 0.246f, 0.502f + v * 0.496f)); st.SetUV2(new Vector2(1 - v, 0.55f + 0.45f * (1 - v))); st.AddVertex(p); }
-            Vector3 up = Vector3.Up * height;
-            V(-d, 0, 1); V(d, 1, 1); V(d + up, 1, 0); V(-d, 0, 1); V(d + up, 1, 0); V(-d + up, 0, 0);
+            float a = k * Mathf.Tau / 5 + 0.3f * (k % 2), w = height * 0.62f, lean = height * (0.62f + 0.16f * (k % 3)), top = height * (1 - 0.12f * (k % 2));
+            Vector3 outward = new(MathF.Cos(a), 0, MathF.Sin(a)), side = new Vector3(-outward.Z, 0, outward.X) * w;
+            void V(Vector3 p, float u, float v) { st.SetColor(Colors.White); st.SetNormal(Vector3.Up); st.SetUV(new Vector2(0.752f + u * 0.246f, 0.502f + v * 0.496f)); st.SetUV2(new Vector2(1 - v, 0.72f + 0.28f * (1 - v))); st.AddVertex(p); }
+            Vector3 foot = -outward * height * 0.12f, tip = outward * lean + Vector3.Up * top;
+            V(foot - side, 0, 1); V(foot + side, 1, 1); V(tip + side * 1.25f, 1, 0); V(foot - side, 0, 1); V(tip + side * 1.25f, 1, 0); V(tip - side * 1.25f, 0, 0);
         }
         return st.Commit();
     }
@@ -243,8 +244,7 @@ public partial class SceneryView : Node3D
         {
             string id = z.IsCity ? "control_point" : "route_" + z.Kind.ToString().ToLowerInvariant();
             if (!ModelLibrary.Exists(id)) id = "control_point";
-            V2 at = z.Pos;
-            if (_w.Map.Kind[_w.Map.IndexOf(at)] == Ground.Bridge) at += new V2(1, -1) * 0.7071f * 9.5f;
+            V2 at = z.Landmark;
             var s = Still.Create(this, _paint, id, at.To3(_w.Map.SurfaceAt(at)), z.IsCity ? 0.4f : -Mathf.Pi / 4);
             _markers[z.Id] = s;
         }

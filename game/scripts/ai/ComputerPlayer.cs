@@ -40,6 +40,9 @@ public sealed class ComputerPlayer : IBrain
     public Player Foe = null!;
     public Vector2 FoeBase;
     public float Minutes => W.Time / 60;
+    /// <summary>0 = ships are useless here, 1 = they can fire on the enemy base from the sea.</summary>
+    public float SeaValue { get; private set; }
+    private Vector2 _seaFor = new(-1);
 
     public ComputerPlayer(World w, Player me)
     {
@@ -100,6 +103,10 @@ public sealed class ComputerPlayer : IBrain
         }
         Foe = best ?? Me;
         FoeBase = Foe.Home;
+        if (_seaFor == FoeBase) return;
+        _seaFor = FoeBase;
+        int near = W.Map.HasSea ? W.Map.NearestPassable(FoeBase, MoveClass.Ship, 60) : -1;
+        SeaValue = near < 0 ? 0 : Math.Clamp((165 - Vector2.Distance(W.Map.Center(near), FoeBase)) / 85, 0.12f, 1);
     }
 
     public int Have(Role r, bool sites = true) => Buildings.Count(b => b.Def.Role == r && (sites || b.Site == null));

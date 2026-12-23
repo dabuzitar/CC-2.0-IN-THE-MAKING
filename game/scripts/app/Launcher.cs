@@ -42,7 +42,7 @@ public static class Launcher
     public static void Sound()
     {
         var s = Settings.Now;
-        Channel("Effects", s.Effects); Channel("Interface", s.Effects); Channel("Music", s.Music); Channel("Voice", s.Voice);
+        Channel("Effects", s.Effects); Channel("Interface", s.Effects); Channel("Music", s.Music); Channel("Voice", s.Voice); Channel("Radio", s.Voice * 0.7f);
         Volume(0, Settings.Silent ? 0 : s.Master);
 
         static void Channel(string name, float volume)
@@ -55,6 +55,13 @@ public static class Launcher
                 AudioServer.SetBusName(i, name);
                 AudioServer.SetBusSend(i, "Master");
                 // many explosions at once must not distort
+                // the troops speak through a small loudspeaker
+                if (name == "Radio")
+                {
+                    AudioServer.AddBusEffect(i, new AudioEffectHighPassFilter { CutoffHz = 520 });
+                    AudioServer.AddBusEffect(i, new AudioEffectLowPassFilter { CutoffHz = 3100 });
+                    AudioServer.AddBusEffect(i, new AudioEffectDistortion { Mode = AudioEffectDistortion.ModeEnum.Overdrive, Drive = 0.18f, PostGain = -2 });
+                }
                 if (name == "Effects") AudioServer.AddBusEffect(i, new AudioEffectCompressor { Threshold = -14, Ratio = 5, AttackUs = 900, ReleaseMs = 180, Gain = 3 });
             }
             Volume(i, volume);

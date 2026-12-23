@@ -93,7 +93,7 @@
   {
     "id": "sp_peace_mandate", "name": "Peace Mandate",
     "description": "The world stands behind you: a large payment from many nations.",
-    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 290, "amount": 1800,
+    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 290, "amount": 1500,
     "special": true
   },
   {

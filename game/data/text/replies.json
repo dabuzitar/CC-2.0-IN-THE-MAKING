@@ -1,0 +1,17 @@
+// What the troops answer over the radio. "roles" says who uses the lines; one line of the fitting list is picked at random.
+[
+  { "roles": ["rifle", "antiAirInfantry"], "select": ["Rifles ready.", "Listening.", "On your word.", "Squad here."], "move": ["Moving.", "On our way.", "Keeping low.", "Heading out."], "attack": ["Contact!", "Engaging!", "Open fire!", "We have them."] },
+  { "roles": ["antiTankInfantry"], "select": ["Launchers loaded.", "Show us some armour.", "Rockets ready."], "move": ["Changing position.", "Carrying the heavy stuff."], "attack": ["Rocket away!", "Aim for the tracks.", "This one is for the tank."] },
+  { "roles": ["specialForces"], "select": ["Shadow team, go ahead.", "Nobody saw us.", "Whisper mode."], "move": ["Quietly now.", "Like smoke.", "Moving in the dark."], "attack": ["This will be quick.", "Target marked.", "They never heard us."] },
+  { "roles": ["engineer"], "select": ["Toolbox is open.", "Engineers here.", "What needs fixing?"], "move": ["Bringing the tools.", "Going over."], "attack": ["We will take it over.", "Changing the locks."] },
+  { "roles": ["tank", "heavyTank"], "select": ["Tank crew here.", "Engine is warm.", "Armour standing by."], "move": ["Rolling.", "Tracks turning.", "Full speed ahead."], "attack": ["Gunner, on target.", "Loaded. Firing!", "Turret coming round."] },
+  { "roles": ["ifv", "scout", "antiAir", "sam", "electronic"], "select": ["Vehicle ready.", "Crew on board.", "Radio check, all good."], "move": ["Driving.", "On the move.", "Road looks clear."], "attack": ["Weapons hot.", "Target in sight.", "Opening up."] },
+  { "roles": ["artillery", "rocketArtillery", "missileLauncher"], "select": ["Battery ready.", "Give us coordinates.", "Guns in position."], "move": ["Moving the guns.", "Finding a better spot."], "attack": ["Fire mission accepted.", "Shells on the way.", "Cover your ears."] },
+  { "roles": ["fighter", "stealthFighter", "attackJet", "bomber"], "select": ["Pilot on the line.", "Fuelled and armed.", "Ready for take-off."], "move": ["Changing course.", "Climbing.", "Clear skies ahead."], "attack": ["Target locked.", "Going in hot.", "Starting the run."] },
+  { "roles": ["attackHeli", "transportHeli"], "select": ["Rotors turning.", "Hovering and waiting."], "move": ["Skimming the treetops.", "On the way."], "attack": ["Diving in.", "Rockets free."] },
+  { "roles": ["reconDrone", "strikeDrone", "swarmDrone"], "select": ["Drone link stable.", "Eyes in the air."], "move": ["New route uploaded.", "Drone moving."], "attack": ["Drone is on it.", "Attack pattern set."] },
+  { "roles": ["patrolBoat", "missileBoat", "destroyer", "carrier"], "select": ["Bridge here.", "All hands ready.", "Calm seas, captain."], "move": ["Setting course.", "Engines ahead.", "Coming about."], "attack": ["Battle stations!", "Turning the guns.", "Range confirmed."] },
+  { "roles": ["submarine"], "select": ["Running silent.", "Sonar is quiet."], "move": ["Diving.", "New depth, new course."], "attack": ["Torpedo tubes open.", "They will not see it coming."] },
+  { "roles": ["builder"], "select": ["Construction crew.", "Helmets on.", "What shall we build?"], "move": ["Moving the machines.", "Coming with the crane."], "attack": ["Work begins.", "We have the plans."] },
+  { "roles": ["harvester"], "select": ["Truck here.", "Empty and ready."], "move": ["Driving.", "Taking the road."], "attack": ["Loading up.", "Back to work."] }
+]

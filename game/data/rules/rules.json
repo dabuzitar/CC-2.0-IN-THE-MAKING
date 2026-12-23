@@ -8,6 +8,7 @@
   // World trade, depending on who holds the contested route
   "routeHeld": 1.35, "routeNeutral": 0.75, "routeBlocked": 0.15, "routeDeal": 0.85,
   "cityTaxPerThousand": 0.55,      // money per second
+  "incomePerPower": 2.6,             // money per second for each level of national power above two (small nations get foreign aid instead)
   "harvestLoadSeconds": 9, "harvestUnloadSeconds": 3,
 
   // Command rank (opens special operations) and veteran crews

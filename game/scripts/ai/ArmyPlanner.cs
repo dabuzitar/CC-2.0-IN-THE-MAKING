@@ -21,6 +21,7 @@ public sealed class ArmyPlanner(ComputerPlayer ai)
         [Role.PatrolBoat] = 0.35f, [Role.MissileBoat] = 0.6f, [Role.Destroyer] = 0.9f, [Role.Submarine] = 0.5f, [Role.Carrier] = 0.15f
     };
 
+    private static readonly Role[] Core = [Role.Rifle, Role.AntiTankInfantry, Role.Ifv, Role.Tank, Role.HeavyTank];
     private static readonly Role[] Air = [Role.Fighter, Role.StealthFighter, Role.AttackJet, Role.Bomber, Role.AttackHeli, Role.StrikeDrone];
     private static readonly Role[] Navy = [Role.PatrolBoat, Role.MissileBoat, Role.Destroyer, Role.Submarine, Role.Carrier];
 
@@ -69,7 +70,8 @@ public sealed class ArmyPlanner(ComputerPlayer ai)
     private Dictionary<Role, float> Weights()
     {
         var weights = new Dictionary<Role, float>(Balanced);
-        foreach (var (role, like) in _me.Doctrine.Likes) weights[role] = weights.GetValueOrDefault(role, 0.4f) * like;
+        // a doctrine shapes the army, but no army lives on specialists alone
+        foreach (var (role, like) in _me.Doctrine.Likes) weights[role] = weights.GetValueOrDefault(role, 0.4f) * (Array.IndexOf(Core, role) >= 0 ? like : MathF.Pow(like, 0.6f));
 
         float air = 0, armour = 0, men = 0;
         foreach (var e in ai.Seen)
@@ -80,10 +82,13 @@ public sealed class ArmyPlanner(ComputerPlayer ai)
         }
         if (ai.KnownBuildings().Any(k => k.Def.Role == Role.Airbase)) air += 900;
         float all = 1500 + air + armour + men;
-        foreach (var r in new[] { Role.AntiAir, Role.Sam, Role.AntiAirInfantry, Role.Fighter }) weights[r] *= 1 + 3.5f * air / all;
+        // guns against aircraft are wasted money as long as nobody flies
+        float sky = air > 0 ? 1 + 3.5f * air / all : Math.Clamp((ai.Minutes - 2) / 6, 0.05f, 0.7f);
+        foreach (var r in new[] { Role.AntiAir, Role.Sam, Role.AntiAirInfantry, Role.Fighter }) weights[r] *= sky;
         foreach (var r in new[] { Role.AntiTankInfantry, Role.AttackHeli, Role.AttackJet, Role.Tank }) weights[r] *= 1 + 1.4f * armour / all;
         foreach (var r in new[] { Role.Ifv, Role.Artillery, Role.RocketArtillery }) weights[r] *= 1 + 1.4f * men / all;
-        if (!_w.Map.HasSea) foreach (var r in Navy) weights[r] = 0;
+        // ships are only worth their money where their guns can reach the enemy
+        foreach (var r in Navy) weights[r] *= ai.SeaValue;
 
         // soldiers and tanks first: expensive machines join later and never replace the ground army
         float m = ai.Minutes;

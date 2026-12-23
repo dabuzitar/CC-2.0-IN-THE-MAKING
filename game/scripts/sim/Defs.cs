@@ -387,6 +387,8 @@ public sealed class RulesDef
     public float RouteBlocked { get; set; } = 0.15f;
     public float RouteDeal { get; set; } = 0.85f;
     public float CityTaxPerThousand { get; set; } = 0.55f;
+    /// <summary>Extra money per second for every level of national power above two.</summary>
+    public float IncomePerPower { get; set; } = 2;
     public float HarvestLoadSeconds { get; set; } = 3.5f;
     public float HarvestUnloadSeconds { get; set; } = 1.5f;
     public float ExperiencePerKillValue { get; set; } = 0.01f;

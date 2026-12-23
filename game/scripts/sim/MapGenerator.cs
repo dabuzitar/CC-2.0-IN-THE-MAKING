@@ -99,6 +99,7 @@ public sealed class MapGenerator
         PlaceCities(layout);
         PlaceResources();
         BuildRoads();
+        PlaceLandmarks();
         Scatter();
     }
 
@@ -308,11 +309,31 @@ public sealed class MapGenerator
                 Population = people, StartPopulation = people
             });
         }
+        RemoveStreetScraps();
         // both sides must find equally rich cities
         foreach (var twins in _map.Zones.Where(z => z.IsCity && z.Pos != mid).GroupBy(z => z.Radius))
         {
             int people = (int)twins.Average(z => z.Population) / 10 * 10;
             foreach (var z in twins) z.Population = z.StartPopulation = people;
+        }
+    }
+
+    /// <summary>Water and cliffs can cut a street into pieces; bits that lead nowhere become open land again.</summary>
+    private void RemoveStreetScraps()
+    {
+        var seen = new bool[_n * _n];
+        var piece = new List<int>();
+        for (int start = 0; start < seen.Length; start++)
+        {
+            if (seen[start] || _map.Kind[start] != Ground.Road) continue;
+            piece.Clear(); piece.Add(start); seen[start] = true;
+            for (int k = 0; k < piece.Count; k++)
+            {
+                int x = piece[k] % _n, y = piece[k] / _n;
+                foreach (var (nx, ny) in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) })
+                    if (_map.Inside(nx, ny) && _map.Index(nx, ny) is var i && !seen[i] && _map.Kind[i] == Ground.Road) { seen[i] = true; piece.Add(i); }
+            }
+            if (piece.Count < 14) foreach (int i in piece) _map.Kind[i] = Ground.Land;
         }
     }
 
@@ -367,7 +388,11 @@ public sealed class MapGenerator
     private void AddPark(int lx, int ly, int lot)
     {
         for (int k = 0; k < 3; k++)
-            _map.Props.Add(new Prop((byte)PropKind.Tree, new Vector2(lx + _rng.Range(0.6f, lot - 0.6f), ly + _rng.Range(0.6f, lot - 0.6f)) * GameMap.Cell, _rng.Range(0f, 6.28f), _rng.Range(0.7f, 1f)));
+        {
+            Vector2 p = new Vector2(lx + _rng.Range(0.6f, lot - 0.6f), ly + _rng.Range(0.6f, lot - 0.6f)) * GameMap.Cell;
+            float angle = _rng.Range(0f, 6.28f), scale = _rng.Range(0.7f, 1f);
+            if (_map.Inside(p) && _map.Kind[_map.IndexOf(p)] == Ground.Urban && _map.HeightAt(p) > 0.7f) _map.Props.Add(new Prop((byte)PropKind.Tree, p, angle, scale));
+        }
     }
 
     private bool TryAdd(string def, int x, int y, int size)
@@ -448,6 +473,26 @@ public sealed class MapGenerator
                 Vector2 a = s;
                 foreach (var b in path) { PaintRoad(a, b); _map.Roads.Add((a, b, 7)); a = b; }
             }
+    }
+
+    /// <summary>Finds a free spot beside the road for the landmark of every city and trade route.</summary>
+    private void PlaceLandmarks()
+    {
+        foreach (var z in _map.Zones)
+        {
+            float best = float.MinValue;
+            z.Landmark = z.Pos;
+            for (int i = 0; i < 40; i++)
+            {
+                float r = i == 0 ? 0 : 5 + i * 0.35f;
+                Vector2 p = z.Pos + Geo.Dir(i * 2.399963f) * r;
+                if (!_map.Inside(p)) continue;
+                float road = _map.Roads.Count == 0 ? 99 : _map.Roads.Min(k => Geo.SegmentDistance(p, k.A, k.B) - k.Width / 2);
+                bool wet = _map.Kind[_map.IndexOf(p)] is Ground.Water or Ground.Shallow or Ground.Bridge or Ground.Cliff;
+                float score = -r + (road < 4 ? -60 : 0) + (wet ? -25 : 0);
+                if (score > best) { best = score; z.Landmark = p; }
+            }
+        }
     }
 
     private void PaintRoad(Vector2 a, Vector2 b)

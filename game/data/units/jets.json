@@ -57,7 +57,7 @@
   {
     "id": "attack_mauler", "name": "Mauler Attack Jet",
     "description": "Slow, armoured and built around a tank-killing gun.",
-    "kind": "jet", "role": "attackJet", "section": "offence", "cost": 1350, "buildTime": 12, "health": 640, "armor": "air",
+    "kind": "jet", "role": "attackJet", "section": "offence", "cost": 1200, "buildTime": 12, "health": 640, "armor": "air",
     "speed": 56, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 26, "turnRate": 120, "vision": 60,
     "acceleration": 30, "group": "aircraft", "evasion": 0.14, "rearmSeconds": 8,
     "weapons": [{"weapon": "jet_heavy_gun", "turret": false, "ammo": 5}, {"weapon": "jet_ground_missile", "turret": false, "ammo": 2}],
@@ -66,7 +66,7 @@
   {
     "id": "attack_firefinch", "name": "Firefinch Attack Jet",
     "description": "Light attack aircraft with two guided missiles.",
-    "kind": "jet", "role": "attackJet", "section": "offence", "cost": 1050, "buildTime": 9.5, "health": 400, "armor": "air",
+    "kind": "jet", "role": "attackJet", "section": "offence", "cost": 950, "buildTime": 9.5, "health": 400, "armor": "air",
     "speed": 62, "move": "jet", "radius": 3.6, "height": 2.6, "altitude": 26, "turnRate": 115, "vision": 60,
     "acceleration": 30, "group": "aircraft", "evasion": 0.22, "rearmSeconds": 7,
     "weapons": [{"weapon": "jet_ground_missile", "turret": false, "ammo": 2}, {"weapon": "jet_cannon", "turret": false, "ammo": 3}],
@@ -75,7 +75,7 @@
   {
     "id": "bomber_cloudbreaker", "name": "Cloudbreaker Bomber",
     "description": "Flattens a long strip of ground, or fires cruise missiles from far away.",
-    "kind": "jet", "role": "bomber", "section": "offence", "cost": 2900, "buildTime": 24, "health": 980, "armor": "air",
+    "kind": "jet", "role": "bomber", "section": "offence", "cost": 2500, "buildTime": 24, "health": 980, "armor": "air",
     "speed": 52, "move": "jet", "radius": 7, "height": 4, "altitude": 32, "turnRate": 62, "vision": 60, "acceleration": 30,
     "group": "aircraft", "evasion": 0.04, "rearmSeconds": 16, "requires": ["research"],
     "weapons": [{"weapon": "jet_bomb", "turret": false, "ammo": 6}],
@@ -84,7 +84,7 @@
   {
     "id": "bomber_manta", "name": "Manta Wing Stealth Bomber",
     "description": "A flying wing that slips past radar with a heavy load.",
-    "kind": "jet", "role": "bomber", "section": "offence", "cost": 3600, "buildTime": 29, "health": 620, "armor": "air",
+    "kind": "jet", "role": "bomber", "section": "offence", "cost": 3100, "buildTime": 29, "health": 620, "armor": "air",
     "speed": 54, "move": "jet", "radius": 7, "height": 2.6, "altitude": 32, "turnRate": 66, "vision": 60, "acceleration": 30,
     "group": "aircraft", "stealth": true, "evasion": 0.15, "rearmSeconds": 18, "requires": ["research"],
     "weapons": [{"weapon": "jet_bomb", "turret": false, "ammo": 4}],

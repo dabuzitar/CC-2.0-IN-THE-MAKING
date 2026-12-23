@@ -44,6 +44,13 @@ void vertex() {
 	VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
 }
 
+float blob(vec2 p) {
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	vec4 h = fract(sin(vec4(dot(i, vec2(41.3, 289.1)), dot(i + vec2(1.0, 0.0), vec2(41.3, 289.1)), dot(i + vec2(0.0, 1.0), vec2(41.3, 289.1)), dot(i + 1.0, vec2(41.3, 289.1)))) * 43758.5);
+	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+
 vec4 tile(sampler2D tex, vec2 uv, float n, vec2 grid) {
 	vec2 c = vec2(mod(n, grid.x), floor(n / grid.x));
 	return texture(tex, (c + clamp(uv, 0.004, 0.996)) / grid);
@@ -58,7 +65,17 @@ void fragment() {
 #endif
 	vec3 c;
 	float alpha;
-	if (look.x < 5.0) {
+	if (look.x > 19.5) {
+		// a tongue of fire, drawn without a picture: uv2.x runs from the foot to the tip
+		float y = uv2.x, x = (uv2.y - 0.5) * 2.0, t = look.w, seed = color.r * 40.0;
+		float bend = blob(vec2(y * 2.6 - t * 3.2, seed)) - 0.5, fine = blob(vec2(y * 6.5 - t * 6.0, seed + x * 2.2));
+		x += bend * 0.95 * y;
+		float w = 0.62 * pow(max(1.0 - y, 0.0), 0.75) * smoothstep(-0.02, 0.22, y) * (0.72 + 0.55 * fine);
+		float heat = clamp(1.0 - abs(x) / max(w, 0.02), 0.0, 1.0);
+		float power = sin(3.14159 * clamp(t * 0.96 + 0.02, 0.0, 1.0));
+		alpha = smoothstep(0.0, 0.38, heat) * power * a;
+		c = mix(vec3(0.95, 0.16, 0.02), vec3(1.0, 0.74, 0.30), smoothstep(0.15, 0.85, heat) * (1.0 - 0.65 * y)) * look.y * alpha;
+	} else if (look.x < 5.0) {
 		vec4 t;
 		if (look.x < 0.5) {
 			float f = look.w * 35.0;

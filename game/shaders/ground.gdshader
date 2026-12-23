@@ -48,7 +48,8 @@ void fragment() {
 	vec4 wide = texture(ground_tex, vec3(vec2(uv.x + uv.y, uv.y - uv.x) * 0.075 + 0.11, 0.0));
 	a = mix(a, mix(far, wide, 0.25 + 0.45 * high), 0.25 + 0.35 * n1 + 0.36 * high);
 	vec4 b = texture(ground_tex, vec3(uv * 0.83 + 0.21, 1.0));
-	vec4 c = texture(ground_tex, vec3(mix(uv * 0.7, wall, step(0.3, steep)), 2.0));
+	vec2 cu = mix(uv * 0.62, wall, step(0.3, steep));
+	vec4 c = mix(texture(ground_tex, vec3(cu, 2.0)), texture(ground_tex, vec3(cu.yx * 0.27 + 0.4, 2.0)), 0.3 + 0.35 * n1);
 	vec4 d = texture(ground_tex, vec3(uv * 0.9 + 0.55, 3.0));
 	vec4 h = w * (0.25 + vec4(a.a, b.a, c.a, d.a)) ;
 	h = max(h - (max(max(h.x, h.y), max(h.z, h.w)) - 0.16), 0.0) * step(0.004, w);
@@ -57,7 +58,7 @@ void fragment() {
 	float rough = 0.92;
 	vec3 nm = vec3(0.0, 0.0, 1.0);
 #ifndef SIMPLE
-	vec4 na = texture(ground_nrm, vec3(uv, 0.0)) * h.x + texture(ground_nrm, vec3(uv * 0.83 + 0.21, 1.0)) * h.y + texture(ground_nrm, vec3(mix(uv * 0.7, wall, step(0.3, steep)), 2.0)) * h.z + texture(ground_nrm, vec3(uv * 0.9 + 0.55, 3.0)) * h.w;
+	vec4 na = texture(ground_nrm, vec3(uv, 0.0)) * h.x + texture(ground_nrm, vec3(uv * 0.83 + 0.21, 1.0)) * h.y + texture(ground_nrm, vec3(cu, 2.0)) * h.z + texture(ground_nrm, vec3(uv * 0.9 + 0.55, 3.0)) * h.w;
 	nm.xy = na.xy * 2.0 - 1.0;
 	rough = na.z;
 	color *= mix(0.72, 1.0, na.a);

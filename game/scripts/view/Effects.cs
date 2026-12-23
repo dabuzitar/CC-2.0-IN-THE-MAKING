@@ -52,7 +52,7 @@ public sealed class EffectDef
 /// <summary>All smoke, fire, sparks, flashes and lights. Thousands of pieces are drawn in a single call.</summary>
 public partial class Effects : Node3D
 {
-    public const byte Fire = 0, Smoke = 1, Glow = 10, Flash = 11, Muzzle = 12, Ring = 13, Dirt = 14, Spark = 15, Splash = 16;
+    public const byte Fire = 0, Smoke = 1, Glow = 10, Flash = 11, Muzzle = 12, Ring = 13, Dirt = 14, Spark = 15, Splash = 16, Tongue = 20;
     private enum Motion : byte { Free, Cap, Stem, Surge }
 
     private struct Piece
@@ -86,6 +86,9 @@ public partial class Effects : Node3D
     public event Action<Vector3, int, float>? Debris;
     public float NukeFlash { get; private set; }
     public int Pieces => _count;
+    public Ribbons Ribbons { get; } = new() { Name = "Ribbons" };
+    /// <summary>Slow drift of smoke, in metres per second.</summary>
+    public Vector3 Wind { get; set; } = new(0.7f, 0, 0.35f);
 
     private float R(float a, float b) => a + (b - a) * _rng.NextSingle();
     private float R(float[] r) => r.Length > 1 ? R(r[0], r[1]) : r[0];
@@ -104,6 +107,7 @@ public partial class Effects : Node3D
         _mat.SetShaderParameter("fire_tex", Content.Texture("textures/fx_fire")!);
         _mat.SetShaderParameter("smoke_tex", Content.Texture("textures/fx_smoke")!);
         _mat.SetShaderParameter("small_tex", Content.Texture("textures/fx_small")!);
+        AddChild(Ribbons);
         SetLight(sky);
         _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = new QuadMesh { Size = Vector2.One } };
         _node = new MultiMeshInstance3D { Multimesh = _multi, MaterialOverride = _mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-4000, -400, -4000), new Vector3(8000, 1200, 8000)) };
@@ -116,8 +120,11 @@ public partial class Effects : Node3D
     {
         Color sun = sky.Sun.LightColor * sky.Sun.LightEnergy * 0.62f;
         var top = ((ProceduralSkyMaterial)sky.Env.Sky.SkyMaterial).SkyTopColor.Lerp(((ProceduralSkyMaterial)sky.Env.Sky.SkyMaterial).SkyHorizonColor, 0.5f) * sky.Env.AmbientLightEnergy * 0.75f;
-        _mat.SetShaderParameter("sun_color", new Vector3(sun.R, sun.G, sun.B));
-        _mat.SetShaderParameter("sky_color", new Vector3(top.R, top.G, top.B));
+        foreach (var m in new[] { _mat, Ribbons.Paint })
+        {
+            m.SetShaderParameter("sun_color", new Vector3(sun.R, sun.G, sun.B));
+            m.SetShaderParameter("sky_color", new Vector3(top.R, top.G, top.B));
+        }
         _mat.SetShaderParameter("sun_height", Math.Clamp(-MathF.Sin(sky.Sun.Rotation.X) * 1.3f, 0.2f, 1));
     }
 
@@ -191,9 +198,14 @@ public partial class Effects : Node3D
         Add(new Piece { Pos = pos, Vel = vel, Size = size, Grow = grow, Life = life, Color = Rgb(color), Alpha = alpha, Rot = R(-0.7f, 0.7f), Spin = R(-0.12f, 0.12f), Drag = drag, Image = (byte)(Smoke + _rng.Next(4)) });
     }
 
-    /// <summary>Flames that keep burning somewhere.</summary>
-    public void Flame(Vector3 pos, float size, float glow = 3.2f) =>
-        Add(new Piece { Pos = pos + new Vector3(R(-0.3f, 0.3f), 0, R(-0.3f, 0.3f)) * size, Vel = new Vector3(R(-0.4f, 0.4f), R(1.4f, 2.8f), R(-0.4f, 0.4f)), Size = size, Grow = 1.5f, Life = R(0.6f, 1.0f), Color = new Vector3(0.12f, 0.11f, 0.10f), Alpha = 0.85f, Glow = glow, Rot = R(-0.6f, 0.6f), Spin = R(-0.4f, 0.4f), Image = Fire });
+    /// <summary>One tongue of fire; call it again and again for something that burns.</summary>
+    public void Flame(Vector3 pos, float size, float glow = 3.4f)
+    {
+        float tall = size * R(1.5f, 2.3f), rise = R(0.8f, 1.6f);
+        Vector3 up = new Vector3(R(-0.22f, 0.22f), 1, R(-0.22f, 0.22f)).Normalized() * rise;
+        Add(new Piece { Pos = pos + new Vector3(R(-0.35f, 0.35f) * size, tall * 0.42f, R(-0.35f, 0.35f) * size), Vel = up, Stretch = tall / rise, Size = size * 1.25f, Grow = 1.15f, Life = R(0.45f, 0.85f), Color = new Vector3(_rng.NextSingle(), 0, 0), Alpha = 1, Glow = glow, Image = Tongue });
+        if (_rng.Next(6) == 0) Add(new Piece { Pos = pos + Vector3.Up * size * 0.5f, Size = size * 3.2f, Grow = 1, Life = 0.35f, Color = new Vector3(1, 0.5f, 0.2f), Alpha = 0.35f, Glow = 0.8f, Image = Glow });
+    }
 
     /// <summary>Glowing bullet that flies from a to b.</summary>
     public void Tracer(Vector3 a, Vector3 b, Color color, float width)
@@ -213,13 +225,6 @@ public partial class Effects : Node3D
         if (!smoky) return;
         for (int i = 0; i < 3; i++) Puff(pos + dir * (0.4f + i * 0.5f), dir * R(2, 7) + Vector3.Up * R(0.3f, 1), size * 0.5f, 2.6f, R(0.6f, 1.1f), new Color(0.62f, 0.6f, 0.57f), 0.42f, 2.2f);
         if (size > 2.5f) Light(pos, new Color(1, 0.75f, 0.4f), 3 + size * 0.5f, 10 + size * 3, 0.12f);
-    }
-
-    /// <summary>Piece of a smoke trail between two points.</summary>
-    public void Trail(Vector3 a, Vector3 b, float width, float life, Color color, float alpha)
-    {
-        Vector3 mid = (a + b) / 2;
-        Add(new Piece { Pos = mid + new Vector3(R(-0.1f, 0.1f), R(-0.1f, 0.1f), R(-0.1f, 0.1f)) * width, Vel = new Vector3(R(-0.3f, 0.3f), R(0.1f, 0.5f), R(-0.3f, 0.3f)), Size = MathF.Max(width, a.DistanceTo(b) * 0.95f), Grow = 1.9f, Life = life * R(0.8f, 1.2f), Color = Rgb(color), Alpha = alpha, Rot = R(-0.7f, 0.7f), Drag = 0.5f, Image = (byte)(Smoke + _rng.Next(4)) });
     }
 
     /// <summary>Glow that exists for this frame only, for engines and lamps.</summary>
@@ -298,6 +303,8 @@ public partial class Effects : Node3D
             if (p.Gravity > 8 && p.Pos.Y < -0.5f) p.Age = p.Life;
         }
 
+        Ribbons.Draw(dt, cam.GlobalPosition, Wind);
+
         // far pieces first, so that smoke covers what lies behind it
         int n = _count + _once.Count;
         if (_order.Length < n) { _order = new int[n * 2]; _keys = new float[n * 2]; }
@@ -327,12 +334,13 @@ public partial class Effects : Node3D
         {
             if (puff) alpha *= MathF.Min(1, t * 9) * (1 - t) * (1.35f - 0.35f * t);
             else if (p.Image is Ring or Dirt or Splash) alpha *= 1 - t * t;
+            else if (p.Image == Tongue) { }
             else if (p.Image != Fire && p.Stretch < 0.03f || p.Image is Flash or Glow) alpha *= p.Image == Spark && p.Vel.LengthSquared() > 40000 ? 1 : 1 - t;
             else if (p.Image == Fire && p.Move != Motion.Free) alpha *= MathF.Min(1, p.Age * 2.5f) * MathF.Min(1, (1 - t) * 2.6f);
         }
         Vector3 axis = once ? p.Vel : p.Stretch > 0 ? p.Vel * p.Stretch : default;
         float age = p.Move != Motion.Free ? MathF.Min(1, 0.06f + 0.86f * MathF.Pow(MathF.Min(1, p.Age / 17f), 0.92f) * (p.Move == Motion.Stem ? 1.15f : 1)) : p.Image == Fire ? MathF.Pow(t, 1.3f) : t;
-        float extra = p.Image switch { Glow or Flash or Muzzle or Spark => 1, Ring => p.Glow > 0 ? 1 : 0.35f, _ => 0 };
+        float extra = p.Image switch { Tongue => 0.8f, Glow or Flash or Muzzle or Spark => 1, Ring => p.Glow > 0 ? 1 : 0.35f, _ => 0 };
         float glow = p.Glow;
         var b = _buffer;
         // columns of the matrix are spread over the three rows
@@ -342,5 +350,5 @@ public partial class Effects : Node3D
         b[o + 12] = alpha; b[o + 13] = glow; b[o + 14] = extra; b[o + 15] = Math.Clamp(age, 0, 0.999f);
     }
 
-    public void Clear() { _count = 0; NukeFlash = 0; }
+    public void Clear() { _count = 0; NukeFlash = 0; Ribbons.Clear(); }
 }

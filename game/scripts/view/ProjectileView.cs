@@ -10,7 +10,7 @@ namespace Meridian.View;
 /// <summary>Shells, rockets, missiles and bombs in flight, with their trails.</summary>
 public sealed class ProjectileView(BattleScene s)
 {
-    private sealed class Track { public Vector3 Last; public ulong Frame; public Vector3 Offset; public bool Started; }
+    private sealed class Track { public Vector3 Last; public ulong Frame; public Vector3 Offset; public bool Started; public Ribbons.Ribbon? Smoke; }
 
     private readonly Dictionary<int, Track> _tracks = [];
     private readonly List<int> _gone = [];
@@ -75,7 +75,7 @@ public sealed class ProjectileView(BattleScene s)
                 case ProjectileKind.Torpedo:
                     if (visible) s.Fx.Puff(pos with { Y = 0.1f }, Vector3.Zero, 0.9f, 2.6f, 1.6f, new Color(0.9f, 0.96f, 0.98f), 0.4f);
                     break;
-                case ProjectileKind.Ballistic: Engine(pos, dir, 3.2f); if (p.Travel < 0.55f || p.Travel > 0.8f) Trail(t, pos, 3.6f, 2.6f, 4.5f, new Color(0.82f, 0.81f, 0.8f), 0.7f); else t.Last = pos; break;
+                case ProjectileKind.Ballistic: Engine(pos, dir, 3.2f); if (p.Travel < 0.55f || p.Travel > 0.8f) Trail(t, pos, 3.6f, 2.6f, 4.5f, new Color(0.82f, 0.81f, 0.8f), 0.7f); else { t.Last = pos; t.Smoke = null; } break;
                 case ProjectileKind.Cruise: Engine(pos, dir, 1.1f); Trail(t, pos, 5, 0.7f, 0.9f, new Color(0.75f, 0.75f, 0.76f), 0.26f); break;
                 case ProjectileKind.Rocket: Engine(pos, dir, 1.3f); Trail(t, pos, 2.6f, 0.75f, 1.2f, new Color(0.80f, 0.78f, 0.75f), 0.5f); break;
                 default: Engine(pos, dir, 1.1f); Trail(t, pos, 2.8f, 0.55f, 1.1f, new Color(0.88f, 0.88f, 0.89f), 0.5f); break;
@@ -93,18 +93,12 @@ public sealed class ProjectileView(BattleScene s)
         s.Fx.Now(pos - dir * size * 0.7f, size * 1.1f, new Color(1, 0.75f, 0.45f, 0.8f), 3);
     }
 
-    /// <summary>Leaves a puff every few metres; weak computers get fewer but longer ones.</summary>
+    /// <summary>Lets the smoke ribbon of this missile follow it; weak computers get coarser ribbons.</summary>
     private void Trail(Track t, Vector3 pos, float every, float width, float life, Color color, float alpha)
     {
-        every /= MathF.Max(0.4f, s.Quality.Particles);
-        float gap = t.Last.DistanceTo(pos);
-        if (gap > 60) { t.Last = pos; return; }
-        while (gap >= every)
-        {
-            Vector3 next = t.Last.MoveToward(pos, every);
-            s.Fx.Trail(t.Last, next, width, life, color, alpha);
-            t.Last = next;
-            gap -= every;
-        }
+        if (t.Smoke != null && t.Last.DistanceTo(pos) > 60) t.Smoke = null;
+        t.Smoke ??= s.Fx.Ribbons.Start(width, life, color, alpha);
+        s.Fx.Ribbons.Extend(t.Smoke, pos, every / MathF.Max(0.4f, s.Quality.Particles));
+        t.Last = pos;
     }
 }

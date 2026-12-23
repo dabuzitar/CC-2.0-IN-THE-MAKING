@@ -91,9 +91,19 @@ def dirt(name, dark, light, stones, stone_color, seed, cracks=0.0):
 
 
 def rock(name, dark, light, seed, layers=.5):
-    a = spectral((N, N), 1.6, seed); b = spectral((N, N), .95, seed + 1); ridge = 1 - np.abs(spectral((N, N), 1.25, seed + 2) * 2 - 1); d1, d2, ident = cells(N, 36, seed + 3); rng = np.random.default_rng(seed); warp = (a - .5) * .5; edge = np.clip((d2 - d1 + warp * .3) * 3.2, 0, 1); face = rng.uniform(.0, 1, ident.max() + 1)[ident]
-    yy = np.mgrid[0:N, 0:N][0] / N; strata = (np.sin((yy * 9 + a * 2.6) * math.tau) * .5 + .5) * layers; h = np.clip(.18 + .32 * edge ** .5 + .22 * face * edge + .2 * ridge ** 3 + .16 * b + .1 * strata, 0, 1); t = np.clip(h * .75 + b * .35 - .12, 0, 1)
-    col = ramp(t, [(0, np.array(dark) * .55), (.3, dark), (.75, light), (1, np.clip(np.array(light) * 1.18, 0, 1))]) * (1 - .4 * np.clip(1 - edge * 2.2, 0, 1) ** 2)[..., None]; finish(name, col, h, .86 - .12 * ridge, 3.2)
+    """Weathered bedrock: worn slabs with relief, thin wandering cracks and broken stones."""
+    a = spectral((N, N), 1.8, seed); b = spectral((N, N), 1.15, seed + 1); g = spectral((N, N), .3, seed + 2)
+    bend = spectral((N, N), 2.3, seed + 4) * .85 + b * .15; line = np.abs(((bend * 5) % 1) - .5) * 2
+    crack = np.clip((line - .93) / .07, 0, 1) * np.clip(a * 1.9 - .5, 0, 1)
+    # steps of worn layers: flat on top, steep at the edge
+    level = (a * .75 + b * .25) * 5; step = np.floor(level) + np.clip((level % 1 - .72) / .28, 0, 1) ** 1.5; h = .12 + .085 * step * (.6 + layers) + .16 * b + .06 * g - .22 * crack
+    relief = blur(h, .8); slope = np.clip(((np.roll(relief, 2, 0) - np.roll(relief, -2, 0)) + (np.roll(relief, 2, 1) - np.roll(relief, -2, 1))) * 5, -.5, .5)
+    t = np.clip(.3 + (b - .5) * .55 + (a - .5) * .3 + (g - .5) * .3, 0, 1); col = ramp(t, [(0, dark), (.5, np.array(dark) * .4 + np.array(light) * .6), (1, light)]) * (1 - .5 * crack + slope * .9)[..., None]
+    for k, (cnt, share) in enumerate(((700, .10), (4000, .20))):
+        d1, d2, ident = cells(N, cnt, seed + 20 + k); rng = np.random.default_rng(seed + 30 + k); on = (rng.random(ident.max() + 1) < share)[ident]; gap = rng.uniform(.12, .5, ident.max() + 1)[ident]
+        q = np.clip((d2 - d1 - gap) * 2.6, 0, 1) * on; m = np.clip(q * 6, 0, 1); shade = rng.uniform(.72, 1.18, ident.max() + 1)[ident]; under = blur(m, 2.2) * (1 - m)
+        col = col * (1 - .45 * under)[..., None]; col = col * (1 - m[..., None]) + np.array(light) * (shade * (.72 + .3 * q))[..., None] * m[..., None]; h = h * (1 - m) + (h + .10 + .12 * np.sqrt(q) / (k + 1)) * m
+    finish(name, col, h, .9 - .1 * b, 2.6)
 
 
 def sand(name, dark, light, seed, ripples=.55):

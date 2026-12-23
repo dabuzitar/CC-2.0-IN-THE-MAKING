@@ -17,14 +17,14 @@
   {
     "id": "sam_short", "name": "Palisade Missile Vehicle",
     "description": "Mobile missiles against jets and helicopters.",
-    "kind": "vehicle", "role": "sam", "section": "defence", "cost": 1450, "buildTime": 13, "health": 400, "armor": "light",
+    "kind": "vehicle", "role": "sam", "section": "defence", "cost": 1250, "buildTime": 13, "health": 400, "armor": "light",
     "speed": 10.5, "radius": 3.3, "height": 3.6, "vision": 70, "acceleration": 9, "move": "tracked", "turnRate": 120,
     "requires": ["radar"], "weapons": [{"weapon": "sam_short"}]
   },
   {
     "id": "sam_long", "name": "Highwatch Missile Battery",
     "description": "Long-range missiles that also stop incoming missiles. Must stand still to fire.",
-    "kind": "vehicle", "role": "sam", "section": "defence", "cost": 2200, "buildTime": 19, "health": 380, "armor": "light",
+    "kind": "vehicle", "role": "sam", "section": "defence", "cost": 1950, "buildTime": 19, "health": 380, "armor": "light",
     "speed": 8.5, "radius": 3.8, "height": 4, "vision": 74, "acceleration": 9, "move": "wheeled", "turnRate": 120,
     "detectRange": 40, "requires": ["radar"], "weapons": [{"weapon": "sam_long"}]
   }

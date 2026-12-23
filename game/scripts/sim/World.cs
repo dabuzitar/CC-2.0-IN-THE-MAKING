@@ -97,8 +97,7 @@ public sealed class World
         // the monument in the middle of a city or trade route is solid; on a bridge it stands beside the road
         foreach (var z in Map.Zones)
         {
-            var (zx, zy) = Map.CellOf(z.Pos);
-            if (Map.Kind[Map.Index(zx, zy)] != Ground.Bridge) Map.Occupy((int)MathF.Round(z.Pos.X / GameMap.Cell) - 1, (int)MathF.Round(z.Pos.Y / GameMap.Cell) - 1, 2, 2, -1);
+            Map.Occupy((int)MathF.Round(z.Landmark.X / GameMap.Cell) - 1, (int)MathF.Round(z.Landmark.Y / GameMap.Cell) - 1, 2, 2, -1);
         }
         Paths = new Pathfinder(Map);
         Grid = new SpatialGrid(Map.SizeX, Map.SizeY);
@@ -200,6 +199,7 @@ public sealed class World
             e.CellY = (int)MathF.Round(pos.Y / GameMap.Cell - h / 2f);
             e.Pos = e.PrevPos = new Vector2(e.CellX + w / 2f, e.CellY + h / 2f) * GameMap.Cell;
             Map.Occupy(e.CellX, e.CellY, w, h, e.Id);
+            if (def.Role != Role.Shipyard) Map.Level(e.CellX, e.CellY, w, h);
             e.Alt = e.PrevAlt = MathF.Max(Map.HeightAt(e.Pos), 0.2f);
             if (def.Produces.Length > 0) e.Factory = new FactoryPart();
             if (def.AircraftSlots > 0) e.Slots = new int[def.AircraftSlots];

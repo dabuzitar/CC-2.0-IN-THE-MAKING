@@ -60,12 +60,12 @@ public sealed class BasePlanner(ComputerPlayer ai)
         yield return (Role.GunTurret, 1, 300);
         yield return (Role.Radar, 1, 400);
         if (level.Expands) yield return (Role.Derrick, 2, 300);
-        bool sailor = _w.Map.HasSea && ai.Me.Doctrine.Likes.Keys.Any(r => r is Role.Destroyer or Role.MissileBoat or Role.PatrolBoat);
-        if (sailor) yield return (Role.Shipyard, 1, 600);
         yield return (Role.Airbase, 1, 600);
         yield return (Role.SamSite, 1, 500);
         yield return (Role.AntiTankTurret, 1, 500);
         yield return (Role.Research, 1, 700);
+        bool sailor = ai.SeaValue > 0.5f && _me.Doctrine.Likes.Keys.Any(r => r is Role.Destroyer or Role.MissileBoat or Role.PatrolBoat);
+        if (sailor) yield return (Role.Shipyard, 1, 700);
         if (level.MaxFactories >= 2) yield return (Role.Factory, 2, 900);
         if (level.Expands) { yield return (Role.Logistics, 2, 800); yield return (Role.Derrick, 4, 300); }
         yield return (Role.IntelCentre, 1, 900);
@@ -76,7 +76,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
         yield return (Role.AntiTankTurret, 1 + posts / 3, 900);
         yield return (Role.SamSite, 1 + posts / 3, 900);
         if (level.Expands) yield return (Role.Trade, 2, 900);
-        if (ai.Me.Doctrine.Likes.Keys.Any(r => r is Role.Fighter or Role.StealthFighter)) yield return (Role.Airbase, 2, 900);
+        if (minutes > 9 && _me.Doctrine.Likes.Keys.Any(r => r is Role.Fighter or Role.StealthFighter)) yield return (Role.Airbase, 2, 1200);
         if (level.UsesOperations && minutes > 8)
         {
             yield return (Role.SatelliteUplink, 1, 1000);
@@ -84,7 +84,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
             yield return (Role.NuclearSilo, 1, 1000);
         }
         if (level.Expands && rich) yield return (Role.Trade, 4, 1200);
-        if (_w.Map.HasSea && rich) yield return (Role.Shipyard, 1, 1500);
+        if (ai.SeaValue > 0.3f && rich) yield return (Role.Shipyard, 1, 1500);
         if (level.MaxFactories >= 3) { yield return (Role.Airbase, 2, 2000); yield return (Role.Factory, 3, 2500); }
         if (level.Expands) yield return (Role.InterceptorSite, 1, 2500);
     }
