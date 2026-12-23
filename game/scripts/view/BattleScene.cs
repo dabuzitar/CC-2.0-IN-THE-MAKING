@@ -105,7 +105,7 @@ public partial class BattleScene : Node3D
         Paint.Share("fog_of_war", 1f);
         RefreshFog(true);
         foreach (var z in world.Map.Zones) Scenery.SetOwner(z.Id, z.Owner);
-        foreach (var e in world.Entities) if (e.Def.IsBuilding) Scenery.Clear(e.Pos, e.Def.Radius * 0.9f);
+        foreach (var e in world.Entities) if (e.Def.IsBuilding) Scenery.Clear(e.Pos, e.Def.Radius * 1.12f);
         foreach (var f in world.Map.Fields) Scenery.Clear(f.Pos, 8);
         world.Events.Clear();
     }
@@ -260,7 +260,7 @@ public partial class BattleScene : Node3D
                     Audio.Boom(e.Kind == SimEventKind.Collapse ? e.Size > 6 ? "collapse_large" : "collapse_small" : "vehicle_death", e.From.To3());
                 break;
             case SimEventKind.Created:
-                if (World.Data.Entities.TryGetValue(e.Id, out var made) && made.IsBuilding) Scenery.Clear(new V2(e.From.X, e.From.Z), made.Radius * 0.95f);
+                if (World.Data.Entities.TryGetValue(e.Id, out var made) && made.IsBuilding) Scenery.Clear(new V2(e.From.X, e.From.Z), made.Radius * 1.12f);
                 break;
             case SimEventKind.CivilianHit:
                 if (e.Id == "car" && CanSee(new V2(e.From.X, e.From.Z))) Fx.Play("small", World.Map.Clamp(new V2(e.From.X, e.From.Z)).To3(World.Map.SurfaceAt(new V2(e.From.X, e.From.Z)) + 0.5f));

@@ -15,17 +15,19 @@ public sealed class Materials
     private readonly string _defines;
 
     /// <summary>Aircraft wear a grey version of the national camouflage.</summary>
-    public readonly ShaderMaterial Model, Building, Aircraft, Leaves;
+    public readonly ShaderMaterial Model, Building, Site, Aircraft, Leaves;
 
     /// <param name="simple">Leaves out fine detail so that weak computers stay fluent.</param>
     public Materials(bool simple)
     {
         _defines = simple ? "#define SIMPLE\n" : "";
         Model = Make("model");
-        Building = Make("model", "#define CLIP\n");
+        Building = Make("model", "#define CLIP\n#define WALLS\n");
         Aircraft = Make("model", "#define AIRCRAFT\n");
+        Site = Building;
+        Building = Make("model", "#define WALLS\n");
         Leaves = Make("leaves");
-        foreach (var m in new[] { Model, Building, Aircraft })
+        foreach (var m in new[] { Model, Building, Site, Aircraft })
         {
             m.SetShaderParameter("camo_tex", Content.Texture("textures/camo")!);
             m.SetShaderParameter("noise_tex", Content.Texture("textures/noise")!);
@@ -82,7 +84,7 @@ public sealed class Materials
                 if (!players[k].IsNeutral && Distance(CamouflageOf(players[k].Country)[0], set[0]) < 0.12f) set = [.. set.Select(x => x.Darkened(0.28f))];
             (a[i], b[i], c[i]) = (set[0], set[1], set[2]);
         }
-        foreach (var m in new[] { Model, Building, Aircraft })
+        foreach (var m in new[] { Model, Building, Site, Aircraft })
         {
             m.SetShaderParameter("team_color", teams);
             m.SetShaderParameter("camo_a", a);

@@ -378,10 +378,10 @@ def oil_well(m, n):
 def scaffold(m, n):
     """One 4 x 4 x 3 m frame. The game repeats it around buildings under construction."""
     for sx in (-1, 1):
-        for sy in (-1, 1): m.cyl(.05, 3, (sx * 1.95, sy * 1.95, 1.5), "yellow", seg=6)
+        for sy in (-1, 1): m.cyl(.11, 3, (sx * 1.95, sy * 1.95, 1.5), "yellow", seg=6)
     for h in (1.5, 2.95):
-        for s in (-1, 1): m.cyl(.035, 3.9, (0, s * 1.95, h), "steel", "x", seg=5); m.cyl(.035, 3.9, (s * 1.95, 0, h), "steel", "y", seg=5)
-    m.box((3.9, .7, .06), (0, 1.6, 2.9), "wood", bevel=0); m.box((3.9, .7, .06), (0, -1.6, 2.9), "wood", bevel=0); m.cyl(.03, 4.9, (0, 1.95, 1.5), "steel", "x", seg=5, rot=(0, 37, 0)); m.cyl(.03, 4.9, (0, -1.95, 1.5), "steel", "x", seg=5, rot=(0, -37, 0))
+        for s in (-1, 1): m.cyl(.07, 3.9, (0, s * 1.95, h), "yellow", "x", seg=5); m.cyl(.07, 3.9, (s * 1.95, 0, h), "yellow", "y", seg=5)
+    m.box((3.8, .9, .09), (0, 1.45, 1.5), "wood", bevel=0); m.box((3.8, .9, .09), (0, -1.45, 2.9), "wood", bevel=0); m.cyl(.06, 4.9, (0, 1.95, 1.5), "steel", "x", seg=5, rot=(0, 37, 0)); m.cyl(.06, 4.9, (0, -1.95, 1.5), "steel", "x", seg=5, rot=(0, -37, 0)); m.cyl(.06, 4.9, (1.95, 0, 1.5), "steel", "y", seg=5, rot=(37, 0, 0)); m.cyl(.06, 4.9, (-1.95, 0, 1.5), "steel", "y", seg=5, rot=(-37, 0, 0))
 
 
 @model("control_point", longest=3)

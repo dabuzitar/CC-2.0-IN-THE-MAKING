@@ -10,6 +10,7 @@ public sealed class PlayerSetup
     public string Country = "";
     public bool Computer = true;
     public string Difficulty = "medium";
+    /// <summary>Players with the same number fight together. 0 = everyone alone.</summary>
     public int Team;
 }
 
@@ -24,6 +25,8 @@ public sealed class MatchSettings
     public int Seed = 1;
     public int StartMoney = 10000;
     public HashSet<RuleGroup> Disabled = [];
+    /// <summary>Television interviews with the leader during the match.</summary>
+    public bool Broadcasts = true;
     public List<PlayerSetup> Players = [];
 }
 

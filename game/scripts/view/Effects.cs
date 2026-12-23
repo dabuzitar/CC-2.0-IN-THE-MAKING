@@ -157,6 +157,7 @@ public partial class Effects : Node3D
                     Alpha = l.Alpha, Glow = l.Glow, Stretch = l.Stretch, Color = color, Image = image == Smoke ? (byte)(Smoke + _rng.Next(4)) : image, Flat = l.Flat
                 };
                 if (image == Fire) p.Color = new Vector3(0.36f, 0.33f, 0.30f);
+                if (image is Fire or Smoke) { p.Rot = R(-0.7f, 0.7f); p.Spin = R(-0.15f, 0.15f); } // the painted light comes from above
                 if (image is Dirt or Splash) { p.Rot = R(-0.35f, 0.35f); p.Spin = 0; p.Pos.Y += size * 0.42f; }
                 Add(p);
             }
@@ -187,12 +188,12 @@ public partial class Effects : Node3D
     public void Puff(Vector3 pos, Vector3 vel, float size, float grow, float life, Color color, float alpha, float drag = 0.6f)
     {
         if (_amount < 0.5f && _rng.NextSingle() > _amount * 1.6f) return;
-        Add(new Piece { Pos = pos, Vel = vel, Size = size, Grow = grow, Life = life, Color = Rgb(color), Alpha = alpha, Rot = R(0, Mathf.Tau), Spin = R(-0.3f, 0.3f), Drag = drag, Image = (byte)(Smoke + _rng.Next(4)) });
+        Add(new Piece { Pos = pos, Vel = vel, Size = size, Grow = grow, Life = life, Color = Rgb(color), Alpha = alpha, Rot = R(-0.7f, 0.7f), Spin = R(-0.12f, 0.12f), Drag = drag, Image = (byte)(Smoke + _rng.Next(4)) });
     }
 
     /// <summary>Flames that keep burning somewhere.</summary>
     public void Flame(Vector3 pos, float size, float glow = 3.2f) =>
-        Add(new Piece { Pos = pos + new Vector3(R(-0.3f, 0.3f), 0, R(-0.3f, 0.3f)) * size, Vel = new Vector3(R(-0.4f, 0.4f), R(1.4f, 2.8f), R(-0.4f, 0.4f)), Size = size, Grow = 1.5f, Life = R(0.6f, 1.0f), Color = new Vector3(0.12f, 0.11f, 0.10f), Alpha = 0.85f, Glow = glow, Rot = R(0, Mathf.Tau), Spin = R(-0.5f, 0.5f), Image = Fire });
+        Add(new Piece { Pos = pos + new Vector3(R(-0.3f, 0.3f), 0, R(-0.3f, 0.3f)) * size, Vel = new Vector3(R(-0.4f, 0.4f), R(1.4f, 2.8f), R(-0.4f, 0.4f)), Size = size, Grow = 1.5f, Life = R(0.6f, 1.0f), Color = new Vector3(0.12f, 0.11f, 0.10f), Alpha = 0.85f, Glow = glow, Rot = R(-0.6f, 0.6f), Spin = R(-0.4f, 0.4f), Image = Fire });
 
     /// <summary>Glowing bullet that flies from a to b.</summary>
     public void Tracer(Vector3 a, Vector3 b, Color color, float width)
@@ -218,7 +219,7 @@ public partial class Effects : Node3D
     public void Trail(Vector3 a, Vector3 b, float width, float life, Color color, float alpha)
     {
         Vector3 mid = (a + b) / 2;
-        Add(new Piece { Pos = mid + new Vector3(R(-0.1f, 0.1f), R(-0.1f, 0.1f), R(-0.1f, 0.1f)) * width, Vel = new Vector3(R(-0.3f, 0.3f), R(0.1f, 0.5f), R(-0.3f, 0.3f)), Size = MathF.Max(width, a.DistanceTo(b) * 0.95f), Grow = 1.9f, Life = life * R(0.8f, 1.2f), Color = Rgb(color), Alpha = alpha, Rot = R(0, Mathf.Tau), Drag = 0.5f, Image = (byte)(Smoke + _rng.Next(4)) });
+        Add(new Piece { Pos = mid + new Vector3(R(-0.1f, 0.1f), R(-0.1f, 0.1f), R(-0.1f, 0.1f)) * width, Vel = new Vector3(R(-0.3f, 0.3f), R(0.1f, 0.5f), R(-0.3f, 0.3f)), Size = MathF.Max(width, a.DistanceTo(b) * 0.95f), Grow = 1.9f, Life = life * R(0.8f, 1.2f), Color = Rgb(color), Alpha = alpha, Rot = R(-0.7f, 0.7f), Drag = 0.5f, Image = (byte)(Smoke + _rng.Next(4)) });
     }
 
     /// <summary>Glow that exists for this frame only, for engines and lamps.</summary>
@@ -235,9 +236,9 @@ public partial class Effects : Node3D
         float k = radius / 52;
         int cap = (int)(150 * MathF.Max(0.5f, _amount)), stem = (int)(76 * MathF.Max(0.5f, _amount)), surge = (int)(110 * MathF.Max(0.4f, _amount));
         for (int i = 0; i < cap; i++)
-            Add(new Piece { Home = pos, Vel = new Vector3(R(0, Mathf.Tau), R(0, Mathf.Tau), MathF.Sqrt(_rng.NextSingle())), Life = R(17, 25), Size = R(13, 20) * k, Grow = 1.9f, Color = new Vector3(0.44f, 0.37f, 0.32f), Alpha = 0.95f, Glow = 5.5f, Rot = R(0, Mathf.Tau), Spin = R(-0.12f, 0.12f), Image = i % 5 < 3 ? Fire : (byte)(Smoke + _rng.Next(4)), Move = Motion.Cap, Gravity = k, Age = -R(0, 0.35f) });
+            Add(new Piece { Home = pos, Vel = new Vector3(R(0, Mathf.Tau), R(0, Mathf.Tau), MathF.Sqrt(_rng.NextSingle())), Life = R(17, 25), Size = R(13, 20) * k, Grow = 1.9f, Color = new Vector3(0.66f, 0.58f, 0.50f), Alpha = 0.95f, Glow = 6.5f, Rot = R(0, Mathf.Tau), Spin = R(-0.12f, 0.12f), Image = i % 7 < 5 ? Fire : (byte)(Smoke + _rng.Next(4)), Move = Motion.Cap, Gravity = k, Age = -R(0, 0.35f) });
         for (int i = 0; i < stem; i++)
-            Add(new Piece { Home = pos, Vel = new Vector3(R(0, Mathf.Tau), _rng.NextSingle(), MathF.Sqrt(_rng.NextSingle())), Life = R(14, 22), Size = R(8, 13) * k, Grow = 1.8f, Color = new Vector3(0.40f, 0.35f, 0.30f), Alpha = 0.9f, Glow = 4.5f, Rot = R(0, Mathf.Tau), Spin = R(-0.15f, 0.15f), Image = i % 2 == 0 ? Fire : (byte)(Smoke + _rng.Next(4)), Move = Motion.Stem, Gravity = k, Age = -R(0.1f, 1.4f) });
+            Add(new Piece { Home = pos, Vel = new Vector3(R(0, Mathf.Tau), _rng.NextSingle(), MathF.Sqrt(_rng.NextSingle())), Life = R(14, 22), Size = R(8, 13) * k, Grow = 1.8f, Color = new Vector3(0.60f, 0.52f, 0.44f), Alpha = 0.9f, Glow = 5.5f, Rot = R(0, Mathf.Tau), Spin = R(-0.15f, 0.15f), Image = i % 2 == 0 ? Fire : (byte)(Smoke + _rng.Next(4)), Move = Motion.Stem, Gravity = k, Age = -R(0.1f, 1.4f) });
         for (int i = 0; i < surge; i++)
             Add(new Piece { Home = pos, Vel = new Vector3(R(0, Mathf.Tau), R(0.72f, 1.06f), _rng.NextSingle()), Life = R(6, 12), Size = R(8, 13) * k, Grow = 2.3f, Color = new Vector3(0.58f, 0.50f, 0.41f), Alpha = 0.8f, Rot = R(0, Mathf.Tau), Spin = R(-0.2f, 0.2f), Image = (byte)(Smoke + _rng.Next(4)), Move = Motion.Surge, Gravity = k, Age = -R(0.1f, 0.5f) });
     }
@@ -250,15 +251,15 @@ public partial class Effects : Node3D
         {
             case Motion.Cap:
             {
-                float ring = (6 + 20 * (1 - MathF.Exp(-t * 0.30f))) * k, tube = (9 + 9 * rise) * k * (0.35f + 0.65f * p.Vel.Z), roll = p.Vel.Y - 3.4f * (1 - MathF.Exp(-t * 0.42f)) * 2;
+                float ring = (5 + 17 * (1 - MathF.Exp(-t * 0.30f))) * k, tube = (9 + 7 * rise) * k * (0.35f + 0.65f * p.Vel.Z), roll = p.Vel.Y - 3.4f * (1 - MathF.Exp(-t * 0.42f)) * 2;
                 float r = MathF.Max(0, ring + MathF.Cos(roll) * tube);
-                return p.Home + new Vector3(cx * r, (5 + 74 * rise) * k + MathF.Sin(roll) * tube * 0.8f, cz * r);
+                return p.Home + new Vector3(cx * r, (5 + 86 * rise) * k + MathF.Sin(roll) * tube * 0.8f, cz * r);
             }
             case Motion.Stem:
             {
                 float h = p.Vel.Y * MathF.Min(1, 0.15f + t * 0.5f), r = (4.5f + 9 * MathF.Pow(1 - h, 4) + 5 * h * h * h) * p.Vel.Z * k;
                 float turn = p.Vel.X + t * 0.22f;
-                return p.Home + new Vector3(MathF.Cos(turn) * r, h * (3 + 72 * rise) * k, MathF.Sin(turn) * r);
+                return p.Home + new Vector3(MathF.Cos(turn) * r, h * (3 + 82 * rise) * k, MathF.Sin(turn) * r);
             }
             default:
             {
@@ -330,7 +331,7 @@ public partial class Effects : Node3D
             else if (p.Image == Fire && p.Move != Motion.Free) alpha *= MathF.Min(1, p.Age * 2.5f) * MathF.Min(1, (1 - t) * 2.6f);
         }
         Vector3 axis = once ? p.Vel : p.Stretch > 0 ? p.Vel * p.Stretch : default;
-        float age = p.Move == Motion.Free ? t : MathF.Min(1, 0.10f + 0.9f * MathF.Pow(MathF.Min(1, p.Age / 13f), 0.62f) * (p.Move == Motion.Stem ? 1.05f : 0.9f));
+        float age = p.Move != Motion.Free ? MathF.Min(1, 0.06f + 0.86f * MathF.Pow(MathF.Min(1, p.Age / 17f), 0.92f) * (p.Move == Motion.Stem ? 1.15f : 1)) : p.Image == Fire ? MathF.Pow(t, 1.3f) : t;
         float extra = p.Image switch { Glow or Flash or Muzzle or Spark => 1, Ring => p.Glow > 0 ? 1 : 0.35f, _ => 0 };
         float glow = p.Glow;
         var b = _buffer;

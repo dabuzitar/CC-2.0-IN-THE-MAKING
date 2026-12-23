@@ -26,6 +26,7 @@ public static class Tools
                 case "icons": await Icons(host, args); break;
                 case "sheet": await Sheet(host, args); break;
                 case "battle": await Battle(host, args); break;
+                case "play": await new Robot(host, args).Run(); break;
                 default: GD.PrintErr("unknown tool " + args["tool"]); break;
             }
         }
@@ -63,7 +64,7 @@ public static class Tools
         }
 
         /// <summary>Builds a still copy of a model.</summary>
-        public Node3D Place(string id, Vector3 pos, float yaw)
+        public Node3D Place(string id, Vector3 pos, float yaw, EntityDef? def = null)
         {
             var model = ModelLibrary.Get(id);
             var root = new Node3D { Position = pos, RotationDegrees = new Vector3(0, yaw, 0) };
@@ -75,7 +76,7 @@ public static class Tools
                 var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = part.Mesh, InstanceCount = 1 };
                 multi.SetInstanceTransform(0, Transform3D.Identity);
                 multi.SetInstanceCustomData(0, part.Name == "leaves" ? new Color(0, 0, 0.5f, 0.37f) : new Color(0, 0, 1000, 0.37f));
-                nodes[i] = new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = part.Own ?? (part.Name == "leaves" ? _paint.Leaves : _paint.Model), Transform = part.Rest };
+                nodes[i] = new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = part.Own ?? (part.Name == "leaves" ? _paint.Leaves : def is { IsBuilding: true } ? _paint.Building : def is { Kind: EntityKind.Jet or EntityKind.Drone } ? _paint.Aircraft : _paint.Model), Transform = part.Rest };
                 (part.Parent >= 0 ? nodes[part.Parent] : root).AddChild(nodes[i]);
             }
             _stage.AddChild(root);
@@ -102,7 +103,7 @@ public static class Tools
     private static async Task Icons(Node host, Dictionary<string, string> args)
     {
         var data = Content.LoadData();
-        var studio = new Studio(host, new Vector2I(384, 288));
+        var studio = new Studio(host, new Vector2I(640, 480));
         string dir = Path.Combine(Content.Home, "icons");
         Directory.CreateDirectory(dir);
         int n = 0;
@@ -113,12 +114,20 @@ public static class Tools
             studio.Clear();
             var box = ModelLibrary.Get(id).Bounds;
             if (def.Kind == EntityKind.Infantry) { studio.Place(id, new Vector3(0, 0, 0), -20); studio.Place(id, new Vector3(-0.7f, 0, 0.75f), 5); box = box.Grow(0.28f); }
-            else studio.Place(id, Vector3.Zero, 0);
-            studio.Frame(box, def.IsBuilding ? -32 : -24, 42, def.IsBuilding ? 0.82f : 0.80f);
+            else studio.Place(id, Vector3.Zero, 0, def);
+            studio.Frame(box, def.IsBuilding ? -32 : -24, 42, 1.02f);
             var img = await studio.Shoot();
             img = Tight(img);
             img.SaveWebp(Path.Combine(dir, def.Id + ".webp"), true, 0.9f);
             n++;
+        }
+        // weapons for the strike planner
+        foreach (string shot in new[] { "shot_bomb", "shot_missile", "shot_cruise", "shot_ballistic", "shot_icbm", "shot_rocket", "shot_torpedo" })
+        {
+            studio.Clear();
+            studio.Place(shot, Vector3.Zero, 0);
+            studio.Frame(ModelLibrary.Get(shot).Bounds, -18, 28, 1.02f);
+            Tight(await studio.Shoot()).SaveWebp(Path.Combine(dir, shot + ".webp"), true, 0.9f);
         }
         GD.Print($"{n} icons");
     }

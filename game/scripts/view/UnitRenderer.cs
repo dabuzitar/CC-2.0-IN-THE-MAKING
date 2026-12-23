@@ -238,7 +238,7 @@ public sealed class UnitRenderer
             if (part.Mesh == null || l.Global[i].Basis.X == Vector3.Zero) continue;
             var mesh = far ? part.Simple! : part.Mesh;
             if (l.Motions[i] == Motion.RotorDisc) { _batch.Add(mesh, _disc, l.Global[i], 0, 0, 0, 0, false); continue; }
-            Material mat = part.Own ?? (part.Name == "leaves" ? _s.Paint.Leaves : building ? _s.Paint.Building : air ? _s.Paint.Aircraft : _s.Paint.Model);
+            Material mat = part.Own ?? (part.Name == "leaves" ? _s.Paint.Leaves : building ? _s.Paint.Site : def is { IsBuilding: true } ? _s.Paint.Building : air ? _s.Paint.Aircraft : _s.Paint.Model);
             _batch.Add(mesh, mat, l.Global[i], code, hurt, building ? clip - (l.Global[i].Origin.Y - l.Root.Origin.Y) : clip, seed);
         }
     }

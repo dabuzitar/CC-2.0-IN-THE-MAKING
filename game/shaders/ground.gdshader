@@ -7,7 +7,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform sampler2DArray ground_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray ground_nrm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D splat : filter_linear, repeat_disable;    // dirt, rock, sand, paving
-uniform sampler2D road_map : filter_linear, repeat_disable; // distance to the road edge, distance to the centre line
+uniform sampler2D road_map : filter_linear, repeat_disable; // distance to the road edge; to the centre line; the same with a side (0.5 = on the line)
 uniform sampler2D damage_map : filter_linear, repeat_disable, hint_default_black; // scorch, tracks
 uniform vec3 tint : source_color = vec3(1.0);
 
@@ -34,7 +34,7 @@ void fragment() {
 	vec2 m = p / map_size;
 	vec4 s = texture(splat, m);
 	float n1 = texture(cloud_map, p * 0.0041).r, n2 = texture(cloud_map, p * 0.037).g;
-	vec2 uv = p * 0.125;
+	vec2 uv = p * 0.19;
 	// steep faces are painted from the side
 	vec3 an = abs(wnormal);
 	vec2 wall = (an.x > an.z ? world.zy : world.xy) * 0.09;
@@ -43,7 +43,10 @@ void fragment() {
 	vec4 w = vec4(max(0.0, 1.0 - s.r - s.g - s.b), s.r, max(s.g, steep), s.b);
 	vec4 a = texture(ground_tex, vec3(uv, 0.0));
 	vec4 far = texture(ground_tex, vec3(uv.yx * 0.23 + 0.37, 0.0));
-	a = mix(a, far, 0.25 + 0.35 * n1);
+	// from high up the small pattern would repeat visibly, so larger ones take over
+	float high = smoothstep(70.0, 230.0, length(VERTEX));
+	vec4 wide = texture(ground_tex, vec3(vec2(uv.x + uv.y, uv.y - uv.x) * 0.075 + 0.11, 0.0));
+	a = mix(a, mix(far, wide, 0.25 + 0.45 * high), 0.25 + 0.35 * n1 + 0.36 * high);
 	vec4 b = texture(ground_tex, vec3(uv * 0.83 + 0.21, 1.0));
 	vec4 c = texture(ground_tex, vec3(mix(uv * 0.7, wall, step(0.3, steep)), 2.0));
 	vec4 d = texture(ground_tex, vec3(uv * 0.9 + 0.55, 3.0));
@@ -63,8 +66,8 @@ void fragment() {
 
 	// pavements and roads
 	float pave = smoothstep(0.42, 0.58, s.a + (n2 - 0.5) * 0.12);
-	vec2 r = texture(road_map, m).rg;
-	float edge = (r.r - 0.5) * 16.0, centre = r.g * 16.0;
+	vec3 r = texture(road_map, m).rgb;
+	float edge = (r.r - 0.5) * 16.0, centre = r.g < 0.09 ? (r.b - 0.5) * 16.0 : 8.0;
 	float road = smoothstep(-0.18, 0.18, edge + (n2 - 0.5) * 0.35 * (1.0 - pave));
 	if (pave + road > 0.001) {
 		vec4 pv = texture(ground_tex, vec3(p * 0.17, 5.0));
@@ -73,8 +76,8 @@ void fragment() {
 		rough = mix(rough, 0.85, pave);
 		vec4 as = texture(ground_tex, vec3(p * 0.14, 4.0));
 		vec3 ac = as.rgb * (0.78 + 0.45 * n1);
-		float dash = step(0.45, fract((p.x + p.y) * 0.16));
-		float line = (1.0 - smoothstep(0.09, 0.15, abs(centre))) * dash + (1.0 - pave) * (1.0 - smoothstep(0.07, 0.13, abs(edge - 0.42)));
+		float dash = step(0.45, fract((abs(p.x) + abs(p.y)) * 0.13));
+		float line = (1.0 - smoothstep(0.10, 0.17, abs(centre))) * dash + (1.0 - pave) * (1.0 - smoothstep(0.07, 0.13, abs(edge - 0.42)));
 		ac = mix(ac, vec3(0.55, 0.53, 0.46), line * (0.45 + 0.5 * n2));
 		ac = mix(ac, vec3(0.42, 0.41, 0.39), pave * (1.0 - smoothstep(0.1, 0.28, abs(edge - 0.12))));
 		color = mix(color, ac, road);
@@ -97,8 +100,8 @@ void fragment() {
 
 	// war leaves traces
 	vec2 dm = texture(damage_map, m).rg;
-	float scorch = dm.r * (0.75 + 0.5 * n2);
-	color = mix(color, vec3(0.018, 0.016, 0.014), clamp(scorch, 0.0, 0.93));
+	float scorch = smoothstep(0.0, 0.62, dm.r) * (0.80 + 0.35 * n2);
+	color = mix(color, mix(vec3(0.075, 0.058, 0.042), vec3(0.016, 0.014, 0.012), smoothstep(0.35, 0.9, scorch)) * (0.7 + 0.6 * n2), clamp(scorch * 1.1, 0.0, 0.96));
 	color *= 1.0 - dm.g * 0.35;
 	rough = mix(rough, 1.0, scorch);
 

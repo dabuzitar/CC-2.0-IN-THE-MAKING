@@ -90,9 +90,9 @@ public sealed class PoliticsSystem(World w)
 
     // ----- television -----------------------------------------------------
 
-    private bool Show(Player p, string trigger, bool urgent = false)
+    public bool Show(Player p, string trigger, bool urgent = false)
     {
-        if (p.OpenBroadcast != null || (!urgent && w.Tick < _nextShow.GetValueOrDefault(p.Id))) return false;
+        if (!w.Settings.Broadcasts || p.OpenBroadcast != null || (!urgent && w.Tick < _nextShow.GetValueOrDefault(p.Id))) return false;
         var fitting = w.Data.Broadcasts.Where(b => b.Trigger == trigger).ToList();
         var fresh = fitting.Where(b => !_shown.Contains(p.Id + b.Id)).ToList();
         if (fitting.Count == 0 || (fresh.Count == 0 && !urgent)) return false;

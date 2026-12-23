@@ -51,6 +51,7 @@ public partial class TerrainView : Node3D
 
         Water.SetShaderParameter("water_tex", Content.Texture("textures/water")!);
         Water.SetShaderParameter("deep", Color.FromHtml(biome.WaterColor));
+        Water.SetShaderParameter("chop", w.Weather.Id switch { "storm" or "blizzard" => 1f, "sandstorm" => 0.85f, "rain" or "snow" => 0.6f, _ => 0.4f });
         Water.SetShaderParameter("height_map", ImageTexture.CreateFromImage(HeightImage()));
         if (_map.Heights.Any(h => h < -0.05f))
         {
@@ -99,7 +100,7 @@ public partial class TerrainView : Node3D
             {
                 var p = new V2((x + 0.5f) * 2, (y + 0.5f) * 2);
                 var kind = _map.Kind[_map.Index(x / 2, y / 2)];
-                float h = _map.HeightAt(p), slope = _map.Slope(x / 2, y / 2), n = noise.GetNoise2D(p.X, p.Y);
+                float h = _map.HeightAt(p), slope = _map.Slope(Math.Clamp(x / 2, 2, _map.W - 3), Math.Clamp(y / 2, 2, _map.H - 3)), n = noise.GetNoise2D(p.X, p.Y);
                 float sand = Smooth(1.9f + n * 1.2f, 0.6f, h), rock = Smooth(2.6f, 4.6f, slope + n * 1.4f), dirt = Smooth(0.12f, 0.42f, n) * 0.75f, pave = kind is Ground.Urban ? 1 : 0;
                 if (kind == Ground.Cliff) rock = MathF.Max(rock, 0.55f);
                 foreach (var s in _map.Starts) dirt = MathF.Max(dirt, Smooth(46 + n * 22, 16, V2.Distance(p, s)) * 0.85f);
@@ -137,12 +138,13 @@ public partial class TerrainView : Node3D
 
     private bool Urban(int x, int y) => _map.Inside(x, y) && _map.Kind[_map.Index(x, y)] == Ground.Urban;
 
-    /// <summary>One pixel per metre: distance to the road edge and to its centre line, both up to 8 m.</summary>
+    /// <summary>One pixel per metre: distance to the road edge and to its centre line, up to 8 m, and on which side of that line.</summary>
     private Image Roads(World w)
     {
         int rw = (int)_map.SizeX, rh = (int)_map.SizeY;
-        var edge = new float[rw * rh]; var mid = new float[rw * rh];
-        Array.Fill(edge, -8f); Array.Fill(mid, 16f);
+        var edge = new float[rw * rh]; var mid = new float[rw * rh]; var side = new float[rw * rh];
+        Array.Fill(edge, -8f); Array.Fill(mid, 16f); Array.Fill(side, 8f);
+        void Middle(int i, float signed) { if (MathF.Abs(signed) < mid[i]) { mid[i] = MathF.Abs(signed); side[i] = signed; } }
 
         foreach (var (a, b, width) in _map.Roads)
         {
@@ -153,7 +155,9 @@ public partial class TerrainView : Node3D
                 {
                     float d = Geo.SegmentDistance(new V2(x + 0.5f, y + 0.5f), a, b);
                     int i = y * rw + x;
-                    edge[i] = MathF.Max(edge[i], half - d); mid[i] = MathF.Min(mid[i], d);
+                    edge[i] = MathF.Max(edge[i], half - d);
+                    V2 r = new V2(x + 0.5f, y + 0.5f) - a, along = b - a;
+                    Middle(i, along.X * r.Y - along.Y * r.X < 0 ? -d : d);
                 }
         }
         for (int cy = 0; cy < _map.H; cy++)
@@ -171,19 +175,20 @@ public partial class TerrainView : Node3D
                         if (!up) d = MathF.Min(d, fy);
                         int i = (cy * 4 + y) * rw + cx * 4 + x;
                         edge[i] = MathF.Max(edge[i], d - 0.55f);
-                        if (right && !left && down && up && !IsStreet(cx + 2, cy)) mid[i] = MathF.Min(mid[i], 4 - fx);
-                        if (left && !right && down && up && !IsStreet(cx - 2, cy)) mid[i] = MathF.Min(mid[i], fx);
-                        if (down && !up && left && right && !IsStreet(cx, cy + 2)) mid[i] = MathF.Min(mid[i], 4 - fy);
-                        if (up && !down && left && right && !IsStreet(cx, cy - 2)) mid[i] = MathF.Min(mid[i], fy);
+                        if (right && !left && down && up && !IsStreet(cx + 2, cy)) Middle(i, fx - 4);
+                        if (left && !right && down && up && !IsStreet(cx - 2, cy)) Middle(i, fx);
+                        if (down && !up && left && right && !IsStreet(cx, cy + 2)) Middle(i, fy - 4);
+                        if (up && !down && left && right && !IsStreet(cx, cy - 2)) Middle(i, fy);
                     }
             }
-        var bytes = new byte[rw * rh * 2];
+        var bytes = new byte[rw * rh * 3];
         for (int i = 0; i < edge.Length; i++)
         {
-            bytes[i * 2] = (byte)Math.Clamp((edge[i] / 16 + 0.5f) * 255, 0, 255);
-            bytes[i * 2 + 1] = (byte)Math.Clamp(mid[i] / 16 * 255, 0, 255);
+            bytes[i * 3] = (byte)Math.Clamp((edge[i] / 16 + 0.5f) * 255, 0, 255);
+            bytes[i * 3 + 1] = (byte)Math.Clamp(mid[i] / 16 * 255, 0, 255);
+            bytes[i * 3 + 2] = (byte)Math.Clamp((side[i] / 16 + 0.5f) * 255, 0, 255);
         }
-        return Image.CreateFromData(rw, rh, false, Image.Format.Rg8, bytes);
+        return Image.CreateFromData(rw, rh, false, Image.Format.Rgb8, bytes);
     }
 
     // ----- ground mesh ------------------------------------------------------

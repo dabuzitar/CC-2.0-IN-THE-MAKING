@@ -212,6 +212,20 @@ def puff(size, t, seed, steps=40):
 def _puff(a): return puff(*a)
 
 
+def wisp(a):
+    """Thin smoke: soft and torn, so that many of them blend into one cloud. Same channels as puff()."""
+    size, seed = a; steps = 44; big, small = volume(); q = (np.arange(size) + .5) / size * 2 - 1; X, Y = np.meshgrid(q, -q); X, Y = X.astype(np.float32), Y.astype(np.float32); s = seed * .173
+    def dens(x, y, z):
+        f = sample(big, x * .30 + s, y * .30 - s, z * .30 + s * 2) * .58 + sample(small, x * .55 - s, y * .55, z * .55 + s) * .42; r = np.sqrt(x * x + y * y + z * z); return np.clip((1 - r * 1.06) * 1.25 + (f - .52) * 2.1, 0, 1) * np.clip((1 - r) * 3.2, 0, 1)
+    T = np.ones((size, size), np.float32); top = np.zeros_like(T); side = np.zeros_like(T); dz = 2 / steps
+    for i in range(steps):
+        z = 1 - dz * (i + .5); m = X * X + Y * Y + z * z < 1
+        if not m.any(): continue
+        x, y, zz = X[m], Y[m], np.full(m.sum(), z, np.float32); a_ = 1 - np.exp(-dens(x, y, zz) * 3.4 * dz); lt = sum(dens(x - .25 * st, y + st, zz + .35 * st) * w for st, w in ((.10, .12), (.25, .2), (.5, .3))); ls = sum(dens(x + st, y + .3 * st, zz + .2 * st) * w for st, w in ((.10, .12), (.25, .2), (.5, .3))); tr = T[m] * a_
+        top[m] += tr * np.exp(-lt * 3.2); side[m] += tr * np.exp(-ls * 3.2); T[m] *= 1 - a_
+    al = 1 - T; k = 1 / np.maximum(al, .02); soft = np.clip(al / .1, 0, 1); return np.dstack([(top * k) * soft + .8 * (1 - soft), np.zeros_like(T), (side * k) * soft + .7 * (1 - soft), np.clip(al * 1.12, 0, 1)])
+
+
 def flip(name, grid, size, seed, pool, t0=.0, t1=1.0):
     jobs = [(size, t0 + (t1 - t0) * i / (grid * grid - 1), seed) for i in range(grid * grid)]; frames = list(pool.map(_puff, jobs, chunksize=2)); save(name, np.concatenate([np.concatenate(frames[r * grid:(r + 1) * grid], 1) for r in range(grid)], 0), 94)
 
@@ -219,7 +233,7 @@ def flip(name, grid, size, seed, pool, t0=.0, t1=1.0):
 def fire(pool): flip("fx_fire", 6, 224, 1, pool)
 
 
-def smoke(pool): save("fx_smoke", (lambda f: np.concatenate([np.concatenate(f[:2], 1), np.concatenate(f[2:], 1)], 0))(list(pool.map(_puff, [(256, t, s, 48) for t, s in ((.40, 3), (.46, 9), (.42, 14), (.5, 23))]))), 94)
+def smoke(pool): save("fx_smoke", (lambda f: np.concatenate([np.concatenate(f[:2], 1), np.concatenate(f[2:], 1)], 0))(list(pool.map(wisp, [(256, s) for s in (3, 9, 14, 23)]))), 94)
 
 
 # ---------------------------------------------------------------- small effects

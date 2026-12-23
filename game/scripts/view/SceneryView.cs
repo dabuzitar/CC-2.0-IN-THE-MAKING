@@ -165,7 +165,7 @@ public partial class SceneryView : Node3D
         var mat = _paint.Make("leaves");
         mat.SetShaderParameter("leaf_tex", Content.Texture("textures/leaves")!);
         mat.SetShaderParameter("mid_height", -3f);
-        mat.SetShaderParameter("tint", Color.FromHtml(tint).Lightened(0.15f));
+        mat.SetShaderParameter("tint", Color.FromHtml(tint).Darkened(0.14f));
         var mesh = Tuft(height);
         var rng = new Random(4);
         const float tile = 42;
@@ -182,6 +182,7 @@ public partial class SceneryView : Node3D
                     if (_w.Map.Kind[c] != Ground.Land || _w.Map.Occupant[c] != 0) continue;
                     float h = _w.Map.HeightAt(p);
                     if (h < 1.7f || _w.Map.Slope(c % _w.Map.W, c / _w.Map.W) > 2.4f) continue;
+                    if (_w.Map.Roads.Any(r => Geo.SegmentDistance(p, r.A, r.B) < r.Width / 2 + 2)) continue;
                     if (_w.Map.Starts.Any(s => V2.Distance(s, p) < 40) || _w.Map.Fields.Any(f => V2.Distance(f.Pos, p) < 12)) continue;
                     // clumps look more natural than an even carpet
                     if (MathF.Sin(p.X * 0.21f) * MathF.Cos(p.Y * 0.17f) + MathF.Sin(p.X * 0.053f + p.Y * 0.071f) + rng.NextSingle() * 1.2f < 0.1f) continue;

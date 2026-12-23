@@ -1,0 +1,30 @@
+// Short messages during a battle. {0} is replaced by a name or number.
+//   tone: good, bad, warn, plain      ping: marks the place on the radar      say: spoken aloud, at most once every "every" seconds
+[
+  { "key": "unit_ready", "text": "{0} ready", "tone": "good", "sound": "ready", "say": "Unit ready.", "every": 9 },
+  { "key": "building_ready", "text": "{0} finished", "tone": "good", "sound": "ready", "say": "Construction complete.", "every": 6 },
+  { "key": "research_done", "text": "Research finished: {0}", "tone": "good", "sound": "ready", "say": "Research complete.", "every": 3 },
+  { "key": "no_money", "text": "Not enough money", "tone": "warn", "sound": "refuse", "say": "We need more money.", "every": 14 },
+  { "key": "not_available", "text": "{0}", "tone": "warn", "sound": "refuse" },
+  { "key": "cannot_build", "text": "Cannot build here: {0}", "tone": "warn", "sound": "refuse" },
+  { "key": "captured", "text": "Captured: {0}", "tone": "good", "sound": "ready", "say": "Building captured.", "every": 3, "ping": true },
+  { "key": "lost_building", "text": "Lost: {0}", "tone": "bad", "sound": "alarm", "say": "We have lost a building.", "every": 8, "ping": true },
+  { "key": "city_taken", "text": "{0} is under our control", "tone": "good", "sound": "ready", "say": "City secured.", "every": 3, "ping": true },
+  { "key": "city_lost", "text": "We have lost {0}", "tone": "bad", "sound": "alarm", "say": "We have lost a city.", "every": 3, "ping": true },
+  { "key": "route_taken", "text": "We control the {0}. Trade is flowing.", "tone": "good", "sound": "ready", "say": "Trade route secured.", "every": 3, "ping": true },
+  { "key": "route_lost", "text": "The enemy holds the {0}. Our trade is cut!", "tone": "bad", "sound": "alarm", "say": "The enemy controls the trade route. Our income is falling.", "every": 3, "ping": true },
+  { "key": "super_ready", "text": "{0} is ready to launch", "tone": "warn", "sound": "ready", "say": "Strategic weapon ready.", "every": 2 },
+  { "key": "super_detected", "text": "Strategic weapon detected! {0}", "tone": "bad", "sound": "alarm", "say": "Warning. Strategic weapon detected.", "every": 2, "ping": true },
+  { "key": "nuclear_launch", "text": "NUCLEAR LAUNCH DETECTED: {0}", "tone": "alert", "sound": "siren", "say": "Warning. Nuclear launch detected.", "every": 2, "ping": true },
+  { "key": "missile_launch", "text": "Ballistic missiles in the air: {0}", "tone": "alert", "sound": "siren", "say": "Warning. Missile launch detected.", "every": 5, "ping": true },
+  { "key": "money_stolen", "text": "Hackers took ${0} from our accounts", "tone": "bad", "sound": "alarm", "say": "Our accounts have been raided.", "every": 3 },
+  { "key": "money_gained", "text": "We took ${0} from enemy accounts", "tone": "good", "sound": "cash", "say": "Funds acquired.", "every": 3 },
+  { "key": "blackout", "text": "The enemy has shut down our power grid", "tone": "bad", "sound": "alarm", "say": "Our power grid is down.", "every": 3 },
+  { "key": "radar_jammed", "text": "Our radar is jammed", "tone": "bad", "sound": "alarm", "say": "Our radar is jammed.", "every": 3 },
+  { "key": "rank_up", "text": "Command rank {0}: new operations available", "tone": "good", "sound": "ready", "say": "Command rank increased.", "every": 2 },
+  { "key": "veteran", "text": "{0} promoted", "tone": "good", "sound": "" },
+  { "key": "base_attacked", "text": "Our base is under attack", "tone": "bad", "sound": "alarm", "say": "Our base is under attack.", "every": 14, "ping": true },
+  { "key": "truck_attacked", "text": "Our haulers are under attack", "tone": "bad", "sound": "alarm", "say": "Our haulers are under attack.", "every": 14, "ping": true },
+  { "key": "unit_attacked", "text": "{0} under fire", "tone": "warn", "sound": "", "say": "Our forces are under attack.", "every": 25, "ping": true },
+  { "key": "player_defeated", "text": "{0} has been defeated", "tone": "warn", "sound": "ready" }
+]

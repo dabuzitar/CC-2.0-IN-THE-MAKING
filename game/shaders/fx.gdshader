@@ -63,9 +63,10 @@ void fragment() {
 		if (look.x < 0.5) {
 			float f = look.w * 35.0;
 			t = mix(tile(fire_tex, uv2, floor(f), vec2(6.0)), tile(fire_tex, uv2, min(35.0, floor(f) + 1.0), vec2(6.0)), fract(f));
+			t.a *= 1.0 - smoothstep(0.30, 0.49, length(uv2 - 0.5)); // old puffs fill the tile: let them end softly
 		} else t = tile(smoke_tex, uv2, look.x - 1.0, vec2(2.0));
 		alpha = t.a * a;
-		float lit = mix(t.b, t.r, sun_height);
+		float lit = mix(0.35, 1.0, mix(t.b, t.r, sun_height));
 		c = color.rgb * (sky_color * (0.45 + 0.55 * t.r) + sun_color * lit) * alpha;
 		float h = look.x < 0.5 ? t.g : 0.0;
 		c += (vec3(1.0, 0.30, 0.045) * pow(h, 1.4) + vec3(0.9, 0.62, 0.28) * pow(h, 4.0)) * look.y * alpha;

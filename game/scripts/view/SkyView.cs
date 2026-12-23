@@ -13,8 +13,8 @@ public partial class SkyView : Node3D
     private static Light Of(string time) => time switch
     {
         "dawn" => new(17, 118, "#ffc08a", 1.55f, "#5f87b8", "#f3c39c", 0.85f, 0.35f),
-        "dusk" => new(14, -112, "#ff9a5c", 1.5f, "#4a5f96", "#ef9a72", 0.8f, 0.6f),
-        "night" => new(50, 40, "#9db8ff", 0.42f, "#0b1430", "#1c2b4d", 0.62f, 1),
+        "dusk" => new(16, -112, "#ff9a5c", 1.8f, "#5a70aa", "#f0a57e", 1.15f, 0.6f),
+        "night" => new(50, 40, "#9db8ff", 0.62f, "#101c40", "#27395f", 1.0f, 1),
         _ => new(54, 38, "#fff2dc", 1.75f, "#4f86c4", "#b9d2e6", 1.0f, 0)
     };
 

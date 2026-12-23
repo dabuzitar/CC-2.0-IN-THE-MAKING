@@ -12,8 +12,9 @@ public partial class Boot : Node
 
     public override void _Ready()
     {
+        Settings.Load();
+        Launcher.Sound();
         if (Args.ContainsKey("tool")) { _ = Tools.Run(this, Args); return; }
-        GD.Print("nothing to start yet");
-        GetTree().Quit();
+        AddChild(new Game());
     }
 }

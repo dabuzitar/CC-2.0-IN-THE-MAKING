@@ -56,6 +56,8 @@ public partial class SoundBoard : Node3D
         return set.Length == 0 ? null : set[_rng.Next(set.Length)];
     }
 
+    public void StopAll() { foreach (var p in _far) p.Stop(); foreach (var p in _near) p.Stop(); }
+
     public void At(string name, Vector3 pos, float volume = 0, float wobble = 0.08f, float gap = 0.035f)
     {
         // many guns firing in the same instant would only add noise
