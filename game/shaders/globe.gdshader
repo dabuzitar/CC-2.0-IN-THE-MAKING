@@ -5,8 +5,10 @@ render_mode unshaded, cull_back;
 uniform sampler2D map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 // red + green: number of the country (0 = sea), blue: distance to the nearest border
 uniform sampler2D ids : filter_nearest, repeat_enable;
+uniform sampler2D lights : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
 uniform vec3 sun = vec3(0.6, 0.4, 0.7);
+uniform float clouds = 0.0;
 uniform int me = 0;
 uniform int foe = 0;
 uniform int place = 0;
@@ -50,11 +52,9 @@ void fragment() {
 	vec3 color = ground.rgb * mix(0.10, 1.12, day);
 	// sun glitter on the sea
 	vec3 h = normalize(normalize(sun) + view);
-	float ripple = textureGrad(detail, uv * vec2(40.0, 20.0), dx * 40.0, dy * 20.0).r;
-	color += vec3(1.0, 0.86, 0.62) * pow(max(dot(wn, h), 0.0), 60.0 + ripple * 90.0) * 0.55 * (1.0 - land) * day;
+	color += vec3(0.62, 0.80, 1.0) * pow(max(dot(wn, h), 0.0), 26.0) * 0.20 * (1.0 - land) * day;
 	// lights of the cities at night
-	float town = textureGrad(detail, uv * vec2(120.0, 60.0), dx * 120.0, dy * 60.0).g * textureGrad(detail, uv * vec2(14.0, 7.0), dx * 14.0, dy * 7.0).r;
-	color += vec3(1.0, 0.68, 0.3) * smoothstep(0.30, 0.52, town) * land * (1.0 - day) * 1.3;
+	color += vec3(1.0, 0.70, 0.34) * textureGrad(lights, uv, dx, dy).r * (1.0 - smoothstep(0.0, 0.5, day)) * 1.5;
 
 	float border = edge(uv);
 	float line = (1.0 - smoothstep(0.0, 0.11, border)) * land;
@@ -65,6 +65,16 @@ void fragment() {
 	if (foe > 0) { float s = share(foe, uv); color = mix(color, foe_color * (0.42 + ground.g * 0.8) + foe_color * rim * (0.7 + 0.35 * shine), s * 0.82); }
 	if (place > 0) { float s = share(place, uv); color += vec3(1.0, 0.72, 0.2) * s * rim * (0.75 + 0.45 * shine); }
 	if (hover > 0) { float s = share(hover, uv); color += vec3(0.55, 0.6, 0.65) * s * (0.16 + rim * 0.55); }
+
+	// thin clouds, drifting slowly; the same picture is projected from three sides, so nothing is stretched
+	if (clouds > 0.0) {
+		vec3 w = pow(abs(n), vec3(4.0)); w /= w.x + w.y + w.z;
+		vec2 go = vec2(TIME * 0.0012, 0.0);
+		float big = texture(detail, n.zy * 0.42 + go).r * w.x + texture(detail, n.xz * 0.42 + go).r * w.y + texture(detail, n.xy * 0.42 + go).r * w.z;
+		float fine = texture(detail, n.zy * 1.3 - go).g * w.x + texture(detail, n.xz * 1.3 - go).g * w.y + texture(detail, n.xy * 1.3 - go).g * w.z;
+		float cloud = smoothstep(0.52, 0.86, big * 0.62 + fine * 0.42) * clouds;
+		color = mix(color, vec3(0.90, 0.94, 1.0) * mix(0.04, 1.0, day), cloud);
+	}
 
 	float air = pow(1.0 - max(dot(wn, view), 0.0), 2.6);
 	color = mix(color, vec3(0.16, 0.42, 0.85) * (0.25 + 0.95 * day), clamp(air * 0.95, 0.0, 1.0));

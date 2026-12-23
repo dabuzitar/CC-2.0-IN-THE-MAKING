@@ -509,10 +509,19 @@ public sealed class StrikePlan(BattleScene s)
     public void Open(StrikeDef d)
     {
         Strike = d;
-        Chosen.Clear();
-        // sensible suggestion: two aircraft, or one launcher
-        Chosen.AddRange(Able.OrderBy(e => V2.Distance(e.Pos, HasTarget ? Pos : s.Player.Home)).Take(d.Method == StrikeMethod.Aircraft ? 2 : 1).Select(e => e.Id));
+        _touched = false;
         if (d.Pattern == StrikePattern.Line) End = null;
+        Suggest();
+    }
+
+    private bool _touched;
+
+    /// <summary>Sensible suggestion: two aircraft, or one launcher.</summary>
+    private void Suggest()
+    {
+        var d = Strike!;
+        Chosen.Clear();
+        Chosen.AddRange(Able.OrderBy(e => V2.Distance(e.Pos, HasTarget ? Pos : s.Player.Home)).Take(d.Method == StrikeMethod.Aircraft ? 2 : 1).Select(e => e.Id));
     }
 
     public void Close() { Strike = null; HasTarget = false; End = null; Target = 0; Chosen.Clear(); }
@@ -534,6 +543,7 @@ public sealed class StrikePlan(BattleScene s)
 
     public void Add(string unit, int baseId, int change)
     {
+        _touched = true;
         var free = Able.Where(e => e.Def.Id == unit && (e.Air?.BaseId ?? 0) == baseId).Select(e => e.Id).ToList();
         if (change > 0) { int next = free.FirstOrDefault(id => !Chosen.Contains(id)); if (next != 0) Chosen.Add(next); }
         else { int last = Chosen.LastOrDefault(free.Contains); if (last != 0) Chosen.Remove(last); }
@@ -544,6 +554,7 @@ public sealed class StrikePlan(BattleScene s)
         if (Strike == null) return "Choose a strike first";
         var able = Able.Select(e => e.Id).ToHashSet();
         Chosen.RemoveAll(id => !able.Contains(id));
+        if (Chosen.Count == 0 && !_touched) Suggest();
         if (able.Count == 0) return "Nothing is ready for this strike";
         if (Chosen.Count == 0) return "Choose at least one aircraft or launcher";
         return HasTarget ? "" : Strike.Pattern == StrikePattern.Line ? "Click where the run starts, then where it ends" : "Click a target on the map";

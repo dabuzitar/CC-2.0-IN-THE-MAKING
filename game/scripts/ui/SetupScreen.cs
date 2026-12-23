@@ -24,6 +24,7 @@ public partial class SetupScreen : Node
     private LineEdit? _search;
     private GridContainer? _names;
     private readonly Dictionary<Choice, Button> _tabs = [];
+    private readonly Dictionary<Choice, Color> _colors = [];
     private Label _hover = null!, _where = null!;
     private Choice _choice = Choice.Me;
     private static MatchSettings _set = new() { Location = "" };
@@ -71,6 +72,7 @@ public partial class SetupScreen : Node
         {
             var b = Look.Button(text, () => Choose(c), 16, color, 170);
             _tabs[c] = b;
+            _colors[c] = color;
             tabs.AddChild(b);
         }
         tabs.AddChild(Look.Button("LIST AND SEARCH", ToggleList, 16));
@@ -112,7 +114,11 @@ public partial class SetupScreen : Node
 
     private void Refresh()
     {
-        foreach (var (c, b) in _tabs) b.Modulate = c == _choice ? Colors.White : new Color(1, 1, 1, 0.45f);
+        foreach (var (c, b) in _tabs)
+        {
+            b.AddThemeStyleboxOverride("normal", Look.Box(c == _choice ? _colors[c].Darkened(0.45f) : Look.Back, c == _choice ? _colors[c].Lightened(0.3f) : _colors[c].Darkened(0.4f), 2, 4, 14));
+            b.AddThemeColorOverride("font_color", c == _choice ? Colors.White : _colors[c]);
+        }
         _mine.Show(_data, _data.Countries[_me], Below(true));
         _difficulty.GetParent()?.RemoveChild(_difficulty);
         _difficulty.Empty();
@@ -306,7 +312,7 @@ public partial class SetupScreen : Node
                     b.TooltipText = e.Description;
                     string title = c.Signature.Unit == e.Id ? c.Signature.Name : e.Name;
                     var l = Look.Label(title, 12, c.Signature.Unit == e.Id ? Look.Accent : off ? Look.Bad : Look.Text, false, HorizontalAlignment.Center);
-                    l.CustomMinimumSize = new Vector2(118, 0); l.ClipText = true;
+                    l.CustomMinimumSize = new Vector2(118, 32); l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.VerticalAlignment = VerticalAlignment.Top;
                     box.AddChild(b); box.AddChild(l);
                     grid.AddChild(box);
                 }

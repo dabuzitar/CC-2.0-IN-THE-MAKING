@@ -4,10 +4,22 @@ One command for every step that produces game files. Nothing opens a window.
     python pipeline/make.py models [name ...]      3D models (Blender)            -> game/models
     python pipeline/make.py textures [kind ...]    painted by code (numpy)        -> game/textures
     python pipeline/make.py icons                  photos of all models (engine)  -> game/icons
+    python pipeline/make.py glyphs                 symbols of operations, strikes ...  -> game/icons
+    python pipeline/make.py flags [country ...]    flags, described in flags/flags.txt -> game/flags
+    python pipeline/make.py globe                  the changed world map               -> game/globe
+    python pipeline/make.py portraits [face ...]   the leaders, see portraits/leaders.txt -> game/portraits
+    python pipeline/make.py sounds [name ...]      sound effects                       -> game/sounds
+    python pipeline/make.py music [track ...]      composed and played by code         -> game/sounds/music
+    python pipeline/make.py all                    everything above, takes a while
+
+    python pipeline/make.py test                   checks all data files and plays a few matches without graphics
+    python pipeline/make.py export                 the finished Windows game           -> build/IronMeridian.exe
+
     python pipeline/make.py sheet out.png a,b,c    one picture with some models, to check them
     python pipeline/make.py battle out=x a=.. b=.. pictures of a match that plays by itself (see game/scripts/app/Tools.cs)
+    python pipeline/make.py play out=x "do=..."    a robot with mouse and keyboard plays (see game/scripts/app/Robot.cs)
 """
-import re, glob, os, subprocess, sys
+import re, glob, os, shutil, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 HIDDEN = os.path.join(ROOT, "pipeline", "hidden_run.py")
 BLENDER = (glob.glob(os.path.join(ROOT, "tools/blender/*/blender.exe")) or [""])[0]
@@ -57,8 +69,78 @@ def icons(names): return build() and engine(["tool=icons"])
 def battle(names): return build() and engine(["tool=battle", *names])
 def sheet(names): return build() and engine(["tool=sheet", "out=" + os.path.abspath(names[0]), "names=" + names[1], *names[2:]])
 
+def play(names): return build() and engine(["tool=play", *names])
+
+
+def python(script, *args, isolated=False):
+    """Starts one of the painting or sound scripts; returns the running process."""
+    return subprocess.Popen([sys.executable, *(["-I"] if isolated else []), os.path.join(ROOT, "pipeline", script), *args], cwd=ROOT)
+
+def wait(*jobs): return all([j.wait() == 0 for j in jobs])
+GAME = os.path.join(ROOT, "game")
+def glyphs(names): return wait(python("icons/make_glyphs.py", *names))
+def flags(names): return wait(python("flags/make_flags.py", GAME, *names))
+def globe(names): return wait(python("globe/make_globe.py", os.path.join(ROOT, "tools/download/natural_earth/ne_50m_admin_0_countries.geojson"), GAME, isolated=True))
+def portraits(names): return wait(python("portraits/make_portraits.py", GAME, *names))
+
+def sounds(names):
+    if names: return wait(python("sounds/effects.py", GAME, *names))
+    return wait(*[python("sounds/effects.py", GAME, f"--share={i + 1}/5") for i in range(5)])
+
+def music(names):
+    names = names or ["menu_1", "battle_1", "battle_2", "battle_3"]
+    work = os.path.join(LOGS, "music")
+    if not wait(*[python("sounds/music.py", work, n) for n in names]): return False
+    pairs = [x for n in names for x in (os.path.join(work, n + ".wav"), os.path.join(GAME, "sounds/music", n + ".ogg"))]
+    out, ok = hidden([[BLENDER, "--background", "--factory-startup", "--python", os.path.join(ROOT, "pipeline/sounds/to_ogg.py"), "--", *pairs]])
+    return ok and all(os.path.exists(p) for p in pairs[1::2])
+
+
+LOOSE = ["data", "models", "textures", "icons", "flags", "globe", "portraits", "sounds"]
+
+def export(names):
+    """Builds the finished game. The files the player may change lie as ordinary folders beside the program."""
+    target = os.path.join(ROOT, "build"); os.makedirs(target, exist_ok=True)
+    exe = os.path.join(target, "IronMeridian.exe")
+    try:
+        if os.path.exists(exe): open(exe, "r+b").close()
+    except OSError: raise SystemExit("The game is running. Close it first, then export again.")
+    out, ok = hidden([[GODOT, "--headless", "--path", GAME, "--export-release", "Windows", exe]], 300)
+    for line in out[0].splitlines():
+        if "ERROR" in line or "error CS" in line: print(line)
+    count = 0
+    for folder in LOOSE:
+        a, b = os.path.join(GAME, folder), os.path.join(target, folder)
+        have = set()
+        for base, _, files in os.walk(a):
+            for f in files:
+                if f == ".gdignore": continue
+                src = os.path.join(base, f); rel = os.path.relpath(src, a); dst = os.path.join(b, rel); have.add(os.path.normcase(rel))
+                if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src) and os.path.getsize(dst) == os.path.getsize(src): continue
+                os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy2(src, dst); count += 1
+        # files that no longer exist in the project
+        for base, _, files in os.walk(b):
+            for f in files:
+                if os.path.normcase(os.path.relpath(os.path.join(base, f), b)) not in have: os.remove(os.path.join(base, f))
+    custom = os.path.join(target, "custom"); os.makedirs(custom, exist_ok=True)
+    with open(os.path.join(custom, "READ ME.txt"), "w", encoding="utf-8") as f:
+        f.write("A file in here is used instead of the original with the same path.\n\nExamples:\n  custom/models/apc.glb          another 3D model for this vehicle\n  custom/flags/averica.png       another flag\n  custom/sounds/cannon.ogg       another gun sound\n  custom/data/units/my_unit.json changed or new units\n\nDelete the file to get the original back.\n")
+    size = sum(os.path.getsize(os.path.join(b, f)) for b, _, fs in os.walk(target) for f in fs)
+    print(f"export: {exe}, {count} loose files updated, {size / 1048576:.0f} MB in total")
+    return ok and os.path.exists(exe)
+
+def test(names):
+    folder = os.path.join(ROOT, "tests")
+    if subprocess.run(["dotnet", "build", "-c", "Release", "-v", "q", "-nologo", "-clp:ErrorsOnly"], cwd=folder).returncode: return False
+    run = ["dotnet", "bin/Release/net10.0/SimTests.dll"]
+    return wait(*[subprocess.Popen(run + a, cwd=folder) for a in ([names] if names else [["check"], ["ladder", "4"]])])
+
+def everything(names): return all(step([]) for step in (textures, models, icons, glyphs, flags, globe, portraits, sounds, music))
+
+STEPS = {"models": models, "textures": textures, "icons": icons, "glyphs": glyphs, "flags": flags, "globe": globe, "portraits": portraits, "sounds": sounds, "music": music,
+         "sheet": sheet, "battle": battle, "play": play, "test": test, "export": export, "all": everything}
+
 if __name__ == "__main__":
     step, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
-    steps = {k: v for k, v in globals().items() if callable(v) and k in ("models", "textures", "icons", "sheet", "battle")}
-    if step not in steps: raise SystemExit(__doc__)
-    sys.exit(0 if steps[step](rest) else 1)
+    if step not in STEPS: raise SystemExit(__doc__)
+    sys.exit(0 if STEPS[step](rest) else 1)

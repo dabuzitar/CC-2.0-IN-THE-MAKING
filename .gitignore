@@ -22,8 +22,12 @@ __pycache__/
 /game/icons/*
 /game/flags/*
 /game/sounds/*
+/game/globe/*
+/game/portraits/*
 !/game/models/.gdignore
 !/game/textures/.gdignore
 !/game/icons/.gdignore
 !/game/flags/.gdignore
 !/game/sounds/.gdignore
+!/game/globe/.gdignore
+!/game/portraits/.gdignore

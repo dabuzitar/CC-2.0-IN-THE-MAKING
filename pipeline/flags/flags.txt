@@ -1,0 +1,200 @@
+# One line per country:  id: shape; shape; ...      See make_flags.py for all shapes.
+# The flag is 1.5 wide and 1 high, x and y start at the top left. Change a line, then run: python pipeline/make.py flags
+# All flags are invented. They only share the mood of a region.
+aegyra: h #c42a32 #ffffff #1d1d1d; sun #d8b13a .75 .5 .14 12
+afghora: v #1f1f1f #c42a32 #2f7f45; arch #ffffff .75 .52 .17
+albanor: bg #c02227; bird #1a1a1a .75 .5 .33; star #f2c92c .75 .15 .06
+algerana: v #1f7f4a #ffffff; moon #c8303a .68 .5 .23; star #c8303a .88 .5 .1 6
+andorva: v #2a55a5 #e8bd2c #c8303a; shield #ffffff .75 .5 .17; mountain #2a55a5 .75 .5 .09
+angolara: h #cb2a30 #1f1f1f; gear #f1c92d .75 .5 .2; star #f1c92d .75 .5 .09
+antivara: bg #ce2939; poly #1b1b1b 0,0 1.5,0 .75,1; poly #2a6fd0 .33,.44 1.17,.44 .75,1; poly #ffffff .49,.65 1.01,.65 .75,1; sun #f5cf3a .75 .26 .15 14
+argentara: h #6cb4e6 #ffffff #6cb4e6; rect #6cb4e6 0 0 .42 1; sun #f6c945 .21 .5 .15 14
+armenor: h #c8342f #2a4fa0 #e8932c; mountain #ffffff .75 .5 .15
+austravia: bg #1f3f8f; rect #d8303a 0 0 .16 1; rect #ffffff .16 0 .03 1; star #ffffff .48 .3 .17 7; star #ffffff 1.12 .2 .07 7; star #ffffff 1.12 .82 .08 7; star #ffffff .92 .48 .07 7; star #ffffff 1.32 .42 .07 7
+averica: stripes 9 #c23a44 #ffffff; rect #2b4f9c 0 0 .64 .556; ring5 #ffffff 12 .32 .278 .2 .042; star #ffffff .32 .278 .095
+azerbana: h #2b9ac8 #2f9a4c #c8303a; rect #ffffff 0 .32 1.5 .02; rect #ffffff 0 .66 1.5 .02; moon #ffffff .7 .5 .13; star #ffffff .82 .5 .06 8
+bahamira: h #14a0b4 #f5cf3a #14a0b4 2 1 2; tri #1b1b1b .52; star #f5cf3a .19 .5 .1 4
+bahrana: bg #c8202c; serrate #ffffff .5 3
+bangladora: bg #1f7a4a; disc #f3cf2f .64 .5 .32; disc #d8303a .64 .5 .27
+barbadora: v #1c3f94 #f2b632 #1c3f94; anchor #1b1b1b .75 .5 .23
+belarova: h #b8292f #ffffff #2f8f46 6 .6 3; rect #ffffff 0 0 .2 1; beads #b8292f .1 .1 .9 5 .08
+belgora: v #1c1c1c #e2b91f #c92f33; shield #1c1c1c .75 .5 .17; castle #e2b91f .75 .5 .09
+belizar: bg #1f4fa0; rect #d23b3b 0 0 1.5 .12; rect #d23b3b 0 .88 1.5 .12; disc #ffffff .75 .5 .3; tree #2f8f45 .75 .52 .21
+beninor: h #f1c92d #d02a32; rect #2f8f4c 0 0 .5 1; star #f1c92d .25 .5 .15
+bhutora: poly #f0a52a 0,0 1.5,0 0,1; poly #d8622a 1.5,0 1.5,1 0,1; flame #ffffff .75 .5 .27
+bissora: h #2f9a4a #f3cd2e; rect #d02a32 0 0 .5 1; ring #f3cd2e .25 .5 .2 .025; star #1c1c1c .25 .5 .15
+bolivara: h #cf2e2e #f2c92e #2f9e4b; mountain #2f9e4b .75 .5 .14
+bosnara: bg #1f429c; poly #f2c62e .4,1 1.15,1 1.15,0; row #ffffff 6 .2 .95 .98 -.08 .06
+botsora: h #6cb6e0 #ffffff #1f1f1f #ffffff #6cb6e0 5 .7 2.4 .7 5; star #ffffff .75 .5 .08 8
+brazura: bg #1f9a4c; diamond #f7d130 .75 .5 .62 .41; disc #24479a .75 .5 .21; star #ffffff .75 .5 .14 4
+britavia: bg #1f3f94; salt #ffffff .17; cross #ffffff .3 .75; cross #cf1f36 .17 .75; disc #ffffff .75 .5 .2; disc #1f3f94 .75 .5 .17; crown #f2c92c .75 .5 .1
+brunavar: bg #f0c62a; bandd #ffffff .34; bandd #1f1f1f .17; moonup #c8303a .75 .48 .19
+bulgavia: h #ffffff #2a9358 #c83038; lily #2a9358 .24 .17 .12
+burkinora: h #d02a30 #2f8f4a; sun #f3cf2f .75 .5 .17 10
+burunara: bg #2f9a4a; poly #cf2b34 0,0 1.5,0 .75,.5; poly #cf2b34 0,1 1.5,1 .75,.5; salt #ffffff .13; disc #ffffff .75 .5 .25; ring5 #cf2b34 3 .75 .5 .11 .07
+cabo_verana: bg #24489c; rect #ffffff 0 .58 1.5 .07; rect #cf2b36 0 .65 1.5 .07; rect #ffffff 0 .72 1.5 .07; ring5 #f2c92c 8 .75 .4 .23 .05
+cambora: h #1f3f9a #d22a35 #1f3f9a 1 2 1; temple #ffffff .75 .52 .24
+camerona: v #2c8f4c #d02a32 #f2c92c; star #f2c92c .25 .5 .15
+canavia: v #c8323a #ffffff #c8323a 1 2 1; pine #c8323a .75 .5 .33
+centrafora: h #24479a #ffffff #2f9a4c #f2c72c; rect #c8303a .28 0 .19 1; star #f2c72c 1.25 .125 .09
+chadora: v #2450a0 #f2c52c #c8303a; sun #f2c52c .25 .5 .13 12
+chilena_alta: h #ffffff #d42e34; rect #1d4ca0 0 0 .46 1; star #ffffff .23 .5 .15
+colombera: h #f2cb2c #1f45a0 #c8303a 2 1 1; star #1f45a0 .75 .25 .15 8
+comorana: h #f2cb2c #ffffff #c8303a #24489c; tri #2f8f4a .7; moon #ffffff .2 .5 .15; row #ffffff 3 .33 .38 .33 .62 .04
+costa_riva: h #1747a0 #ffffff #d6303a #ffffff #1747a0 1 1 2 1 1; disc #ffffff .45 .5 .19; palm #2f8f4a .45 .51 .14
+croavia: h #cf2a35 #ffffff #1f4fa0; check #cf2a35 #ffffff .75 .5 .4 4
+cubaria: stripes 7 #1b4fa8 #ffffff; tri #d83a3a .72; star #ffffff .23 .5 .13 6
+cyprona: bg #ffffff; diamond #d98a2b .75 .42 .3 .15; laurel #2f8f4c .75 .56 .27
+czechara: h #ffffff #d2293a; tri #1f4c9e .75; star #ffffff .24 .5 .11 7
+danmere: bg #c4262e; cross #ffffff .23 .52; cross #c4262e .08 .52
+danuvia: h #cc2b35 #ffffff #cc2b35; waves #2a5fb0 .75 .5 .2
+djibora: h #58b4e0 #2f9a4c; tri #ffffff .75; star #c8303a .24 .5 .13 6
+dominara: quarters #1c3f95 #cf2b37 #cf2b37 #1c3f95; cross #ffffff .19 .75; shield #2f8f4a .75 .5 .12
+dominaya: bg #1f8a45; cross #f3d13b .2 .75; cross #1b1b1b .13 .75; cross #ffffff .06 .75; disc #c8303a .75 .5 .24; ring5 #f3d13b 8 .75 .5 .17 .035; bird #ffffff .75 .5 .11
+eirvale: v #1f9a55 #ffffff #f08a2c; clover #1f9a55 .75 .5 .19
+emirana: h #1f8a4c #ffffff #1c1c1c; rect #c8303a 0 0 .42 1; bird #ffffff .21 .5 .17
+equadoria: h #f3c92e #2354a8 #c8303a 2 1 1; mountain #2354a8 .75 .33 .14; sun #c8303a .75 .13 .06 10
+equara: h #2f9a4c #ffffff #c8303a; tri #2a7fd0 .4; tree #2f9a4c .8 .5 .15
+eritora: h #2f9a4c #2d8bd0; tri #d02c34 1.5; laurel #f2cb2c .42 .5 .2
+espara: h #c62a2a #f2bf27 #c62a2a 1 2 1; castle #c62a2a .45 .5 .17
+estovia: h #2b79c4 #1c1c1c #ffffff; star #ffffff .22 .5 .13 8
+eswatora: h #2f62b0 #f2c92c #cf2b34 #f2c92c #2f62b0 3 1 8 1 3; oval #ffffff .75 .5 .42 .15; oval #1c1c1c .75 .5 .2 .15
+ethiora: h #2f9848 #f3cf2e #d02c34; disc #2450a0 .75 .5 .22; sun #f3cf2e .75 .5 .13 8
+fijora: bg #5fb7e4; rect #cf2b38 0 0 .34 1; rect #ffffff .34 0 .05 1; palm #1f6f3f .95 .5 .27
+filipara: h #2450a8 #ffffff #d02a38; tri #f3cf2e .62; sun #ffffff .2 .5 .13 8
+finmere: bg #ffffff; cross #2a62b0 .32 .52; cross #ffffff .1 .52
+francelle: v #2447a8 #ffffff #d8303f; lily #2447a8 .75 .5 .19
+gaborina: h #2a9a55 #f2cb2c #2f74c4; tree #2a9a55 .75 .5 .15
+gambora: h #c8283a #ffffff #2a55a5 #ffffff #2f8f4a 6 1 4 1 6; star #f2c92c .75 .5 .1
+georvia: bg #ffffff; cross #cf2430 .19 .75; star #cf2430 .33 .2 .11 4; star #cf2430 1.17 .2 .11 4; star #cf2430 .33 .8 .11 4; star #cf2430 1.17 .8 .11 4
+germavia: h #1f1f1f #c8303a #e0b020; disc #e0b020 .44 .5 .2; gear #1f1f1f .44 .5 .16
+ghanora: h #d02c34 #f2c72c #2f8f4a; disc #1c1c1c .75 .5 .17; star #f2c72c .75 .5 .13
+greater_kongora: bg #2f86d0; bandd #f2c92c .3; bandd #d02c35 .19; star #f2c92c 1.22 .26 .17
+grenova: poly #f4c430 0,0 1.5,0 .75,.5; poly #f4c430 0,1 1.5,1 .75,.5; poly #2f8f4a 0,0 .75,.5 0,1; poly #2f8f4a 1.5,0 .75,.5 1.5,1; frame #c8323a .11; disc #c8323a .75 .5 .17; star #f4c430 .75 .5 .13
+guatemora: v #4aa3dc #ffffff #4aa3dc; laurel #2f8f4a .75 .52 .2; bird #c8303a .75 .45 .12
+guinora: v #cf2a30 #f3cf2f #2f9a4c; star #2f9a4c .75 .5 .14 6
+guyora: bg #1f9b4a; tri #ffffff 1.42; tri #f3d02f 1.32; tri #1c1c1c .8; tri #c8303a .7
+haytana: h #2446a8 #cf2f3c; rect #ffffff .5 .3 .5 .4; palm #2f8f4a .75 .5 .17
+hellenor: stripes 7 #1f6ab8 #ffffff; rect #1f6ab8 0 0 .6 .571; laurel #ffffff .3 .29 .2
+helvadia: bg #d32f2f; mountain #ffffff .75 .52 .3
+hondoria: h #2b8fd6 #ffffff #2b8fd6; row #2b8fd6 5 .4 .5 1.1 .5 .08
+icevard: bg #1c4b9c; cross #ffffff .28 .52; cross #1c4b9c .17 .52; cross #cf2c36 .08 .52
+indara: h #e88a2a #ffffff #2f8f4c; lotus #24479c .75 .52 .16
+indonara: h #cc2a33 #ffffff; bird #f2c92c .75 .25 .2
+irakesh: h #b8282f #ffffff #1c1c1c; row #2b7a45 3 .5 .5 1 .5 .1 8
+italona: v #1c8f4a #ffffff #cc2f3a; laurel #1c8f4a .75 .5 .2; star #cc2f3a .75 .47 .09
+ivorana: v #e88a2c #ffffff #2f9a50; tree #e88a2c .75 .5 .2
+jamoria: bg #1c1c1c; poly #178a4c 0,0 .75,.5 0,1; poly #178a4c 1.5,0 .75,.5 1.5,1; salt #f2c230 .17
+japora: bg #ffffff; disc #d3283a .75 .53 .3; rect #ffffff 0 .66 1.5 .05; rect #d3283a 0 .84 1.5 .16; rect #ffffff 0 .74 1.5 .04
+jordara: h #1f1f1f #ffffff #2f8f4a; tri #c8303a .75; star #ffffff .22 .5 .11 8
+kazakhar: bg #2fa9c9; rect #f3d13b .06 0 .05 1; sun #f3d13b .8 .4 .17 20; wing #f3d13b .8 .74 .24
+kenyora: h #1f1f1f #ffffff #c62a30 #ffffff #2f8f4a 6 1 6 1 6; oval #c62a30 .75 .5 .14 .34; oval #ffffff .75 .5 .05 .2
+kiribana: h #cf2a30 #2450a0 1 1; sun #f2c72e .75 .47 .2 14; rect #2450a0 0 .5 1.5 .5; waves #ffffff .75 .75 .5
+kongora: poly #c8303a 0,0 .95,0 0,.65; bg2; poly #2c9048 1.5,.35 1.5,1 .55,1; star #ffffff .75 .5 .13
+kosara: bg #2550a3; diamond #e2bb3e .75 .6 .22 .2; arc5 #ffffff 6 .75 .62 .4 .05
+kuwaira: h #1f7f47 #ffffff #c62a32; tri #1c1c1c .5; star #ffffff .16 .5 .08 4
+kyrgazar: bg #c8252f; sun #f4d23c .75 .5 .24 24; ring #c8252f .75 .5 .13 .025; ring #c8252f .75 .5 .07 .02
+laovara: h #c62a35 #24479c #c62a35 1 2 1; disc #ffffff .75 .5 .21; lotus #24479c .75 .52 .13
+latvara: h #9b2335 #ffffff #9b2335 2 1 2; row #9b2335 3 .55 .5 .95 .5 .075
+lebanara: h #c8303a #ffffff #c8303a 1 2 1; pine #2f8f4c .75 .5 .23
+lesothora: h #24489a #ffffff #2f9a4c 3 4 3; mountain #1c1c1c .75 .5 .17
+libertia: stripes 7 #c62a38 #ffffff; rect #24459a 0 0 .571 .571; ring #ffffff .285 .285 .21 .022; star #ffffff .285 .285 .15
+libyora: h #1f8a48 #1c1c1c #c8303a 1 2 1; moon #ffffff .7 .5 .15; star #ffffff .85 .5 .07 8
+liechtenau: h #24459c #c8303a; crown #f2c92c .75 .27 .15
+lithuvia: h #e4b52a #1f7a46 #c8303a; castle #ffffff .75 .5 .14
+lusovia: v #1f7a3f #c9262f 2 3; ring #f2c92c .6 .5 .2 .035; shield #ffffff .6 .5 .14
+luxemar: h #d8313c #ffffff #45a9e2; star #45a9e2 .75 .5 .13 8
+madagora: h #d02a35 #2f9a4c; rect #ffffff 0 0 .5 1; palm #2f9a4c .25 .5 .2
+magyora: h #c8313c #ffffff #2e8b4c; shield #c8313c .3 .5 .15; crown #f2c92c .3 .48 .08
+makedora: bg #cf2a2a; rays #f5cc2c .75 .5 6; disc #cf2a2a .75 .5 .23; disc #f5cc2c .75 .5 .18
+malawora: h #1f1f1f #d02a30 #2f9a4c; sun #f2c92c .75 .5 .15 16
+malayora: stripes 10 #cf2b34 #ffffff; rect #24499c 0 0 .78 .6; moon #f3cc2c .3 .3 .19; star #f3cc2c .52 .3 .14 12
+maldora: bg #d02c3a; rect #2f8f4c .25 .24 1 .52; moon #ffffff .7 .5 .18; star #ffffff .88 .5 .08
+malivar: v #2f9a48 #f3d02e #d02a32; tree #2f9a48 .75 .5 .19
+maltora: v #ffffff #c42a35; star #c42a35 .3 .28 .17 4
+marshara: bg #1f4a9c; poly #ee8a2c 0,1 1.5,.08 1.5,.26; poly #ffffff 0,1 1.5,.26 1.5,.44; star #ffffff .36 .3 .22 12
+maurisle: h #d02a36 #24489a #f2cc2c #2f9a4c; bird #ffffff .75 .5 .27
+mauritava: h #c8303a #1f7f45 #c8303a 1 4 1; moonup #f0c62c .75 .5 .27; star #f0c62c .75 .36 .1 6
+mexaria: v #1d7a4a #ffffff #c9302c; cactus #1d7a4a .75 .5 .2
+micronara: bg #6cb6e2; ring #ffffff .75 .5 .36 .02; ring5 #ffffff 4 .75 .5 .22 .09
+moldaria: v #2856a8 #f2c52b #c8303a; shield #c8303a .75 .5 .17; star #f2c52b .75 .48 .09
+monacella: h #d02a34 #ffffff; crown #f2c92c .75 .26 .16
+mongara: v #c4302f #2464ab #c4302f; flame #f2c92c .25 .26 .12; moonup #f2c92c .25 .5 .11; rect #f2c92c .13 .64 .24 .04; rect #f2c92c .13 .72 .24 .04
+monte_nira: bg #c0272d; frame #e2b33a .07; bird #e2b33a .75 .5 .3
+morokara: bg #b8242f; starline #2a7a48 .75 .5 .26 8 .035
+mozambora: h #2f9a55 #ffffff #1c1c1c #ffffff #f2c72e 6 1 6 1 6; tri #d02a30 .7; gear #f2c72e .23 .5 .15; star #f2c72e .23 .5 .07
+myanora: h #f0c22c #2f9a4c #c8303a; star #ffffff .75 .5 .25 6
+naijara: v #1f8a4c #ffffff #1f8a4c; palm #1f8a4c .75 .5 .23
+namibora: poly #24489c 0,0 1.5,0 0,1; poly #2f9a4c 1.5,0 1.5,1 0,1; bandu #ffffff .32; bandu #cf2b36 .22; sun #f2c92c .33 .28 .15 12
+naurava: bg #1f3f9a; rect #f3c82c 0 .52 1.5 .08; star #ffffff .4 .27 .17 12
+nepara: bg #ffffff; poly #24479c 0,0 .98,.5 .38,.5 .98,1 0,1; poly #c0243a .045,.09 .8,.46 .27,.46 .8,.955 .045,.955; sun #ffffff .2 .74 .1 12; moonup #ffffff .2 .33 .08
+netherholm: h #c8303a #ffffff #2450a0; lily #e8762c .75 .5 .17
+new_zelora: bg #1c2f6b; leaf #ffffff .42 .5 .36; star #cf2a38 1.12 .24 .09; star #cf2a38 1.12 .78 .1; star #cf2a38 .94 .5 .08; star #cf2a38 1.3 .46 .08
+nicaruda: h #2a6fd0 #ffffff #2a6fd0; mountain #2f9a4c .75 .5 .15
+north_korvia: h #2d55a5 #ffffff #c92a35 #ffffff #2d55a5 4 1 12 1 4; gear #ffffff .5 .5 .24; star #ffffff .5 .5 .11
+norvagia: bg #ba2a35; cross #ffffff .3 .52; cross #1f3f86 .19 .52; cross #ffffff .05 .52
+olivara: h #2f7a45 #ffffff #1f1f1f; tri #c8303a .48; laurel #2f7a45 .92 .5 .17
+omanthia: h #ffffff #c5303a #2c8a4a; rect #c5303a 0 0 .4 1; sword #ffffff .2 .22 .16
+pakhara: bg #1f6b3f; rect #ffffff 0 0 .3 1; rect #ffffff .36 0 .05 1; moon #ffffff .9 .5 .27; star #ffffff 1.12 .5 .1 8
+palaora: bg #4ab3e0; disc #f5d12f .66 .44 .26; waves #ffffff .75 .84 .5
+panamora: quarters #1f4fa6 #ffffff #ffffff #c7343f; star #ffffff .375 .25 .15; star #ffffff 1.125 .75 .15; anchor #1f4fa6 1.125 .25 .15; anchor #c7343f .375 .75 .15
+papuara: bg #1f1f1f; poly #cf2a30 0,0 1.5,0 1.5,1; bird #f2c92c 1.05 .34 .24; ring5 #ffffff 5 .42 .7 .17 .05
+paravuay: h #cb2a3a #ffffff #2b57a8; laurel #2f8f4a .75 .5 .16; star #f2c92c .75 .48 .08
+parsavan: h #2e8b4e #ffffff #c8303a; flame #e8932c .75 .5 .16
+peruvar: v #d0202e #ffffff #d0202e; sun #d0202e .75 .5 .16 12
+polavia: h #ffffff #d2263a; bird #d2263a .75 .25 .21
+qatavar: bg #7d1f3f; serrate #ffffff .5 6; star #ffffff .95 .5 .12 8
+romanor: v #24459c #e0b51f #c8303a; castle #24459c .75 .5 .16
+rusovia: h #ffffff #2f4fa0 #b3282d; bear #f2c92c .75 .5 .2
+rwavara: h #3aa4d8 #f3d12f #2f9a48 2 1 1; sun #f3d12f .32 .25 .15 18
+sahelia: h #e8822c #ffffff #2f9a48; sun #e8822c .75 .5 .15 12
+saint_kitrin: poly #2c9a48 0,0 1.5,0 0,1; poly #d32f36 1.5,0 1.5,1 0,1; bandu #f2c92c .36; bandu #1c1c1c .27; row #ffffff 3 .42 .72 1.08 .28 .09
+saint_vincor: v #2a6db4 #f2c92c #3fae49 1 2 1; diamond #3fae49 .6 .4 .11 .17; diamond #3fae49 .9 .4 .11 .17; diamond #3fae49 .75 .66 .11 .17
+salvadera: h #2350a5 #ffffff #2350a5; mountain #2350a5 .75 .5 .13; sun #f2c92c .75 .4 .05 8
+samovia: bg #cd2433; rect #24408f 0 0 .72 .56; ring5 #ffffff 5 .36 .28 .16 .055
+san_marello: h #ffffff #5fb0e0; castle #c9a23a .75 .5 .2
+santa_lucera: bg #4cb3e6; poly #ffffff .38,.85 .9,.85 .64,.14; poly #1c1c1c .43,.85 .85,.85 .64,.26; poly #ffffff .74,.85 1.14,.85 .94,.34; poly #f6d13c .79,.85 1.09,.85 .94,.45
+sao_tomira: h #2f9a48 #f2cc2c #2f9a48 1 1.6 1; tri #d02a32 .5; row #1c1c1c 3 .68 .5 1.24 .5 .1
+saudira: bg #1f7d45; palm #ffffff .75 .4 .23; sword #ffffff .75 .78 .3
+senegora: v #2a8f4a #f3d02f #d02a32; tree #2a8f4a .75 .5 .2
+serbona: h #b8303a #24499a #ffffff; crown #f2c92c .5 .5 .17
+seychora: bg #24509f; poly #f2cd2e 0,1 .55,0 1.05,0; poly #c8303a 0,1 1.05,0 1.5,0 1.5,.3; poly #ffffff 0,1 1.5,.3 1.5,.65; poly #2f9a4c 0,1 1.5,.65 1.5,1; star #ffffff .22 .24 .11
+sierra_liana: h #2f9f58 #ffffff #2f7fc4; mountain #2f9f58 .75 .5 .15
+singavor: h #d2283a #ffffff; moon #ffffff .25 .25 .17; star #ffffff .47 .25 .12 8
+sinovia: bg #d02a2a; star #f4cb32 .32 .34 .21; row #f4cb32 3 .66 .16 .66 .52 .07; rect #f4cb32 0 .8 1.5 .05
+slovara: h #ffffff #2650a4 #ce2a37; shield #ffffff .5 .5 .28; shield #ce2a37 .5 .5 .24; mountain #ffffff .5 .5 .13
+slovenza: h #ffffff #2a5fb0 #d12d37; shield #2a5fb0 .42 .36 .2; mountain #ffffff .42 .37 .11
+solomara: poly #2464b0 0,0 1.5,0 0,1; poly #2f9a4c 1.5,0 1.5,1 0,1; bandu #f2c92c .1; ring5 #ffffff 5 .36 .28 .16 .055
+somara: bg #4aa8e4; ring #ffffff .75 .5 .36 .022; star #ffffff .75 .5 .26
+south_afrana: h #d8362f #2450a0; rect #ffffff 0 .3 1.5 .4; rect #2c8f52 0 .37 1.5 .26; tri #ffffff .92; tri #2c8f52 .8; tri #f0b92c .55; tri #1c1c1c .44
+south_korvia: bg #ffffff; yin #d8303f #1f4ea0 .75 .5 .26; rect #1c1c1c .16 .14 .22 .05; rect #1c1c1c .16 .23 .22 .05; rect #1c1c1c 1.12 .72 .22 .05; rect #1c1c1c 1.12 .81 .22 .05; diamond #1c1c1c 1.23 .21 .1 .08; diamond #1c1c1c .27 .79 .1 .08
+south_sudara: h #1f1f1f #ffffff #c8303a #ffffff #2f8f48 6 1 6 1 6; tri #2a6fd0 .7; star #f2c92c .22 .5 .15 6
+sri_lankara: bg #f0b52b; rect #2f7a55 .08 .09 .18 .82; rect #e87a2c .29 .09 .18 .82; rect #8f2433 .55 .09 .87 .82; lotus #f0b52b .98 .52 .25
+sudara: h #c62a30 #ffffff #1c1c1c; tri #2f8a4a .55; star #ffffff .17 .5 .09 8
+surinova: h #2f8f45 #ffffff #c9303a #ffffff #2f8f45 2 1 4 1 2; star #f2c92c .75 .5 .18 7
+svenmark: bg #2466b0; cross #f3c92e .28 .52; cross #2466b0 .1 .52
+syravia: h #2f7d4a #ffffff #1f1f1f; star #c62b33 .5 .5 .13; star #c62b33 1 .5 .13; diamond #2f7d4a .75 .5 .06 .1
+taivara: bg #d8303a; rect #2a4fa8 0 0 .75 .6; rect #ffffff .75 0 .04 .64; rect #ffffff 0 .6 .79 .04; sun #ffffff .375 .3 .17 9
+tajikar: h #c5303a #ffffff #2f8f4c 2 3 2; crown #e2b33a .75 .54 .13; arc5 #e2b33a 5 .75 .6 .24 .035
+tanzora: poly #2f9f50 0,1 0,0 1.5,1; poly #2f9ad0 0,0 1.5,0 1.5,1; bandd #f2c92c .36; bandd #1c1c1c .24
+thaimara: h #cf2a38 #ffffff #24458f #ffffff #cf2a38 1 1 2 1 1; lotus #ffffff .75 .52 .13
+timoria: bg #c92a30; tri #f2c62c .85; tri #1c1c1c .56; star #ffffff .19 .5 .14 6
+togora: stripes 5 #2a8a4c #f3cf2f; rect #c8303a 0 0 .6 .6; star #ffffff .3 .3 .2 6
+tongara: bg #c62530; rect #ffffff 0 0 .6 .48; star #c62530 .3 .24 .19 8
+trinovia: bg #c9252d; bandd #ffffff .34; bandd #1a1a1a .25; star #ffffff .75 .5 .09
+tunisora: bg #cf2230; disc #ffffff .75 .5 .29; moon #cf2230 .72 .5 .19; star #cf2230 .85 .5 .08 8
+turkara: bg #c9252d; moon #ffffff .58 .5 .27; star #ffffff .92 .5 .13 8
+turkmara: bg #1f8f52; rect #8a2230 .16 0 .3 1; beads #f2c92c .31 .12 .88 5 .08; moon #ffffff .8 .28 .15; star #ffffff 1.02 .28 .08
+tuvora: bg #5cb8e6; ring5 #f5cd30 7 .75 .5 .3 .08; palm #ffffff .75 .5 .15
+ugara: h #1c1c1c #f0c22b #cf2b30 #1c1c1c #f0c22b #cf2b30; disc #ffffff .75 .5 .2; bird #1c1c1c .75 .5 .16
+ukravia: h #2b74c8 #f4cf2f; sun #f4cf2f .75 .25 .16 16; disc #2b74c8 .75 .25 .05
+uruvay: stripes 7 #66b5e8 #ffffff; rect #ffffff 0 0 .6 .571; sun #f4cb3c .3 .285 .18 12
+uzbekara: h #3a9bd0 #c8303a #ffffff #c8303a #2f9a50 10 1 10 1 10; moon #ffffff .22 .16 .12; row #ffffff 4 .42 .16 .84 .16 .05
+vanuora: h #c8283a #2f8f4a; rect #1c1c1c .5 .42 1 .16; tri #f2c92c .75; tri #1c1c1c .64; ring #f2c92c .22 .5 .13 .03
+vaticora: v #f0c93a #ffffff; keys #b8912a 1.125 .5 .24
+venezora: h #e3b71e #2450a0 #c8232c; arc5 #ffffff 7 .75 .7 .26 .04
+vietara: bg #d42b2b; star #f6d231 .75 .42 .27; laurel #f6d231 .75 .6 .33
+yemora: h #c62a31 #ffffff #1c1c1c; star #c62a31 .75 .5 .13 8
+zambora: bg #2f8f45; rect #c8303a 1.02 .4 .16 .6; rect #1c1c1c 1.18 .4 .16 .6; rect #e8872c 1.34 .4 .16 .6; bird #e8872c 1.26 .2 .17
+zimbora: h #2f8f45 #f2cc2e #c8303a #1c1c1c #c8303a #f2cc2e #2f8f45; tri #ffffff .66; star #c8303a .21 .5 .15; bird #f2cc2e .21 .5 .09
+zivaria: bg #ffffff; rect #2f74c0 0 .1 1.5 .13; rect #2f74c0 0 .77 1.5 .13; starline #2f74c0 .75 .5 .19 8 .025

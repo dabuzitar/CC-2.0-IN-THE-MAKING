@@ -36,9 +36,10 @@ public partial class GlobeView : Node3D
         _ids = Content.LoadImage("globe/ids");
         AddChild(_ball = new Node3D());
         _skin = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/globe.gdshader") };
-        _skin.SetShaderParameter("map", Content.Texture("globe/map"));
+        if (Content.Texture("globe/map") is { } map) _skin.SetShaderParameter("map", map);
+        if (Content.Texture("globe/lights") is { } lights) _skin.SetShaderParameter("lights", lights);
         if (_ids != null) { _skin.SetShaderParameter("ids", ImageTexture.CreateFromImage(_ids)); _skin.SetShaderParameter("size", new Vector2(_ids.GetWidth(), _ids.GetHeight())); }
-        _skin.SetShaderParameter("detail", Content.Texture("textures/noise"));
+        if (Content.Texture("textures/noise") is { } noise) _skin.SetShaderParameter("detail", noise);
         _ball.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 1, Height = 2, RadialSegments = 128, Rings = 64 }, MaterialOverride = _skin });
         _air = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/air.gdshader") };
         AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 1.17f, Height = 2.34f, RadialSegments = 96, Rings = 48 }, MaterialOverride = _air });
@@ -64,6 +65,9 @@ public partial class GlobeView : Node3D
             """ } }, RadianceSize = Sky.RadianceSizeEnum.Size32 };
         return new Godot.Environment { BackgroundMode = Godot.Environment.BGMode.Sky, Sky = sky, AmbientLightSource = Godot.Environment.AmbientSource.Disabled, GlowEnabled = true, GlowIntensity = 0.5f, GlowHdrThreshold = 0.95f, TonemapMode = Godot.Environment.ToneMapper.Linear };
     }
+
+    /// <summary>0 = clear view of the map, 1 = thick clouds.</summary>
+    public float Clouds { set => _skin.SetShaderParameter("clouds", value); }
 
     private static Vector3 Point(float lat, float lon) => new(MathF.Cos(lat) * MathF.Sin(lon), MathF.Sin(lat), MathF.Cos(lat) * MathF.Cos(lon));
 
@@ -113,7 +117,7 @@ public partial class GlobeView : Node3D
         var mid = points.Aggregate(Vector3.Zero, (s, p) => s + p);
         if (mid.Length() < 0.2f) mid = points[0];
         mid = mid.Normalized();
-        _wantLat = Math.Clamp(MathF.Asin(mid.Y), -1.1f, 1.1f);
+        _wantLat = Math.Clamp(MathF.Asin(mid.Y), -0.8f, 0.8f); // not straight onto a pole
         _wantLon = MathF.Atan2(mid.X, mid.Z);
         if (points.Count == 1) _wantDist = Math.Clamp(1.65f + _places[ids.First(_places.ContainsKey)].Size * 0.030f, 1.75f, 2.7f);
         else _wantDist = Math.Clamp(2.0f + points[0].AngleTo(points[^1]) * 0.55f, 2.2f, 3.1f);
