@@ -5,6 +5,7 @@ One command for every step that produces game files. Nothing opens a window.
     python pipeline/make.py textures [kind ...]    painted by code (numpy)        -> game/textures
     python pipeline/make.py icons                  photos of all models (engine)  -> game/icons
     python pipeline/make.py sheet out.png a,b,c    one picture with some models, to check them
+    python pipeline/make.py battle out=x a=.. b=.. pictures of a match that plays by itself (see game/scripts/app/Tools.cs)
 """
 import re, glob, os, subprocess, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -53,10 +54,11 @@ def engine(args, timeout=240, size="640x360"):
 
 def build(): return subprocess.run(["dotnet", "build", os.path.join(ROOT, "game/IronMeridian.csproj"), "-v", "q", "-nologo", "-clp:ErrorsOnly"]).returncode == 0
 def icons(names): return build() and engine(["tool=icons"])
+def battle(names): return build() and engine(["tool=battle", *names])
 def sheet(names): return build() and engine(["tool=sheet", "out=" + os.path.abspath(names[0]), "names=" + names[1], *names[2:]])
 
 if __name__ == "__main__":
     step, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
-    steps = {k: v for k, v in globals().items() if callable(v) and k in ("models", "textures", "icons", "sheet")}
+    steps = {k: v for k, v in globals().items() if callable(v) and k in ("models", "textures", "icons", "sheet", "battle")}
     if step not in steps: raise SystemExit(__doc__)
     sys.exit(0 if steps[step](rest) else 1)

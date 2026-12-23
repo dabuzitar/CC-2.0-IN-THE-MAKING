@@ -1,6 +1,9 @@
 ; Engine configuration file. Edit through the Godot editor or by hand.
 config_version=5
 
+; Do not switch on audio/general/text_to_speech: starting it crashed the engine
+; at random (9 of 24 starts of an empty project). Speech is made in scripts/audio/Voice.cs.
+
 [application]
 
 config/name="Iron Meridian"
@@ -10,10 +13,6 @@ run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 boot_splash/bg_color=Color(0.02, 0.03, 0.045, 1)
 boot_splash/show_image=false
-
-[audio]
-
-general/text_to_speech=true
 
 [display]
 

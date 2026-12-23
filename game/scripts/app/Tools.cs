@@ -13,6 +13,7 @@ namespace Meridian.App;
 /// Jobs for the content pipeline that need the engine. Started by pipeline/make.py, never by players:
 ///   tool=icons            photographs every unit and building for the build buttons -> game/icons
 ///   tool=sheet names=a,b  one picture with the named models, to judge them
+///   tool=battle           plays a match by itself and saves pictures of it (see Battle below)
 /// </summary>
 public static class Tools
 {
@@ -24,6 +25,7 @@ public static class Tools
             {
                 case "icons": await Icons(host, args); break;
                 case "sheet": await Sheet(host, args); break;
+                case "battle": await Battle(host, args); break;
                 default: GD.PrintErr("unknown tool " + args["tool"]); break;
             }
         }
@@ -72,7 +74,7 @@ public static class Tools
                 if (part.Name.EndsWith("_blur")) { nodes[i] = new Node3D(); root.AddChild(nodes[i]); continue; }
                 var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = part.Mesh, InstanceCount = 1 };
                 multi.SetInstanceTransform(0, Transform3D.Identity);
-                multi.SetInstanceCustomData(0, new Color(0, 0, 1000, 0.37f));
+                multi.SetInstanceCustomData(0, part.Name == "leaves" ? new Color(0, 0, 0.5f, 0.37f) : new Color(0, 0, 1000, 0.37f));
                 nodes[i] = new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = part.Own ?? (part.Name == "leaves" ? _paint.Leaves : _paint.Model), Transform = part.Rest };
                 (part.Parent >= 0 ? nodes[part.Parent] : root).AddChild(nodes[i]);
             }
@@ -153,5 +155,80 @@ public static class Tools
         }
         sheet.SavePng(args["out"]);
         GD.Print($"sheet with {names.Length} models: {string.Join(", ", names)}");
+    }
+
+    /// <summary>
+    /// Fast-forwards a match between two computer players, then saves pictures.
+    ///   a= b= place= weather= time= size= level= minutes= out=
+    ///   shots=target:distance:turn[:seconds];...   target is home, foe, mid, fight, field, city or x,y
+    /// </summary>
+    private static async Task Battle(Node host, Dictionary<string, string> args)
+    {
+        string A(string k, string other) => args.GetValueOrDefault(k, other);
+        var data = Content.LoadData();
+        foreach (string p in data.Problems) GD.PrintErr("DATA " + p);
+        var set = new MatchSettings
+        {
+            Location = A("place", A("a", "averica")), MapSize = A("size", "medium"), Weather = A("weather", "clear"), Time = A("time", "day"), Seed = int.Parse(A("seed", "1")),
+            Players = [new PlayerSetup { Country = A("a", "averica"), Difficulty = "hard" }, new PlayerSetup { Country = A("b", "rusovia"), Difficulty = "hard" }]
+        };
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var world = Meridian.Ai.Match.Create(data, set);
+        float minutes = float.Parse(A("minutes", "0"), System.Globalization.CultureInfo.InvariantCulture);
+        Vector3 hot = default;
+        while (world.Time < minutes * 60 && !world.Over)
+        {
+            world.Events.Clear();
+            world.Step();
+            foreach (var e in world.Events) if (e.Kind is SimEventKind.Death) hot = e.From.To3();
+        }
+        GD.Print($"rules ready in {clock.ElapsedMilliseconds} ms, layout {world.Map.Layout}, {world.Entities.Count} entities");
+        clock.Restart();
+        var view = new SubViewport { Size = new Vector2I(int.Parse(A("w", "1600")), int.Parse(A("h", "900"))), OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        host.AddChild(view);
+        var q = Quality.Of(int.Parse(A("level", "4")));
+        Launcher.Apply(q, view);
+        var scene = new BattleScene();
+        view.AddChild(scene);
+        scene.Setup(world, 0, q);
+        if (A("all", "1") == "1") scene.SetSeeAll(true);
+        GD.Print($"scene ready in {clock.ElapsedMilliseconds} ms");
+        int n = 0;
+        foreach (string shot in A("shots", "home:110:45").Split(';'))
+        {
+            string[] f = shot.Split(':');
+            var foe = world.Players[1];
+            System.Numerics.Vector2 at = f[0] switch
+            {
+                "home" => scene.Player.Home, "foe" => foe.Home, "mid" => new System.Numerics.Vector2(world.Map.SizeX, world.Map.SizeY) / 2, "fight" => hot.ToSim(), "field" => world.Map.Fields[0].Pos,
+                "city" => world.Map.Zones.First(z => z.IsCity).Pos, "route" => world.Map.Zones.First(z => z.IsRoute).Pos, "air" => world.Entities.Where(e => e.IsAirborne).Select(e => e.Pos).DefaultIfEmpty(scene.Player.Home).First(),
+                "ship" => world.Entities.Where(e => e.Def.IsNaval).Select(e => e.Pos).DefaultIfEmpty(scene.Player.Home).First(), _ => new System.Numerics.Vector2(float.Parse(f[0].Split(',')[0]), float.Parse(f[0].Split(',')[1]))
+            };
+            scene.Rig.JumpTo(at, true);
+            scene.Rig.SetDistance(float.Parse(f[1]));
+            if (f.Length > 2) scene.Rig.SetYaw(Mathf.DegToRad(float.Parse(f[2])));
+            if (f.Length > 4) await Special(scene, f[4], at);
+            float wait = f.Length > 3 ? float.Parse(f[3], System.Globalization.CultureInfo.InvariantCulture) : 0.5f;
+            double until = scene.Clock + wait;
+            int frames = 0;
+            clock.Restart();
+            while (scene.Clock < until || frames < 4) { await host.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); frames++; }
+            view.GetTexture().GetImage().SavePng($"{A("out", "battle")}_{++n}.png");
+            GD.Print($"picture {n}: {f[0]} at {at}, {frames / Math.Max(0.001, clock.Elapsed.TotalSeconds):0} frames/s, rules {scene.StepMs:0.00} ms, drawing {scene.DrawMs:0.00} ms, {scene.Units.Drawn} things, {scene.Fx.Pieces} effect pieces");
+        }
+    }
+
+    /// <summary>Sets off something worth a picture.</summary>
+    private static Task Special(BattleScene s, string what, System.Numerics.Vector2 at)
+    {
+        var w = s.World;
+        Vector3 p = at.To3(w.Map.SurfaceAt(at));
+        switch (what)
+        {
+            case "nuke": w.Shots.Detonate(w.Data.Weapons["silo_nuclear"], at, p.Y, 1, 0, null, 400); break;
+            case "blast": foreach (var (id, x) in new[] { ("small", -36f), ("medium", -22), ("large", 0), ("huge", 32) }) s.Fx.Play(id, p + new Vector3(x, 1, -x * 0.5f)); break;
+            case "fire": foreach (var (id, x) in new[] { ("fire", -26f), ("emp", 20), ("airburst", 0) }) s.Fx.Play(id, p + new Vector3(x, id == "airburst" ? 18 : 1, 0)); break;
+        }
+        return Task.CompletedTask;
     }
 }

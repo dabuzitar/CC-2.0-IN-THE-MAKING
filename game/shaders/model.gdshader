@@ -69,6 +69,9 @@ void fragment() {
 		c = mix(c, camo_b[who], p.r);
 		c = mix(c, camo_c[who], p.g * (1.0 - p.r * 0.4));
 #endif
+#ifdef AIRCRAFT
+		c = mix(vec3(dot(c, vec3(0.30, 0.45, 0.25))) * vec3(0.92, 1.0, 1.10) * 1.15 + vec3(0.02, 0.024, 0.03), c, 0.18);
+#endif
 		base *= c * 1.25;
 	}
 

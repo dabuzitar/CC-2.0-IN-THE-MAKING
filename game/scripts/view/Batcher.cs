@@ -25,6 +25,8 @@ public sealed class Batcher(Node3D parent)
     private readonly List<(ulong, ulong)> _gone = [];
 
     public bool Shadows = true;
+    /// <summary>Extra copies that other parts of the picture want drawn this frame.</summary>
+    public readonly List<(Mesh Mesh, Material Material, Transform3D At, int Player)> Later = [];
     public int Copies { get; private set; }
 
     public void Begin()
