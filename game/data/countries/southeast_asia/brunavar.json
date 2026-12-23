@@ -1,0 +1,23 @@
+{
+  "id": "brunavar", "name": "Brunavar", "people": "Brunavaran",
+  "capital": "Bandar Sera", "cities": ["Seriana", "Kuala Belara", "Tutonga"],
+  "summary": "A rich sultan and a quiet jungle.",
+
+  "region": "Southeast Asia", "biome": "tropical", "coastal": true, "power": 1, "style": "oriental",
+  "color": "#f0c62a", "accent": "#1f1f1f",
+  "leader": {"title": "Sultan", "name": "Hassanuddin Bolkara", "face": 125},
+
+  "doctrine": "jungle_warfare", "artillery": "rolling_guns",
+  "intelligence": "trade_spies", "economy": "oil_wealth",
+  "tradeRoute": "Water Village", "special": "sp_sovereign_fund",
+  "signature": {"unit": "inf_guard", "name": "Sultan's Guard"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_guard.health": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "scout_car", "apc", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly",
+    "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "inf_guard"
+  ]
+}

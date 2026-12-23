@@ -1,0 +1,24 @@
+{
+  "id": "bangladora", "name": "Bangladora", "people": "Bangladoran",
+  "capital": "Dhakara", "cities": ["Chittagara", "Khulnava", "Sylhetta"],
+  "summary": "Rivers everywhere and factories that never sleep.",
+
+  "region": "South Asia", "biome": "tropical", "coastal": true, "power": 3, "style": "oriental",
+  "color": "#1f7a4a", "accent": "#d8303a",
+  "leader": {"title": "Prime Minister", "name": "Farhana Chowdhurani", "face": 109},
+
+  "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
+  "intelligence": "local_scouts", "economy": "export_power",
+  "tradeRoute": "Ganga Mouth", "special": "sp_peace_mandate",
+  "signature": {"unit": "inf_rifle", "name": "Delta Rifles"},
+  "bonuses": {"all.cost": -0.03, "inf_rifle.cost": -0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_rocket",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_civet", "mortar_carrier", "rockets_light",
+    "aa_tracked", "sam_short", "ew_truck", "launcher_ballistic", "jet_northwind", "attack_firefinch", "heli_gryphon", "heli_stork",
+    "drone_albatross", "drone_kite", "boat_raider", "ship_corvette", "ship_frigate", "sub_stillwater"
+  ]
+}

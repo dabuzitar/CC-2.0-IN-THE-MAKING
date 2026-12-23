@@ -1,0 +1,23 @@
+{
+  "id": "monacella", "name": "Monacella", "people": "Monacellan",
+  "capital": "Monte Carlino", "cities": ["Condamira", "Fontvielle Haute", "Larvotta"],
+  "summary": "A few streets, countless millions.",
+
+  "region": "Western Europe", "biome": "mediterranean", "coastal": true, "power": 1, "style": "western",
+  "color": "#d02a34", "accent": "#ffffff",
+  "leader": {"title": "Prince", "name": "Sébastien Grimaux", "face": 75},
+
+  "doctrine": "special_operations", "artillery": "precision_guns",
+  "intelligence": "trade_spies", "economy": "finance_haven",
+  "tradeRoute": "Azure Coast", "special": "sp_hired_company",
+  "signature": {"unit": "inf_commando", "name": "Casino Guard"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_commando.cost": -0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "inf_commando", "inf_marine", "scout_car", "apc", "tank_civet", "howitzer_tracked", "rockets_light", "aa_wheeled",
+    "jet_swiftlet", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter"
+  ]
+}

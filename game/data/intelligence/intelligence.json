@@ -1,0 +1,56 @@
+// Intelligence systems. passive is the number of points gained per minute without any building.
+[
+  {
+    "id": "global_eyes", "name": "Global Satellite Network",
+    "description": "Satellites watch everything. Satellite operations are cheaper and faster.",
+    "passive": 3, "favoured": ["satellite_pass", "live_feed"], "bonuses": {"satelliteUplink.cost": -0.2, "intel.gain": 0.1}
+  },
+  {
+    "id": "human_network", "name": "Network of Agents",
+    "description": "Agents everywhere. Informants and sabotage are cheaper and faster.",
+    "passive": 2.5, "favoured": ["informants", "sabotage"], "bonuses": {"specialForces.cost": -0.12}
+  },
+  {
+    "id": "signals_web", "name": "Signals Interception",
+    "description": "Listening stations learn quickly.",
+    "passive": 2.5, "favoured": ["counter_intel", "informants"], "bonuses": {"intel.gain": 0.28}
+  },
+  {
+    "id": "security_state", "name": "Security State",
+    "description": "Very hard to spy on, and counter-intelligence is nearly free.",
+    "passive": 1.5, "favoured": ["counter_intel", "radar_spoof"],
+    "bonuses": {"building.health": 0.06, "defence.health": 0.06}
+  },
+  {
+    "id": "cyber_corps", "name": "Cyber Corps",
+    "description": "Attacks computers: money raids and grid attacks come cheaper and faster.",
+    "passive": 2, "favoured": ["raid_accounts", "grid_attack"], "bonuses": {"operations.cooldown": -0.05}
+  },
+  {
+    "id": "allied_sharing", "name": "Shared Allied Intelligence",
+    "description": "Partners pass on what they know from the first minute.",
+    "passive": 5, "favoured": ["satellite_pass"], "bonuses": {"intelCentre.cost": -0.15}
+  },
+  {
+    "id": "local_scouts", "name": "Local Scouts",
+    "description": "People who know the land. Scouts and infantry see further.",
+    "passive": 2, "favoured": ["informants"],
+    "bonuses": {"scout.vision": 0.25, "infantry.vision": 0.15, "scout.cost": -0.1}
+  },
+  {
+    "id": "trade_spies", "name": "Business Spies",
+    "description": "Knows prices and factories better than armies.",
+    "passive": 2, "favoured": ["raid_accounts", "informants"], "bonuses": {"economy.trade": 0.05, "research.cost": -0.1}
+  },
+  {
+    "id": "drone_eyes", "name": "Drone Eyes",
+    "description": "Recon drones are cheap and see very far.",
+    "passive": 2, "favoured": ["radar_spoof", "satellite_pass"],
+    "bonuses": {"reconDrone.cost": -0.35, "reconDrone.vision": 0.2}
+  },
+  {
+    "id": "coast_watch", "name": "Coast Watch",
+    "description": "Listening posts and patrols along the shore.",
+    "passive": 2.5, "favoured": ["satellite_jam", "counter_intel"], "bonuses": {"navy.vision": 0.2, "radar.cost": -0.2}
+  }
+]

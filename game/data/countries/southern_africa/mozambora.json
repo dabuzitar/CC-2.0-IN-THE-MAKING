@@ -1,0 +1,23 @@
+{
+  "id": "mozambora", "name": "Mozambora", "people": "Mozamboran",
+  "capital": "Maputara", "cities": ["Beirana", "Nampulara", "Pembana"],
+  "summary": "A long coast with gas under the waves.",
+
+  "region": "Southern Africa", "biome": "tropical", "coastal": true, "power": 2, "style": "tropical",
+  "color": "#2f9a55", "accent": "#f2c72e",
+  "leader": {"title": "President", "name": "Graça Machungana", "face": 184},
+
+  "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
+  "intelligence": "local_scouts", "economy": "oil_wealth",
+  "tradeRoute": "Long Channel", "special": "sp_resistance",
+  "signature": {"unit": "inf_rocket", "name": "Coconut Coast Hunters"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "inf_rocket.cost": -0.18},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "scout_armoured", "apc", "tank_civet", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch",
+    "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "ship_corvette"
+  ]
+}

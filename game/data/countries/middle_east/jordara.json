@@ -1,0 +1,24 @@
+{
+  "id": "jordara", "name": "Jordara", "people": "Jordaran",
+  "capital": "Ammara", "cities": ["Zarqana", "Petrana", "Aqabara"],
+  "summary": "A calm kingdom in a loud neighbourhood.",
+
+  "region": "Middle East", "biome": "desert", "coastal": true, "power": 2, "style": "desert",
+  "color": "#1f1f1f", "accent": "#c8303a",
+  "leader": {"title": "King", "name": "Faisal ibn Talib al-Nahri", "face": 86},
+
+  "doctrine": "special_operations", "artillery": "rolling_guns",
+  "intelligence": "allied_sharing", "economy": "aid_supported",
+  "tradeRoute": "Desert Highway", "special": "sp_desert_raiders",
+  "signature": {"unit": "inf_commando", "name": "Rose Rock Guard"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "inf_commando.health": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_guided", "inf_rocket", "inf_aa",
+    "inf_engineer", "inf_commando", "inf_marine", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_wheeled", "rockets_light",
+    "aa_wheeled", "jet_swiftlet", "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter",
+    "ship_corvette"
+  ]
+}

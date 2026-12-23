@@ -1,0 +1,38 @@
+// Weapons against aircraft, rockets and missiles.
+[
+  {
+    "id": "aa_guns_tracked", "name": "Radar-aimed twin guns", "damage": "antiAir", "power": 19, "range": 54, "reload": 0.85,
+    "projectile": "bullet", "burst": 6, "burstDelay": 0.06, "hitsAir": true, "effect": "spark_big", "sound": "aa_gun"
+  },
+  {
+    "id": "aa_guns_wheeled", "name": "Light air-defence guns", "damage": "antiAir", "power": 15, "range": 50, "reload": 0.8,
+    "projectile": "bullet", "burst": 6, "burstDelay": 0.06, "hitsAir": true, "effect": "spark_big", "sound": "aa_gun"
+  },
+  {
+    "id": "sam_short", "name": "Short-range air-defence missile", "damage": "antiAir", "power": 150, "range": 82,
+    "reload": 3.4, "projectile": "missile", "splash": 3, "burst": 2, "burstDelay": 0.5, "speed": 155, "hitsGround": false,
+    "hitsSea": false, "hitsAir": true, "intercepts": ["cruise"], "interceptChance": 0.4, "effect": "airburst",
+    "sound": "missile"
+  },
+  {
+    "id": "sam_long", "name": "Long-range air-defence missile", "damage": "antiAir", "power": 240, "range": 122,
+    "reload": 5.0, "projectile": "missile", "splash": 4, "burst": 2, "burstDelay": 0.7, "speed": 180, "hitsGround": false,
+    "hitsSea": false, "hitsAir": true, "fireOnMove": false, "intercepts": ["cruise", "ballistic"], "interceptChance": 0.5,
+    "effect": "airburst", "sound": "missile_heavy"
+  },
+  {
+    "id": "point_defence", "name": "Close-in defence gun", "damage": "bullet", "power": 7, "range": 32, "reload": 0.5,
+    "projectile": "bullet", "burst": 5, "burstDelay": 0.04, "hitsAir": true, "intercepts": ["missile", "cruise", "rocket"],
+    "interceptChance": 0.42, "effect": "spark", "sound": "aa_gun"
+  },
+  {
+    "id": "site_sam", "name": "Battery missile", "damage": "antiAir", "power": 195, "range": 106, "reload": 3.4,
+    "projectile": "missile", "splash": 4, "burst": 2, "burstDelay": 0.6, "speed": 175, "hitsGround": false, "hitsSea": false,
+    "hitsAir": true, "intercepts": ["cruise"], "interceptChance": 0.55, "effect": "airburst", "sound": "missile_heavy"
+  },
+  {
+    "id": "site_interceptor", "name": "Interceptor missile", "damage": "antiAir", "power": 0, "range": 140, "reload": 1.1,
+    "projectile": "interceptor", "speed": 210, "hitsGround": false, "hitsSea": false, "hitsAir": true,
+    "intercepts": ["ballistic", "cruise", "rocket"], "interceptChance": 0.8, "effect": "airburst", "sound": "missile_heavy"
+  }
+]

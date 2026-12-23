@@ -1,0 +1,63 @@
+// Artillery systems. A bonus of 0.1 means 10% more.
+[
+  {
+    "id": "mass_rockets", "name": "Massed Rockets",
+    "description": "Rocket launchers are cheaper and hit harder.",
+    "bonuses": {"rocketArtillery.cost": -0.18, "rocketArtillery.damage": 0.12}
+  },
+  {
+    "id": "precision_guns", "name": "Precision Guns",
+    "description": "Guns fire a little further and do more damage.",
+    "bonuses": {"artillery.range": 0.08, "artillery.damage": 0.12}
+  },
+  {
+    "id": "counter_battery", "name": "Counter-Battery Radar",
+    "description": "Artillery sees further and reloads faster.",
+    "bonuses": {"guns.vision": 0.3, "guns.fireRate": 0.1}
+  },
+  {
+    "id": "mountain_guns", "name": "Mountain Guns",
+    "description": "Tough crews and light guns for steep country.",
+    "bonuses": {"artillery.health": 0.25, "artillery.speed": 0.12}
+  },
+  {
+    "id": "rolling_guns", "name": "Rolling Guns",
+    "description": "Artillery drives much faster.",
+    "bonuses": {"guns.speed": 0.22, "guns.cost": -0.05}
+  },
+  {
+    "id": "coastal_guns", "name": "Coastal Guns",
+    "description": "Shore batteries and ship guns reach further.",
+    "bonuses": {"coastalBattery.range": 0.18, "coastalBattery.cost": -0.25, "navy.damage": 0.08}
+  },
+  {
+    "id": "heavy_siege", "name": "Heavy Siege Train",
+    "description": "Slow guns that ruin buildings.",
+    "bonuses": {"guns.damage": 0.24, "guns.speed": -0.12}
+  },
+  {
+    "id": "drone_spotters", "name": "Drone-Corrected Fire",
+    "description": "Small drones correct every shot.",
+    "bonuses": {"guns.fireRate": 0.14, "reconDrone.cost": -0.2}
+  },
+  {
+    "id": "mortar_swarm", "name": "Mortar Swarms",
+    "description": "Many cheap tubes instead of a few large ones.",
+    "bonuses": {"artillery.cost": -0.24, "artillery.buildTime": -0.2}
+  },
+  {
+    "id": "missile_brigades", "name": "Missile Brigades",
+    "description": "Mobile missile launchers are cheaper and tougher.",
+    "bonuses": {"missileLauncher.cost": -0.2, "missileLauncher.health": 0.3, "strategic.charge": 0.08}
+  },
+  {
+    "id": "shield_guns", "name": "Guns Behind Shields",
+    "description": "Artillery and air defence work side by side.",
+    "bonuses": {"guns.health": 0.15, "airDefence.cost": -0.08}
+  },
+  {
+    "id": "old_guns", "name": "Well-Kept Old Guns",
+    "description": "Old but plentiful. Low prices, low speed.",
+    "bonuses": {"guns.cost": -0.16, "guns.speed": -0.06}
+  }
+]

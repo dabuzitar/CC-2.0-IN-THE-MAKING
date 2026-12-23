@@ -1,0 +1,24 @@
+{
+  "id": "tanzora", "name": "Tanzora", "people": "Tanzoran",
+  "capital": "Dodomara", "cities": ["Dar es Salora", "Arushana", "Mwanzara"],
+  "summary": "Wide plains under one great mountain.",
+
+  "region": "East Africa", "biome": "savanna", "coastal": true, "power": 3, "style": "tropical",
+  "color": "#2f9f50", "accent": "#2f9ad0",
+  "leader": {"title": "President", "name": "Neema Mollelwa", "face": 179},
+
+  "doctrine": "combined_arms", "artillery": "old_guns",
+  "intelligence": "local_scouts", "economy": "visitor_economy",
+  "tradeRoute": "Spice Islands", "special": "sp_peace_mandate",
+  "signature": {"unit": "tank_civet", "name": "Serengeti Civet"},
+  "bonuses": {"all.cost": -0.03, "tank_civet.speed": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_rocket",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_ironwood", "howitzer_wheeled", "rockets_light",
+    "aa_tracked", "sam_short", "ew_truck", "launcher_ballistic", "jet_northwind", "attack_firefinch", "heli_gryphon", "heli_stork",
+    "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "ship_frigate", "sub_stillwater", "tank_civet"
+  ]
+}

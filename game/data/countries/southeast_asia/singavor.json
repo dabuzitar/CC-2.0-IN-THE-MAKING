@@ -1,0 +1,24 @@
+{
+  "id": "singavor", "name": "Singavor", "people": "Singavoran",
+  "capital": "Singavor City", "cities": ["Juronga", "Changira", "Sentora"],
+  "summary": "A city that thinks like a fortress.",
+
+  "region": "Southeast Asia", "biome": "tropical", "coastal": true, "power": 3, "style": "oriental",
+  "color": "#d2283a", "accent": "#ffffff",
+  "leader": {"title": "Prime Minister", "name": "Rachel Lim-Fernandez", "face": 124},
+
+  "doctrine": "air_dominance", "artillery": "precision_guns",
+  "intelligence": "cyber_corps", "economy": "harbour_hub",
+  "tradeRoute": "Lion Gate", "special": "sp_sovereign_fund",
+  "signature": {"unit": "howitzer_wheeled", "name": "Lion City Drumfire"},
+  "bonuses": {"all.cost": -0.03, "howitzer_wheeled.range": 0.1},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guided",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_tracked", "rockets_guided",
+    "aa_tracked", "sam_short", "ew_truck", "launcher_cruise", "jet_stormcrow", "stealth_nightglass", "attack_firefinch", "heli_dragonfly",
+    "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "ship_frigate", "sub_stillwater", "howitzer_wheeled"
+  ]
+}

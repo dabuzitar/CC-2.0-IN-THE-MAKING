@@ -1,0 +1,39 @@
+// Special operations. effect decides what happens, the other numbers shape it.
+[
+  {
+    "id": "informants", "name": "Recruit Informants",
+    "description": "Agents report on the enemy base. Raises your intelligence by 22 points.",
+    "section": "intelligence", "effect": "stealPlans", "target": "none", "cost": 700, "cooldown": 95, "amount": 22,
+    "requires": ["intelCentre"]
+  },
+  {
+    "id": "raid_accounts", "name": "Raid Accounts",
+    "description": "Hackers move up to $1400 from the enemy treasury to yours.",
+    "section": "intelligence", "effect": "stealMoney", "target": "none", "cost": 500, "cooldown": 190, "amount": 1400,
+    "rank": 2, "requires": ["intelCentre"]
+  },
+  {
+    "id": "radar_spoof", "name": "Radar Spoofing",
+    "description": "Enemy radars see nothing for 45 seconds.",
+    "section": "intelligence", "effect": "jamRadar", "target": "none", "cost": 600, "cooldown": 160, "seconds": 45,
+    "rank": 2, "requires": ["radar"]
+  },
+  {
+    "id": "counter_intel", "name": "Counter-Intelligence",
+    "description": "Clears out enemy agents and hides your base from their analysts for a while.",
+    "section": "intelligence", "effect": "counterIntel", "target": "none", "cost": 500, "cooldown": 130, "seconds": 60,
+    "amount": 30
+  },
+  {
+    "id": "grid_attack", "name": "Grid Attack",
+    "description": "Shuts down every enemy generator for 20 seconds.",
+    "section": "intelligence", "effect": "blackout", "target": "none", "cost": 1400, "cooldown": 230, "seconds": 20,
+    "rank": 3, "requires": ["intelCentre"]
+  },
+  {
+    "id": "sabotage", "name": "Sabotage Cell",
+    "description": "Agents blow up explosives inside one enemy building.",
+    "section": "intelligence", "effect": "sabotage", "target": "point", "cost": 1300, "cooldown": 200, "radius": 10,
+    "payload": "sabotage_charge", "rank": 3, "requires": ["intelCentre"]
+  }
+]

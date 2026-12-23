@@ -82,6 +82,8 @@ public sealed class MountDef
     public int Ammo { get; set; }
     /// <summary>Seconds to regain one round without returning to base (0 = needs a base).</summary>
     public float Regain { get; set; }
+    /// <summary>Only fires when ordered to, never by itself (cruise and ballistic missiles).</summary>
+    public bool StrikeOnly { get; set; }
 }
 
 public sealed class SuperWeaponDef
@@ -123,6 +125,10 @@ public sealed class EntityDef
     /// <summary>Strike types this unit can carry out (see data/strikes).</summary>
     public string[] Strikes { get; set; } = [];
 
+    /// <summary>Chance that a guided missile misses this target.</summary>
+    public float Evasion { get; set; }
+    /// <summary>Seconds on the ground before an aircraft can fly again.</summary>
+    public float RearmSeconds { get; set; } = 9;
     public bool Stealth { get; set; }
     public float DetectRange { get; set; }
     /// <summary>Range at which aircraft show up even without line of sight.</summary>
@@ -142,7 +148,8 @@ public sealed class EntityDef
     public int SizeX { get; set; }
     public int SizeY { get; set; }
     public int Power { get; set; }
-    public EntityKind[] Produces { get; set; } = [];
+    /// <summary>Roles of the units this building can make.</summary>
+    public Role[] Produces { get; set; } = [];
     public int AircraftSlots { get; set; }
     public bool DropOff { get; set; }
     public float Income { get; set; }
@@ -262,6 +269,13 @@ public sealed class LeaderDef
     public int Face { get; set; }
 }
 
+/// <summary>One unit that carries its own name in this country.</summary>
+public sealed class SignatureDef
+{
+    public string Unit { get; set; } = "";
+    public string Name { get; set; } = "";
+}
+
 public sealed class CountryDef
 {
     public string Id { get; set; } = "";
@@ -282,6 +296,7 @@ public sealed class CountryDef
     public string Economy { get; set; } = "";
     public string TradeRoute { get; set; } = "";
     public string Special { get; set; } = "";
+    public SignatureDef Signature { get; set; } = new();
     public string Summary { get; set; } = "";
     /// <summary>Unit and building ids this country can build.</summary>
     public string[] Arsenal { get; set; } = [];
@@ -363,7 +378,7 @@ public sealed class BroadcastDef
 
 public sealed class RulesDef
 {
-    public int StartPopulationCap { get; set; } = 120;
+    public Dictionary<string, int> UnitCap { get; set; } = new() { ["small"] = 60, ["medium"] = 90, ["large"] = 130 };
     public float LowPowerProduction { get; set; } = 0.45f;
     public float SellRefund { get; set; } = 0.5f;
     public float ZoneCaptureSeconds { get; set; } = 14;

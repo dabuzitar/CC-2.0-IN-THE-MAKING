@@ -1,0 +1,23 @@
+{
+  "id": "timoria", "name": "Timoria", "people": "Timorian",
+  "capital": "Dilira", "cities": ["Baucara", "Suaina", "Maliana Alta"],
+  "summary": "Young, small and very determined.",
+
+  "region": "Southeast Asia", "biome": "islands", "coastal": true, "power": 1, "style": "oriental",
+  "color": "#c92a30", "accent": "#f2c62c",
+  "leader": {"title": "President", "name": "Xanana da Costa Belo-Ramos", "face": 128},
+
+  "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
+  "intelligence": "allied_sharing", "economy": "oil_wealth",
+  "tradeRoute": "Timor Trench", "special": "sp_peace_mandate",
+  "signature": {"unit": "inf_militia", "name": "Crocodile Militia"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_militia.health": 0.25},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler_light", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa",
+    "inf_engineer", "gun_truck", "apc", "tank_oldguard", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet",
+    "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider"
+  ]
+}

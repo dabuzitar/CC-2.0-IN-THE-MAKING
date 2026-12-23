@@ -1,0 +1,25 @@
+{
+  "id": "germavia", "name": "Germavia", "people": "Germavian",
+  "capital": "Berlenburg", "cities": ["Hamstadt", "Münchau", "Frankenau"],
+  "summary": "The finest tanks money can build.",
+
+  "region": "Western Europe", "biome": "temperate", "coastal": true, "power": 4, "style": "western",
+  "color": "#3a3a3a", "accent": "#e0b020",
+  "leader": {"title": "Chancellor", "name": "Katrin Vollbrecht", "face": 38},
+
+  "doctrine": "armoured_spearhead", "artillery": "precision_guns",
+  "intelligence": "signals_web", "economy": "export_power",
+  "tradeRoute": "North Canal", "special": "sp_airlift",
+  "signature": {"unit": "tank_citadel", "name": "Citadel Mark Nine"},
+  "bonuses": {"tank_citadel.damage": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_citadel", "heavy_rampart",
+    "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked", "sam_short", "sam_long", "ew_truck", "launcher_cruise",
+    "jet_stormcrow", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_cutter", "ship_corvette",
+    "ship_destroyer", "sub_deepwater"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "greater_kongora", "name": "Greater Kongora", "people": "Greater Kongoran",
+  "capital": "Kinshara", "cities": ["Lubumbara", "Gomana", "Kisanga"],
+  "summary": "Everything a phone needs lies under this forest.",
+
+  "region": "Central Africa", "biome": "tropical", "coastal": true, "power": 3, "style": "tropical",
+  "color": "#2f86d0", "accent": "#d02c35",
+  "leader": {"title": "President", "name": "Félicité Kabongo", "face": 171},
+
+  "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
+  "intelligence": "human_network", "economy": "mining_nation",
+  "tradeRoute": "Great Rapids", "special": "sp_friendly_militias",
+  "signature": {"unit": "inf_militia", "name": "Leopard Militia"},
+  "bonuses": {"all.cost": -0.03, "inf_militia.cost": -0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler_heavy", "inf_rifle", "inf_rocket",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_civet", "mortar_carrier", "rockets_light",
+    "aa_tracked", "sam_short", "ew_truck", "launcher_ballistic", "jet_northwind", "attack_firefinch", "heli_gryphon", "heli_stork",
+    "drone_albatross", "drone_kite", "boat_raider", "ship_corvette", "ship_frigate", "sub_stillwater", "inf_militia"
+  ]
+}

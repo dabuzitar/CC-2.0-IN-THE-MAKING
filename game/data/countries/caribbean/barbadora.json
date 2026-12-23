@@ -1,0 +1,23 @@
+{
+  "id": "barbadora", "name": "Barbadora", "people": "Barbadoran",
+  "capital": "Bridgemont", "cities": ["Speightsford", "Holetown Bay", "Oistina"],
+  "summary": "Small island, loud voice.",
+
+  "region": "Caribbean", "biome": "islands", "coastal": true, "power": 1, "style": "tropical",
+  "color": "#1c3f94", "accent": "#f2b632",
+  "leader": {"title": "Prime Minister", "name": "Marguerite Alleyne-Cox", "face": 15},
+
+  "doctrine": "island_guard", "artillery": "old_guns",
+  "intelligence": "allied_sharing", "economy": "visitor_economy",
+  "tradeRoute": "Windward Gate", "special": "sp_peace_mandate",
+  "signature": {"unit": "boat_cutter", "name": "Trident Cutter"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "boat_cutter.damage": 0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "inf_marine", "scout_car", "apc", "tank_civet", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet",
+    "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette"
+  ]
+}

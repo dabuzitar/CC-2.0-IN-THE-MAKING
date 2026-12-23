@@ -1,0 +1,24 @@
+{
+  "id": "chilena_alta", "name": "Chilena Alta", "people": "Chilenan",
+  "capital": "Santiara", "cities": ["Valparado", "Antofaga", "Punta Arenosa"],
+  "summary": "A long, thin country of copper and mountains.",
+
+  "region": "South America", "biome": "mountain", "coastal": true, "power": 3, "style": "western",
+  "color": "#1d4ca0", "accent": "#d42e34",
+  "leader": {"title": "President", "name": "Paulina Errázola", "face": 25},
+
+  "doctrine": "mountain_warfare", "artillery": "mountain_guns",
+  "intelligence": "coast_watch", "economy": "mining_nation",
+  "tradeRoute": "Drake Channel", "special": "sp_mountain_hold",
+  "signature": {"unit": "tank_citadel", "name": "Andes Citadel"},
+  "bonuses": {"all.cost": -0.03, "tank_citadel.speed": 0.1},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler_heavy", "inf_rifle", "inf_guided",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_car", "ifv_wheeled", "tank_civet", "howitzer_wheeled", "rockets_guided",
+    "aa_tracked", "sam_short", "ew_truck", "launcher_cruise", "jet_stormcrow", "attack_firefinch", "heli_dragonfly", "heli_stork",
+    "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "ship_frigate", "sub_stillwater", "tank_citadel"
+  ]
+}

@@ -1,0 +1,65 @@
+// Helicopters and drones. They hover and do not need an air base slot.
+[
+  {
+    "id": "heli_dragonfly", "name": "Dragonfly Attack Helicopter",
+    "description": "Hunts tanks from behind the hills.",
+    "kind": "helicopter", "role": "attackHeli", "section": "offence", "cost": 1600, "buildTime": 14, "health": 460,
+    "armor": "air", "speed": 22, "move": "hover", "radius": 3.4, "height": 3, "altitude": 15, "turnRate": 130, "vision": 62,
+    "acceleration": 11, "group": "aircraft", "evasion": 0.12,
+    "weapons": [{"weapon": "heli_gun"}, {"weapon": "heli_missile"}]
+  },
+  {
+    "id": "heli_gryphon", "name": "Gryphon Assault Helicopter",
+    "description": "Armoured, with rocket pods for whole groups of targets.",
+    "kind": "helicopter", "role": "attackHeli", "section": "offence", "cost": 1700, "buildTime": 15, "health": 620,
+    "armor": "air", "speed": 20, "move": "hover", "radius": 3.8, "height": 3, "altitude": 15, "turnRate": 130, "vision": 62,
+    "acceleration": 11, "group": "aircraft", "evasion": 0.06,
+    "weapons": [{"weapon": "heli_gun"}, {"weapon": "heli_rockets"}, {"weapon": "heli_missile"}]
+  },
+  {
+    "id": "heli_gadfly", "name": "Gadfly Light Helicopter",
+    "description": "Small and cheap scout helicopter with a chin gun and rockets.",
+    "kind": "helicopter", "role": "attackHeli", "section": "offence", "cost": 950, "buildTime": 9, "health": 300,
+    "armor": "air", "speed": 25, "move": "hover", "radius": 2.8, "height": 3, "altitude": 15, "turnRate": 130, "vision": 62,
+    "acceleration": 11, "group": "aircraft", "evasion": 0.18,
+    "weapons": [{"weapon": "heli_gun"}, {"weapon": "heli_rockets"}]
+  },
+  {
+    "id": "heli_stork", "name": "Stork Transport Helicopter",
+    "description": "Carries eight teams over water and mountains.",
+    "kind": "helicopter", "role": "transportHeli", "section": "offence", "cost": 1000, "buildTime": 9, "health": 540,
+    "armor": "air", "speed": 21, "move": "hover", "radius": 4.2, "height": 3.6, "altitude": 15, "turnRate": 130,
+    "vision": 62, "acceleration": 11, "group": "aircraft", "seats": 8, "weapons": [{"weapon": "heavy_mg"}]
+  },
+  {
+    "id": "drone_albatross", "name": "Albatross Recon Drone",
+    "description": "Circles high above and sees far, including hidden units.",
+    "kind": "drone", "role": "reconDrone", "section": "intelligence", "cost": 520, "buildTime": 6, "health": 170,
+    "armor": "air", "speed": 19, "move": "hover", "radius": 2.4, "height": 1.4, "altitude": 26, "turnRate": 130,
+    "vision": 92, "acceleration": 11, "group": "drones", "detectRange": 46, "intelPerMinute": 4, "evasion": 0.3,
+    "requires": ["radar"]
+  },
+  {
+    "id": "drone_kite", "name": "Kite Strike Drone",
+    "description": "Light armed drone. Losing one costs no crew.",
+    "kind": "drone", "role": "strikeDrone", "section": "offence", "cost": 850, "buildTime": 8.5, "health": 200,
+    "armor": "air", "speed": 18, "move": "hover", "radius": 2.4, "height": 1.4, "altitude": 22, "turnRate": 130,
+    "vision": 68, "acceleration": 11, "group": "drones", "evasion": 0.2, "requires": ["radar"],
+    "weapons": [{"weapon": "drone_missile"}]
+  },
+  {
+    "id": "drone_condor", "name": "Condor Strike Drone",
+    "description": "Large armed drone with stronger missiles.",
+    "kind": "drone", "role": "strikeDrone", "section": "offence", "cost": 1250, "buildTime": 12, "health": 300,
+    "armor": "air", "speed": 17, "move": "hover", "radius": 3.2, "height": 1.4, "altitude": 24, "turnRate": 130,
+    "vision": 74, "acceleration": 11, "group": "drones", "evasion": 0.16, "requires": ["radar"],
+    "weapons": [{"weapon": "drone_missile_heavy"}]
+  },
+  {
+    "id": "drone_swarm", "name": "Thornbug Swarm Drone",
+    "description": "Flies into its target and explodes.",
+    "kind": "drone", "role": "swarmDrone", "section": "offence", "cost": 120, "buildTime": 1.5, "health": 34, "armor": "air",
+    "speed": 24, "move": "hover", "radius": 0.9, "height": 0.6, "altitude": 11, "turnRate": 130, "vision": 34,
+    "acceleration": 22, "group": "drones", "expendable": true, "evasion": 0.35, "weapons": [{"weapon": "drone_charge"}]
+  }
+]

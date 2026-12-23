@@ -1,0 +1,31 @@
+// Mobile protection against aircraft and missiles.
+[
+  {
+    "id": "aa_tracked", "name": "Skyfence Air-Defence Vehicle",
+    "description": "Radar-aimed guns. Also dangerous to infantry.",
+    "kind": "vehicle", "role": "antiAir", "section": "defence", "cost": 950, "buildTime": 9, "health": 480, "armor": "light",
+    "speed": 10.5, "radius": 3.2, "height": 2.8, "vision": 62, "acceleration": 9, "move": "tracked", "turnRate": 120,
+    "weapons": [{"weapon": "aa_guns_tracked"}]
+  },
+  {
+    "id": "aa_wheeled", "name": "Magpie Air-Defence Truck",
+    "description": "Light guns on wheels. Cheap cover for a column.",
+    "kind": "vehicle", "role": "antiAir", "section": "defence", "cost": 700, "buildTime": 7, "health": 320, "armor": "light",
+    "speed": 14, "radius": 2.9, "height": 2.8, "vision": 60, "acceleration": 9, "move": "wheeled", "turnRate": 120,
+    "weapons": [{"weapon": "aa_guns_wheeled"}]
+  },
+  {
+    "id": "sam_short", "name": "Palisade Missile Vehicle",
+    "description": "Mobile missiles against jets and helicopters.",
+    "kind": "vehicle", "role": "sam", "section": "defence", "cost": 1450, "buildTime": 13, "health": 400, "armor": "light",
+    "speed": 10.5, "radius": 3.3, "height": 3.6, "vision": 70, "acceleration": 9, "move": "tracked", "turnRate": 120,
+    "requires": ["radar"], "weapons": [{"weapon": "sam_short"}]
+  },
+  {
+    "id": "sam_long", "name": "Highwatch Missile Battery",
+    "description": "Long-range missiles that also stop incoming missiles. Must stand still to fire.",
+    "kind": "vehicle", "role": "sam", "section": "defence", "cost": 2200, "buildTime": 19, "health": 380, "armor": "light",
+    "speed": 8.5, "radius": 3.8, "height": 4, "vision": 74, "acceleration": 9, "move": "wheeled", "turnRate": 120,
+    "detectRange": 40, "requires": ["radar"], "weapons": [{"weapon": "sam_long"}]
+  }
+]

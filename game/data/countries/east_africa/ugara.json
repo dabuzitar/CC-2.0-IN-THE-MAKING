@@ -1,0 +1,23 @@
+{
+  "id": "ugara", "name": "Ugara", "people": "Ugaran",
+  "capital": "Kampalara", "cities": ["Entebara", "Guluna", "Jinjara"],
+  "summary": "Green hills and soldiers sent everywhere.",
+
+  "region": "East Africa", "biome": "savanna", "coastal": false, "power": 2, "style": "tropical",
+  "color": "#f0c22b", "accent": "#cf2b30",
+  "leader": {"title": "President", "name": "Okello Musevarre", "face": 178},
+
+  "doctrine": "peoples_army", "artillery": "old_guns",
+  "intelligence": "security_state", "economy": "farm_belt",
+  "tradeRoute": "Source of the Nile", "special": "sp_peace_mandate",
+  "signature": {"unit": "ifv_tracked", "name": "Crane Warden"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "ifv_tracked.cost": -0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "scout_armoured", "apc",
+    "tank_granit", "howitzer_wheeled", "rockets_light", "aa_wheeled", "ew_truck", "jet_swiftlet", "attack_firefinch", "heli_gadfly",
+    "heli_stork", "drone_albatross", "drone_kite", "ifv_tracked"
+  ]
+}

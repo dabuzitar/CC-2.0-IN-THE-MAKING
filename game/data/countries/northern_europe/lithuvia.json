@@ -1,0 +1,23 @@
+{
+  "id": "lithuvia", "name": "Lithuvia", "people": "Lithuvian",
+  "capital": "Vilnora", "cities": ["Kaunera", "Klaipeda Nova", "Siaulia"],
+  "summary": "Watches a very narrow corridor.",
+
+  "region": "Northern Europe", "biome": "temperate", "coastal": true, "power": 2, "style": "western",
+  "color": "#e4b52a", "accent": "#1f7a46",
+  "leader": {"title": "President", "name": "Rūta Vaitkevičė", "face": 54},
+
+  "doctrine": "rapid_reaction", "artillery": "counter_battery",
+  "intelligence": "signals_web", "economy": "river_trade",
+  "tradeRoute": "Suwala", "special": "sp_airlift",
+  "signature": {"unit": "inf_guided", "name": "Iron Wolves"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "inf_guided.range": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_guided", "inf_rocket", "inf_aa",
+    "inf_engineer", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_tracked", "rockets_light", "aa_wheeled", "ew_truck",
+    "jet_swiftlet", "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette"
+  ]
+}

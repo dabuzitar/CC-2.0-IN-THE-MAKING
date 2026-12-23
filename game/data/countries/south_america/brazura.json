@@ -1,0 +1,25 @@
+{
+  "id": "brazura", "name": "Brazura", "people": "Brazuran",
+  "capital": "Brasélia", "cities": ["São Pauro", "Rio Dourado", "Manauara"],
+  "summary": "A green giant with rockets and rivers.",
+
+  "region": "South America", "biome": "tropical", "coastal": true, "power": 4, "style": "western",
+  "color": "#1f9a4c", "accent": "#f7d130",
+  "leader": {"title": "President", "name": "Helena Vasconcelos", "face": 23},
+
+  "doctrine": "jungle_warfare", "artillery": "mass_rockets",
+  "intelligence": "local_scouts", "economy": "farm_belt",
+  "tradeRoute": "Amazura", "special": "sp_resistance",
+  "signature": {"unit": "rockets_heavy", "name": "Jaguar Launcher"},
+  "bonuses": {"rockets_heavy.damage": 0.1},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_citadel",
+    "tank_civet", "heavy_monolith", "howitzer_tracked", "mortar_carrier", "rockets_heavy", "aa_tracked", "sam_short", "sam_long",
+    "ew_truck", "jet_northwind", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_raider",
+    "ship_corvette", "ship_destroyer", "sub_stillwater", "carrier_seabridge"
+  ]
+}

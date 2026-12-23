@@ -1,0 +1,24 @@
+{
+  "id": "ethiora", "name": "Ethiora", "people": "Ethioran",
+  "capital": "Addis Abera", "cities": ["Gondara", "Mekelara", "Dire Dawana"],
+  "summary": "Never conquered, high above its neighbours.",
+
+  "region": "East Africa", "biome": "mountain", "coastal": false, "power": 3, "style": "tropical",
+  "color": "#2f9848", "accent": "#f3cf2e",
+  "leader": {"title": "Prime Minister", "name": "Tigist Haileselam", "face": 173},
+
+  "doctrine": "peoples_army", "artillery": "mountain_guns",
+  "intelligence": "human_network", "economy": "farm_belt",
+  "tradeRoute": "Blue Falls", "special": "sp_mobilise",
+  "signature": {"unit": "howitzer_tracked", "name": "Highland Thunderhead"},
+  "bonuses": {"all.cost": -0.03, "howitzer_tracked.cost": -0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "inf_commando", "scout_armoured", "ifv_tracked", "tank_granit", "howitzer_wheeled", "rockets_light", "aa_tracked", "sam_short",
+    "ew_truck", "launcher_ballistic", "jet_northwind", "attack_firefinch", "heli_gryphon", "heli_stork", "drone_albatross", "drone_kite",
+    "howitzer_tracked"
+  ]
+}

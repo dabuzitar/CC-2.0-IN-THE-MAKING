@@ -1,0 +1,23 @@
+{
+  "id": "botsora", "name": "Botsora", "people": "Botsoran",
+  "capital": "Gaborana", "cities": ["Francistowne", "Mauna", "Kasana"],
+  "summary": "Diamonds, elephants and good government.",
+
+  "region": "Southern Africa", "biome": "savanna", "coastal": false, "power": 2, "style": "tropical",
+  "color": "#6cb6e0", "accent": "#1f1f1f",
+  "leader": {"title": "President", "name": "Naledi Mogaetsho", "face": 186},
+
+  "doctrine": "rapid_reaction", "artillery": "rolling_guns",
+  "intelligence": "allied_sharing", "economy": "mining_nation",
+  "tradeRoute": "Kalahara", "special": "sp_sovereign_fund",
+  "signature": {"unit": "scout_armoured", "name": "Diamond Outrider"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "scout_armoured.health": 0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler_heavy", "inf_rifle", "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "scout_car",
+    "ifv_wheeled", "tank_citadel", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch", "heli_gadfly",
+    "heli_stork", "drone_albatross", "drone_kite", "scout_armoured"
+  ]
+}

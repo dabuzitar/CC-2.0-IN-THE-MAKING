@@ -1,0 +1,23 @@
+{
+  "id": "monte_nira", "name": "Monte Nira", "people": "Montenirian",
+  "capital": "Podgorina", "cities": ["Niksara", "Budvana", "Kotora"],
+  "summary": "Black mountains falling into a blue bay.",
+
+  "region": "Southern Europe", "biome": "mountain", "coastal": true, "power": 1, "style": "western",
+  "color": "#c0272d", "accent": "#e2b33a",
+  "leader": {"title": "President", "name": "Danilo Vukmanov", "face": 63},
+
+  "doctrine": "mountain_warfare", "artillery": "coastal_guns",
+  "intelligence": "allied_sharing", "economy": "visitor_economy",
+  "tradeRoute": "Black Bay", "special": "sp_airlift",
+  "signature": {"unit": "inf_rifle", "name": "Black Mountain Rifles"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_rifle.health": 0.18},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "scout_car", "apc", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly",
+    "heli_stork", "drone_albatross", "drone_kite", "boat_cutter"
+  ]
+}

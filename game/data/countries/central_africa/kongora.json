@@ -1,0 +1,23 @@
+{
+  "id": "kongora", "name": "Kongora", "people": "Kongoran",
+  "capital": "Brazzara", "cities": ["Pointe-Noira", "Dolisara", "Owandara"],
+  "summary": "The smaller bank of the biggest river.",
+
+  "region": "Central Africa", "biome": "tropical", "coastal": true, "power": 2, "style": "tropical",
+  "color": "#2c9048", "accent": "#f1c92c",
+  "leader": {"title": "President", "name": "Édouard Mabiala", "face": 170},
+
+  "doctrine": "jungle_warfare", "artillery": "old_guns",
+  "intelligence": "security_state", "economy": "oil_wealth",
+  "tradeRoute": "Kongo River", "special": "sp_friendly_militias",
+  "signature": {"unit": "boat_cutter", "name": "Rapids Cutter"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "boat_cutter.health": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "scout_armoured", "apc", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled", "ew_truck", "jet_swiftlet",
+    "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "ship_corvette", "boat_cutter"
+  ]
+}

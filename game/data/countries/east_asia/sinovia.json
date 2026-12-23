@@ -1,0 +1,27 @@
+{
+  "id": "sinovia", "name": "Sinovia", "people": "Sinovian",
+  "capital": "Beihang", "cities": ["Shanhai Wan", "Guangtao", "Chongqin"],
+  "summary": "The world's workshop, with an army to match.",
+
+  "region": "East Asia", "biome": "temperate", "coastal": true, "power": 5, "style": "oriental",
+  "color": "#d02a2a", "accent": "#f4cb32",
+  "leader": {"title": "Chairman", "name": "Liang Weiguo", "face": 112},
+
+  "doctrine": "peoples_army", "artillery": "mass_rockets",
+  "intelligence": "cyber_corps", "economy": "export_power",
+  "tradeRoute": "Taihai", "special": "sp_mobilise",
+  "signature": {"unit": "heavy_basalt", "name": "Great River Basalt"},
+  "bonuses": {"heavy_basalt.health": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "nuclear_silo", "builder", "hauler", "inf_rifle",
+    "inf_guard", "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_armoured",
+    "ifv_tracked", "ifv_wheeled", "apc", "tank_ironwood", "tank_civet", "heavy_basalt", "howitzer_tracked", "mortar_carrier",
+    "rockets_heavy", "rockets_guided", "rockets_light", "aa_tracked", "sam_short", "sam_long", "ew_truck", "launcher_cruise",
+    "launcher_ballistic", "jet_northwind", "jet_swiftlet", "stealth_heron", "attack_firefinch", "bomber_cloudbreaker", "bomber_manta", "heli_gryphon",
+    "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_cutter", "ship_corvette", "ship_destroyer", "sub_deepwater",
+    "carrier_sovereign"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "turkara", "name": "Turkara", "people": "Turkaran",
+  "capital": "Ankora", "cities": ["Istamba", "Izmira", "Antalina"],
+  "summary": "A bridge between continents, busy with drones.",
+
+  "region": "Middle East", "biome": "mediterranean", "coastal": true, "power": 4, "style": "desert",
+  "color": "#c9252d", "accent": "#ffffff",
+  "leader": {"title": "President", "name": "Kemal Yıldırımlar", "face": 81},
+
+  "doctrine": "drone_warfare", "artillery": "mass_rockets",
+  "intelligence": "drone_eyes", "economy": "export_power",
+  "tradeRoute": "Marmora", "special": "sp_thousand_drones",
+  "signature": {"unit": "drone_condor", "name": "Crescent Condor"},
+  "bonuses": {"drone_condor.cost": -0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_citadel",
+    "heavy_monolith", "howitzer_tracked", "mortar_carrier", "rockets_heavy", "aa_tracked", "sam_short", "sam_long", "ew_truck",
+    "jet_northwind", "stealth_paleowl", "attack_mauler", "bomber_cloudbreaker", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor",
+    "drone_kite", "boat_cutter", "ship_corvette", "ship_destroyer", "sub_stillwater", "carrier_seabridge"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "mongara", "name": "Mongara", "people": "Mongaran",
+  "capital": "Ulaan Batara", "cities": ["Erdenara", "Darkhana", "Choibala"],
+  "summary": "Two and a half people per square kilometre.",
+
+  "region": "East Asia", "biome": "steppe", "coastal": false, "power": 2, "style": "oriental",
+  "color": "#c4302f", "accent": "#2464ab",
+  "leader": {"title": "President", "name": "Batsaikhan Dorjgotov", "face": 114},
+
+  "doctrine": "hit_and_run", "artillery": "rolling_guns",
+  "intelligence": "local_scouts", "economy": "mining_nation",
+  "tradeRoute": "Endless Grass", "special": "sp_desert_raiders",
+  "signature": {"unit": "scout_armoured", "name": "Steppe Rider"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "scout_armoured.speed": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler_heavy", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "gun_truck", "apc",
+    "tank_granit", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch", "heli_gadfly", "heli_stork",
+    "drone_albatross", "drone_kite", "scout_armoured"
+  ]
+}

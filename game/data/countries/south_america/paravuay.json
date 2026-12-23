@@ -1,0 +1,23 @@
+{
+  "id": "paravuay", "name": "Paravuay", "people": "Paravuayan",
+  "capital": "Asunta", "cities": ["Ciudad del Norte", "Encarna", "Luquena"],
+  "summary": "River people who never forget a war.",
+
+  "region": "South America", "biome": "savanna", "coastal": false, "power": 2, "style": "western",
+  "color": "#cb2a3a", "accent": "#2b57a8",
+  "leader": {"title": "President", "name": "Celso Benítez-Ayala", "face": 31},
+
+  "doctrine": "hit_and_run", "artillery": "old_guns",
+  "intelligence": "local_scouts", "economy": "river_trade",
+  "tradeRoute": "Great River", "special": "sp_resistance",
+  "signature": {"unit": "boat_cutter", "name": "River Cutter"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "boat_cutter.health": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler_light", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "gun_truck",
+    "apc", "tank_oldguard", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch", "heli_gadfly",
+    "heli_stork", "drone_albatross", "drone_kite", "boat_cutter"
+  ]
+}

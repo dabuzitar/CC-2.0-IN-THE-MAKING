@@ -1,0 +1,25 @@
+{
+  "id": "canavia", "name": "Canavia", "people": "Canavian",
+  "capital": "Ottermere", "cities": ["Torrento", "Vancora", "Montrelle"],
+  "summary": "Huge, cold and rich, with quick wheeled brigades.",
+
+  "region": "North America", "biome": "arctic", "coastal": true, "power": 4, "style": "western",
+  "color": "#c8323a", "accent": "#ffffff",
+  "leader": {"title": "Prime Minister", "name": "Claire Beaumont-Reed", "face": 1},
+
+  "doctrine": "rapid_reaction", "artillery": "precision_guns",
+  "intelligence": "allied_sharing", "economy": "mining_nation",
+  "tradeRoute": "Northern Passage", "special": "sp_airlift",
+  "signature": {"unit": "ifv_wheeled", "name": "Maple Strider"},
+  "bonuses": {"ifv_wheeled.health": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler_heavy", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_wheeled", "tank_citadel", "tank_civet",
+    "heavy_rampart", "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked", "sam_short", "sam_long", "ew_truck",
+    "launcher_cruise", "jet_stormcrow", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_cutter",
+    "ship_corvette", "ship_destroyer", "sub_deepwater"
+  ]
+}

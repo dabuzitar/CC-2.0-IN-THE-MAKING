@@ -1,0 +1,74 @@
+// Ships and submarines. They are only available on maps with deep water.
+[
+  {
+    "id": "boat_cutter", "name": "Coast Cutter",
+    "description": "Small patrol boat that guards harbours.",
+    "kind": "ship", "role": "patrolBoat", "section": "offence", "cost": 750, "buildTime": 7.5, "health": 520,
+    "armor": "ship", "speed": 13, "move": "ship", "radius": 4.4, "height": 4, "turnRate": 60, "vision": 72,
+    "acceleration": 3.2, "group": "ships", "weapons": [{"weapon": "deck_gun_light"}]
+  },
+  {
+    "id": "boat_raider", "name": "Reef Raider",
+    "description": "Very fast boat that attacks in groups.",
+    "kind": "ship", "role": "patrolBoat", "section": "offence", "cost": 480, "buildTime": 5, "health": 260, "armor": "ship",
+    "speed": 18, "move": "ship", "radius": 3.2, "height": 2.6, "turnRate": 85, "vision": 72, "acceleration": 6,
+    "group": "ships", "weapons": [{"weapon": "deck_gun_light"}]
+  },
+  {
+    "id": "ship_corvette", "name": "Saltwind Corvette",
+    "description": "Small warship with heavy missiles.",
+    "kind": "ship", "role": "missileBoat", "section": "offence", "cost": 1250, "buildTime": 11, "health": 760,
+    "armor": "ship", "speed": 12, "move": "ship", "radius": 5.6, "height": 6, "turnRate": 46, "vision": 72,
+    "acceleration": 3.2, "group": "ships",
+    "weapons": [{"weapon": "deck_gun_light"}, {"weapon": "ship_missile"}]
+  },
+  {
+    "id": "ship_frigate", "name": "Tradewind Frigate",
+    "description": "Escort with a deck gun, missiles and air defence.",
+    "kind": "ship", "role": "destroyer", "section": "offence", "cost": 1900, "buildTime": 16, "health": 1150,
+    "armor": "ship", "speed": 10, "move": "ship", "radius": 7, "height": 8, "turnRate": 36, "vision": 72,
+    "acceleration": 3.2, "group": "ships", "detectRange": 46,
+    "weapons": [{"weapon": "deck_gun"}, {"weapon": "ship_sam"}, {"weapon": "torpedo"}]
+  },
+  {
+    "id": "ship_destroyer", "name": "Breakwater Destroyer",
+    "description": "Heavy warship. Shells the coast, shields the fleet and launches cruise missiles.",
+    "kind": "ship", "role": "destroyer", "section": "offence", "cost": 2600, "buildTime": 21, "health": 1500,
+    "armor": "ship", "speed": 9.5, "move": "ship", "radius": 8, "height": 9, "turnRate": 36, "vision": 72,
+    "acceleration": 3.2, "group": "ships", "detectRange": 52,
+    "weapons": [{"weapon": "deck_gun"}, {"weapon": "ship_sam"}, {"weapon": "torpedo"}, {"weapon": "sea_cruise_missile", "strikeOnly": true}],
+    "strikes": ["sea_cruise"]
+  },
+  {
+    "id": "sub_deepwater", "name": "Deepwater Submarine",
+    "description": "Hidden hunter that can fire cruise missiles at the coast.",
+    "kind": "submarine", "role": "submarine", "section": "offence", "cost": 2200, "buildTime": 18, "health": 720,
+    "armor": "ship", "speed": 8.5, "move": "ship", "radius": 6.5, "height": 3, "turnRate": 36, "vision": 72,
+    "acceleration": 3.2, "group": "ships", "stealth": true, "detectRange": 40,
+    "weapons": [{"weapon": "torpedo"}, {"weapon": "sea_cruise_missile", "strikeOnly": true}],
+    "strikes": ["sea_cruise"]
+  },
+  {
+    "id": "sub_stillwater", "name": "Stillwater Submarine",
+    "description": "Small and very quiet. Deadly in narrow waters.",
+    "kind": "submarine", "role": "submarine", "section": "offence", "cost": 1500, "buildTime": 13, "health": 520,
+    "armor": "ship", "speed": 8, "move": "ship", "radius": 5.4, "height": 3, "turnRate": 36, "vision": 72,
+    "acceleration": 3.2, "group": "ships", "stealth": true, "detectRange": 36, "weapons": [{"weapon": "torpedo"}]
+  },
+  {
+    "id": "carrier_sovereign", "name": "Sovereign Carrier",
+    "description": "A floating air base with eight aircraft stands.",
+    "kind": "ship", "role": "carrier", "section": "offence", "cost": 4800, "buildTime": 36, "health": 3400, "armor": "ship",
+    "speed": 6.5, "move": "ship", "radius": 13, "height": 11, "turnRate": 16, "vision": 72, "acceleration": 1.6,
+    "group": "ships", "aircraftSlots": 8, "produces": ["fighter", "stealthFighter", "attackJet"], "requires": ["research"],
+    "limit": 2, "weapons": [{"weapon": "point_defence"}]
+  },
+  {
+    "id": "carrier_seabridge", "name": "Seabridge Carrier",
+    "description": "A smaller carrier with five aircraft stands.",
+    "kind": "ship", "role": "carrier", "section": "offence", "cost": 3400, "buildTime": 27, "health": 2300, "armor": "ship",
+    "speed": 7, "move": "ship", "radius": 11, "height": 10, "turnRate": 20, "vision": 72, "acceleration": 1.8,
+    "group": "ships", "aircraftSlots": 5, "produces": ["fighter", "stealthFighter", "attackJet"], "requires": ["research"],
+    "limit": 2, "weapons": [{"weapon": "point_defence"}]
+  }
+]

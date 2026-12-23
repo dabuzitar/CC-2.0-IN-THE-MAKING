@@ -1,0 +1,25 @@
+{
+  "id": "ukravia", "name": "Ukravia", "people": "Ukravian",
+  "capital": "Kyvara", "cities": ["Kharkova", "Odessana", "Lvivska"],
+  "summary": "Grain fields, clever hands and a sky of drones.",
+
+  "region": "Eastern Europe", "biome": "temperate", "coastal": true, "power": 4, "style": "eastern",
+  "color": "#2b74c8", "accent": "#f4cf2f",
+  "leader": {"title": "President", "name": "Taras Kovalchenko", "face": 71},
+
+  "doctrine": "drone_warfare", "artillery": "drone_spotters",
+  "intelligence": "allied_sharing", "economy": "farm_belt",
+  "tradeRoute": "Bosphora", "special": "sp_thousand_drones",
+  "signature": {"unit": "drone_kite", "name": "Falcon Kite"},
+  "bonuses": {"drone_kite.damage": 0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_granit",
+    "heavy_monolith", "howitzer_tracked", "mortar_carrier", "rockets_light", "aa_tracked", "sam_short", "sam_long", "ew_truck",
+    "launcher_ballistic", "jet_northwind", "attack_mauler", "heli_gryphon", "heli_stork", "drone_albatross", "drone_condor", "drone_kite",
+    "boat_cutter", "ship_corvette", "ship_destroyer", "sub_stillwater"
+  ]
+}

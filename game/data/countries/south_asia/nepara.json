@@ -1,0 +1,23 @@
+{
+  "id": "nepara", "name": "Nepara", "people": "Neparan",
+  "capital": "Kathmara", "cities": ["Pokharan", "Lalitara", "Biratna"],
+  "summary": "Its soldiers are the bravest hired by any army.",
+
+  "region": "South Asia", "biome": "mountain", "coastal": false, "power": 1, "style": "oriental",
+  "color": "#c0243a", "accent": "#24479c",
+  "leader": {"title": "Prime Minister", "name": "Sunita Gurungal", "face": 107},
+
+  "doctrine": "mountain_warfare", "artillery": "mountain_guns",
+  "intelligence": "local_scouts", "economy": "visitor_economy",
+  "tradeRoute": "High Himal", "special": "sp_mountain_hold",
+  "signature": {"unit": "inf_guard", "name": "Kukri Regiment"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_guard.damage": 0.22},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler_light", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "gun_truck",
+    "apc", "tank_oldguard", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly", "heli_stork",
+    "drone_albatross", "drone_kite", "inf_guard"
+  ]
+}

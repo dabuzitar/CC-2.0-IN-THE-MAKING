@@ -1,0 +1,26 @@
+{
+  "id": "averica", "name": "Averica", "people": "Averican",
+  "capital": "Washborne", "cities": ["New Harbor", "Lakeport", "San Pacifico"],
+  "summary": "Air power, fleets and satellites without equal.",
+
+  "region": "North America", "biome": "temperate", "coastal": true, "power": 5, "style": "western",
+  "color": "#2f5fb3", "accent": "#d94048",
+  "leader": {"title": "President", "name": "Dana Whitlock", "face": 0},
+
+  "doctrine": "air_dominance", "artillery": "precision_guns",
+  "intelligence": "global_eyes", "economy": "open_market",
+  "tradeRoute": "Carib Gate", "special": "sp_carrier_group",
+  "signature": {"unit": "carrier_sovereign", "name": "Liberty Carrier"},
+  "bonuses": {"carrier_sovereign.health": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "nuclear_silo", "builder", "hauler", "inf_rifle",
+    "inf_guard", "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_armoured", "ifv_tracked",
+    "ifv_wheeled", "apc", "tank_citadel", "heavy_rampart", "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked",
+    "sam_short", "sam_long", "ew_truck", "launcher_cruise", "jet_stormcrow", "stealth_nightglass", "attack_mauler", "bomber_cloudbreaker",
+    "bomber_manta", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_cutter", "ship_corvette", "ship_destroyer",
+    "sub_deepwater", "carrier_sovereign"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "estovia", "name": "Estovia", "people": "Estovian",
+  "capital": "Tallinor", "cities": ["Tartuvik", "Narvala", "Pärnumaa"],
+  "summary": "The world's sharpest computer defenders.",
+
+  "region": "Northern Europe", "biome": "temperate", "coastal": true, "power": 2, "style": "western",
+  "color": "#2b79c4", "accent": "#1c1c1c",
+  "leader": {"title": "Prime Minister", "name": "Kaisa Tammsaar", "face": 52},
+
+  "doctrine": "drone_warfare", "artillery": "precision_guns",
+  "intelligence": "cyber_corps", "economy": "tech_valley",
+  "tradeRoute": "Hansa", "special": "sp_zero_day",
+  "signature": {"unit": "ew_truck", "name": "Tiger Leap Truck"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "ew_truck.cost": -0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_guided", "inf_rocket", "inf_aa",
+    "inf_engineer", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_tracked", "rockets_light", "aa_wheeled", "ew_truck",
+    "jet_swiftlet", "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette"
+  ]
+}

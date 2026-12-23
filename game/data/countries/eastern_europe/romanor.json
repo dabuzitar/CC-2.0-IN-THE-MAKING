@@ -1,0 +1,24 @@
+{
+  "id": "romanor", "name": "Romanor", "people": "Romanoran",
+  "capital": "Bucurava", "cities": ["Clujara", "Constanza Nova", "Iasina"],
+  "summary": "The shield at the edge of the alliance.",
+
+  "region": "Eastern Europe", "biome": "temperate", "coastal": true, "power": 3, "style": "western",
+  "color": "#e0b51f", "accent": "#24459c",
+  "leader": {"title": "President", "name": "Smaranda Lupescu", "face": 69},
+
+  "doctrine": "missile_shield", "artillery": "counter_battery",
+  "intelligence": "allied_sharing", "economy": "oil_wealth",
+  "tradeRoute": "Danube Mouth", "special": "sp_iron_canopy",
+  "signature": {"unit": "interceptor_site", "name": "Carpathian Shield"},
+  "bonuses": {"all.cost": -0.03, "interceptor_site.range": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guided",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_tracked", "rockets_guided",
+    "aa_tracked", "sam_short", "sam_long", "ew_truck", "launcher_ballistic", "jet_stormcrow", "attack_firefinch", "heli_dragonfly",
+    "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "ship_frigate", "sub_stillwater"
+  ]
+}

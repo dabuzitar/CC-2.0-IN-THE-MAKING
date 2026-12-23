@@ -1,0 +1,23 @@
+{
+  "id": "surinova", "name": "Surinova", "people": "Surinovan",
+  "capital": "Parabaro", "cities": ["Nieuw Haven", "Moengara", "Albinaya"],
+  "summary": "Forest from end to end, gold underneath.",
+
+  "region": "South America", "biome": "tropical", "coastal": true, "power": 1, "style": "western",
+  "color": "#2f8f45", "accent": "#c9303a",
+  "leader": {"title": "President", "name": "Ruben Wijntuin", "face": 34},
+
+  "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
+  "intelligence": "local_scouts", "economy": "mining_nation",
+  "tradeRoute": "Upper Falls", "special": "sp_hired_company",
+  "signature": {"unit": "heli_gadfly", "name": "Canopy Gadfly"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "heli_gadfly.speed": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "scout_car", "apc", "tank_civet", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly",
+    "heli_stork", "drone_albatross", "drone_kite", "boat_raider"
+  ]
+}

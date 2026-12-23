@@ -1,0 +1,105 @@
+// Scouts, carriers and tanks.
+[
+  {
+    "id": "scout_car", "name": "Rover Patrol Car",
+    "description": "Fast wheeled scout with a machine gun.",
+    "kind": "vehicle", "role": "scout", "section": "intelligence", "cost": 450, "buildTime": 5, "health": 270,
+    "armor": "light", "speed": 17, "radius": 2.4, "height": 2.6, "vision": 66, "acceleration": 14, "move": "wheeled",
+    "turnRate": 170, "detectRange": 24, "weapons": [{"weapon": "heavy_mg"}]
+  },
+  {
+    "id": "gun_truck", "name": "Gun Truck",
+    "description": "A pickup with a heavy machine gun. Cheap, quick and fragile.",
+    "kind": "vehicle", "role": "scout", "section": "offence", "cost": 330, "buildTime": 3.5, "health": 210, "armor": "light",
+    "speed": 18.5, "radius": 2.4, "height": 2.6, "vision": 56, "acceleration": 16, "move": "wheeled", "turnRate": 180,
+    "weapons": [{"weapon": "heavy_mg"}]
+  },
+  {
+    "id": "scout_armoured", "name": "Outrider",
+    "description": "Armoured scout car with an autocannon and good sensors.",
+    "kind": "vehicle", "role": "scout", "section": "intelligence", "cost": 650, "buildTime": 7, "health": 430,
+    "armor": "light", "speed": 15, "radius": 2.7, "height": 2.8, "vision": 72, "acceleration": 12, "move": "wheeled",
+    "turnRate": 150, "detectRange": 36, "weapons": [{"weapon": "autocannon"}]
+  },
+  {
+    "id": "ifv_tracked", "name": "Warden Fighting Vehicle",
+    "description": "Tracked carrier with autocannon and missiles. Seats six teams.",
+    "kind": "vehicle", "role": "ifv", "section": "offence", "cost": 900, "buildTime": 9, "health": 560, "armor": "light",
+    "speed": 11, "radius": 3.2, "height": 2.8, "vision": 48, "acceleration": 9, "move": "tracked", "turnRate": 120,
+    "seats": 6,
+    "weapons": [{"weapon": "autocannon_heavy"}, {"weapon": "vehicle_missile"}]
+  },
+  {
+    "id": "ifv_wheeled", "name": "Strider Fighting Vehicle",
+    "description": "Eight wheels, an autocannon and room for six teams.",
+    "kind": "vehicle", "role": "ifv", "section": "offence", "cost": 760, "buildTime": 7.5, "health": 470, "armor": "light",
+    "speed": 13.5, "radius": 3.2, "height": 2.8, "vision": 48, "acceleration": 9, "move": "wheeled", "turnRate": 120,
+    "seats": 6, "weapons": [{"weapon": "autocannon"}]
+  },
+  {
+    "id": "apc", "name": "Packhorse Carrier",
+    "description": "Simple armoured carrier. Teams inside can shoot out.",
+    "kind": "vehicle", "role": "ifv", "section": "offence", "cost": 520, "buildTime": 5.5, "health": 430, "armor": "light",
+    "speed": 12.5, "radius": 3.0, "height": 2.8, "vision": 48, "acceleration": 9, "move": "wheeled", "turnRate": 120,
+    "seats": 6, "seatsShoot": true, "weapons": [{"weapon": "heavy_mg"}]
+  },
+  {
+    "id": "tank_citadel", "name": "Citadel Battle Tank",
+    "description": "Well armoured and accurate, but expensive.",
+    "kind": "vehicle", "role": "tank", "section": "offence", "cost": 1150, "buildTime": 11, "health": 860, "armor": "heavy",
+    "speed": 9.8, "radius": 3.7, "height": 2.8, "vision": 48, "acceleration": 9, "move": "tracked", "turnRate": 100,
+    "weapons": [{"weapon": "cannon_citadel"}]
+  },
+  {
+    "id": "tank_granit", "name": "Granit Battle Tank",
+    "description": "Low, tough and good value.",
+    "kind": "vehicle", "role": "tank", "section": "offence", "cost": 950, "buildTime": 9.5, "health": 740, "armor": "heavy",
+    "speed": 9.8, "radius": 3.5, "height": 2.4, "vision": 48, "acceleration": 9, "move": "tracked", "turnRate": 100,
+    "weapons": [{"weapon": "cannon_granit"}]
+  },
+  {
+    "id": "tank_ironwood", "name": "Ironwood Battle Tank",
+    "description": "Quick to build, with a fast autoloader.",
+    "kind": "vehicle", "role": "tank", "section": "offence", "cost": 880, "buildTime": 8.5, "health": 680, "armor": "heavy",
+    "speed": 10.2, "radius": 3.5, "height": 2.5, "vision": 48, "acceleration": 9, "move": "tracked", "turnRate": 105,
+    "weapons": [{"weapon": "cannon_ironwood"}]
+  },
+  {
+    "id": "tank_civet", "name": "Civet Light Tank",
+    "description": "Light and fast. Best used to flank.",
+    "kind": "vehicle", "role": "tank", "section": "offence", "cost": 720, "buildTime": 7, "health": 470, "armor": "heavy",
+    "speed": 13, "radius": 3.1, "height": 2.5, "vision": 48, "acceleration": 9, "move": "tracked", "turnRate": 130,
+    "weapons": [{"weapon": "cannon_light"}]
+  },
+  {
+    "id": "tank_oldguard", "name": "Old Guard Tank",
+    "description": "An old design kept alive with new parts. Cheap in numbers.",
+    "kind": "vehicle", "role": "tank", "section": "offence", "cost": 660, "buildTime": 6.5, "health": 560, "armor": "heavy",
+    "speed": 8.8, "radius": 3.4, "height": 2.6, "vision": 48, "acceleration": 9, "move": "tracked", "turnRate": 90,
+    "weapons": [{"weapon": "cannon_old"}]
+  },
+  {
+    "id": "heavy_rampart", "name": "Rampart Heavy Tank",
+    "description": "Long gun, thick armour and its own missile defence.",
+    "kind": "vehicle", "role": "heavyTank", "section": "offence", "cost": 1900, "buildTime": 17, "health": 1350,
+    "armor": "heavy", "speed": 7.6, "radius": 4.1, "height": 3, "vision": 48, "acceleration": 9, "move": "tracked",
+    "turnRate": 80, "requires": ["research"],
+    "weapons": [{"weapon": "cannon_rampart"}, {"weapon": "point_defence"}]
+  },
+  {
+    "id": "heavy_monolith", "name": "Monolith Assault Tank",
+    "description": "Huge siege cannon that tears buildings apart.",
+    "kind": "vehicle", "role": "heavyTank", "section": "offence", "cost": 1750, "buildTime": 16, "health": 1500,
+    "armor": "heavy", "speed": 6.8, "radius": 4.2, "height": 3.1, "vision": 48, "acceleration": 9, "move": "tracked",
+    "turnRate": 72, "requires": ["research"],
+    "weapons": [{"weapon": "cannon_monolith"}, {"weapon": "heavy_mg"}]
+  },
+  {
+    "id": "heavy_basalt", "name": "Basalt Heavy Tank",
+    "description": "Heavy tank with a fast twin-feed gun.",
+    "kind": "vehicle", "role": "heavyTank", "section": "offence", "cost": 1650, "buildTime": 15, "health": 1250,
+    "armor": "heavy", "speed": 7.8, "radius": 4.0, "height": 2.9, "vision": 48, "acceleration": 9, "move": "tracked",
+    "turnRate": 80, "requires": ["research"],
+    "weapons": [{"weapon": "cannon_basalt"}, {"weapon": "heavy_mg"}]
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "id": "danmere", "name": "Danmere", "people": "Danmeran",
+  "capital": "Kopenhamn", "cities": ["Aarhaven", "Odensund", "Aalbroek"],
+  "summary": "Keeper of the straits.",
+
+  "region": "Northern Europe", "biome": "temperate", "coastal": true, "power": 3, "style": "western",
+  "color": "#c4262e", "accent": "#ffffff",
+  "leader": {"title": "Prime Minister", "name": "Signe Rosenlund", "face": 47},
+
+  "doctrine": "sea_control", "artillery": "coastal_guns",
+  "intelligence": "allied_sharing", "economy": "harbour_hub",
+  "tradeRoute": "Oresund Gate", "special": "sp_open_harbour",
+  "signature": {"unit": "ship_frigate", "name": "Viking Frigate"},
+  "bonuses": {"all.cost": -0.03, "ship_frigate.speed": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guided",
+    "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_wheeled",
+    "rockets_guided", "aa_tracked", "sam_short", "ew_truck", "launcher_cruise", "jet_stormcrow", "attack_firefinch", "heli_dragonfly",
+    "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "ship_frigate", "sub_stillwater"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "mauritava", "name": "Mauritava", "people": "Mauritavan",
+  "capital": "Nouakchara", "cities": ["Nouadhina", "Kaedira", "Atarra"],
+  "summary": "The longest train in the world crosses its sand.",
+
+  "region": "West Africa", "biome": "desert", "coastal": true, "power": 1, "style": "desert",
+  "color": "#1f7f45", "accent": "#f0c62c",
+  "leader": {"title": "President", "name": "Oumar Ould Sidina", "face": 149},
+
+  "doctrine": "hit_and_run", "artillery": "mortar_swarm",
+  "intelligence": "local_scouts", "economy": "mining_nation",
+  "tradeRoute": "Iron Train", "special": "sp_desert_raiders",
+  "signature": {"unit": "gun_truck", "name": "Camel Corps Trucks"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "gun_truck.health": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler_light", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa",
+    "inf_engineer", "gun_truck", "apc", "tank_oldguard", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet",
+    "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider"
+  ]
+}

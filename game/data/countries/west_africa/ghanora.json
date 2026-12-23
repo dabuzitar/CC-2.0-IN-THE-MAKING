@@ -1,0 +1,23 @@
+{
+  "id": "ghanora", "name": "Ghanora", "people": "Ghanoran",
+  "capital": "Accrana", "cities": ["Kumasira", "Tamalena", "Cape Coastara"],
+  "summary": "Gold, cocoa and honest elections.",
+
+  "region": "West Africa", "biome": "savanna", "coastal": true, "power": 2, "style": "tropical",
+  "color": "#d02c34", "accent": "#f2c72c",
+  "leader": {"title": "President", "name": "Kwabena Asante-Mensah", "face": 160},
+
+  "doctrine": "combined_arms", "artillery": "old_guns",
+  "intelligence": "trade_spies", "economy": "mining_nation",
+  "tradeRoute": "Volta", "special": "sp_peace_mandate",
+  "signature": {"unit": "inf_guard", "name": "Black Star Guard"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "inf_guard.health": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler_heavy", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "scout_car", "apc", "tank_granit", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch",
+    "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "inf_guard"
+  ]
+}

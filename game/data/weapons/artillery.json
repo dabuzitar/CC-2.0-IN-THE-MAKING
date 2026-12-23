@@ -1,0 +1,48 @@
+// Guns, rockets and missiles that fire over long distances.
+[
+  {
+    "id": "howitzer_tracked", "name": "155 mm howitzer", "damage": "blast", "power": 125, "range": 128, "reload": 5.0,
+    "projectile": "artillery", "minRange": 30, "splash": 7, "speed": 78, "spread": 6, "fireOnMove": false,
+    "effect": "medium", "sound": "howitzer"
+  },
+  {
+    "id": "howitzer_wheeled", "name": "Truck howitzer", "damage": "blast", "power": 105, "range": 122, "reload": 4.4,
+    "projectile": "artillery", "minRange": 30, "splash": 6.5, "speed": 78, "spread": 5.5, "fireOnMove": false,
+    "effect": "medium", "sound": "howitzer"
+  },
+  {
+    "id": "mortar", "name": "Automatic mortar", "damage": "blast", "power": 58, "range": 84, "reload": 2.8,
+    "projectile": "artillery", "minRange": 16, "splash": 5.5, "speed": 58, "spread": 5, "fireOnMove": false,
+    "effect": "small", "sound": "mortar"
+  },
+  {
+    "id": "siege_gun", "name": "203 mm siege gun", "damage": "blast", "power": 280, "range": 145, "reload": 9.0,
+    "projectile": "artillery", "minRange": 42, "splash": 10, "speed": 80, "spread": 7, "fireOnMove": false,
+    "effect": "large", "sound": "howitzer_heavy"
+  },
+  {
+    "id": "rockets_light", "name": "Light rocket salvo", "damage": "blast", "power": 40, "range": 112, "reload": 13,
+    "projectile": "rocket", "minRange": 34, "splash": 5, "burst": 12, "burstDelay": 0.18, "speed": 88, "spread": 11,
+    "fireOnMove": false, "effect": "small", "sound": "rocket_salvo"
+  },
+  {
+    "id": "rockets_heavy", "name": "Heavy fire rockets", "damage": "fire", "power": 80, "range": 136, "reload": 18,
+    "projectile": "rocket", "minRange": 40, "splash": 8.5, "burst": 8, "burstDelay": 0.32, "speed": 88, "spread": 12,
+    "fireOnMove": false, "hazardSeconds": 5, "hazardDamage": 12, "effect": "fire", "sound": "rocket_salvo"
+  },
+  {
+    "id": "rockets_guided", "name": "Guided rockets", "damage": "blast", "power": 125, "range": 155, "reload": 15,
+    "projectile": "rocket", "minRange": 40, "splash": 6, "burst": 4, "burstDelay": 0.55, "speed": 95, "spread": 1.6,
+    "fireOnMove": false, "effect": "medium", "sound": "rocket_salvo"
+  },
+  {
+    "id": "ballistic_missile", "name": "Short-range ballistic missile", "damage": "bomb", "power": 720, "range": 430,
+    "reload": 45, "projectile": "ballistic", "minRange": 60, "splash": 13, "spread": 6, "fireOnMove": false,
+    "effect": "huge", "sound": "launch"
+  },
+  {
+    "id": "cruise_missile", "name": "Ground-launched cruise missile", "damage": "bomb", "power": 470, "range": 390,
+    "reload": 32, "projectile": "cruise", "minRange": 40, "splash": 9, "burst": 2, "burstDelay": 0.9, "speed": 62,
+    "spread": 1, "fireOnMove": false, "effect": "large", "sound": "launch"
+  }
+]

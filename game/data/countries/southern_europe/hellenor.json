@@ -1,0 +1,25 @@
+{
+  "id": "hellenor", "name": "Hellenor", "people": "Hellenoran",
+  "capital": "Athenar", "cities": ["Thessara", "Patrasina", "Heraklia"],
+  "summary": "Ships, islands and first-class pilots.",
+
+  "region": "Southern Europe", "biome": "mediterranean", "coastal": true, "power": 4, "style": "western",
+  "color": "#1f6ab8", "accent": "#ffffff",
+  "leader": {"title": "Prime Minister", "name": "Kyriaki Stavridou", "face": 67},
+
+  "doctrine": "sea_control", "artillery": "coastal_guns",
+  "intelligence": "coast_watch", "economy": "harbour_hub",
+  "tradeRoute": "Aegena", "special": "sp_open_harbour",
+  "signature": {"unit": "jet_stormcrow", "name": "Aegean Stormcrow"},
+  "bonuses": {"jet_stormcrow.damage": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_armoured", "ifv_tracked", "tank_citadel",
+    "heavy_rampart", "howitzer_wheeled", "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked", "sam_short", "sam_long",
+    "ew_truck", "launcher_cruise", "jet_stormcrow", "attack_mauler", "bomber_cloudbreaker", "heli_dragonfly", "heli_stork", "drone_albatross",
+    "drone_condor", "boat_cutter", "ship_corvette", "ship_frigate", "ship_destroyer", "sub_deepwater", "sub_stillwater"
+  ]
+}

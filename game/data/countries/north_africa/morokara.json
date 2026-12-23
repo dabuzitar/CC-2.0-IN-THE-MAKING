@@ -1,0 +1,24 @@
+{
+  "id": "morokara", "name": "Morokara", "people": "Morokaran",
+  "capital": "Rabatina", "cities": ["Casabella", "Marrakora", "Tangera"],
+  "summary": "Red cities between two seas and one desert.",
+
+  "region": "North Africa", "biome": "desert", "coastal": true, "power": 3, "style": "desert",
+  "color": "#b8242f", "accent": "#2a7a48",
+  "leader": {"title": "King", "name": "Moulay Idris Alaouine", "face": 147},
+
+  "doctrine": "rapid_reaction", "artillery": "rolling_guns",
+  "intelligence": "human_network", "economy": "visitor_economy",
+  "tradeRoute": "Pillars", "special": "sp_airlift",
+  "signature": {"unit": "tank_citadel", "name": "Atlas Citadel"},
+  "bonuses": {"all.cost": -0.03, "tank_citadel.cost": -0.1},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guided",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_wheeled", "rockets_guided",
+    "aa_tracked", "sam_short", "ew_truck", "launcher_cruise", "jet_stormcrow", "attack_firefinch", "heli_dragonfly", "heli_stork",
+    "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "ship_frigate", "sub_stillwater"
+  ]
+}

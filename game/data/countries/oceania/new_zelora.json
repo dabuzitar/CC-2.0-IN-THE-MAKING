@@ -1,0 +1,23 @@
+{
+  "id": "new_zelora", "name": "New Zelora", "people": "Zeloran",
+  "capital": "Wellingmere", "cities": ["Aucklore", "Christhaven", "Rotoria"],
+  "summary": "Green hills and quiet professionals.",
+
+  "region": "Oceania", "biome": "temperate", "coastal": true, "power": 2, "style": "tropical",
+  "color": "#1c2f6b", "accent": "#cf2a38",
+  "leader": {"title": "Prime Minister", "name": "Aroha Tamihana", "face": 130},
+
+  "doctrine": "island_guard", "artillery": "rolling_guns",
+  "intelligence": "allied_sharing", "economy": "farm_belt",
+  "tradeRoute": "Cook Passage", "special": "sp_airlift",
+  "signature": {"unit": "inf_marine", "name": "Kiwi Raiders"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "inf_marine.speed": 0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_guided", "inf_rocket", "inf_aa",
+    "inf_engineer", "inf_marine", "scout_car", "ifv_wheeled", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled",
+    "jet_swiftlet", "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette"
+  ]
+}

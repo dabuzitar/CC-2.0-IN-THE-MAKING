@@ -1,0 +1,68 @@
+// Guns, rocket launchers and mobile missile launchers.
+[
+  {
+    "id": "mortar_carrier", "name": "Hailstone Mortar Carrier",
+    "description": "Short range but quick to fire. Good against infantry.",
+    "kind": "vehicle", "role": "artillery", "section": "offence", "cost": 780, "buildTime": 7.5, "health": 360,
+    "armor": "light", "speed": 11, "radius": 3.0, "height": 2.8, "vision": 48, "acceleration": 9, "move": "tracked",
+    "turnRate": 120, "weapons": [{"weapon": "mortar"}]
+  },
+  {
+    "id": "howitzer_tracked", "name": "Thunderhead Howitzer",
+    "description": "Armoured gun that outranges every fixed defence.",
+    "kind": "vehicle", "role": "artillery", "section": "offence", "cost": 1300, "buildTime": 12, "health": 480,
+    "armor": "light", "speed": 8, "radius": 3.6, "height": 3.4, "vision": 48, "acceleration": 9, "move": "tracked",
+    "turnRate": 120, "requires": ["radar"], "weapons": [{"weapon": "howitzer_tracked"}]
+  },
+  {
+    "id": "howitzer_wheeled", "name": "Drumfire Truck Howitzer",
+    "description": "Fires, then drives away before the answer arrives.",
+    "kind": "vehicle", "role": "artillery", "section": "offence", "cost": 1080, "buildTime": 10.5, "health": 330,
+    "armor": "light", "speed": 12.5, "radius": 3.5, "height": 3.6, "vision": 48, "acceleration": 9, "move": "wheeled",
+    "turnRate": 120, "requires": ["radar"], "weapons": [{"weapon": "howitzer_wheeled"}]
+  },
+  {
+    "id": "siege_gun", "name": "Landslide Siege Gun",
+    "description": "Very slow and very heavy. One shell can ruin a building.",
+    "kind": "vehicle", "role": "artillery", "section": "offence", "cost": 1900, "buildTime": 17, "health": 520,
+    "armor": "light", "speed": 6, "radius": 3.9, "height": 3.6, "vision": 48, "acceleration": 9, "move": "tracked",
+    "turnRate": 120, "requires": ["research"], "weapons": [{"weapon": "siege_gun"}]
+  },
+  {
+    "id": "rockets_light", "name": "Monsoon Rocket Truck",
+    "description": "Covers a wide area with twelve light rockets.",
+    "kind": "vehicle", "role": "rocketArtillery", "section": "offence", "cost": 1150, "buildTime": 11, "health": 300,
+    "armor": "light", "speed": 12, "radius": 3.3, "height": 3.4, "vision": 48, "acceleration": 9, "move": "wheeled",
+    "turnRate": 120, "requires": ["radar"], "weapons": [{"weapon": "rockets_light"}]
+  },
+  {
+    "id": "rockets_heavy", "name": "Cinderfall Rocket Launcher",
+    "description": "Eight heavy rockets that set the ground on fire.",
+    "kind": "vehicle", "role": "rocketArtillery", "section": "offence", "cost": 1650, "buildTime": 15, "health": 380,
+    "armor": "light", "speed": 9.5, "radius": 3.7, "height": 3.6, "vision": 48, "acceleration": 9, "move": "wheeled",
+    "turnRate": 120, "requires": ["radar"], "weapons": [{"weapon": "rockets_heavy"}]
+  },
+  {
+    "id": "rockets_guided", "name": "Trueflight Rocket Launcher",
+    "description": "Four guided rockets that rarely miss.",
+    "kind": "vehicle", "role": "rocketArtillery", "section": "offence", "cost": 1800, "buildTime": 16, "health": 360,
+    "armor": "light", "speed": 11, "radius": 3.4, "height": 3.5, "vision": 48, "acceleration": 9, "move": "wheeled",
+    "turnRate": 120, "requires": ["research"], "weapons": [{"weapon": "rockets_guided"}]
+  },
+  {
+    "id": "launcher_ballistic", "name": "Long Reach Missile Launcher",
+    "description": "Launches one heavy ballistic missile across most of the map.",
+    "kind": "vehicle", "role": "missileLauncher", "section": "offence", "cost": 2700, "buildTime": 24, "health": 420,
+    "armor": "light", "speed": 8, "radius": 4.0, "height": 3.8, "vision": 48, "acceleration": 9, "move": "wheeled",
+    "turnRate": 120, "group": "longRange", "requires": ["research"], "weapons": [{"weapon": "ballistic_missile", "strikeOnly": true}],
+    "strikes": ["ballistic"]
+  },
+  {
+    "id": "launcher_cruise", "name": "Treetop Missile Launcher",
+    "description": "Two cruise missiles that fly low and precisely.",
+    "kind": "vehicle", "role": "missileLauncher", "section": "offence", "cost": 2500, "buildTime": 22, "health": 380,
+    "armor": "light", "speed": 9.5, "radius": 3.7, "height": 3.7, "vision": 48, "acceleration": 9, "move": "wheeled",
+    "turnRate": 120, "group": "longRange", "requires": ["research"], "weapons": [{"weapon": "cruise_missile", "strikeOnly": true}],
+    "strikes": ["cruise"]
+  }
+]

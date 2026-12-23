@@ -1,0 +1,23 @@
+{
+  "id": "bhutora", "name": "Bhutora", "people": "Bhutoran",
+  "capital": "Thimphara", "cities": ["Parona", "Punakhana", "Jakarna"],
+  "summary": "Measures happiness before anything else.",
+
+  "region": "South Asia", "biome": "mountain", "coastal": false, "power": 1, "style": "oriental",
+  "color": "#f0a52a", "accent": "#d8622a",
+  "leader": {"title": "King", "name": "Tenzin Wangmore", "face": 108},
+
+  "doctrine": "mountain_warfare", "artillery": "mountain_guns",
+  "intelligence": "allied_sharing", "economy": "aid_supported",
+  "tradeRoute": "Dragon Valley", "special": "sp_peace_mandate",
+  "signature": {"unit": "inf_rifle", "name": "Cloud Monks' Guard"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_rifle.health": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler_light", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "gun_truck",
+    "apc", "tank_oldguard", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly", "heli_stork",
+    "drone_albatross", "drone_kite"
+  ]
+}

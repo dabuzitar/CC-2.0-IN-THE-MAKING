@@ -1,0 +1,93 @@
+// Permanent improvements from the research institute.
+// Bonuses are shares: 0.15 means 15% more. Groups: all, infantry, vehicle, tank, heavyTank, armour, guns,
+// airDefence, light, air, navy, jet, helicopter, drone, building, defence, or any unit id.
+[
+  {
+    "id": "composite_armour", "name": "Composite Armour",
+    "description": "Tanks and carriers have 15% more health.",
+    "section": "offence", "cost": 1500, "time": 38,
+    "bonuses": {"tank.health": 0.15, "heavyTank.health": 0.15, "ifv.health": 0.15}
+  },
+  {
+    "id": "smart_shells", "name": "Smart Shells",
+    "description": "Tanks, guns and rockets do 15% more damage.",
+    "section": "offence", "cost": 1700, "time": 42,
+    "bonuses": {"tank.damage": 0.15, "heavyTank.damage": 0.15, "guns.damage": 0.15}
+  },
+  {
+    "id": "long_barrels", "name": "Longer Range",
+    "description": "Artillery and rockets reach 12% further.",
+    "section": "offence", "cost": 1500, "time": 36, "bonuses": {"guns.range": 0.12}
+  },
+  {
+    "id": "jet_engines", "name": "New Jet Engines",
+    "description": "Aircraft fly 12% faster and rearm 25% sooner.",
+    "section": "offence", "cost": 1500, "time": 36, "bonuses": {"air.speed": 0.12, "air.rearm": -0.25}
+  },
+  {
+    "id": "smart_bombs", "name": "Smart Bombs",
+    "description": "Aircraft do 20% more damage.",
+    "section": "offence", "cost": 1800, "time": 44, "bonuses": {"air.damage": 0.2}
+  },
+  {
+    "id": "missile_fuel", "name": "Fast Fuelling",
+    "description": "Silos and missile complexes charge 25% faster.",
+    "section": "offence", "cost": 2000, "time": 46, "bonuses": {"strategic.charge": 0.25}
+  },
+  {
+    "id": "ship_steel", "name": "Double Hulls",
+    "description": "Ships have 20% more health.",
+    "section": "offence", "cost": 1500, "time": 36, "bonuses": {"navy.health": 0.2}
+  },
+  {
+    "id": "body_armour", "name": "Body Armour",
+    "description": "Soldiers have 25% more health.",
+    "section": "defence", "cost": 1100, "time": 28, "bonuses": {"infantry.health": 0.25}
+  },
+  {
+    "id": "hardened_walls", "name": "Hardened Walls",
+    "description": "Buildings and defences have 20% more health.",
+    "section": "defence", "cost": 1400, "time": 34, "bonuses": {"building.health": 0.2, "defence.health": 0.2}
+  },
+  {
+    "id": "fast_radar", "name": "Fast-Tracking Radar",
+    "description": "Air defence fires 25% faster.",
+    "section": "defence", "cost": 1300, "time": 32, "bonuses": {"airDefence.fireRate": 0.25}
+  },
+  {
+    "id": "night_optics", "name": "Night Optics",
+    "description": "Everyone sees 15% further.",
+    "section": "intelligence", "cost": 1100, "time": 28, "bonuses": {"all.vision": 0.15}
+  },
+  {
+    "id": "signals_network", "name": "Signals Network",
+    "description": "You gain intelligence 35% faster.",
+    "section": "intelligence", "cost": 1300, "time": 32, "bonuses": {"intel.gain": 0.35}
+  },
+  {
+    "id": "cheap_operations", "name": "Trained Specialists",
+    "description": "Special operations cost 15% less and are ready 15% sooner.",
+    "section": "intelligence", "cost": 1500, "time": 36,
+    "bonuses": {"operations.cost": -0.15, "operations.cooldown": -0.15}
+  },
+  {
+    "id": "satellite_network", "name": "Better Satellites",
+    "description": "You gain intelligence 20% faster and see 8% further.",
+    "section": "satellite", "cost": 1500, "time": 36, "bonuses": {"intel.gain": 0.2, "all.vision": 0.08}
+  },
+  {
+    "id": "logistics_software", "name": "Logistics Software",
+    "description": "Haulers bring in 15% more.",
+    "section": "economy", "cost": 1300, "time": 32, "bonuses": {"economy.harvest": 0.15}
+  },
+  {
+    "id": "deep_drilling", "name": "Deep Drilling",
+    "description": "Oil pumps earn 30% more.",
+    "section": "economy", "cost": 1200, "time": 30, "bonuses": {"economy.oil": 0.3}
+  },
+  {
+    "id": "free_ports", "name": "Free Ports",
+    "description": "World trade brings in 25% more.",
+    "section": "economy", "cost": 1500, "time": 36, "bonuses": {"economy.trade": 0.25}
+  }
+]

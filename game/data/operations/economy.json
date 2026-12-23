@@ -1,0 +1,17 @@
+[
+  {
+    "id": "war_bonds", "name": "War Bonds",
+    "description": "Citizens lend you $1500.",
+    "section": "economy", "effect": "warBonds", "target": "none", "cost": 0, "cooldown": 260, "amount": 1500
+  },
+  {
+    "id": "transit_deal", "name": "Transit Deal",
+    "description": "Pay the holder of the trade route to let your goods through for two minutes.",
+    "section": "economy", "effect": "transitDeal", "target": "none", "cost": 900, "cooldown": 125, "seconds": 120
+  },
+  {
+    "id": "foreign_aid", "name": "Foreign Aid",
+    "description": "Friendly nations send money. Smaller countries receive more.",
+    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 320, "amount": 1100, "rank": 2
+  }
+]

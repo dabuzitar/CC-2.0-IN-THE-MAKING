@@ -1,0 +1,24 @@
+// Buildings that watch and listen.
+[
+  {
+    "id": "radar", "name": "Radar Station",
+    "description": "Shows aircraft far away and opens artillery, missiles and drones.",
+    "kind": "building", "role": "radar", "section": "intelligence", "cost": 1200, "buildTime": 16, "health": 1000,
+    "armor": "structure", "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 14, "power": -2, "vision": 70,
+    "requires": ["logistics"], "radarRange": 230, "detectRange": 34, "intelPerMinute": 3
+  },
+  {
+    "id": "intel_centre", "name": "Intelligence Centre",
+    "description": "Analysts and agents. Slowly reveals the enemy base and opens secret operations.",
+    "kind": "building", "role": "intelCentre", "section": "intelligence", "cost": 1700, "buildTime": 22, "health": 1200,
+    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 9.2, "height": 10, "power": -3, "vision": 44,
+    "requires": ["radar"], "intelPerMinute": 9, "limit": 1
+  },
+  {
+    "id": "satellite_uplink", "name": "Satellite Ground Station",
+    "description": "Opens the satellite view. How much it shows depends on your intelligence.",
+    "kind": "building", "role": "satelliteUplink", "section": "satellite", "cost": 2400, "buildTime": 28, "health": 1200,
+    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 9.2, "height": 13, "power": -4, "vision": 44,
+    "group": "satellites", "requires": ["intelCentre"], "intelPerMinute": 7, "limit": 1
+  }
+]

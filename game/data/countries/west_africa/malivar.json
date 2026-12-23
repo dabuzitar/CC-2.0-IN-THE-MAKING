@@ -1,0 +1,23 @@
+{
+  "id": "malivar", "name": "Malivar", "people": "Malivaran",
+  "capital": "Bamakora", "cities": ["Timbukara", "Gaona", "Sikassa"],
+  "summary": "Golden empires, then sand, then war.",
+
+  "region": "West Africa", "biome": "savanna", "coastal": false, "power": 2, "style": "tropical",
+  "color": "#2f9a48", "accent": "#f3d02e",
+  "leader": {"title": "Colonel", "name": "Assita Koulibalé", "face": 150},
+
+  "doctrine": "hit_and_run", "artillery": "mortar_swarm",
+  "intelligence": "local_scouts", "economy": "mining_nation",
+  "tradeRoute": "Niger Bend", "special": "sp_friendly_militias",
+  "signature": {"unit": "scout_armoured", "name": "Dune Outrider"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "scout_armoured.cost": -0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler_heavy", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "gun_truck", "apc",
+    "tank_granit", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch", "heli_gadfly", "heli_stork",
+    "drone_albatross", "drone_kite", "scout_armoured"
+  ]
+}

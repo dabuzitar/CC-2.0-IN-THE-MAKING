@@ -1,0 +1,25 @@
+{
+  "id": "south_afrana", "name": "South Afrana", "people": "Afranan",
+  "capital": "Pretorina", "cities": ["Johannesmoor", "Cape Haven", "Durbana"],
+  "summary": "Builds its own guns, and they shoot very far.",
+
+  "region": "Southern Africa", "biome": "savanna", "coastal": true, "power": 4, "style": "tropical",
+  "color": "#2c8f52", "accent": "#f0b92c",
+  "leader": {"title": "President", "name": "Thandeka Mokoenale", "face": 188},
+
+  "doctrine": "rapid_reaction", "artillery": "precision_guns",
+  "intelligence": "human_network", "economy": "mining_nation",
+  "tradeRoute": "Good Cape", "special": "sp_peace_mandate",
+  "signature": {"unit": "howitzer_wheeled", "name": "Savanna Drumfire"},
+  "bonuses": {"howitzer_wheeled.range": 0.1},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler_heavy", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_wheeled", "tank_granit",
+    "tank_civet", "heavy_monolith", "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked", "sam_short", "sam_long",
+    "ew_truck", "jet_northwind", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_cutter",
+    "ship_corvette", "ship_destroyer", "sub_stillwater", "howitzer_wheeled"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "sri_lankara", "name": "Sri Lankara", "people": "Lankaran",
+  "capital": "Colombera Port", "cities": ["Kandyra", "Jaffnara", "Gallena"],
+  "summary": "Tea, temples and very fast boats.",
+
+  "region": "South Asia", "biome": "islands", "coastal": true, "power": 2, "style": "oriental",
+  "color": "#8f2433", "accent": "#f0b52b",
+  "leader": {"title": "President", "name": "Anoma Wickremara", "face": 110},
+
+  "doctrine": "island_guard", "artillery": "mortar_swarm",
+  "intelligence": "coast_watch", "economy": "visitor_economy",
+  "tradeRoute": "Palk", "special": "sp_open_harbour",
+  "signature": {"unit": "boat_raider", "name": "Tear Drop Raider"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "boat_raider.damage": 0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "inf_marine", "scout_car", "apc", "tank_civet", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet",
+    "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "ship_corvette"
+  ]
+}

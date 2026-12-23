@@ -1,0 +1,24 @@
+{
+  "id": "irakesh", "name": "Irakesh", "people": "Irakeshi",
+  "capital": "Baghdora", "cities": ["Basrana", "Mosula", "Erbilon"],
+  "summary": "Two rivers, much oil and a hardened army.",
+
+  "region": "Middle East", "biome": "desert", "coastal": true, "power": 3, "style": "desert",
+  "color": "#b8282f", "accent": "#2b7a45",
+  "leader": {"title": "Prime Minister", "name": "Haidar al-Samarqi", "face": 87},
+
+  "doctrine": "armoured_spearhead", "artillery": "heavy_siege",
+  "intelligence": "human_network", "economy": "oil_wealth",
+  "tradeRoute": "Two Rivers", "special": "sp_friendly_militias",
+  "signature": {"unit": "tank_citadel", "name": "River Citadel"},
+  "bonuses": {"all.cost": -0.03, "tank_citadel.cost": -0.1},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_rocket",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_car", "ifv_tracked", "tank_citadel", "heavy_rampart", "siege_gun",
+    "rockets_light", "aa_tracked", "sam_short", "ew_truck", "launcher_ballistic", "jet_northwind", "attack_firefinch", "heli_dragonfly",
+    "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "ship_frigate", "sub_stillwater"
+  ]
+}

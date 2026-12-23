@@ -1,0 +1,20 @@
+[
+  {
+    "id": "satellite_pass", "name": "Satellite Pass",
+    "description": "Shows a wide circle of the map for 14 seconds.",
+    "section": "satellite", "effect": "reveal", "target": "point", "cost": 350, "cooldown": 45, "radius": 62, "seconds": 14,
+    "amount": 6, "group": "satellites", "requires": ["satelliteUplink"]
+  },
+  {
+    "id": "live_feed", "name": "Live Feed",
+    "description": "Full satellite picture of the enemy base for 35 seconds, whatever your intelligence.",
+    "section": "satellite", "effect": "liveFeed", "target": "none", "cost": 1000, "cooldown": 170, "seconds": 35,
+    "amount": 8, "rank": 2, "group": "satellites", "requires": ["satelliteUplink"]
+  },
+  {
+    "id": "satellite_jam", "name": "Blind Their Satellites",
+    "description": "The enemy loses the satellite view for 70 seconds.",
+    "section": "satellite", "effect": "satelliteJam", "target": "none", "cost": 700, "cooldown": 180, "seconds": 70,
+    "rank": 2, "group": "satellites", "requires": ["satelliteUplink"]
+  }
+]

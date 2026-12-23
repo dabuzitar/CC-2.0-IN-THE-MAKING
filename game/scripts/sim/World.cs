@@ -1,0 +1,457 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Numerics;
+
+namespace Meridian.Sim;
+
+public sealed class PlayerSetup
+{
+    public string Country = "";
+    public bool Computer = true;
+    public string Difficulty = "medium";
+    public int Team;
+}
+
+public sealed class MatchSettings
+{
+    /// <summary>Country whose land is used for the battlefield.</summary>
+    public string Location = "";
+    public string MapSize = "medium";
+    public string Weather = "clear";
+    /// <summary>dawn, day, dusk or night.</summary>
+    public string Time = "day";
+    public int Seed = 1;
+    public int StartMoney = 10000;
+    public HashSet<RuleGroup> Disabled = [];
+    public List<PlayerSetup> Players = [];
+}
+
+/// <summary>Anything that gives orders by itself, such as the computer opponent.</summary>
+public interface IBrain { void Step(); }
+
+/// <summary>
+/// The whole state of a match. It knows nothing about graphics, so it can also run
+/// without a window at many times normal speed for testing.
+/// </summary>
+public sealed class World
+{
+    public const int TicksPerSecond = 20;
+    public const float Dt = 1f / TicksPerSecond;
+
+    public readonly GameData Data;
+    public readonly MatchSettings Settings;
+    public readonly GameMap Map;
+    public readonly Pathfinder Paths;
+    public readonly Rng Rng;
+    public readonly SpatialGrid Grid;
+    public readonly WeatherDef Weather;
+    public readonly CountryDef Location;
+
+    public readonly List<Player> Players = [];
+    public readonly List<Entity> Entities = [];
+    public readonly List<Projectile> Projectiles = [];
+    public readonly List<Hazard> Hazards = [];
+    public readonly List<SimEvent> Events = [];
+    public readonly Queue<Command> Commands = new();
+    public readonly List<IBrain> Brains = [];
+
+    public readonly CommandSystem Commander;
+    public readonly OrderSystem Orders;
+    public readonly MovementSystem Movement;
+    public readonly CombatSystem Combat;
+    public readonly ProjectileSystem Shots;
+    public readonly AirSystem Air;
+    public readonly ProductionSystem Production;
+    public readonly EconomySystem Economy;
+    public readonly VisionSystem Vision;
+    public readonly StrategicSystem Strategic;
+    public readonly CitySystem City;
+    public readonly PoliticsSystem Politics;
+
+    private readonly Dictionary<int, Entity> _byId = [];
+    private readonly List<Entity> _born = [];
+    private int _nextId = 1;
+
+    public int Tick { get; private set; }
+    public float Time => Tick * Dt;
+    public bool Over { get; private set; }
+    public int WinnerTeam { get; private set; } = -1;
+    public int NeutralId => Players.Count - 1;
+    public Player Neutral => Players[^1];
+    /// <summary>How far everyone sees in this weather and light.</summary>
+    public float Sight => MathF.Max(0.45f, Weather.Vision * (Settings.Time == "night" ? 0.88f : 1));
+    public IEnumerable<Player> Fighters => Players.Where(p => !p.IsNeutral);
+
+    public World(GameData data, MatchSettings settings)
+    {
+        Data = data;
+        Settings = settings;
+        Rng = new Rng(settings.Seed * 31 + 7);
+        Location = data.Countries.GetValueOrDefault(settings.Location) ?? data.Countries.Values.First();
+        Weather = data.Weathers.GetValueOrDefault(settings.Weather) ?? new WeatherDef { Id = "clear" };
+        Map = MapGenerator.Create(Location, data.Biomes[Location.Biome], settings.MapSize, settings.Players.Count, settings.Seed);
+        Paths = new Pathfinder(Map);
+        Grid = new SpatialGrid(Map.SizeX, Map.SizeY);
+
+        Commander = new CommandSystem(this);
+        Orders = new OrderSystem(this);
+        Movement = new MovementSystem(this);
+        Combat = new CombatSystem(this);
+        Shots = new ProjectileSystem(this);
+        Air = new AirSystem(this);
+        Production = new ProductionSystem(this);
+        Economy = new EconomySystem(this);
+        Vision = new VisionSystem(this);
+        Strategic = new StrategicSystem(this);
+        City = new CitySystem(this);
+        Politics = new PoliticsSystem(this);
+
+        CreatePlayers();
+        CreateNeutrals();
+        CreateBases();
+        AddNewEntities();
+        Grid.Rebuild(Entities);
+        Production.Step();
+        Vision.Refresh();
+        City.Populate();
+    }
+
+    // ----- setup ----------------------------------------------------------
+
+    private void CreatePlayers()
+    {
+        for (int i = 0; i < Settings.Players.Count; i++)
+        {
+            var s = Settings.Players[i];
+            var p = new Player { Id = i, IsComputer = s.Computer, Team = s.Team == 0 ? i + 1 : s.Team, Money = Settings.StartMoney, Opinion = Data.Rules.OpinionStart };
+            p.Setup(Data, Data.Countries[s.Country]);
+            if (s.Computer) p.Difficulty = Data.Difficulties.GetValueOrDefault(s.Difficulty) ?? new DifficultyDef();
+            Players.Add(p);
+        }
+        Players.Add(new Player { Id = Players.Count, Name = "Civilian", IsNeutral = true, Team = 0, Country = new CountryDef { Id = "neutral", Color = "#c9c4b4" } });
+        foreach (var p in Players)
+        {
+            p.Fog = new byte[Map.W * Map.H];
+            p.Intel = new float[Players.Count];
+        }
+    }
+
+    private void CreateNeutrals()
+    {
+        foreach (var (def, pos, angle) in Map.CityBuildings)
+            if (Data.Entities.TryGetValue(def, out var d)) Create(d, NeutralId, pos, angle);
+        if (Data.Entities.TryGetValue("oil_well", out var well))
+            foreach (var pos in Map.OilWells) Create(well, NeutralId, pos, 0);
+    }
+
+    private void CreateBases()
+    {
+        foreach (var p in Fighters)
+        {
+            Vector2 start = Map.Starts[p.Id];
+            p.Home = start;
+            float face = Geo.Angle(new Vector2(Map.SizeX, Map.SizeY) / 2 - start);
+            float quarter = MathF.Round(face / (MathF.PI / 2)) * (MathF.PI / 2);
+            if (FindDef(p, Role.Headquarters) is { } hq) Create(hq, p.Id, start, quarter);
+            Vector2 f = Geo.Dir(face), side = new(-f.Y, f.X);
+            if (FindDef(p, Role.Builder) is { } builder)
+                for (int i = 0; i < 2; i++) Create(builder, p.Id, start + f * 21 + side * (i * 10 - 5), face);
+            if (FindDef(p, Role.Rifle) is { } rifle)
+                for (int i = 0; i < 4; i++) Create(rifle, p.Id, start + f * 27 + side * (i * 4 - 6), face);
+        }
+    }
+
+    /// <summary>The unit or building a player's country uses for a role.</summary>
+    public EntityDef? FindDef(Player p, Role role)
+    {
+        foreach (string id in p.Arsenal)
+            if (Data.Entities.TryGetValue(id, out var d) && d.Role == role && Allowed(d.Group)) return d;
+        return null;
+    }
+
+    public bool Allowed(RuleGroup g) => g == RuleGroup.None || !Settings.Disabled.Contains(g);
+
+    // ----- entities -------------------------------------------------------
+
+    public Entity? Get(int id) => id != 0 && _byId.TryGetValue(id, out var e) && e.Alive ? e : null;
+
+    public Entity Create(EntityDef def, int owner, Vector2 pos, float facing, bool finished = true)
+    {
+        var p = Players[owner];
+        var e = new Entity { Id = _nextId++, Def = def, Owner = owner, Pos = pos, PrevPos = pos, Facing = facing, PrevFacing = facing, Turret = facing, PrevTurret = facing, Anchor = pos };
+        ApplyBonuses(e, p);
+        e.Health = e.MaxHealth;
+        e.Weapons = def.Weapons.Select(m => new WeaponState(Data.Weapons[m.Weapon], m)).ToArray();
+
+        if (def.IsBuilding)
+        {
+            var (w, h) = Footprint(def, facing);
+            e.CellX = (int)MathF.Round(pos.X / GameMap.Cell - w / 2f);
+            e.CellY = (int)MathF.Round(pos.Y / GameMap.Cell - h / 2f);
+            e.Pos = e.PrevPos = new Vector2(e.CellX + w / 2f, e.CellY + h / 2f) * GameMap.Cell;
+            Map.Occupy(e.CellX, e.CellY, w, h, e.Id);
+            e.Alt = e.PrevAlt = MathF.Max(Map.HeightAt(e.Pos), 0.2f);
+            if (def.Produces.Length > 0) e.Factory = new FactoryPart();
+            if (def.AircraftSlots > 0) e.Slots = new int[def.AircraftSlots];
+            if (def.Super != null) e.Super = new SuperPart();
+            if (!finished) { e.Site = new SitePart(); e.Health = e.MaxHealth * 0.12f; }
+        }
+        else
+        {
+            if (def.NeedsAirbase) e.Air = new AirPart();
+            else if (def.AircraftSlots > 0) { e.Slots = new int[def.AircraftSlots]; e.Factory = new FactoryPart(); }
+            if (def.Carry > 0) e.Harvest = new HarvestPart();
+            e.Alt = e.PrevAlt = def.Move == MoveClass.Hover ? def.Altitude : Map.SurfaceAt(pos);
+        }
+        if (def.Seats > 0) e.Cargo = [];
+
+        _byId[e.Id] = e;
+        _born.Add(e);
+        Events.Add(new SimEvent(SimEventKind.Created, owner, e.Id, e.Center, e.Center, def.Id, def.Radius));
+        return e;
+    }
+
+    public void ApplyBonuses(Entity e, Player p)
+    {
+        float share = e.MaxHealth > 0 ? e.Health / e.MaxHealth : 1, vet = 1 + e.Rank * Data.Rules.VeterancyBonus;
+        e.MaxHealth = e.Def.Health * p.Bonus(e.Def, "health") * vet;
+        e.Health = e.MaxHealth * share;
+        e.DamageMul = p.Bonus(e.Def, "damage") * vet;
+        e.ReloadMul = 1 / (p.Bonus(e.Def, "fireRate") * (1 + e.Rank * 0.08f));
+        e.RangeMul = p.Bonus(e.Def, "range");
+        e.SpeedMul = p.Bonus(e.Def, "speed");
+        e.VisionMul = p.Bonus(e.Def, "vision");
+    }
+
+    public static (int W, int H) Footprint(EntityDef def, float facing) =>
+        (int)MathF.Round(facing / (MathF.PI / 2)) % 2 == 0 ? (def.SizeX, def.SizeY) : (def.SizeY, def.SizeX);
+
+    private void AddNewEntities()
+    {
+        if (_born.Count == 0) return;
+        Entities.AddRange(_born);
+        _born.Clear();
+    }
+
+    /// <summary>Everything a player owns, including things created this very step.</summary>
+    public IEnumerable<Entity> Of(int player)
+    {
+        foreach (var e in Entities) if (e.Alive && e.Owner == player) yield return e;
+        foreach (var e in _born) if (e.Alive && e.Owner == player) yield return e;
+    }
+
+    public int Count(int player, Role role, bool includeSites = false)
+    {
+        int n = 0;
+        foreach (var e in Entities) if (e.Alive && e.Owner == player && e.Def.Role == role && (includeSites || e.Site == null)) n++;
+        foreach (var e in _born) if (e.Alive && e.Owner == player && e.Def.Role == role && (includeSites || e.Site == null)) n++;
+        return n;
+    }
+
+    public bool Owns(int player, Role role) => Count(player, role) > 0;
+
+    public bool Hostile(int a, int b)
+    {
+        if (a == b) return false;
+        var pa = Players[a]; var pb = Players[b];
+        return !pa.IsNeutral && !pb.IsNeutral && pa.Team != pb.Team;
+    }
+
+    public bool Hostile(Entity a, Entity b) => Hostile(a.Owner, b.Owner);
+
+    // ----- damage and death -----------------------------------------------
+
+    public float DamageFactor(DamageType type, ArmorClass armor) =>
+        Data.Rules.DamageTable.TryGetValue(type, out var row) && row.TryGetValue(armor, out float f) ? f : 1;
+
+    public void Damage(Entity e, float amount, DamageType type, int byPlayer, int byEntity)
+    {
+        if (!e.Alive || amount <= 0) return;
+        amount *= DamageFactor(type, e.Def.Armor);
+        if (Tick < e.FortifiedUntil) amount *= 0.55f;
+        if (e.Site != null) amount *= 1.4f;
+        e.Health -= amount;
+        e.LastHitTick = Tick;
+        if (byEntity != 0) e.LastHitBy = byEntity;
+        if (Hostile(byPlayer, e.Owner)) Politics.OnAttacked(e);
+        if (e.Owner == NeutralId) City.OnBuildingHit(e, byPlayer);
+        if (e.Health <= 0) Kill(e, byPlayer, byEntity);
+    }
+
+    public void Kill(Entity e, int byPlayer = -1, int byEntity = 0, bool quiet = false)
+    {
+        if (!e.Alive) return;
+        e.Alive = false;
+        e.Health = 0;
+        var owner = Players[e.Owner];
+
+        if (e.Def.IsBuilding)
+        {
+            Map.Free(e.Id);
+            if (e.Site == null && !owner.IsNeutral) owner.Stats.BuildingsLost++;
+        }
+        else owner.Stats.UnitsLost++;
+        if (e.Air != null) Air.ReleaseSlot(e);
+        if (e.Slots != null) Air.OnBaseLost(e);
+        if (e.Cargo != null)
+            foreach (int id in e.Cargo.ToArray())
+                if (Get(id) is { } inside)
+                {
+                    inside.ContainerId = 0;
+                    if (e.IsAirborne || e.Def.IsNaval || Rng.Chance(0.4f)) Kill(inside, byPlayer, byEntity, true);
+                    else { inside.Pos = Movement.FreeSpotNear(e.Pos, inside.Def.Move, e.Def.Radius + 2); inside.Health *= 0.5f; }
+                }
+
+        if (byPlayer >= 0 && Hostile(byPlayer, e.Owner))
+        {
+            var killer = Players[byPlayer];
+            if (e.Def.IsBuilding) killer.Stats.BuildingsKilled++; else killer.Stats.UnitsKilled++;
+            Politics.GiveExperience(killer, e.Def.Cost * Data.Rules.ExperiencePerKillValue);
+            if (killer.Economy.Bounty > 0) killer.Earn(e.Def.Cost * killer.Economy.Bounty);
+            if (Get(byEntity) is { } hero && !hero.Def.IsBuilding && hero.Owner == byPlayer) Politics.Promote(hero, e.Def.Cost);
+        }
+        if (!owner.IsNeutral && owner.Economy.LossRefund > 0 && !quiet && !e.Def.IsBuilding) owner.Earn(e.Def.Cost * owner.Economy.LossRefund);
+        if (e.Owner == NeutralId) City.OnBuildingLost(e, byPlayer);
+
+        Events.Add(new SimEvent(e.Def.IsBuilding ? SimEventKind.Collapse : SimEventKind.Death, e.Owner, e.Id, e.Center, e.Center, e.Def.Id, e.Def.Radius));
+    }
+
+    /// <summary>Area damage that fades towards the edge.</summary>
+    public void Blast(Vector2 pos, float height, float radius, float power, DamageType type, int byPlayer, int byEntity, int directHit = 0, bool friendlyFire = true)
+    {
+        var near = Grid.Near(pos, radius + 16);
+        foreach (var e in near)
+        {
+            if (!e.Alive || e.Contained || e.Id == directHit) continue;
+            if (e.IsAirborne != height > 12 && type != DamageType.Nuclear) continue;
+            if (!friendlyFire && !Hostile(byPlayer, e.Owner) && e.Owner != NeutralId) continue;
+            float gap = e.GapTo(pos);
+            if (gap > radius) continue;
+            float fall = 1 - 0.75f * gap / radius;
+            Damage(e, power * fall, type, byPlayer, byEntity);
+        }
+        City.OnBlast(pos, radius, power, byPlayer);
+    }
+
+    public void Notice(int player, string key, Vector2 pos, string text = "") =>
+        Events.Add(new SimEvent(SimEventKind.Notice, player, 0, new Vector3(pos.X, 0, pos.Y), default, key, 0, text));
+
+    // ----- main loop ------------------------------------------------------
+
+    public void Step()
+    {
+        if (Over) return;
+        Tick++;
+        foreach (var e in Entities)
+        {
+            e.PrevPos = e.Pos; e.PrevAlt = e.Alt; e.PrevFacing = e.Facing; e.PrevTurret = e.Turret;
+        }
+
+        foreach (var brain in Brains) brain.Step();
+        while (Commands.TryDequeue(out var c)) Commander.Execute(c);
+        AddNewEntities();
+        Grid.Rebuild(Entities);
+
+        Production.Step();
+        Economy.Step();
+        Orders.Step();
+        Air.Step();
+        Movement.Step();
+        Combat.Step();
+        Shots.Step();
+        Vision.Step();
+        City.Step();
+        Strategic.Step();
+        Politics.Step();
+
+        AddNewEntities();
+        RemoveDead();
+        if (Tick % 20 == 0) CheckVictory();
+    }
+
+    private void RemoveDead()
+    {
+        for (int i = Entities.Count - 1; i >= 0; i--)
+        {
+            if (Entities[i].Alive) continue;
+            _byId.Remove(Entities[i].Id);
+            Entities.RemoveAt(i);
+        }
+        Projectiles.RemoveAll(p => !p.Alive);
+        Hazards.RemoveAll(h => h.Remaining <= 0);
+    }
+
+    private void CheckVictory()
+    {
+        foreach (var p in Fighters)
+        {
+            if (p.Defeated) continue;
+            bool alive = Entities.Any(e => e.Alive && e.Owner == p.Id && (e.Def.Role == Role.Builder || (e.Def.Kind == EntityKind.Building && e.Def.Role != Role.Derrick)));
+            if (!alive) Defeat(p);
+        }
+        var teams = Fighters.Where(p => !p.Defeated).Select(p => p.Team).Distinct().ToList();
+        if (teams.Count > 1) return;
+        Over = true;
+        WinnerTeam = teams.Count == 1 ? teams[0] : -1;
+        Events.Add(new SimEvent(SimEventKind.MatchOver, WinnerTeam, 0, default, default, "", 0));
+    }
+
+    public void Defeat(Player p)
+    {
+        p.Defeated = true;
+        p.DefeatedTick = Tick;
+        foreach (var e in Entities.Where(e => e.Alive && e.Owner == p.Id).ToList()) Kill(e, quiet: true);
+        Notice(-1, "player_defeated", p.Home, p.Name);
+    }
+}
+
+/// <summary>Coarse grid that answers "who is near this point" quickly.</summary>
+public sealed class SpatialGrid
+{
+    private const float Size = 16;
+    private readonly int _w, _h;
+    private readonly List<Entity>[] _buckets;
+    private readonly Stack<List<Entity>> _pool = new();
+    private readonly List<List<Entity>> _lent = [];
+
+    public SpatialGrid(float sizeX, float sizeY)
+    {
+        _w = (int)(sizeX / Size) + 1;
+        _h = (int)(sizeY / Size) + 1;
+        _buckets = new List<Entity>[_w * _h];
+        for (int i = 0; i < _buckets.Length; i++) _buckets[i] = [];
+    }
+
+    private int Clamp(float v, int max) => Math.Clamp((int)(v / Size), 0, max - 1);
+
+    public void Rebuild(List<Entity> all)
+    {
+        foreach (var b in _buckets) b.Clear();
+        foreach (var e in all)
+            if (e.Alive && !e.Contained) _buckets[Clamp(e.Pos.Y, _h) * _w + Clamp(e.Pos.X, _w)].Add(e);
+        foreach (var l in _lent) _pool.Push(l);
+        _lent.Clear();
+    }
+
+    /// <summary>Entities whose centre is within the radius. The list is only valid during the current step.</summary>
+    public List<Entity> Near(Vector2 pos, float radius)
+    {
+        var result = _pool.Count > 0 ? _pool.Pop() : [];
+        result.Clear();
+        _lent.Add(result);
+        int x0 = Clamp(pos.X - radius, _w), x1 = Clamp(pos.X + radius, _w), y0 = Clamp(pos.Y - radius, _h), y1 = Clamp(pos.Y + radius, _h);
+        float r2 = radius * radius;
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++)
+                foreach (var e in _buckets[y * _w + x])
+                    if (Vector2.DistanceSquared(e.Pos, pos) <= r2) result.Add(e);
+        return result;
+    }
+}
+
+public static class EntityExtensions
+{
+    /// <summary>Distance from a point to the outline of an entity.</summary>
+    public static float GapTo(this Entity e, Vector2 p) => MathF.Max(0, Vector2.Distance(e.Pos, p) - e.Def.Radius);
+}

@@ -1,0 +1,24 @@
+{
+  "id": "qatavar", "name": "Qatavar", "people": "Qatavari",
+  "capital": "Dohana", "cities": ["Lusaila", "Wakrana", "Khorana"],
+  "summary": "Small, and richer per person than anyone.",
+
+  "region": "Middle East", "biome": "desert", "coastal": true, "power": 2, "style": "desert",
+  "color": "#7d1f3f", "accent": "#ffffff",
+  "leader": {"title": "Emir", "name": "Jassim al-Khaldani", "face": 93},
+
+  "doctrine": "air_dominance", "artillery": "missile_brigades",
+  "intelligence": "trade_spies", "economy": "oil_wealth",
+  "tradeRoute": "North Field", "special": "sp_sovereign_fund",
+  "signature": {"unit": "sam_site", "name": "Gas Field Shield"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "sam_site.cost": -0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guided", "inf_rocket",
+    "inf_aa", "inf_engineer", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_wheeled", "rockets_light", "aa_wheeled",
+    "launcher_ballistic", "jet_stormcrow", "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter",
+    "ship_corvette"
+  ]
+}

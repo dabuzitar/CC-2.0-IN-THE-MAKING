@@ -1,0 +1,24 @@
+{
+  "id": "malayora", "name": "Malayora", "people": "Malayoran",
+  "capital": "Kuala Lumara", "cities": ["Penanga", "Johora", "Kuchinga"],
+  "summary": "Rubber, chips and a very busy strait.",
+
+  "region": "Southeast Asia", "biome": "tropical", "coastal": true, "power": 3, "style": "oriental",
+  "color": "#24499c", "accent": "#f3cc2c",
+  "leader": {"title": "Prime Minister", "name": "Azlan Harith Osman", "face": 123},
+
+  "doctrine": "jungle_warfare", "artillery": "rolling_guns",
+  "intelligence": "trade_spies", "economy": "export_power",
+  "tradeRoute": "Malacca Gate", "special": "sp_open_harbour",
+  "signature": {"unit": "jet_northwind", "name": "Tiger Northwind"},
+  "bonuses": {"all.cost": -0.03, "jet_northwind.evasion": 0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_rocket",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_car", "ifv_tracked", "tank_civet", "howitzer_wheeled", "rockets_light",
+    "aa_tracked", "sam_short", "ew_truck", "launcher_ballistic", "jet_northwind", "attack_firefinch", "heli_dragonfly", "heli_stork",
+    "drone_albatross", "drone_kite", "boat_raider", "ship_corvette", "ship_frigate", "sub_stillwater"
+  ]
+}

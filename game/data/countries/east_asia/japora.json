@@ -1,0 +1,26 @@
+{
+  "id": "japora", "name": "Japora", "people": "Japoran",
+  "capital": "Tokaido City", "cities": ["Osakana", "Nagoyama", "Sapphora"],
+  "summary": "Precise, patient and strongest at sea.",
+
+  "region": "East Asia", "biome": "islands", "coastal": true, "power": 4, "style": "oriental",
+  "color": "#d3283a", "accent": "#ffffff",
+  "leader": {"title": "Prime Minister", "name": "Haruka Shinozaki", "face": 117},
+
+  "doctrine": "sea_control", "artillery": "coastal_guns",
+  "intelligence": "signals_web", "economy": "tech_valley",
+  "tradeRoute": "Tsugara", "special": "sp_silent_fleet",
+  "signature": {"unit": "ship_destroyer", "name": "Rising Tide Destroyer"},
+  "bonuses": {"ship_destroyer.health": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_armoured", "ifv_tracked", "tank_citadel",
+    "heavy_rampart", "howitzer_wheeled", "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked", "sam_short", "sam_long",
+    "ew_truck", "launcher_cruise", "jet_stormcrow", "stealth_nightglass", "attack_mauler", "bomber_cloudbreaker", "heli_dragonfly", "heli_stork",
+    "drone_albatross", "drone_condor", "boat_cutter", "ship_corvette", "ship_frigate", "ship_destroyer", "sub_deepwater", "sub_stillwater",
+    "carrier_seabridge"
+  ]
+}

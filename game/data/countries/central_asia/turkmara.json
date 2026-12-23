@@ -1,0 +1,24 @@
+{
+  "id": "turkmara", "name": "Turkmara", "people": "Turkmaran",
+  "capital": "Ashgabara", "cities": ["Turkmena Bay", "Merva", "Dashoga"],
+  "summary": "Gas under the desert and marble above it.",
+
+  "region": "Central Asia", "biome": "desert", "coastal": true, "power": 2, "style": "desert",
+  "color": "#1f8f52", "accent": "#c8303a",
+  "leader": {"title": "President", "name": "Serdar Atajanov", "face": 98},
+
+  "doctrine": "fortress_nation", "artillery": "old_guns",
+  "intelligence": "security_state", "economy": "oil_wealth",
+  "tradeRoute": "Karakum", "special": "sp_sovereign_fund",
+  "signature": {"unit": "derrick", "name": "Fire Crater Pumps"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "derrick.health": 0.3},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa",
+    "inf_engineer", "scout_armoured", "apc", "tank_granit", "howitzer_wheeled", "rockets_light", "aa_wheeled", "sam_short",
+    "ew_truck", "jet_swiftlet", "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter",
+    "ship_corvette"
+  ]
+}

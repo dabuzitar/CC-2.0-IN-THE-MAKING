@@ -1,0 +1,23 @@
+{
+  "id": "dominara", "name": "Dominara", "people": "Dominaran",
+  "capital": "Santo Dorado", "cities": ["Santiaga Norte", "Punta Caña Alta", "Romana Vieja"],
+  "summary": "Beaches, busy ports and helicopters.",
+
+  "region": "Caribbean", "biome": "islands", "coastal": true, "power": 2, "style": "tropical",
+  "color": "#1c3f95", "accent": "#cf2b37",
+  "leader": {"title": "President", "name": "Yanira Polanco", "face": 13},
+
+  "doctrine": "island_guard", "artillery": "old_guns",
+  "intelligence": "local_scouts", "economy": "visitor_economy",
+  "tradeRoute": "Mona", "special": "sp_airlift",
+  "signature": {"unit": "heli_gadfly", "name": "Palm Gadfly"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "heli_gadfly.cost": -0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_guided", "inf_rocket", "inf_aa",
+    "inf_engineer", "inf_marine", "scout_car", "ifv_wheeled", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled",
+    "jet_swiftlet", "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette"
+  ]
+}

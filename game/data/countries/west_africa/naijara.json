@@ -1,0 +1,25 @@
+{
+  "id": "naijara", "name": "Naijara", "people": "Naijaran",
+  "capital": "Abujana", "cities": ["Lagosa", "Kanora", "Port Harcora"],
+  "summary": "Africa's giant: oil, music and numbers.",
+
+  "region": "West Africa", "biome": "tropical", "coastal": true, "power": 4, "style": "tropical",
+  "color": "#1f8a4c", "accent": "#ffffff",
+  "leader": {"title": "President", "name": "Ngozi Okonkwo-Bello", "face": 164},
+
+  "doctrine": "combined_arms", "artillery": "rolling_guns",
+  "intelligence": "local_scouts", "economy": "oil_wealth",
+  "tradeRoute": "Gulf Delta", "special": "sp_resistance",
+  "signature": {"unit": "heli_gadfly", "name": "Eagle Gadfly"},
+  "bonuses": {"heli_gadfly.damage": 0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_granit",
+    "tank_civet", "heavy_monolith", "howitzer_wheeled", "howitzer_tracked", "mortar_carrier", "rockets_light", "aa_tracked", "sam_short",
+    "sam_long", "ew_truck", "jet_northwind", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor",
+    "boat_cutter", "ship_corvette", "ship_destroyer", "sub_stillwater", "heli_gadfly"
+  ]
+}

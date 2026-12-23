@@ -1,0 +1,23 @@
+{
+  "id": "libyora", "name": "Libyora", "people": "Libyoran",
+  "capital": "Tripolana", "cities": ["Benghara", "Misrana", "Sabhara"],
+  "summary": "Oil, sand and gun trucks.",
+
+  "region": "North Africa", "biome": "desert", "coastal": true, "power": 2, "style": "desert",
+  "color": "#1f8a48", "accent": "#c8303a",
+  "leader": {"title": "Prime Minister", "name": "Khaled al-Zintari", "face": 144},
+
+  "doctrine": "hit_and_run", "artillery": "mass_rockets",
+  "intelligence": "human_network", "economy": "oil_wealth",
+  "tradeRoute": "Gulf of Sidra", "special": "sp_desert_raiders",
+  "signature": {"unit": "gun_truck", "name": "Sahar Gun Truck"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "gun_truck.damage": 0.18},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler_light", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "gun_truck", "apc", "tank_granit", "howitzer_tracked", "rockets_heavy", "aa_wheeled", "jet_swiftlet", "attack_firefinch",
+    "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "ship_corvette"
+  ]
+}

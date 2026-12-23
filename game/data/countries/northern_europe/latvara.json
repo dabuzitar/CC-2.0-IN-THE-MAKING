@@ -1,0 +1,23 @@
+{
+  "id": "latvara", "name": "Latvara", "people": "Latvaran",
+  "capital": "Rigava", "cities": ["Daugava", "Liepana", "Jelgara"],
+  "summary": "Forests, amber and thousands of drones.",
+
+  "region": "Northern Europe", "biome": "temperate", "coastal": true, "power": 2, "style": "western",
+  "color": "#9b2335", "accent": "#ffffff",
+  "leader": {"title": "Prime Minister", "name": "Edgars Ozolnieks", "face": 53},
+
+  "doctrine": "drone_warfare", "artillery": "rolling_guns",
+  "intelligence": "allied_sharing", "economy": "river_trade",
+  "tradeRoute": "Amber", "special": "sp_airlift",
+  "signature": {"unit": "drone_kite", "name": "Amber Kite"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "drone_kite.cost": -0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_rifle", "inf_guided", "inf_rocket", "inf_aa",
+    "inf_engineer", "scout_car", "ifv_wheeled", "tank_citadel", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet",
+    "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette"
+  ]
+}

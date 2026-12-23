@@ -1,0 +1,23 @@
+{
+  "id": "kyrgazar", "name": "Kyrgazar", "people": "Kyrgazari",
+  "capital": "Bishkara", "cities": ["Osheva", "Karakola", "Narynda"],
+  "summary": "Horses, eagles and very high passes.",
+
+  "region": "Central Asia", "biome": "mountain", "coastal": false, "power": 1, "style": "eastern",
+  "color": "#c8252f", "accent": "#f4d23c",
+  "leader": {"title": "President", "name": "Temirlan Asanbekov", "face": 101},
+
+  "doctrine": "mountain_warfare", "artillery": "mountain_guns",
+  "intelligence": "local_scouts", "economy": "remittances",
+  "tradeRoute": "Sky Mountains", "special": "sp_mountain_hold",
+  "signature": {"unit": "inf_rifle", "name": "Eagle Hunters"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_rifle.vision": 0.25},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "scout_armoured",
+    "apc", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly", "heli_stork",
+    "drone_albatross", "drone_kite"
+  ]
+}

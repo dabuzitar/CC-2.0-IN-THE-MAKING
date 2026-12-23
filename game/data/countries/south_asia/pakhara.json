@@ -1,0 +1,25 @@
+{
+  "id": "pakhara", "name": "Pakhara", "people": "Pakharan",
+  "capital": "Islamara", "cities": ["Karachina", "Lahora", "Peshara"],
+  "summary": "Crowded, proud and nuclear armed.",
+
+  "region": "South Asia", "biome": "steppe", "coastal": true, "power": 4, "style": "oriental",
+  "color": "#1f6b3f", "accent": "#ffffff",
+  "leader": {"title": "Prime Minister", "name": "Zubaida Rehmanzai", "face": 97},
+
+  "doctrine": "combined_arms", "artillery": "mass_rockets",
+  "intelligence": "human_network", "economy": "remittances",
+  "tradeRoute": "Arabian Coast", "special": "sp_mobilise",
+  "signature": {"unit": "tank_ironwood", "name": "Indus Ironwood"},
+  "bonuses": {"tank_ironwood.damage": 0.1},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "nuclear_silo", "builder", "hauler", "inf_rifle",
+    "inf_guard", "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked",
+    "tank_ironwood", "tank_civet", "heavy_basalt", "howitzer_tracked", "mortar_carrier", "rockets_heavy", "rockets_light", "aa_tracked",
+    "sam_short", "sam_long", "ew_truck", "launcher_ballistic", "jet_northwind", "attack_firefinch", "heli_gryphon", "heli_stork",
+    "drone_albatross", "drone_condor", "boat_cutter", "ship_corvette", "ship_destroyer", "sub_stillwater"
+  ]
+}

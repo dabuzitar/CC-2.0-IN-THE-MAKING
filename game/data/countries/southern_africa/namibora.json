@@ -1,0 +1,23 @@
+{
+  "id": "namibora", "name": "Namibora", "people": "Namiboran",
+  "capital": "Windhuka", "cities": ["Walvis Bara", "Swakopa", "Rundana"],
+  "summary": "Red dunes run straight into a cold sea.",
+
+  "region": "Southern Africa", "biome": "desert", "coastal": true, "power": 2, "style": "desert",
+  "color": "#24489c", "accent": "#cf2b36",
+  "leader": {"title": "President", "name": "Penda Shikongola", "face": 187},
+
+  "doctrine": "hit_and_run", "artillery": "rolling_guns",
+  "intelligence": "local_scouts", "economy": "mining_nation",
+  "tradeRoute": "Skeleton Coast", "special": "sp_desert_raiders",
+  "signature": {"unit": "scout_car", "name": "Dune Rover"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "scout_car.speed": 0.16},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler_heavy", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "gun_truck", "apc", "tank_granit", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch",
+    "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "ship_corvette", "scout_car"
+  ]
+}

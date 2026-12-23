@@ -1,0 +1,23 @@
+{
+  "id": "burunara", "name": "Burunara", "people": "Burunaran",
+  "capital": "Gitegana", "cities": ["Bujumbara", "Ngozira", "Rumongera"],
+  "summary": "Royal drums that can be heard for miles.",
+
+  "region": "East Africa", "biome": "mountain", "coastal": false, "power": 1, "style": "tropical",
+  "color": "#cf2b34", "accent": "#2f9a4a",
+  "leader": {"title": "President", "name": "Évariste Ndikumagenge", "face": 181},
+
+  "doctrine": "mountain_warfare", "artillery": "mortar_swarm",
+  "intelligence": "local_scouts", "economy": "farm_belt",
+  "tradeRoute": "Drum Lake", "special": "sp_peace_mandate",
+  "signature": {"unit": "inf_rifle", "name": "Royal Drummers"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_rifle.health": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler_light", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "gun_truck",
+    "apc", "tank_oldguard", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly", "heli_stork",
+    "drone_albatross", "drone_kite"
+  ]
+}

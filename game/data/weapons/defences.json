@@ -1,0 +1,21 @@
+// Weapons on fixed defences.
+[
+  {
+    "id": "post_autocannon", "name": "Post autocannon", "damage": "bullet", "power": 15, "range": 46, "reload": 0.85,
+    "projectile": "bullet", "burst": 4, "burstDelay": 0.08, "hitsAir": true, "effect": "spark_big", "sound": "autocannon"
+  },
+  {
+    "id": "post_missile", "name": "Emplaced anti-armour missile", "damage": "antiTank", "power": 140, "range": 58,
+    "reload": 3.0, "projectile": "missile", "splash": 1.5, "speed": 105, "effect": "small", "sound": "missile"
+  },
+  {
+    "id": "coast_gun", "name": "Coastal gun", "damage": "shell", "power": 175, "range": 132, "reload": 4.6,
+    "projectile": "artillery", "minRange": 14, "splash": 6, "speed": 120, "spread": 2.5, "effect": "medium",
+    "sound": "howitzer"
+  },
+  {
+    "id": "coast_missile", "name": "Coastal anti-ship missile", "damage": "antiTank", "power": 420, "range": 150,
+    "reload": 14, "projectile": "missile", "splash": 4, "speed": 110, "hitsGround": false, "effect": "large",
+    "sound": "missile_heavy"
+  }
+]

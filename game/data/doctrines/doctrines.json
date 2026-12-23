@@ -1,0 +1,93 @@
+// Fighting styles. likes tells the computer player what to build more often.
+[
+  {
+    "id": "air_dominance", "name": "Air Dominance",
+    "description": "Win the sky first. Aircraft are cheaper and hit harder.",
+    "likes": {"fighter": 2, "stealthFighter": 2.5, "attackJet": 2, "bomber": 1.6, "attackHeli": 1.6},
+    "bonuses": {"air.cost": -0.1, "air.damage": 0.1}
+  },
+  {
+    "id": "armoured_spearhead", "name": "Armoured Spearhead",
+    "description": "Fast columns of tanks.",
+    "likes": {"tank": 2.5, "heavyTank": 2, "ifv": 1.5, "antiAir": 1.2},
+    "bonuses": {"tank.cost": -0.08, "armour.speed": 0.08, "armour.health": 0.05}
+  },
+  {
+    "id": "deep_battle", "name": "Deep Battle",
+    "description": "Rockets first, tanks second.",
+    "likes": {"tank": 1.8, "heavyTank": 1.8, "rocketArtillery": 2.4, "artillery": 1.6},
+    "bonuses": {"guns.cost": -0.08, "armour.health": 0.08}
+  },
+  {
+    "id": "peoples_army", "name": "People's Army",
+    "description": "Numbers decide. Infantry and tanks are quicker and cheaper.",
+    "likes": {"rifle": 2.4, "antiTankInfantry": 2, "tank": 2, "artillery": 1.4},
+    "bonuses": {"infantry.cost": -0.18, "infantry.buildTime": -0.25, "tank.buildTime": -0.1}
+  },
+  {
+    "id": "special_operations", "name": "Special Operations",
+    "description": "Small, expensive teams that decide battles.",
+    "likes": {"specialForces": 3, "attackHeli": 2, "scout": 1.5, "stealthFighter": 1.5},
+    "bonuses": {"specialForces.cost": -0.2, "specialForces.damage": 0.2, "operations.cooldown": -0.1}
+  },
+  {
+    "id": "fortress_nation", "name": "Fortress Nation",
+    "description": "Defences are cheaper and stronger.",
+    "likes": {"antiTankInfantry": 1.6, "artillery": 2, "sam": 1.6, "tank": 1.2},
+    "bonuses": {"defence.cost": -0.2, "defence.health": 0.15, "building.health": 0.08}
+  },
+  {
+    "id": "sea_control", "name": "Sea Control",
+    "description": "Fleets rule the coasts.",
+    "likes": {"destroyer": 2.6, "missileBoat": 2, "submarine": 2, "carrier": 1.6, "fighter": 1.5},
+    "bonuses": {"navy.cost": -0.12, "navy.health": 0.1}
+  },
+  {
+    "id": "drone_warfare", "name": "Drone Warfare",
+    "description": "Machines go first, people stay behind.",
+    "likes": {"strikeDrone": 3, "reconDrone": 1.5, "rocketArtillery": 1.5, "ifv": 1.3},
+    "bonuses": {"drone.cost": -0.18, "drone.damage": 0.12}
+  },
+  {
+    "id": "missile_shield", "name": "Missiles and Shields",
+    "description": "Missiles to threaten, interceptors to protect.",
+    "likes": {"missileLauncher": 2.4, "sam": 2, "rocketArtillery": 1.8, "tank": 1},
+    "bonuses": {"strategic.charge": 0.15, "airDefence.damage": 0.1, "interceptorSite.cost": -0.25}
+  },
+  {
+    "id": "hit_and_run", "name": "Hit and Run",
+    "description": "Strike, vanish, strike again.",
+    "likes": {"scout": 2.6, "antiTankInfantry": 2.2, "rifle": 1.6, "rocketArtillery": 1.4},
+    "bonuses": {"scout.cost": -0.2, "scout.damage": 0.2, "light.speed": 0.12, "infantry.speed": 0.1}
+  },
+  {
+    "id": "rapid_reaction", "name": "Rapid Reaction",
+    "description": "Everything on wheels, everything fast.",
+    "likes": {"ifv": 2.6, "attackHeli": 1.8, "tank": 1.4, "scout": 1.4},
+    "bonuses": {"light.health": 0.12, "vehicle.speed": 0.1, "vehicle.buildTime": -0.06}
+  },
+  {
+    "id": "combined_arms", "name": "Combined Arms",
+    "description": "A balanced army with well-trained crews.",
+    "likes": {"tank": 1.6, "ifv": 1.6, "artillery": 1.4, "attackHeli": 1.4, "fighter": 1.4},
+    "bonuses": {"all.damage": 0.04, "all.health": 0.03, "command.experience": 0.2}
+  },
+  {
+    "id": "mountain_warfare", "name": "Mountain Warfare",
+    "description": "Infantry that no one can dislodge.",
+    "likes": {"rifle": 2, "antiTankInfantry": 2.2, "antiAirInfantry": 1.4, "artillery": 1.8},
+    "bonuses": {"infantry.health": 0.2, "infantry.range": 0.06}
+  },
+  {
+    "id": "island_guard", "name": "Island Guard",
+    "description": "Boats, coastal guns and quick aircraft.",
+    "likes": {"patrolBoat": 2.6, "missileBoat": 2, "fighter": 1.6, "attackHeli": 1.6},
+    "bonuses": {"patrolBoat.cost": -0.15, "coastalBattery.cost": -0.2, "air.speed": 0.05}
+  },
+  {
+    "id": "jungle_warfare", "name": "Jungle Warfare",
+    "description": "Patient infantry and light vehicles.",
+    "likes": {"rifle": 2.4, "antiTankInfantry": 1.8, "scout": 1.6, "attackHeli": 1.4},
+    "bonuses": {"infantry.damage": 0.12, "infantry.speed": 0.08, "light.cost": -0.06}
+  }
+]

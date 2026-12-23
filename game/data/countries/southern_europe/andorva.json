@@ -1,0 +1,23 @@
+{
+  "id": "andorva", "name": "Andorva", "people": "Andorvan",
+  "capital": "Andorra Alta", "cities": ["Escaldes Nova", "Encampo", "Ordinosa"],
+  "summary": "Ski slopes with a very small army.",
+
+  "region": "Southern Europe", "biome": "mountain", "coastal": false, "power": 1, "style": "western",
+  "color": "#2a55a5", "accent": "#e8bd2c",
+  "leader": {"title": "Head of Government", "name": "Meritxell Casals-Pont", "face": 76},
+
+  "doctrine": "mountain_warfare", "artillery": "mountain_guns",
+  "intelligence": "allied_sharing", "economy": "visitor_economy",
+  "tradeRoute": "High Pyrenna", "special": "sp_mountain_hold",
+  "signature": {"unit": "inf_rifle", "name": "Snowline Guard"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "inf_rifle.health": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "scout_car", "apc",
+    "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly", "heli_stork", "drone_albatross",
+    "drone_kite"
+  ]
+}

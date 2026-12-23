@@ -1,0 +1,23 @@
+{
+  "id": "sudara", "name": "Sudara", "people": "Sudaran",
+  "capital": "Khartara", "cities": ["Omduran", "Port Sudana", "Nyalara"],
+  "summary": "Two rivers meet here, and so do two armies.",
+
+  "region": "North Africa", "biome": "desert", "coastal": true, "power": 2, "style": "desert",
+  "color": "#c62a30", "accent": "#2f8a4a",
+  "leader": {"title": "General", "name": "Mudathir Abdelgadir", "face": 148},
+
+  "doctrine": "hit_and_run", "artillery": "old_guns",
+  "intelligence": "human_network", "economy": "mining_nation",
+  "tradeRoute": "Upper Nile", "special": "sp_friendly_militias",
+  "signature": {"unit": "gun_truck", "name": "Two Niles Gun Truck"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "gun_truck.cost": -0.18},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler_heavy", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer",
+    "gun_truck", "apc", "tank_ironwood", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch",
+    "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "ship_corvette"
+  ]
+}

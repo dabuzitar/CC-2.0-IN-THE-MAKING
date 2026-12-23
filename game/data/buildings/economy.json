@@ -1,0 +1,36 @@
+// Buildings that earn money and supply power.
+[
+  {
+    "id": "hq", "name": "Field Headquarters",
+    "description": "The heart of a base. Trains construction rigs and accepts raw materials.",
+    "kind": "building", "role": "headquarters", "section": "economy", "cost": 3200, "buildTime": 45, "health": 5200,
+    "armor": "structure", "sizeX": 6, "sizeY": 6, "radius": 11.0, "height": 13, "power": 5, "vision": 58,
+    "produces": ["builder"], "dropOff": true, "limit": 1
+  },
+  {
+    "id": "power", "name": "Generator Station",
+    "description": "Supplies electricity. Without enough of it, production slows and defences stop.",
+    "kind": "building", "role": "power", "section": "economy", "cost": 750, "buildTime": 11, "health": 950,
+    "armor": "structure", "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 9, "power": 10, "vision": 44
+  },
+  {
+    "id": "logistics", "name": "Logistics Hub",
+    "description": "Haulers unload here. Comes with one hauler.",
+    "kind": "building", "role": "logistics", "section": "economy", "cost": 1700, "buildTime": 19, "health": 1700,
+    "armor": "structure", "sizeX": 6, "sizeY": 5, "radius": 11.0, "height": 8, "power": -1, "vision": 44,
+    "produces": ["harvester"], "dropOff": true
+  },
+  {
+    "id": "derrick", "name": "Oil Pump",
+    "description": "Built on an oil well. Earns money without any further work.",
+    "kind": "building", "role": "derrick", "section": "economy", "cost": 650, "buildTime": 9, "health": 650,
+    "armor": "structure", "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 9, "power": 0, "vision": 30, "income": 4.2
+  },
+  {
+    "id": "trade", "name": "Trade Exchange",
+    "description": "Raises income from world trade. Works best when the trade route is open.",
+    "kind": "building", "role": "trade", "section": "economy", "cost": 2000, "buildTime": 24, "health": 1200,
+    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 9.2, "height": 12, "power": -2, "vision": 44,
+    "requires": ["research"], "limit": 4
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "id": "indonara", "name": "Indonara", "people": "Indonaran",
+  "capital": "Jakarana", "cities": ["Surabara", "Bandunga", "Medanara"],
+  "summary": "Seventeen thousand islands and one navy.",
+
+  "region": "Southeast Asia", "biome": "islands", "coastal": true, "power": 4, "style": "oriental",
+  "color": "#cc2a33", "accent": "#ffffff",
+  "leader": {"title": "President", "name": "Bambang Wirasatya", "face": 126},
+
+  "doctrine": "island_guard", "artillery": "mass_rockets",
+  "intelligence": "local_scouts", "economy": "mining_nation",
+  "tradeRoute": "Sunda", "special": "sp_open_harbour",
+  "signature": {"unit": "ship_corvette", "name": "Komodo Corvette"},
+  "bonuses": {"ship_corvette.cost": -0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler_heavy", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_armoured", "ifv_tracked",
+    "tank_granit", "tank_civet", "heavy_monolith", "howitzer_tracked", "mortar_carrier", "rockets_heavy", "aa_tracked", "sam_short",
+    "sam_long", "ew_truck", "jet_northwind", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor",
+    "boat_cutter", "ship_corvette", "ship_frigate", "ship_destroyer", "sub_stillwater"
+  ]
+}

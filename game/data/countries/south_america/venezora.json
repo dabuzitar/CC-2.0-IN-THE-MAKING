@@ -1,0 +1,24 @@
+{
+  "id": "venezora", "name": "Venezora", "people": "Venezoran",
+  "capital": "Caracuna", "cities": ["Maracaina", "Valentia", "Ciudad Orinoca"],
+  "summary": "More oil than anyone can count.",
+
+  "region": "South America", "biome": "tropical", "coastal": true, "power": 3, "style": "western",
+  "color": "#e3b71e", "accent": "#c8232c",
+  "leader": {"title": "President", "name": "Rómulo Barrientos", "face": 28},
+
+  "doctrine": "peoples_army", "artillery": "mass_rockets",
+  "intelligence": "security_state", "economy": "oil_wealth",
+  "tradeRoute": "Maracai", "special": "sp_friendly_militias",
+  "signature": {"unit": "jet_northwind", "name": "Orinoco Northwind"},
+  "bonuses": {"all.cost": -0.03, "jet_northwind.damage": 0.1},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_rocket",
+    "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_granit", "howitzer_tracked", "rockets_heavy",
+    "rockets_light", "aa_tracked", "sam_short", "ew_truck", "launcher_ballistic", "jet_northwind", "attack_firefinch", "heli_gryphon",
+    "heli_stork", "drone_albatross", "drone_kite", "boat_cutter", "ship_corvette", "ship_frigate", "sub_stillwater"
+  ]
+}

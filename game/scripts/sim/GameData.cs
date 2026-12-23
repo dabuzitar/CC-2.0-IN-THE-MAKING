@@ -83,9 +83,9 @@ public sealed class GameData
             List<T> items = [];
             try
             {
-                string text = File.ReadAllText(file);
-                if (text.AsSpan().TrimStart().StartsWith("[")) items = JsonSerializer.Deserialize<List<T>>(text, Json) ?? [];
-                else if (JsonSerializer.Deserialize<T>(text, Json) is { } one) items.Add(one);
+                using var doc = JsonDocument.Parse(File.ReadAllText(file), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+                if (doc.RootElement.ValueKind == JsonValueKind.Array) items = doc.RootElement.Deserialize<List<T>>(Json) ?? [];
+                else if (doc.RootElement.Deserialize<T>(Json) is { } one) items.Add(one);
             }
             catch (JsonException e)
             {

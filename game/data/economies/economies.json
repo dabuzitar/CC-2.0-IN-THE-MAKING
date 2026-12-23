@@ -1,0 +1,77 @@
+// Economy systems.
+// trade and domestic are money per second. routeDependence is the share of trade that needs the contested route.
+[
+  {
+    "id": "open_market", "name": "Open Market",
+    "description": "Strong world trade that needs open routes.",
+    "trade": 16.8, "routeDependence": 0.65, "domestic": 2.5, "bonuses": {"economy.trade": 0.1}
+  },
+  {
+    "id": "state_plan", "name": "State Planning",
+    "description": "Steady income and cheap factories, but little trade.",
+    "trade": 8, "routeDependence": 0.35, "domestic": 7, "bonuses": {"factory.cost": -0.15, "building.cost": -0.05}
+  },
+  {
+    "id": "oil_wealth", "name": "Oil Wealth",
+    "description": "Oil pumps earn far more. Exports suffer badly from a blockade.",
+    "trade": 11.2, "routeDependence": 0.8, "domestic": 3, "bonuses": {"economy.oil": 0.65}
+  },
+  {
+    "id": "export_power", "name": "Export Industry",
+    "description": "The highest trade income of all, and the most to lose when the route closes.",
+    "trade": 20.8, "routeDependence": 0.85, "domestic": 2, "bonuses": {"economy.trade": 0.05, "tank.buildTime": -0.05}
+  },
+  {
+    "id": "harbour_hub", "name": "Harbour Hub",
+    "description": "Lives from ships passing through. Trade exchanges and naval yards are cheaper.",
+    "trade": 18.4, "routeDependence": 0.75, "domestic": 2, "bonuses": {"trade.cost": -0.3, "shipyard.cost": -0.2}
+  },
+  {
+    "id": "finance_haven", "name": "Finance Haven",
+    "description": "Saved money earns interest.",
+    "trade": 11.2, "routeDependence": 0.4, "domestic": 4, "interestPerMinute": 0.05, "bonuses": {"economy.cityTax": 0.1}
+  },
+  {
+    "id": "farm_belt", "name": "Farm Belt",
+    "description": "Land feeds the nation. Hard to blockade, and haulers bring in more.",
+    "trade": 8.8, "routeDependence": 0.3, "domestic": 5.5, "bonuses": {"economy.harvest": 0.12}
+  },
+  {
+    "id": "mining_nation", "name": "Mining Nation",
+    "description": "Haulers carry far more raw materials.",
+    "trade": 9.6, "routeDependence": 0.6, "domestic": 3, "bonuses": {"economy.harvest": 0.24}
+  },
+  {
+    "id": "visitor_economy", "name": "Visitor Economy",
+    "description": "Tourism pays well while the world likes you, and cities bring in more.",
+    "trade": 13.6, "routeDependence": 0.5, "domestic": 3.5, "bonuses": {"economy.cityTax": 0.4}
+  },
+  {
+    "id": "war_economy", "name": "War Economy",
+    "description": "Part of the price of lost units comes back, and destroyed enemies pay.",
+    "trade": 5.6, "routeDependence": 0.35, "domestic": 6, "lossRefund": 0.14, "bounty": 0.07,
+    "bonuses": {"all.buildTime": -0.06}
+  },
+  {
+    "id": "aid_supported", "name": "Supported Economy",
+    "description": "Friendly nations keep the budget alive. Aid is larger and faster.",
+    "trade": 6.4, "routeDependence": 0.3, "domestic": 7.5, "bonuses": {"operations.cooldown": -0.08}
+  },
+  {
+    "id": "tech_valley", "name": "Technology Industry",
+    "description": "Research and electronics are cheaper, trade is good.",
+    "trade": 14.4, "routeDependence": 0.5, "domestic": 3.5,
+    "bonuses": {"research.cost": -0.25, "drone.cost": -0.08, "sam.cost": -0.05}
+  },
+  {
+    "id": "remittances", "name": "Families Abroad",
+    "description": "Workers abroad send money home, whatever happens to the trade route.",
+    "trade": 5.6, "routeDependence": 0.15, "domestic": 8, "bonuses": {"infantry.cost": -0.06}
+  },
+  {
+    "id": "river_trade", "name": "River and Rail",
+    "description": "Overland trade that depends less on a single route.",
+    "trade": 12, "routeDependence": 0.4, "domestic": 4.5,
+    "bonuses": {"hauler.speed": 0.1, "hauler_heavy.speed": 0.1, "hauler_light.speed": 0.1}
+  }
+]

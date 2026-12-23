@@ -1,0 +1,23 @@
+{
+  "id": "rwavara", "name": "Rwavara", "people": "Rwavaran",
+  "capital": "Kigalara", "cities": ["Butarena", "Gisenya", "Musanza"],
+  "summary": "Small, tidy and frighteningly well organised.",
+
+  "region": "East Africa", "biome": "mountain", "coastal": false, "power": 2, "style": "tropical",
+  "color": "#3aa4d8", "accent": "#f3d12f",
+  "leader": {"title": "President", "name": "Immaculée Habyarima-Keza", "face": 180},
+
+  "doctrine": "special_operations", "artillery": "mortar_swarm",
+  "intelligence": "cyber_corps", "economy": "tech_valley",
+  "tradeRoute": "Thousand Hills", "special": "sp_zero_day",
+  "signature": {"unit": "inf_guard", "name": "Hill Guard"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "inf_guard.health": 0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler", "inf_rifle", "inf_guided", "inf_rocket", "inf_aa", "inf_engineer", "inf_commando",
+    "scout_car", "ifv_wheeled", "tank_citadel", "mortar_carrier", "rockets_light", "aa_wheeled", "ew_truck", "jet_swiftlet",
+    "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "inf_guard"
+  ]
+}

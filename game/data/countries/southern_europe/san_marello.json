@@ -1,0 +1,23 @@
+{
+  "id": "san_marello", "name": "San Marello", "people": "Marellan",
+  "capital": "Titania", "cities": ["Serravella", "Borgo Alto", "Domagnana"],
+  "summary": "Three towers and sixteen centuries of freedom.",
+
+  "region": "Southern Europe", "biome": "mountain", "coastal": false, "power": 1, "style": "western",
+  "color": "#5fb0e0", "accent": "#ffffff",
+  "leader": {"title": "Captain Regent", "name": "Ottavia Manzaroli", "face": 77},
+
+  "doctrine": "fortress_nation", "artillery": "mountain_guns",
+  "intelligence": "allied_sharing", "economy": "visitor_economy",
+  "tradeRoute": "Three Towers", "special": "sp_resistance",
+  "signature": {"unit": "strongpoint", "name": "Tower Redoubt"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "strongpoint.health": 0.3},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "interceptor_site", "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "scout_car",
+    "apc", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled", "sam_short", "jet_swiftlet", "heli_gadfly",
+    "heli_stork", "drone_albatross", "drone_kite"
+  ]
+}

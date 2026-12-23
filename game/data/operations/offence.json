@@ -1,0 +1,31 @@
+[
+  {
+    "id": "barrage", "name": "Long-Range Barrage",
+    "description": "Fourteen heavy shells fall on a circle.",
+    "section": "offence", "effect": "barrage", "target": "point", "cost": 1200, "cooldown": 170, "radius": 25, "seconds": 7,
+    "amount": 14, "payload": "offmap_shell", "rank": 2
+  },
+  {
+    "id": "paradrop", "name": "Paradrop",
+    "description": "Six rifle teams land anywhere you can see.",
+    "section": "offence", "effect": "paradrop", "target": "point", "cost": 1300, "cooldown": 190, "radius": 16, "amount": 6,
+    "rank": 2, "group": "aircraft", "requires": ["airbase"]
+  },
+  {
+    "id": "drone_swarm", "name": "Drone Swarm",
+    "description": "Ten flying charges search for targets around a point.",
+    "section": "offence", "effect": "droneSwarm", "target": "point", "cost": 1500, "cooldown": 190, "radius": 26,
+    "amount": 10, "payload": "drone_swarm", "rank": 3, "group": "drones", "requires": ["radar"]
+  },
+  {
+    "id": "overdrive", "name": "General Offensive",
+    "description": "Units move and fire faster for 30 seconds, and production speeds up.",
+    "section": "offence", "effect": "overdrive", "target": "none", "cost": 1400, "cooldown": 220, "seconds": 30, "rank": 3
+  },
+  {
+    "id": "bomber_wave", "name": "Bomber Wave",
+    "description": "Heavy bombers from abroad drop twenty bombs along a line.",
+    "section": "offence", "effect": "airRaid", "target": "line", "cost": 2800, "cooldown": 280, "radius": 12, "seconds": 6,
+    "amount": 20, "payload": "strike_iron_bomb", "rank": 4, "group": "aircraft"
+  }
+]

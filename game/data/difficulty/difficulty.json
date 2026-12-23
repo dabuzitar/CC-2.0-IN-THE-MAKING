@@ -1,0 +1,24 @@
+// Computer opponents. Easy, medium and hard play by the same rules; hard also gets a small bonus on income.
+[
+  {
+    "id": "easy", "name": "Easy",
+    "description": "Builds slowly, attacks late and in small groups. Good for learning.",
+    "thinkSeconds": 2.6, "incomeBonus": 0.75, "buildSpeed": 0.75, "attackDelay": 420, "attackSize": 0.55, "maxHarvesters": 3,
+    "maxFactories": 1, "strikeInterval": 210, "aggression": 0.25, "usesFocusFire": false, "retreats": false,
+    "usesOperations": false, "expands": false
+  },
+  {
+    "id": "medium", "name": "Medium",
+    "description": "A fair opponent that expands, plans strikes and fights for the trade route.",
+    "thinkSeconds": 1.2, "incomeBonus": 1, "buildSpeed": 1, "attackDelay": 270, "attackSize": 1, "maxHarvesters": 5,
+    "maxFactories": 2, "strikeInterval": 120, "aggression": 0.5, "usesFocusFire": false, "retreats": true,
+    "usesOperations": true, "expands": true
+  },
+  {
+    "id": "hard", "name": "Hard",
+    "description": "Expands quickly, combines air, land and sea, and punishes every weakness. Earns 25% more.",
+    "thinkSeconds": 0.6, "incomeBonus": 1.25, "buildSpeed": 1.2, "attackDelay": 190, "attackSize": 1.4, "maxHarvesters": 7,
+    "maxFactories": 3, "strikeInterval": 70, "aggression": 0.8, "usesFocusFire": true, "retreats": true,
+    "usesOperations": true, "expands": true
+  }
+]

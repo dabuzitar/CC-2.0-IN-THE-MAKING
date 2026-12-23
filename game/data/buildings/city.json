@@ -1,0 +1,41 @@
+// Civilian buildings. People live here: destroying them damages your standing in the world.
+[
+  {
+    "id": "city_house", "name": "Town House", "kind": "building", "role": "house", "health": 420, "armor": "structure",
+    "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 7, "vision": 0, "population": 60
+  },
+  {
+    "id": "city_shop", "name": "Corner Shop", "kind": "building", "role": "house", "health": 420, "armor": "structure",
+    "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 6, "vision": 0, "population": 40
+  },
+  {
+    "id": "city_apartment", "name": "Apartment Block", "kind": "building", "role": "apartment", "health": 1100,
+    "armor": "structure", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 20, "vision": 0, "population": 420, "seats": 6,
+    "seatsShoot": true
+  },
+  {
+    "id": "city_office", "name": "Office Building", "kind": "building", "role": "office", "health": 1200,
+    "armor": "structure", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 26, "vision": 0, "population": 350, "seats": 6,
+    "seatsShoot": true
+  },
+  {
+    "id": "city_tower", "name": "High-Rise", "kind": "building", "role": "tower", "health": 1700, "armor": "structure",
+    "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 46, "vision": 0, "population": 900
+  },
+  {
+    "id": "city_school", "name": "School", "kind": "building", "role": "school", "health": 900, "armor": "structure",
+    "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 9, "vision": 0, "population": 260
+  },
+  {
+    "id": "city_hospital", "name": "Hospital", "kind": "building", "role": "hospital", "health": 1200, "armor": "structure",
+    "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 16, "vision": 0, "population": 300
+  },
+  {
+    "id": "city_landmark", "name": "Old Hall", "kind": "building", "role": "landmark", "health": 1500, "armor": "structure",
+    "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 22, "vision": 0, "population": 50
+  },
+  {
+    "id": "oil_well", "name": "Oil Well", "kind": "building", "role": "oilWell", "health": 100000, "armor": "fortified",
+    "sizeX": 2, "sizeY": 2, "radius": 3.6, "height": 2, "vision": 0
+  }
+]

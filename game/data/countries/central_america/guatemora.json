@@ -1,0 +1,23 @@
+{
+  "id": "guatemora", "name": "Guatemora", "people": "Guatemoran",
+  "capital": "Nueva Tikara", "cities": ["Antiguara", "Quetzala", "Cobana"],
+  "summary": "Highland soldiers who know every trail.",
+
+  "region": "Central America", "biome": "tropical", "coastal": true, "power": 2, "style": "tropical",
+  "color": "#4aa3dc", "accent": "#ffffff",
+  "leader": {"title": "President", "name": "Mateo Ixcoy", "face": 3},
+
+  "doctrine": "jungle_warfare", "artillery": "mortar_swarm",
+  "intelligence": "local_scouts", "economy": "farm_belt",
+  "tradeRoute": "Highland", "special": "sp_resistance",
+  "signature": {"unit": "inf_rifle", "name": "Cloud Forest Rangers"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "inf_rifle.damage": 0.14},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa",
+    "inf_engineer", "gun_truck", "apc", "tank_oldguard", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet",
+    "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "ship_corvette"
+  ]
+}

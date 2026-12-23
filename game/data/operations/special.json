@@ -1,0 +1,105 @@
+// Special operations. A country can only use the one named in its own file.
+[
+  {
+    "id": "sp_carrier_group", "name": "Carrier Group Strike",
+    "description": "A fleet beyond the horizon fires ten cruise missiles at one area.",
+    "section": "offence", "effect": "barrage", "target": "point", "cost": 2600, "cooldown": 250, "radius": 20, "seconds": 6,
+    "amount": 10, "payload": "offmap_cruise", "rank": 2, "special": true
+  },
+  {
+    "id": "sp_fire_curtain", "name": "Curtain of Fire",
+    "description": "Massed launchers saturate a wide circle with forty rockets.",
+    "section": "offence", "effect": "barrage", "target": "point", "cost": 2300, "cooldown": 240, "radius": 34, "seconds": 8,
+    "amount": 40, "payload": "offmap_rocket", "rank": 2, "special": true
+  },
+  {
+    "id": "sp_mobilise", "name": "Mass Mobilisation",
+    "description": "Sixteen teams of soldiers join at once.",
+    "section": "offence", "effect": "conscript", "target": "none", "cost": 1100, "cooldown": 210, "amount": 16, "rank": 2,
+    "special": true
+  },
+  {
+    "id": "sp_thousand_drones", "name": "Thousand Drones",
+    "description": "Twenty-two flying charges swarm over an area.",
+    "section": "offence", "effect": "droneSwarm", "target": "point", "cost": 1900, "cooldown": 210, "radius": 32,
+    "amount": 22, "payload": "drone_swarm", "rank": 2, "group": "drones", "special": true
+  },
+  {
+    "id": "sp_silent_fleet", "name": "Silent Fleet",
+    "description": "Submarines surface for seconds and fire six cruise missiles.",
+    "section": "offence", "effect": "barrage", "target": "point", "cost": 1700, "cooldown": 200, "radius": 12, "seconds": 4,
+    "amount": 6, "payload": "offmap_cruise", "rank": 2, "special": true
+  },
+  {
+    "id": "sp_desert_raiders", "name": "Desert Raiders",
+    "description": "Six gun trucks appear anywhere you can see.",
+    "section": "offence", "effect": "paradrop", "target": "point", "cost": 1100, "cooldown": 170, "radius": 18, "amount": 6,
+    "payload": "gun_truck", "rank": 2, "special": true
+  },
+  {
+    "id": "sp_friendly_militias", "name": "Friendly Militias",
+    "description": "Twelve teams of local fighters rise up at a point you can see.",
+    "section": "offence", "effect": "paradrop", "target": "point", "cost": 1000, "cooldown": 180, "radius": 20, "amount": 12,
+    "payload": "inf_militia", "rank": 2, "special": true
+  },
+  {
+    "id": "sp_airlift", "name": "Allied Airlift",
+    "description": "Eight elite teams from an allied nation parachute in.",
+    "section": "offence", "effect": "paradrop", "target": "point", "cost": 1500, "cooldown": 200, "radius": 16, "amount": 8,
+    "payload": "inf_guard", "rank": 2, "group": "aircraft", "special": true
+  },
+  {
+    "id": "sp_hired_company", "name": "Hired Company",
+    "description": "Five Shadow Teams for hire. Expensive and very good.",
+    "section": "intelligence", "effect": "paradrop", "target": "point", "cost": 2200, "cooldown": 210, "radius": 12,
+    "amount": 5, "payload": "inf_commando", "rank": 2, "special": true
+  },
+  {
+    "id": "sp_zero_day", "name": "Zero-Day Attack",
+    "description": "Every machine and defence in a wide circle freezes for 25 seconds.",
+    "section": "intelligence", "effect": "disableArea", "target": "point", "cost": 1500, "cooldown": 210, "radius": 44,
+    "seconds": 25, "rank": 2, "special": true
+  },
+  {
+    "id": "sp_iron_canopy", "name": "Iron Canopy",
+    "description": "Every building becomes far tougher for a full minute.",
+    "section": "defence", "effect": "fortify", "target": "none", "cost": 1000, "cooldown": 170, "seconds": 60,
+    "special": true
+  },
+  {
+    "id": "sp_mountain_hold", "name": "Mountain Stronghold",
+    "description": "Field workshops restore more than half of everything you own.",
+    "section": "defence", "effect": "repairAll", "target": "none", "cost": 1100, "cooldown": 170, "amount": 0.6,
+    "special": true
+  },
+  {
+    "id": "sp_resistance", "name": "People's Resistance",
+    "description": "Twelve teams of volunteers defend the capital.",
+    "section": "defence", "effect": "conscript", "target": "none", "cost": 600, "cooldown": 170, "amount": 12,
+    "special": true
+  },
+  {
+    "id": "sp_sovereign_fund", "name": "Sovereign Fund",
+    "description": "Pays out $3600 from national savings.",
+    "section": "economy", "effect": "warBonds", "target": "none", "cost": 0, "cooldown": 300, "amount": 3600,
+    "special": true
+  },
+  {
+    "id": "sp_open_harbour", "name": "Open Harbour",
+    "description": "Your goods pass every blockade for three minutes, free of charge.",
+    "section": "economy", "effect": "transitDeal", "target": "none", "cost": 0, "cooldown": 230, "seconds": 180,
+    "special": true
+  },
+  {
+    "id": "sp_peace_mandate", "name": "Peace Mandate",
+    "description": "The world stands behind you: a large payment from many nations.",
+    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 290, "amount": 2300,
+    "special": true
+  },
+  {
+    "id": "sp_eye_in_the_sky", "name": "Eye in the Sky",
+    "description": "Live satellite picture for 80 seconds and a jump in intelligence.",
+    "section": "satellite", "effect": "liveFeed", "target": "none", "cost": 900, "cooldown": 190, "seconds": 80,
+    "amount": 25, "special": true
+  }
+]

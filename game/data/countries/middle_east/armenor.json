@@ -1,0 +1,23 @@
+{
+  "id": "armenor", "name": "Armenor", "people": "Armenoran",
+  "capital": "Yerevana", "cities": ["Gyumrina", "Vanadza", "Dilijana"],
+  "summary": "Stone churches and careful gunners.",
+
+  "region": "Middle East", "biome": "mountain", "coastal": false, "power": 2, "style": "desert",
+  "color": "#c8342f", "accent": "#e8932c",
+  "leader": {"title": "Prime Minister", "name": "Hrant Simonyan-Dar", "face": 104},
+
+  "doctrine": "mountain_warfare", "artillery": "counter_battery",
+  "intelligence": "human_network", "economy": "remittances",
+  "tradeRoute": "Lachina", "special": "sp_mountain_hold",
+  "signature": {"unit": "howitzer_tracked", "name": "Ararat Thunderhead"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "howitzer_tracked.damage": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "scout_armoured", "apc",
+    "tank_civet", "howitzer_tracked", "rockets_light", "aa_wheeled", "jet_swiftlet", "attack_firefinch", "heli_gadfly", "heli_stork",
+    "drone_albatross", "drone_kite"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "tajikar", "name": "Tajikar", "people": "Tajikari",
+  "capital": "Dushanara", "cities": ["Khujanda Nova", "Kulobar", "Pamira"],
+  "summary": "The roof of the world has few roads.",
+
+  "region": "Central Asia", "biome": "mountain", "coastal": false, "power": 1, "style": "eastern",
+  "color": "#c5303a", "accent": "#2f8f4c",
+  "leader": {"title": "President", "name": "Farzona Rahmatova", "face": 102},
+
+  "doctrine": "mountain_warfare", "artillery": "mountain_guns",
+  "intelligence": "local_scouts", "economy": "remittances",
+  "tradeRoute": "Pamir", "special": "sp_mountain_hold",
+  "signature": {"unit": "howitzer_wheeled", "name": "Pamir Drumfire"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "howitzer_wheeled.health": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "scout_armoured",
+    "apc", "tank_civet", "howitzer_wheeled", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly", "heli_stork",
+    "drone_albatross", "drone_kite"
+  ]
+}

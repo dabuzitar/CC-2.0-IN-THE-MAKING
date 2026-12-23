@@ -1,0 +1,28 @@
+[
+  {
+    "id": "repairs", "name": "Emergency Repairs",
+    "description": "Restores a third of the strength of everything you own.",
+    "section": "defence", "effect": "repairAll", "target": "none", "cost": 900, "cooldown": 140, "amount": 0.33
+  },
+  {
+    "id": "dig_in", "name": "Dig In",
+    "description": "Your buildings take much less damage for 30 seconds.",
+    "section": "defence", "effect": "fortify", "target": "none", "cost": 800, "cooldown": 160, "seconds": 30
+  },
+  {
+    "id": "smoke", "name": "Smoke Screen",
+    "description": "Enemy fire on units in the circle becomes very inaccurate.",
+    "section": "defence", "effect": "smoke", "target": "point", "cost": 300, "cooldown": 55, "radius": 24, "seconds": 16
+  },
+  {
+    "id": "reserves", "name": "Call Up Reserves",
+    "description": "Eight teams of soldiers report at your headquarters.",
+    "section": "defence", "effect": "conscript", "target": "none", "cost": 850, "cooldown": 200, "amount": 8, "rank": 2,
+    "requires": ["barracks"]
+  },
+  {
+    "id": "evacuate", "name": "Evacuate the Cities",
+    "description": "People reach shelters. Fewer civilian losses and a better reputation.",
+    "section": "defence", "effect": "evacuate", "target": "none", "cost": 450, "cooldown": 200, "amount": 6
+  }
+]

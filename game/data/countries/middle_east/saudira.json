@@ -1,0 +1,25 @@
+{
+  "id": "saudira", "name": "Saudira", "people": "Saudiran",
+  "capital": "Riyadora", "cities": ["Jeddara", "Dammana", "Medara"],
+  "summary": "A desert kingdom that buys only the best.",
+
+  "region": "Middle East", "biome": "desert", "coastal": true, "power": 4, "style": "desert",
+  "color": "#1f7d45", "accent": "#ffffff",
+  "leader": {"title": "King", "name": "Rashid al-Thunayyan", "face": 89},
+
+  "doctrine": "air_dominance", "artillery": "precision_guns",
+  "intelligence": "allied_sharing", "economy": "oil_wealth",
+  "tradeRoute": "Bab Gate", "special": "sp_sovereign_fund",
+  "signature": {"unit": "jet_stormcrow", "name": "Desert Stormcrow"},
+  "bonuses": {"jet_stormcrow.damage": 0.1},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_citadel", "heavy_rampart",
+    "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked", "sam_short", "sam_long", "ew_truck", "launcher_cruise",
+    "jet_stormcrow", "stealth_nightglass", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_cutter",
+    "ship_corvette", "ship_destroyer", "sub_deepwater"
+  ]
+}

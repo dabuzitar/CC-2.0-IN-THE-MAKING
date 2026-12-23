@@ -1,0 +1,46 @@
+// Fixed defences.
+[
+  {
+    "id": "gun_post", "name": "Autocannon Post",
+    "description": "Stops infantry, light vehicles and helicopters.",
+    "kind": "defence", "role": "gunTurret", "section": "defence", "cost": 600, "buildTime": 9, "health": 900,
+    "armor": "fortified", "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 4, "power": -1, "vision": 54,
+    "requires": ["barracks"], "weapons": [{"weapon": "post_autocannon"}]
+  },
+  {
+    "id": "missile_post", "name": "Anti-Armour Post",
+    "description": "Guided missiles against tanks.",
+    "kind": "defence", "role": "antiTankTurret", "section": "defence", "cost": 850, "buildTime": 11, "health": 850,
+    "armor": "fortified", "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 4, "power": -1, "vision": 62,
+    "requires": ["barracks"], "weapons": [{"weapon": "post_missile"}]
+  },
+  {
+    "id": "sam_site", "name": "Air-Defence Battery",
+    "description": "Long-range missiles against aircraft.",
+    "kind": "defence", "role": "samSite", "section": "defence", "cost": 1200, "buildTime": 15, "health": 900,
+    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 5, "power": -2, "vision": 66,
+    "requires": ["radar"], "detectRange": 30, "weapons": [{"weapon": "site_sam"}]
+  },
+  {
+    "id": "interceptor_site", "name": "Interceptor Battery",
+    "description": "Shoots down ballistic missiles, cruise missiles and rockets.",
+    "kind": "defence", "role": "interceptorSite", "section": "defence", "cost": 1600, "buildTime": 19, "health": 850,
+    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 5, "power": -3, "vision": 60,
+    "requires": ["radar", "factory"], "weapons": [{"weapon": "site_interceptor"}]
+  },
+  {
+    "id": "coastal_battery", "name": "Coastal Battery",
+    "description": "A heavy gun and sea missiles that keep ships away.",
+    "kind": "defence", "role": "coastalBattery", "section": "defence", "cost": 1400, "buildTime": 17, "health": 1300,
+    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 5, "power": -1, "vision": 80, "group": "ships",
+    "requires": ["factory"],
+    "weapons": [{"weapon": "coast_gun"}, {"weapon": "coast_missile"}]
+  },
+  {
+    "id": "strongpoint", "name": "Strongpoint",
+    "description": "Protected position for five teams of soldiers.",
+    "kind": "defence", "role": "bunker", "section": "defence", "cost": 450, "buildTime": 8, "health": 1300,
+    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 4, "power": 0, "vision": 50,
+    "requires": ["barracks"], "seats": 5, "seatsShoot": true
+  }
+]

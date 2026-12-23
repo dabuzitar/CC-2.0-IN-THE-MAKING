@@ -1,0 +1,26 @@
+{
+  "id": "francelle", "name": "Francelle", "people": "Francellan",
+  "capital": "Parisienne", "cities": ["Lyonnet", "Marseva", "Bordenne"],
+  "summary": "Independent, elegant and heavily armed.",
+
+  "region": "Western Europe", "biome": "temperate", "coastal": true, "power": 5, "style": "western",
+  "color": "#2447a8", "accent": "#d8303f",
+  "leader": {"title": "President", "name": "Armand de Valcour", "face": 37},
+
+  "doctrine": "combined_arms", "artillery": "rolling_guns",
+  "intelligence": "human_network", "economy": "export_power",
+  "tradeRoute": "Gascony", "special": "sp_silent_fleet",
+  "signature": {"unit": "howitzer_wheeled", "name": "Imperial Drumfire"},
+  "bonuses": {"howitzer_wheeled.fireRate": 0.12},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "nuclear_silo", "builder", "hauler", "inf_rifle",
+    "inf_guard", "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "inf_marine", "scout_armoured", "ifv_tracked",
+    "ifv_wheeled", "apc", "tank_citadel", "tank_civet", "heavy_rampart", "howitzer_wheeled", "howitzer_tracked", "mortar_carrier",
+    "rockets_guided", "aa_tracked", "sam_short", "sam_long", "ew_truck", "launcher_cruise", "jet_stormcrow", "stealth_nightglass",
+    "attack_mauler", "bomber_cloudbreaker", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_cutter", "ship_corvette",
+    "ship_destroyer", "sub_deepwater", "carrier_sovereign"
+  ]
+}

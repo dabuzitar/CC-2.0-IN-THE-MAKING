@@ -1,0 +1,55 @@
+// Weather for a match. 1 means no change. biomes lists where it can happen (empty: everywhere).
+[
+  {
+    "id": "clear", "name": "Clear",
+    "description": "Blue sky and full visibility.",
+    "vision": 1, "groundSpeed": 1, "airSpeed": 1, "accuracy": 1, "satelliteQuality": 1
+  },
+  {
+    "id": "overcast", "name": "Overcast",
+    "description": "Grey light. Satellites see a little less.",
+    "vision": 0.95, "satelliteQuality": 0.8
+  },
+  {
+    "id": "rain", "name": "Rain",
+    "description": "Soft ground slows vehicles and rain shortens the view.",
+    "vision": 0.85, "groundSpeed": 0.92, "airSpeed": 0.97, "accuracy": 0.93, "satelliteQuality": 0.65,
+    "biomes": ["temperate", "mediterranean", "tropical", "savanna", "steppe", "mountain", "islands"]
+  },
+  {
+    "id": "storm", "name": "Thunderstorm",
+    "description": "Lightning, wind and mud. Hard flying weather.",
+    "vision": 0.72, "groundSpeed": 0.86, "airSpeed": 0.86, "accuracy": 0.82, "satelliteQuality": 0.45,
+    "biomes": ["temperate", "mediterranean", "tropical", "savanna", "steppe", "mountain", "islands"]
+  },
+  {
+    "id": "fog", "name": "Fog",
+    "description": "Armies meet at short range. Radar and drones matter most.",
+    "vision": 0.6, "groundSpeed": 0.97, "airSpeed": 0.92, "accuracy": 0.88, "satelliteQuality": 0.35,
+    "biomes": ["temperate", "mediterranean", "tropical", "steppe", "mountain", "arctic", "islands"]
+  },
+  {
+    "id": "snow", "name": "Snowfall",
+    "description": "White ground and slow roads.",
+    "vision": 0.82, "groundSpeed": 0.86, "airSpeed": 0.95, "accuracy": 0.92, "satelliteQuality": 0.6,
+    "biomes": ["temperate", "steppe", "mountain", "arctic"]
+  },
+  {
+    "id": "blizzard", "name": "Blizzard",
+    "description": "Almost nothing flies well and nothing drives fast.",
+    "vision": 0.55, "groundSpeed": 0.74, "airSpeed": 0.78, "accuracy": 0.75, "satelliteQuality": 0.25,
+    "biomes": ["steppe", "mountain", "arctic"]
+  },
+  {
+    "id": "sandstorm", "name": "Sandstorm",
+    "description": "A brown wall that blinds guns, jets and satellites.",
+    "vision": 0.52, "groundSpeed": 0.88, "airSpeed": 0.8, "accuracy": 0.76, "satelliteQuality": 0.25,
+    "biomes": ["desert", "savanna", "steppe"]
+  },
+  {
+    "id": "heat", "name": "Heat Haze",
+    "description": "Shimmering air. Long shots drift a little.",
+    "vision": 0.95, "groundSpeed": 0.97, "airSpeed": 0.96, "accuracy": 0.93, "satelliteQuality": 0.95,
+    "biomes": ["desert", "savanna", "mediterranean"]
+  }
+]

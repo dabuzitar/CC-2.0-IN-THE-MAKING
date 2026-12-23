@@ -1,0 +1,25 @@
+{
+  "id": "svenmark", "name": "Svenmark", "people": "Svenmarker",
+  "capital": "Stokholmen", "cities": ["Göteveld", "Malmoe Sund", "Uppsalund"],
+  "summary": "Silent submarines and clever engineers.",
+
+  "region": "Northern Europe", "biome": "arctic", "coastal": true, "power": 4, "style": "western",
+  "color": "#2466b0", "accent": "#f3c92e",
+  "leader": {"title": "Prime Minister", "name": "Linnea Åkerblad", "face": 49},
+
+  "doctrine": "combined_arms", "artillery": "precision_guns",
+  "intelligence": "signals_web", "economy": "tech_valley",
+  "tradeRoute": "Baltara", "special": "sp_silent_fleet",
+  "signature": {"unit": "sub_stillwater", "name": "Skerry Submarine"},
+  "bonuses": {"sub_stillwater.damage": 0.15},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "interceptor_site", "missile_complex", "builder", "hauler", "inf_rifle", "inf_guard",
+    "inf_guided", "inf_aa", "inf_engineer", "inf_commando", "scout_armoured", "ifv_tracked", "tank_citadel", "tank_civet",
+    "heavy_rampart", "howitzer_tracked", "mortar_carrier", "rockets_guided", "aa_tracked", "sam_short", "sam_long", "ew_truck",
+    "launcher_cruise", "jet_stormcrow", "attack_mauler", "heli_dragonfly", "heli_stork", "drone_albatross", "drone_condor", "boat_cutter",
+    "ship_corvette", "ship_destroyer", "sub_deepwater", "sub_stillwater"
+  ]
+}

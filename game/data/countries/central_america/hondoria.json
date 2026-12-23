@@ -1,0 +1,23 @@
+{
+  "id": "hondoria", "name": "Hondoria", "people": "Hondorian",
+  "capital": "Tegalpa", "cities": ["San Pedro Luz", "La Ceibera", "Choluna"],
+  "summary": "Old jets, brave pilots and coffee money.",
+
+  "region": "Central America", "biome": "tropical", "coastal": true, "power": 2, "style": "tropical",
+  "color": "#2b8fd6", "accent": "#ffffff",
+  "leader": {"title": "President", "name": "Xavier Montecillo", "face": 5},
+
+  "doctrine": "air_dominance", "artillery": "mortar_swarm",
+  "intelligence": "local_scouts", "economy": "farm_belt",
+  "tradeRoute": "Deep Gulf", "special": "sp_friendly_militias",
+  "signature": {"unit": "jet_swiftlet", "name": "Jungle Swiftlet"},
+  "bonuses": {"all.cost": -0.08, "economy.cityTax": 0.15, "operations.cost": -0.08, "jet_swiftlet.evasion": 0.2},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "shipyard", "coastal_battery", "builder", "hauler", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa",
+    "inf_engineer", "gun_truck", "apc", "tank_oldguard", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet",
+    "attack_firefinch", "heli_gadfly", "heli_stork", "drone_albatross", "drone_kite", "boat_raider", "ship_corvette"
+  ]
+}

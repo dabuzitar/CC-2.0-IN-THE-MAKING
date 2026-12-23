@@ -1,0 +1,23 @@
+{
+  "id": "malawora", "name": "Malawora", "people": "Malaworan",
+  "capital": "Lilongara", "cities": ["Blantyra", "Mzuzana", "Zombara"],
+  "summary": "The warm heart, beside a lake of stars.",
+
+  "region": "Southern Africa", "biome": "savanna", "coastal": false, "power": 1, "style": "tropical",
+  "color": "#d02a30", "accent": "#1f1f1f",
+  "leader": {"title": "President", "name": "Chikondi Bandawe", "face": 182},
+
+  "doctrine": "combined_arms", "artillery": "old_guns",
+  "intelligence": "local_scouts", "economy": "farm_belt",
+  "tradeRoute": "Lake of Stars", "special": "sp_peace_mandate",
+  "signature": {"unit": "boat_cutter", "name": "Lake Cutter"},
+  "bonuses": {"all.cost": -0.14, "building.cost": -0.06, "economy.cityTax": 0.3, "operations.cost": -0.15, "infantry.health": 0.1, "boat_cutter.health": 0.25},
+
+  "arsenal": [
+    "hq", "power", "logistics", "derrick", "trade", "barracks", "factory", "airbase",
+    "research", "radar", "intel_centre", "satellite_uplink", "gun_post", "missile_post", "sam_site", "strongpoint",
+    "builder", "hauler_light", "inf_militia", "inf_rifle", "inf_rocket", "inf_aa", "inf_engineer", "gun_truck",
+    "apc", "tank_oldguard", "mortar_carrier", "rockets_light", "aa_wheeled", "jet_swiftlet", "heli_gadfly", "heli_stork",
+    "drone_albatross", "drone_kite", "boat_cutter"
+  ]
+}

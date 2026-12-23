@@ -1,0 +1,89 @@
+// Types of strike offered in the strike planner.
+// method: aircraft (jets that list the strike), launcher (vehicles and ships) or silo.
+// pattern: point, line or area.
+[
+  {
+    "id": "precision", "name": "Precision Strike",
+    "description": "Each jet drops two guided bombs on one target.",
+    "bestAgainst": "Single buildings and defences", "method": "aircraft", "pattern": "point", "weapon": "strike_guided_bomb",
+    "rounds": 2, "radius": 14, "group": "aircraft"
+  },
+  {
+    "id": "deep", "name": "Deep Strike",
+    "description": "One heavy bomb that digs in before it explodes.",
+    "bestAgainst": "Silos, headquarters and strongpoints", "method": "aircraft", "pattern": "point",
+    "weapon": "strike_deep_bomb", "rounds": 1, "radius": 12, "group": "aircraft"
+  },
+  {
+    "id": "carpet", "name": "Carpet Run",
+    "description": "Twelve bombs along a line you draw.",
+    "bestAgainst": "Rows of buildings and large groups", "method": "aircraft", "pattern": "line",
+    "weapon": "strike_iron_bomb", "rounds": 12, "radius": 12, "lineLength": 95, "group": "aircraft"
+  },
+  {
+    "id": "fire", "name": "Fire Strike",
+    "description": "Six incendiary bombs that leave the ground burning.",
+    "bestAgainst": "Infantry, artillery and supply lines", "method": "aircraft", "pattern": "line",
+    "weapon": "strike_fire_bomb", "rounds": 6, "radius": 11, "lineLength": 60, "group": "aircraft"
+  },
+  {
+    "id": "scatter", "name": "Scatter Strike",
+    "description": "Two canisters of small charges over a wide circle.",
+    "bestAgainst": "Columns of vehicles", "method": "aircraft", "pattern": "point", "weapon": "strike_scatter", "rounds": 2,
+    "radius": 18, "group": "aircraft"
+  },
+  {
+    "id": "sea", "name": "Sea Strike",
+    "description": "Two missiles that skim the waves.",
+    "bestAgainst": "Ships", "method": "aircraft", "pattern": "point", "weapon": "strike_sea_missile", "rounds": 2,
+    "radius": 16, "group": "aircraft"
+  },
+  {
+    "id": "radar_hunt", "name": "Radar Hunt",
+    "description": "Two very fast missiles fired from outside most defences.",
+    "bestAgainst": "Air-defence batteries and radars", "method": "aircraft", "pattern": "point",
+    "weapon": "strike_radar_missile", "rounds": 2, "radius": 18, "group": "aircraft"
+  },
+  {
+    "id": "standoff", "name": "Stand-off Strike",
+    "description": "Four cruise missiles launched from far away.",
+    "bestAgainst": "Defended bases", "method": "aircraft", "pattern": "point", "weapon": "strike_air_cruise", "rounds": 4,
+    "radius": 18, "group": "aircraft"
+  },
+  {
+    "id": "blackout", "name": "Blackout Strike",
+    "description": "Switches off vehicles, defences and power in a wide circle.",
+    "bestAgainst": "Defences, just before an attack", "method": "aircraft", "pattern": "point",
+    "weapon": "strike_blackout_bomb", "rounds": 1, "radius": 28, "group": "aircraft"
+  },
+  {
+    "id": "cruise", "name": "Cruise Missile Strike",
+    "description": "Two low-flying missiles from a mobile launcher.",
+    "bestAgainst": "Important buildings", "method": "launcher", "pattern": "point", "weapon": "cruise_missile", "radius": 9,
+    "group": "longRange"
+  },
+  {
+    "id": "ballistic", "name": "Ballistic Missile Strike",
+    "description": "One heavy missile from a mobile launcher.",
+    "bestAgainst": "Dense parts of a base", "method": "launcher", "pattern": "area", "weapon": "ballistic_missile",
+    "radius": 13, "group": "longRange", "alarm": true
+  },
+  {
+    "id": "sea_cruise", "name": "Naval Cruise Strike",
+    "description": "Two cruise missiles from a destroyer or submarine.",
+    "bestAgainst": "Targets near and far from the coast", "method": "launcher", "pattern": "point",
+    "weapon": "sea_cruise_missile", "radius": 9, "group": "ships"
+  },
+  {
+    "id": "salvo", "name": "Strategic Salvo",
+    "description": "Six ballistic missiles from the missile complex.",
+    "bestAgainst": "A whole quarter of a base", "method": "silo", "pattern": "area", "weapon": "silo_missile", "rounds": 6,
+    "radius": 30, "group": "longRange", "alarm": true
+  },
+  {
+    "id": "nuclear", "name": "Nuclear Strike",
+    "description": "One warhead. Nothing in the centre survives, and the world will not forget it.",
+    "bestAgainst": "Everything", "method": "silo", "pattern": "area", "weapon": "silo_nuclear", "rounds": 1, "radius": 52,
+    "group": "nuclear", "alarm": true
+  }
+]
