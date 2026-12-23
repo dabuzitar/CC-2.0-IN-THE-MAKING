@@ -380,7 +380,7 @@ public sealed class UnitRenderer
             float spread = def.IsBuilding ? def.Radius * 0.6f : def.Radius * 0.25f;
             Vector3 p = l.Root.Origin + new Vector3((_rng.NextSingle() - 0.5f) * 2 * spread, def.Height * (def.IsBuilding ? 0.75f : 0.8f), (_rng.NextSingle() - 0.5f) * 2 * spread);
             fx.Puff(p + Vector3.Up * def.Radius * 0.1f, new Vector3(0.7f, 2.9f, 0.35f), 1.3f + def.Radius * 0.2f, 3.1f, 3.1f, new Color(0.25f, 0.24f, 0.23f), 0.55f, 0.18f);
-            if (health < 0.3f) for (int i = def.IsBuilding ? 2 : 1; i > 0; i--) fx.Flame(p + new Vector3(_rng.NextSingle() - 0.5f, 0, _rng.NextSingle() - 0.5f) * def.Radius * 0.3f, 1.4f + def.Radius * 0.2f);
+            if (health < 0.3f) for (int i = def.IsBuilding ? 4 : 2; i > 0; i--) fx.Flame(p + new Vector3(_rng.NextSingle() - 0.5f, 0, _rng.NextSingle() - 0.5f) * def.Radius * 0.42f, 1.1f + def.Radius * 0.15f);
         }
         if (def.Kind != EntityKind.Vehicle || moved < 2) return;
         // dust behind wheels and tracks

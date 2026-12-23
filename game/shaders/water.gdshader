@@ -32,7 +32,7 @@ void fragment() {
 	float foam = (1.0 - smoothstep(0.05, 0.85, depth)) * smoothstep(0.42, 0.75, wave * 0.55 + b.w * 0.6);
 	foam += smoothstep(0.62, 0.95, a.z * b.z * 1.9 * (0.6 + 0.4 * c.w)) * 0.7 * smoothstep(0.55, 1.0, chop);
 	foam = clamp(foam, 0.0, 1.0);
-	col = mix(col, vec3(0.78, 0.84, 0.86), foam * 0.8);
+	col = mix(col, INK(vec3(0.78, 0.84, 0.86)), foam * 0.8);
 	vec2 over = max(max(-p, p - map_size), vec2(0.0));
 	float s = seen(p) * (1.0 - smoothstep(4.0, 70.0, max(over.x, over.y)));
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);

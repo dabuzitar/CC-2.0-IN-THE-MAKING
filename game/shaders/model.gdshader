@@ -23,7 +23,7 @@ varying vec3 world;
 void vertex() {
 	opos = VERTEX;
 	onorm = NORMAL;
-	paint = vec4(pow(COLOR.rgb, vec3(2.2)), COLOR.a);
+	paint = vec4(OUTPUT_IS_SRGB ? COLOR.rgb : pow(COLOR.rgb, vec3(2.2)), COLOR.a);
 	surf = vec4(UV, UV2);
 	inst = INSTANCE_CUSTOM;
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -56,12 +56,12 @@ void fragment() {
 			vec2 m = smoothstep(lo - w, lo + w, f) * (1.0 - smoothstep(hi - w, hi + w, f));
 			float win = m.x * m.y * step(1.0, id.y + 1.0);
 			float r = hash12(id + inst.w * 91.0 + float(who));
-			vec3 glass = curtain ? base * (0.55 + 0.5 * r) : vec3(0.02, 0.03, 0.042) * (0.7 + r);
+			vec3 glass = curtain ? base * (0.55 + 0.5 * r) : INK(vec3(0.02, 0.03, 0.042)) * (0.7 + r);
 			base = mix(base * (curtain ? 0.55 : 1.0), glass, win);
 			rough = mix(rough, 0.12, win); metal = mix(metal, 0.6, win);
 			float lit = step(0.62, hash12(id * 1.7 + inst.w * 37.0));
 			light += win * lit * night * mix(vec3(1.0, 0.72, 0.36), vec3(0.75, 0.88, 1.0), step(0.82, r)) * (0.5 + 0.7 * r);
-		} else if (curtain) base = vec3(0.16);
+		} else if (curtain) base = INK(vec3(0.16));
 	} else if (kind > 0.37) {
 		vec3 c = camo_a[who];
 #ifndef SIMPLE
@@ -71,7 +71,7 @@ void fragment() {
 #endif
 #ifdef WALLS
 		// buildings are lighter and warmer than vehicles and carry a breath of the national colour
-		c = mix(mix(c, vec3(0.50, 0.46, 0.39), 0.46), team_color[who], 0.07) * 1.18;
+		c = mix(mix(c, INK(vec3(0.50, 0.46, 0.39)), 0.46), team_color[who], 0.07) * 1.18;
 #endif
 #ifdef AIRCRAFT
 		c = mix(vec3(dot(c, vec3(0.30, 0.45, 0.25))) * vec3(0.92, 1.0, 1.10) * 1.15 + vec3(0.02, 0.024, 0.03), c, 0.18);
@@ -84,7 +84,7 @@ void fragment() {
 	float n = texture(noise_tex, side * 0.21 + inst.w * 3.0).g;
 	float n2 = texture(noise_tex, side * 0.9).b;
 	base *= 0.80 + 0.40 * n;
-	base = mix(base, vec3(0.19, 0.155, 0.11), (1.0 - smoothstep(0.1, 1.5, opos.y)) * n * 0.55 * step(0.1, kind + step(metal, 0.7)));
+	base = mix(base, INK(vec3(0.19, 0.155, 0.11)), (1.0 - smoothstep(0.1, 1.5, opos.y)) * n * 0.55 * step(0.1, kind + step(metal, 0.7)));
 	rough = clamp(rough + (n2 - 0.5) * 0.22, 0.05, 1.0);
 #else
 	float n = 0.5, n2 = 0.5;
@@ -99,13 +99,18 @@ void fragment() {
 #endif
 		float burn = smoothstep(1.0 - hurt * 0.92, 1.42 - hurt * 0.92, patches);
 		burn *= mix(1.0, 0.4, step(opos.y, 0.4) * step(0.7, an.y)); // yards stay cleaner than walls
-		base = mix(base, base * 0.12 + vec3(0.016, 0.014, 0.012), burn * 0.93);
+		base = mix(base, base * 0.12 + INK(vec3(0.016, 0.014, 0.012)), burn * 0.93);
 		rough = mix(rough, 0.95, burn); metal *= 1.0 - burn;
 		light *= 1.0 - burn;
 		light += vec3(1.0, 0.23, 0.03) * smoothstep(0.52, 0.9, hurt) * burn * smoothstep(0.62, 0.78, n2) * 1.6;
 	}
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	base = mix(base, vec3(0.82, 0.87, 0.93), snow_cover * smoothstep(0.55, 0.9, up.y) * smoothstep(0.25, 0.6, n + snow_cover * 0.3) * step(glow, 0.5));
+	// snow lies in patches on flat parts; national colours stay readable, and engines keep vehicles nearly free of it
+	float snow = snow_cover * smoothstep(0.6, 0.92, up.y) * smoothstep(0.40, 0.72, n * 0.75 + n2 * 0.12 + snow_cover * 0.22) * step(glow, 0.5) * (kind > 0.87 ? 0.10 : 1.0);
+#ifndef WALLS
+	snow *= 0.5;
+#endif
+	base = mix(base, INK(vec3(0.82, 0.87, 0.93)), snow);
 	rough = mix(rough, rough * 0.45, wet);
 	base *= 1.0 - wet * 0.25;
 
@@ -113,7 +118,7 @@ void fragment() {
 		light = vec3(0.15, 0.5, 1.0) * step(0.93, hash12(floor(side * 5.0) + floor(TIME * 14.0))) * 2.0;
 		base *= 0.55;
 	} else if (state == 2) { // stealth: only the owner sees it like this
-		base = mix(base, vec3(0.05, 0.16, 0.2), 0.45); rough = 0.2;
+		base = mix(base, INK(vec3(0.05, 0.16, 0.2)), 0.45); rough = 0.2;
 	} else if (state == 3) { // extra armour
 		light += vec3(0.15, 0.45, 0.9) * pow(1.0 - abs(dot(NORMAL, VIEW)), 3.0) * (0.6 + 0.3 * sin(TIME * 4.0 + opos.y));
 	} else if (state == 4) { // remembered or old satellite picture

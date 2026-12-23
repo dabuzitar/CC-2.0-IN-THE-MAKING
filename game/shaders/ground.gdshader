@@ -79,8 +79,8 @@ void fragment() {
 		vec3 ac = as.rgb * (0.78 + 0.45 * n1);
 		float dash = step(0.45, fract((abs(p.x) + abs(p.y)) * 0.13));
 		float line = (1.0 - smoothstep(0.10, 0.17, abs(centre))) * dash + (1.0 - pave) * (1.0 - smoothstep(0.07, 0.13, abs(edge - 0.42)));
-		ac = mix(ac, vec3(0.55, 0.53, 0.46), line * (0.45 + 0.5 * n2));
-		ac = mix(ac, vec3(0.42, 0.41, 0.39), pave * (1.0 - smoothstep(0.1, 0.28, abs(edge - 0.12))));
+		ac = mix(ac, INK(vec3(0.55, 0.53, 0.46)), line * (0.45 + 0.5 * n2));
+		ac = mix(ac, INK(vec3(0.42, 0.41, 0.39)), pave * (1.0 - smoothstep(0.1, 0.28, abs(edge - 0.12))));
 		color = mix(color, ac, road);
 		rough = mix(rough, 0.84, road);
 		nm.xy *= 1.0 - max(pave, road) * 0.8;
@@ -95,14 +95,14 @@ void fragment() {
 	rough = mix(rough, 0.55, wet * 0.6);
 	rough = mix(rough, 0.04, puddle);
 	nm.xy *= 1.0 - puddle;
-	float flake = snow_cover * smoothstep(0.35, 0.62, n2 * 0.5 + wnormal.y * 0.35 + snow_cover * 0.25 - road * 0.16);
-	color = mix(color, vec3(0.80, 0.85, 0.92) * (0.9 + 0.15 * n1), flake * step(0.05, world.y));
+	float flake = snow_cover * smoothstep(0.35, 0.62, n2 * 0.5 + wnormal.y * 0.35 + snow_cover * 0.25 - road * (0.30 + 0.35 * n1) - h.y * 0.24);
+	color = mix(color, INK(vec3(0.80, 0.85, 0.92)) * (0.9 + 0.15 * n1), flake * step(0.05, world.y));
 	rough = mix(rough, 0.7, flake);
 
 	// war leaves traces
 	vec2 dm = texture(damage_map, m).rg;
 	float scorch = smoothstep(0.0, 0.62, dm.r) * (0.80 + 0.35 * n2);
-	color = mix(color, mix(vec3(0.075, 0.058, 0.042), vec3(0.016, 0.014, 0.012), smoothstep(0.35, 0.9, scorch)) * (0.7 + 0.6 * n2), clamp(scorch * 1.1, 0.0, 0.96));
+	color = mix(color, INK(mix(vec3(0.075, 0.058, 0.042), vec3(0.016, 0.014, 0.012), smoothstep(0.35, 0.9, scorch))) * (0.7 + 0.6 * n2), clamp(scorch * 1.1, 0.0, 0.96));
 	color *= 1.0 - dm.g * 0.35;
 	rough = mix(rough, 1.0, scorch);
 

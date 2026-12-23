@@ -283,7 +283,7 @@ public partial class TerrainView : Node3D
         st.GenerateNormals();
         var node = new MultiMeshInstance3D
         {
-            Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = st.Commit(), InstanceCount = 1 },
+            Multimesh = Copies.Of(st.Commit(), 1),
             MaterialOverride = paint.Model
         };
         node.Multimesh.SetInstanceTransform(0, Transform3D.Identity);

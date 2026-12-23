@@ -3,6 +3,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 
 // Smoke ribbons behind rockets and missiles (see Ribbons.cs).
 //   UV.x = across 0..1, UV.y = metres along the ribbon, UV2.x = age 0..1, UV2.y = random number of this ribbon
+#include "res://shaders/colour.gdshaderinc"
 uniform vec3 sun_color = vec3(1.0);
 uniform vec3 sky_color = vec3(0.4, 0.5, 0.6);
 
@@ -22,6 +23,6 @@ void fragment() {
 	float edge = 1.0 - smoothstep(mix(0.35, 0.05, age) + n * 0.45, 1.0, abs(x));
 	float body = mix(1.0, smoothstep(0.18, 0.75, n), 0.35 + 0.65 * age);
 	float light = 0.62 + 0.38 * smoothstep(-0.9, 0.7, -x + (n - 0.5));
-	ALBEDO = COLOR.rgb * (sky_color * 0.8 + sun_color * light);
+	ALBEDO = SHINE(COLOR.rgb * (sky_color * 0.8 + sun_color * light));
 	ALPHA = COLOR.a * edge * body;
 }

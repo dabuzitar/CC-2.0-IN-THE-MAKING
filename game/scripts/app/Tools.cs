@@ -73,7 +73,7 @@ public static class Tools
             {
                 var part = model.Parts[i];
                 if (part.Name.EndsWith("_blur")) { nodes[i] = new Node3D(); root.AddChild(nodes[i]); continue; }
-                var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = part.Mesh, InstanceCount = 1 };
+                var multi = Copies.Of(part.Mesh, 1);
                 multi.SetInstanceTransform(0, Transform3D.Identity);
                 multi.SetInstanceCustomData(0, part.Name == "leaves" ? new Color(0, 0, 0.5f, 0.37f) : new Color(0, 0, 1000, 0.37f));
                 nodes[i] = new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = part.Own ?? (part.Name == "leaves" ? _paint.Leaves : def is { IsBuilding: true } ? _paint.Building : def is { Kind: EntityKind.Jet or EntityKind.Drone } ? _paint.Aircraft : _paint.Model), Transform = part.Rest };

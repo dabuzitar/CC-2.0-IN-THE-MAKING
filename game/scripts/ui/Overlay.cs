@@ -120,6 +120,7 @@ public partial class Overlay : Control
     private void Zones()
     {
         var w = _s.World;
+        var used = new List<Rect2>();
         foreach (var z in w.Map.Zones)
         {
             if (!_s.SeeAll && _s.Player.Fog[w.Map.IndexOf(z.Pos)] == 0) continue;
@@ -127,7 +128,10 @@ public partial class Overlay : Control
             var color = z.Owner == w.NeutralId || z.Owner < 0 ? new Color(0.9f, 0.9f, 0.85f) : _s.TeamColor(z.Owner).Lightened(0.2f);
             string text = z.IsCity ? $"{z.Name}  ·  {z.Population / 1000f:0.#}k" : z.Name;
             float half = Look.Bold.GetStringSize(text, HorizontalAlignment.Left, -1, 15).X / 2 + 24;
+            // a city around a trade route: one name above the other
+            while (used.Any(u => u.Intersects(new Rect2(c.X - half, c.Y - 15, half * 2, 24)))) c.Y -= 30;
             var box = new Rect2(c.X - half, c.Y - 15, half * 2, 24);
+            used.Add(box);
             DrawRect(box, new Color(0.02f, 0.035f, 0.05f, 0.62f));
             DrawRect(new Rect2(box.Position, new Vector2(3, box.Size.Y)), color);
             Vector2 mark = box.Position + new Vector2(14, 12);

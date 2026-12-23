@@ -109,7 +109,7 @@ public partial class Effects : Node3D
         _mat.SetShaderParameter("small_tex", Content.Texture("textures/fx_small")!);
         AddChild(Ribbons);
         SetLight(sky);
-        _multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = new QuadMesh { Size = Vector2.One } };
+        _multi = Copies.Of(new QuadMesh { Size = Vector2.One });
         _node = new MultiMeshInstance3D { Multimesh = _multi, MaterialOverride = _mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-4000, -400, -4000), new Vector3(8000, 1200, 8000)) };
         AddChild(_node);
         _lamps = new Lamp[q.Lights];
@@ -308,7 +308,8 @@ public partial class Effects : Node3D
         // far pieces first, so that smoke covers what lies behind it
         int n = _count + _once.Count;
         if (_order.Length < n) { _order = new int[n * 2]; _keys = new float[n * 2]; }
-        if (_buffer.Length < n * 16) _buffer = new float[n * 2 * 16];
+        int stride = Copies.Stride;
+        if (_buffer.Length < n * stride) _buffer = new float[n * 2 * stride];
         Vector3 eye = cam.GlobalPosition, look = -cam.GlobalTransform.Basis.Z;
         int m = 0;
         for (int i = 0; i < _count; i++) if (_pieces[i].Age >= 0) { _order[m] = i; _keys[m++] = -(_pieces[i].Pos - eye).Dot(look); }
@@ -317,10 +318,10 @@ public partial class Effects : Node3D
         for (int i = 0; i < m; i++)
         {
             Piece p = _order[i] >= 0 ? _pieces[_order[i]] : _once[-1 - _order[i]];
-            Write(i * 16, p, _order[i] < 0);
+            Write(i * stride, p, _order[i] < 0);
         }
         _once.Clear();
-        int room = _buffer.Length / 16;
+        int room = _buffer.Length / stride;
         if (_multi.InstanceCount != room) _multi.InstanceCount = room;
         _multi.VisibleInstanceCount = m;
         if (room > 0) RenderingServer.MultimeshSetBuffer(_multi.GetRid(), _buffer);
@@ -347,7 +348,7 @@ public partial class Effects : Node3D
         b[o] = axis.X; b[o + 1] = size; b[o + 2] = p.Color.X; b[o + 3] = p.Pos.X;
         b[o + 4] = axis.Y; b[o + 5] = p.Flat ? 1000 + p.Rot % Mathf.Tau : p.Rot; b[o + 6] = p.Color.Y; b[o + 7] = p.Pos.Y;
         b[o + 8] = axis.Z; b[o + 9] = p.Image; b[o + 10] = p.Color.Z; b[o + 11] = p.Pos.Z;
-        b[o + 12] = alpha; b[o + 13] = glow; b[o + 14] = extra; b[o + 15] = Math.Clamp(age, 0, 0.999f);
+        Copies.Numbers(b, o, alpha, glow, extra, Math.Clamp(age, 0, 0.999f));
     }
 
     public void Clear() { _count = 0; NukeFlash = 0; Ribbons.Clear(); }

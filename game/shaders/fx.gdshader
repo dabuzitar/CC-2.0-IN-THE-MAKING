@@ -6,6 +6,7 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 //   column 1 = size, rotation (1000 = lies flat), image number
 //   column 2 = colour
 //   custom   = opacity, glow, additive share, age 0..1
+#include "res://shaders/colour.gdshaderinc"
 //DEFINES
 uniform sampler2D fire_tex : filter_linear_mipmap, repeat_disable;   // 6 x 6 frames: light from above, heat, light from the side, opacity
 uniform sampler2D smoke_tex : filter_linear_mipmap, repeat_disable;  // 2 x 2 puffs, same channels
@@ -68,30 +69,40 @@ void fragment() {
 	if (look.x > 19.5) {
 		// a tongue of fire, drawn without a picture: uv2.x runs from the foot to the tip
 		float y = uv2.x, x = (uv2.y - 0.5) * 2.0, t = look.w, seed = color.r * 40.0;
-		float bend = blob(vec2(y * 2.6 - t * 3.2, seed)) - 0.5, fine = blob(vec2(y * 6.5 - t * 6.0, seed + x * 2.2));
-		x += bend * 0.95 * y;
-		float w = 0.62 * pow(max(1.0 - y, 0.0), 0.75) * smoothstep(-0.02, 0.22, y) * (0.72 + 0.55 * fine);
+		x += (blob(vec2(y * 2.6 - t * 3.2, seed)) - 0.5) * 0.95 * y;
+		float lick = blob(vec2(y * 5.0 - t * 7.0, seed + x * 2.8)) * 0.6 + blob(vec2(y * 11.0 - t * 13.0, seed * 1.7 + x * 6.5)) * 0.4;
+		float w = 0.7 * pow(max(1.0 - y, 0.0), 0.65) * smoothstep(-0.03, 0.2, y);
 		float heat = clamp(1.0 - abs(x) / max(w, 0.02), 0.0, 1.0);
+		heat = clamp(heat * 1.35 - lick * (0.4 + 0.95 * y), 0.0, 1.0); // torn into licks towards the tip
 		float power = sin(3.14159 * clamp(t * 0.96 + 0.02, 0.0, 1.0));
-		alpha = smoothstep(0.0, 0.38, heat) * power * a;
-		c = mix(vec3(0.95, 0.16, 0.02), vec3(1.0, 0.74, 0.30), smoothstep(0.15, 0.85, heat) * (1.0 - 0.65 * y)) * look.y * alpha;
+		alpha = smoothstep(0.0, 0.3, heat) * power * a;
+		c = mix(vec3(0.85, 0.13, 0.015), vec3(1.0, 0.66, 0.22), smoothstep(0.08, 0.7, heat) * (1.0 - 0.55 * y)) * look.y * alpha;
 	} else if (look.x < 5.0) {
 		vec4 t;
 		if (look.x < 0.5) {
 			float f = look.w * 35.0;
 			t = mix(tile(fire_tex, uv2, floor(f), vec2(6.0)), tile(fire_tex, uv2, min(35.0, floor(f) + 1.0), vec2(6.0)), fract(f));
 			t.a *= 1.0 - smoothstep(0.30, 0.49, length(uv2 - 0.5)); // old puffs fill the tile: let them end softly
-		} else t = tile(smoke_tex, uv2, look.x - 1.0, vec2(2.0));
+		} else {
+			t = tile(smoke_tex, uv2, look.x - 1.0, vec2(2.0));
+			t.a *= 1.0 - smoothstep(0.32, 0.5, length(uv2 - 0.5)); // no square corners
+		}
 		alpha = t.a * a;
 		float lit = mix(0.35, 1.0, mix(t.b, t.r, sun_height));
 		c = color.rgb * (sky_color * (0.45 + 0.55 * t.r) + sun_color * lit) * alpha;
 		float h = look.x < 0.5 ? t.g : 0.0;
-		c += (vec3(1.0, 0.30, 0.045) * pow(h, 1.4) + vec3(0.9, 0.62, 0.28) * pow(h, 4.0)) * look.y * alpha;
+		if (OUTPUT_IS_SRGB) {
+			// without the glow around bright things fire would only look white, so it is painted in its colours
+			c = SHINE(c / max(alpha, 0.001)) * alpha;
+			vec3 hot = mix(vec3(0.88, 0.26, 0.04), mix(vec3(1.0, 0.58, 0.12), vec3(1.0, 0.90, 0.55), smoothstep(0.7, 1.05, h)), smoothstep(0.15, 0.75, h));
+			c = mix(c, hot * alpha, smoothstep(0.03, 0.25, h) * min(look.y, 1.0));
+		} else c += (vec3(1.0, 0.30, 0.045) * pow(h, 1.4) + vec3(0.9, 0.62, 0.28) * pow(h, 4.0)) * look.y * alpha;
 	} else {
 		vec4 t = tile(small_tex, uv2, look.x - 10.0, vec2(4.0, 2.0));
 		alpha = t.a * a;
 		c = color.rgb * t.rgb * alpha * (look.y > 0.0 ? vec3(look.y) : sky_color * 0.8 + sun_color * 0.8);
 	}
+	if (OUTPUT_IS_SRGB && look.x > 4.5) c = SHINE(c / max(alpha, 0.001)) * alpha;
 	ALBEDO = c;
 	ALPHA = alpha * (1.0 - look.z);
 }

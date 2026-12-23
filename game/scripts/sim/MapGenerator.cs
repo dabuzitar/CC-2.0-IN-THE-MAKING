@@ -309,7 +309,7 @@ public sealed class MapGenerator
                 Population = people, StartPopulation = people
             });
         }
-        RemoveStreetScraps();
+        RemoveStreetScraps(14);
         // both sides must find equally rich cities
         foreach (var twins in _map.Zones.Where(z => z.IsCity && z.Pos != mid).GroupBy(z => z.Radius))
         {
@@ -319,7 +319,7 @@ public sealed class MapGenerator
     }
 
     /// <summary>Water and cliffs can cut a street into pieces; bits that lead nowhere become open land again.</summary>
-    private void RemoveStreetScraps()
+    private void RemoveStreetScraps(int smallest)
     {
         var seen = new bool[_n * _n];
         var piece = new List<int>();
@@ -333,7 +333,7 @@ public sealed class MapGenerator
                 foreach (var (nx, ny) in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) })
                     if (_map.Inside(nx, ny) && _map.Index(nx, ny) is var i && !seen[i] && _map.Kind[i] == Ground.Road) { seen[i] = true; piece.Add(i); }
             }
-            if (piece.Count < 14) foreach (int i in piece) _map.Kind[i] = Ground.Land;
+            if (piece.Count < smallest) foreach (int i in piece) _map.Kind[i] = Ground.Land;
         }
     }
 
@@ -473,6 +473,7 @@ public sealed class MapGenerator
                 Vector2 a = s;
                 foreach (var b in path) { PaintRoad(a, b); _map.Roads.Add((a, b, 7)); a = b; }
             }
+        RemoveStreetScraps(6);
     }
 
     /// <summary>Finds a free spot beside the road for the landmark of every city and trade route.</summary>

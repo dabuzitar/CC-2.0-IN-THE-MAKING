@@ -1,3 +1,4 @@
+#include "res://shaders/colour.gdshaderinc"
 // Settings that every surface in the battle shares. Set from Materials.cs.
 uniform sampler2D fog_map : repeat_disable, filter_linear, hint_default_white; // 0 never seen, 0.5 seen before, 1 in sight
 uniform sampler2D cloud_map : repeat_enable, filter_linear_mipmap, hint_default_black;

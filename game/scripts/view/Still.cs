@@ -23,7 +23,7 @@ public partial class Still : Node3D
         for (int i = 0; i < nodes.Length; i++)
         {
             var part = s.Model.Parts[i];
-            s._parts[i] = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = part.Mesh, InstanceCount = 1 };
+            s._parts[i] = Copies.Of(part.Mesh, 1);
             s._parts[i].SetInstanceTransform(0, Transform3D.Identity);
             nodes[i] = new MultiMeshInstance3D { Multimesh = s._parts[i], MaterialOverride = part.Own ?? paint.Model, Transform = part.Rest };
             (part.Parent >= 0 ? nodes[part.Parent] : s).AddChild(nodes[i]);

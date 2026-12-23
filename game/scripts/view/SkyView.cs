@@ -40,17 +40,19 @@ public partial class SkyView : Node3D
         _light = Of(w.Settings.Time);
         float gloom = _weather.Id switch { "overcast" => 0.5f, "rain" => 0.6f, "storm" => 0.78f, "fog" => 0.6f, "snow" => 0.45f, "blizzard" => 0.7f, "sandstorm" => 0.62f, _ => 0 };
         bool heat = _weather.Id == "heat";
+        // the light renderer adds up screen colours instead of real light and needs less of it
+        bool light = App.Launcher.LightRunning;
 
         var sunColor = Color.FromHtml(_light.Sun);
         var skyTop = Color.FromHtml(_light.Sky); var horizon = Color.FromHtml(_light.Horizon);
-        var haze = _weather.Id == "sandstorm" ? Color.FromHtml("#c99858") : new Color(0.58f, 0.63f, 0.69f);
+        var haze = _weather.Id == "sandstorm" ? Color.FromHtml("#d08f45") : new Color(0.58f, 0.63f, 0.69f);
         haze = haze.Lerp(Color.FromHtml("#0d1626"), _light.Night * 0.82f);
         skyTop = skyTop.Lerp(haze, gloom * 0.85f); horizon = horizon.Lerp(haze, gloom * 0.9f);
 
         Sun = new DirectionalLight3D
         {
             RotationDegrees = new Vector3(-_light.Height, _light.Turn, 0), LightColor = sunColor.Lerp(haze, gloom * 0.5f), LightAngularDistance = 0.6f,
-            LightEnergy = _baseSun = _light.Power * (1 - gloom * 0.8f) * (heat ? 1.12f : 1), ShadowEnabled = q.ShadowSize > 0, ShadowOpacity = 0.92f, ShadowBias = 0.06f, ShadowNormalBias = 1.6f, ShadowBlur = 1.2f,
+            LightEnergy = _baseSun = _light.Power * (light ? 0.70f : 1) * (1 - gloom * 0.66f) * (heat ? 1.12f : 1), ShadowEnabled = q.ShadowSize > 0, ShadowOpacity = 0.92f, ShadowBias = 0.06f, ShadowNormalBias = 1.6f, ShadowBlur = 1.2f,
             DirectionalShadowMaxDistance = q.ShadowDistance, DirectionalShadowBlendSplits = q.Level >= 4, DirectionalShadowFadeStart = 0.85f,
             DirectionalShadowMode = q.ShadowSplits switch { 1 => DirectionalLight3D.ShadowMode.Orthogonal, 2 => DirectionalLight3D.ShadowMode.Parallel2Splits, _ => DirectionalLight3D.ShadowMode.Parallel4Splits }
         };
@@ -62,12 +64,12 @@ public partial class SkyView : Node3D
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
             Sky = new Sky { SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = skyTop, SkyHorizonColor = horizon, GroundBottomColor = horizon.Darkened(0.6f), GroundHorizonColor = horizon, SkyCurve = 0.12f, SunAngleMax = 12, SunCurve = 0.1f }, RadianceSize = Sky.RadianceSizeEnum.Size64 },
-            AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightEnergy = _baseAmbient = _light.Ambient * (1 + gloom * 0.25f), AmbientLightSkyContribution = 0.75f, AmbientLightColor = skyTop.Lerp(Colors.White, 0.4f),
+            AmbientLightSource = Godot.Environment.AmbientSource.Sky, AmbientLightEnergy = _baseAmbient = _light.Ambient * (light ? 0.72f : 1) * (1 + gloom * 0.25f), AmbientLightSkyContribution = 0.75f, AmbientLightColor = skyTop.Lerp(Colors.White, 0.4f),
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
             TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 1.05f, TonemapWhite = 5.5f,
-            AdjustmentEnabled = true, AdjustmentContrast = 1.04f, AdjustmentSaturation = _saturation = _weather.Id is "sandstorm" or "fog" or "blizzard" ? 0.92f : 1.14f,
+            AdjustmentEnabled = true, AdjustmentContrast = 1.04f, AdjustmentSaturation = _saturation = _weather.Id is "sandstorm" or "fog" or "blizzard" ? 1.08f : 1.14f,
             FogEnabled = true, FogLightColor = horizon.Lerp(haze, gloom), FogLightEnergy = 0.9f, FogSunScatter = 0.08f, FogAerialPerspective = 0.3f,
-            FogDensity = _weather.Id switch { "fog" => 0.0068f, "blizzard" => 0.0062f, "sandstorm" => 0.0072f, "storm" => 0.0024f, "snow" => 0.0026f, "rain" => 0.0020f, "heat" => 0.0011f, _ => 0.0006f },
+            FogDensity = _weather.Id switch { "fog" => 0.0045f, "blizzard" => 0.0036f, "sandstorm" => 0.0034f, "storm" => 0.0018f, "snow" => 0.0018f, "rain" => 0.0020f, "heat" => 0.0011f, _ => 0.0006f },
             GlowEnabled = q.Glow, GlowIntensity = 0.75f, GlowStrength = 1.0f, GlowBloom = 0.02f, GlowHdrThreshold = 1.15f, GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
             SsaoEnabled = q.Ssao, SsaoRadius = 2.2f, SsaoIntensity = 2.4f, SsaoPower = 1.4f, SsilEnabled = q.Ssil, SsilRadius = 6, SsilIntensity = 0.8f
         };

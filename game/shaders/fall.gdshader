@@ -23,7 +23,7 @@ void vertex() {
 	if (wobble > 0.0) { side = INV_VIEW_MATRIX[0].xyz; along = INV_VIEW_MATRIX[1].xyz; }
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(p + side * corner.x * card.x + along * corner.y * card.y, 1.0)).xyz;
 	float d = distance(CAMERA_POSITION_WORLD, p);
-	fade = smoothstep(2.0, 9.0, d) * (1.0 - smoothstep(box.x * 0.38, box.x * 0.5, distance(p.xz, center.xz)));
+	fade = smoothstep(8.0, 26.0, d) * (1.0 - smoothstep(box.x * 0.38, box.x * 0.5, distance(p.xz, center.xz)));
 }
 
 void fragment() {

@@ -4,13 +4,37 @@ using Godot;
 
 namespace Meridian.View;
 
+/// <summary>Creates the lists of copies that the graphics card draws in one go.</summary>
+public static class Copies
+{
+    /// <summary>The light renderer mixes up the four numbers per copy unless every copy has a colour as well.</summary>
+    public static readonly bool Coloured = RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility";
+    /// <summary>How many numbers one copy takes: position and size, perhaps a colour, then the four numbers for the shader.</summary>
+    public static readonly int Stride = Coloured ? 20 : 16;
+
+    public static MultiMesh Of(Mesh? mesh, int count = 0)
+    {
+        var m = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = Coloured, UseCustomData = true, Mesh = mesh, InstanceCount = count };
+        if (Coloured) for (int i = 0; i < count; i++) m.SetInstanceColor(i, Colors.White);
+        return m;
+    }
+
+    /// <summary>Writes the four numbers of the copy that starts at <paramref name="o"/>.</summary>
+    public static void Numbers(float[] f, int o, float a, float b, float c, float d)
+    {
+        o += 12;
+        if (Coloured) { f[o] = f[o + 1] = f[o + 2] = f[o + 3] = 1; o += 4; }
+        f[o] = a; f[o + 1] = b; f[o + 2] = c; f[o + 3] = d;
+    }
+}
+
 /// <summary>
 /// Draws hundreds of copies of the same mesh in one go. Every frame: Begin, Add everything visible, End.
 /// The four numbers per copy reach the shader as INSTANCE_CUSTOM.
 /// </summary>
 public sealed class Batcher(Node3D parent)
 {
-    private const int Stride = 16;
+    private static readonly int Stride = View.Copies.Stride;
 
     private sealed class Batch
     {
@@ -40,7 +64,7 @@ public sealed class Batcher(Node3D parent)
         var key = (mesh.GetInstanceId(), material.GetInstanceId());
         if (!_batches.TryGetValue(key, out var batch))
         {
-            var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = mesh };
+            var multi = View.Copies.Of(mesh);
             var node = new MultiMeshInstance3D
             {
                 Multimesh = multi, MaterialOverride = material, CustomAabb = Everywhere,
@@ -55,7 +79,7 @@ public sealed class Batcher(Node3D parent)
         f[i] = t.Basis.Row0.X; f[i + 1] = t.Basis.Row0.Y; f[i + 2] = t.Basis.Row0.Z; f[i + 3] = t.Origin.X;
         f[i + 4] = t.Basis.Row1.X; f[i + 5] = t.Basis.Row1.Y; f[i + 6] = t.Basis.Row1.Z; f[i + 7] = t.Origin.Y;
         f[i + 8] = t.Basis.Row2.X; f[i + 9] = t.Basis.Row2.Y; f[i + 10] = t.Basis.Row2.Z; f[i + 11] = t.Origin.Z;
-        f[i + 12] = a; f[i + 13] = b; f[i + 14] = c; f[i + 15] = d;
+        View.Copies.Numbers(f, i, a, b, c, d);
         Copies++;
     }
 

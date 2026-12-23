@@ -112,10 +112,25 @@ public sealed class ProductionSystem(World w)
         else
         {
             if (d.Move == MoveClass.Hover) u.Alt = u.PrevAlt = b.Alt + 2;
-            Vector2 rally = b.Factory!.Rally ?? w.Map.Clamp(door + b.Forward * 12 + w.Rng.InCircle(5));
-            w.Commander.Give(u, new Order(OrderKind.Move, rally), false);
+            Vector2 rally = b.Factory!.Rally ?? w.Map.Clamp(door + b.Forward * 12);
+            w.Commander.Give(u, new Order(OrderKind.Move, Muster(rally, u)), false);
         }
         w.Notice(p.Id, "unit_ready", u.Pos, d.Name);
+    }
+
+    /// <summary>The next free place around a gathering point, so that new units line up instead of piling up.</summary>
+    private Vector2 Muster(Vector2 rally, Entity u)
+    {
+        for (int i = 0; i < 90; i++)
+        {
+            Vector2 p = w.Map.Clamp(rally + Geo.Dir(i * 2.399963f) * MathF.Sqrt(i) * 4.6f);
+            if (!w.Map.Passable(p, u.Def.Move)) continue;
+            bool taken = false;
+            foreach (var o in w.Entities)
+                if (o != u && o.Alive && o.Owner == u.Owner && !o.Def.IsBuilding && !o.Contained && o.Air == null && Vector2.Distance(o.HasGoal ? o.Goal : o.Pos, p) < o.Def.Radius + u.Def.Radius + 0.8f) { taken = true; break; }
+            if (!taken) return p;
+        }
+        return rally;
     }
 
     private void RepairAuras()

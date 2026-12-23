@@ -91,7 +91,7 @@ public partial class SceneryView : Node3D
         }
         foreach (var ((_, mesh, mat), list) in groups)
         {
-            var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = mesh, InstanceCount = list.Count };
+            var multi = Copies.Of(mesh, list.Count);
             for (int i = 0; i < list.Count; i++)
             {
                 var (plant, rest) = list[i];
@@ -190,7 +190,7 @@ public partial class SceneryView : Node3D
                     list.Add((new Transform3D(new Basis(Vector3.Up, rng.NextSingle() * Mathf.Tau).Scaled(new Vector3(1, s2, 1) * (0.8f + 0.4f * rng.NextSingle())), p.To3(h - 0.03f)), rng.NextSingle()));
                 }
                 if (list.Count == 0) continue;
-                var multi = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = mesh, InstanceCount = list.Count };
+                var multi = Copies.Of(mesh, list.Count);
                 for (int i = 0; i < list.Count; i++) { multi.SetInstanceTransform(i, list[i].Item1); multi.SetInstanceCustomData(i, new Color(0, 0, list[i].Item2, list[i].Item2)); }
                 AddChild(new MultiMeshInstance3D { Multimesh = multi, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, VisibilityRangeEnd = 105 + 60 * q.Grass, VisibilityRangeEndMargin = 12 });
             }
@@ -222,7 +222,7 @@ public partial class SceneryView : Node3D
         {
             var model = ModelLibrary.Get(kinds[(f.Id + _w.Settings.Seed) / 2 % 3]);
             const int total = 17;
-            var multis = model.Parts.Select(p => new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseCustomData = true, Mesh = p.Mesh, InstanceCount = total }).ToArray();
+            var multis = model.Parts.Select(p => Copies.Of(p.Mesh, total)).ToArray();
             for (int i = 0; i < total; i++)
             {
                 // the pieces taken last stand in the middle
