@@ -48,7 +48,7 @@ public partial class Ambience : Node3D
                 {
                     Stream = stream,
                     Bus = "Effects",
-                    UnitSize = 80,
+                    UnitSize = 60,
                     MaxDistance = 1000,
                     VolumeDb = -60,
                 }
@@ -173,7 +173,7 @@ public partial class Ambience : Node3D
             }
             if (l.Near is { } n)
             {
-                n.VolumeDb = db + 4;
+                n.VolumeDb = db - 3;
                 if (l.Where != default)
                     n.Position = n.Playing ? n.Position.Lerp(l.Where, MathF.Min(1, (float)delta * 3)) : l.Where;
                 if (on != n.Playing)

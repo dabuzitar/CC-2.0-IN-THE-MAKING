@@ -39,6 +39,7 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
             OwnWorld3D = true,
             RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
             HandleInputLocally = true,
+            AudioListenerEnable3D = true, // like the main window; without it no sound that has a place could be recorded
         };
         host.AddChild(_view);
         _view.NotifyMouseEntered(); // otherwise mouse movements without a button are not passed on
@@ -50,6 +51,7 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
         if (args.TryGetValue("mouse", out string? scheme))
             Settings.Now.Mouse = Enum.Parse<MouseScheme>(scheme, true);
         Settings.Now.Music = F(A("music", "0.45"));
+        Settings.Now.Effects = F(A("effects", "0.9"));
         _view.AddChild(_game = new Game());
         while (_game.Data == null || _game.Screen == null)
             await Frame();
@@ -494,6 +496,8 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
                         .OrderBy(p => V2.Distance(p, Scene.Player.Home))
                         .First(),
                     _ when s.StartsWith("way") => V2.Lerp(Scene.Player.Home, w.Fighters.First(q => q.Id != Scene.Me).Home, F(s[3..])),
+                    // so many metres in front of the aircraft that is followed
+                    _ when s.StartsWith("ahead=") && Followed() is { } jet => jet.Pos + jet.Forward * F(s[6..]),
                     _ when s.StartsWith("own=") => w.Of(Scene.Me).First(e => e.Def.Id == s[4..]).Pos,
                     _ => new V2(F(s.Split(',')[0]), F(s.Split(',')[1])),
                 }

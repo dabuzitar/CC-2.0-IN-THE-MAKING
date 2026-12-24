@@ -290,6 +290,8 @@ def sonic_boom(s):
     gap = 0.105 + 0.02 * r.random()
     for at, gain, crack in ((0, 1.0, 2.6), (gap, 0.95, 2.2)):
         add(out, bang(1.5, 0.75, s + int(at * 1000), crack, r), at, gain)
+        # the pressure jumps within a thousandth of a second, that is the sharp crack that hurts the ears
+        add(out, band(noise(0.12, s + 70 + int(at * 1000)), 600, 6500, 1) * decay(0.12, 0.012, 0.0002) * 3.4, at, gain)
         add(out, bang(1.2, 0.9, s + 40 + int(at * 1000), 0.6, r), at + 0.031, 0.42)  # thrown back by the ground
     out += low(noise(n, s + 3), 70, 1) * 6 * decay(n, 0.7, 0.05)
     return fade(echo(drive(out, 1.5), 3.4, 0.9, 850), 0, 1.0)

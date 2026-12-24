@@ -94,10 +94,12 @@ public static class Launcher
                         i,
                         new AudioEffectCompressor
                         {
-                            Threshold = -14,
-                            Ratio = 5,
-                            AttackUs = 900,
-                            ReleaseMs = 180,
+                            // the first instant of a bang gets through, that is what makes it hit hard
+                            // (the engine counts every decibel above the threshold twice, so 1.4 means about 2.5 : 1)
+                            Threshold = -13,
+                            Ratio = 1.4f,
+                            AttackUs = 9000,
+                            ReleaseMs = 220,
                             Gain = 3,
                         }
                     );

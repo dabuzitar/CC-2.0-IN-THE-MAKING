@@ -60,9 +60,9 @@ public partial class Flyovers : Node3D
                 {
                     Stream = Content.Sound(loop),
                     Bus = "Effects",
-                    UnitSize = 62,
+                    UnitSize = 150,
                     MaxDistance = Far,
-                    MaxDb = 4,
+                    MaxDb = 6,
                     VolumeDb = -80,
                     PanningStrength = 0.8f,
                     AttenuationFilterCutoffHz = cutoff,
@@ -120,10 +120,11 @@ public partial class Flyovers : Node3D
     private void Barrier(long id, Vector3 pos, Vector3 v, float mach, float along, bool inside)
     {
         if (!_tracks.TryGetValue(id, out var track))
-            _tracks[id] = track = new Track { Super = mach > 1, Heard = true };
+            // comes into earshot already faster than sound: its bang is still on the way, unless the wave has passed
+            _tracks[id] = track = new Track { Super = mach > 1.005f, Heard = inside || mach <= 1.005f };
         track.Frame = _frame;
         if (_jumped)
-            track.Heard |= inside;
+            track.Heard = inside || mach <= 1.005f;
         if (mach > 1.005f)
         {
             if (!track.Super)
@@ -186,8 +187,8 @@ public partial class Flyovers : Node3D
             voice.Roar.Position = voice.Burner.Position = from;
             voice.Roar.PitchScale = pitch;
             voice.Burner.PitchScale = 0.55f + 0.45f * pitch;
-            voice.Roar.VolumeDb = Near(voice.Roar.VolumeDb, want - 3);
-            voice.Burner.VolumeDb = Near(voice.Burner.VolumeDb, engine.Burner ? want + 1 : -80);
+            voice.Roar.VolumeDb = Near(voice.Roar.VolumeDb, want + 1);
+            voice.Burner.VolumeDb = Near(voice.Burner.VolumeDb, engine.Burner ? want + 4 : -80);
         }
         foreach (var v in _voices)
         {

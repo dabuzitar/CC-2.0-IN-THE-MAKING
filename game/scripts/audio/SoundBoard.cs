@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Meridian.App;
 using Meridian.Sim;
@@ -129,6 +130,9 @@ public partial class SoundBoard : Node3D
     {
         if (Pick(name) is not { } stream)
             return;
+        // in a large battle every gun steps back a little, so that it does not become one wall of noise and the great blasts stand out
+        if (!(name.StartsWith("boom_large") || name.StartsWith("boom_huge") || name is "nuke" or "sonic_boom"))
+            volume -= 1.5f + 11 * MathF.Log10(1 + _far.Count(p => p.Playing) / 4f);
         AudioStreamPlayer3D? free = null;
         for (int i = 0; i < _far.Count && free == null; i++)
         {

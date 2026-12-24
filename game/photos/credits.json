@@ -401,6 +401,16 @@
   ],
   "from": "{\"crop\": [0, 0.12, 1, 0.86], \"from\": \"bombs/deep_giant/04\"}"
  },
+ "deep_heavy": {
+  "title": "USAF F-15E releases GBU-28.jpg",
+  "author": "TSGT MICHAEL AMMONS, USAF",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:USAF_F-15E_releases_GBU-28.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"blur\": [[0.72, 0.06, 0.92, 0.34]], \"from\": \"bombs2/deep_heavy/02\"}"
+ },
  "derrick": {
   "title": "DEEP STEAM GENERATOR, BAKERFIELD, CA - DPLA - 9e98fd0b66037a738524030231ec0d28.jpg",
   "author": "Department of Energy. National Nuclear Security Administration. Sandia National Laboratories. 3/1/2000",
@@ -420,6 +430,16 @@
    "PD US Marines"
   ],
   "from": "{\"from\": \"land/heavy_rampart/09\"}"
+ },
+ "discovery_scan": {
+  "title": "Priekule Airfield 1984.jpg",
+  "author": "Unknown author Unknown author",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Priekule_Airfield_1984.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"center\": [0.5, 0.45], \"from\": \"bombs/discovery_scan/08\"}"
  },
  "drone_albatross": {
   "title": "First Grand Forks RQ-4 arrives.jpg",
@@ -831,6 +851,16 @@
    "PD US Air Force"
   ],
   "from": "{\"crop\": [0.12, 0.1, 0.9, 0.9], \"from\": \"weapons/hypersonic/05\"}"
+ },
+ "icbm": {
+  "title": "Titan Nuclear Missile in ICBM Launch Silo.jpg",
+  "author": "Zcobb99",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Titan_Nuclear_Missile_in_ICBM_Launch_Silo.jpg",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"from\": \"bombs/icbm/06\"}"
  },
  "ifv_tracked": {
   "title": "1 ABCT, 3rd Infantry Division conducts live fire exercise (9200474).jpg",
@@ -1715,6 +1745,16 @@
   ],
   "from": "{\"from\": \"places/satellite_uplink/02\"}"
  },
+ "satnav": {
+  "title": "Jdam gps guided bomb.jpg",
+  "author": "Greg Goebel",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Jdam_gps_guided_bomb.jpg",
+  "tags": [
+   "PD-author"
+  ],
+  "from": "{\"from\": \"bombs2/satnav/23\"}"
+ },
  "scatter": {
   "title": "DF-ST-92-07663 (5375899532).jpg",
   "author": "US Air Force from USA",
@@ -1885,6 +1925,26 @@
    "PD US NOAA"
   ],
   "from": "{\"from\": \"places/radar/07\", \"light\": 1.1}"
+ },
+ "silo_ballistic": {
+  "title": "Pershing II PC022206C.png",
+  "author": "United States Army",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Pershing_II_PC022206C.png",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"center\": [0.5, 0.35], \"crop\": [0, 0, 1, 1], \"from\": \"bombs/silo_ballistic/02\"}"
+ },
+ "silo_cruise": {
+  "title": "US Ground-launched cruise missile at San Nicolas Island (2019-08-18).jpg",
+  "author": "U.S. Department of Defense/Scott Howe",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:US_Ground-launched_cruise_missile_at_San_Nicolas_Island_(2019-08-18).jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"blur\": [[0.355, 0.72, 0.43, 0.83]], \"crop\": [0.12, 0, 1, 1], \"from\": \"bombs/silo_cruise/00\"}"
  },
  "small": {
   "title": "Defense.gov News Photo 060801-F-2907C-067.jpg",
