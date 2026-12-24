@@ -1,58 +1,82 @@
-// Weapons aircraft carry when no special strike is loaded.
+// Guns and missiles of aircraft. Bombs are in bombs.json.
+//   speed   greatest speed in m/s           thrust  acceleration of the engine in m/s²
+//   turn    sharpest turn in multiples of g    mass  kilograms of one round    drag  air drag in 1/m
 [
   {
-    "id": "air_missile", "flight": "air_short", "name": "Air-to-air missile", "damage": "antiAir", "power": 135, "range": 170, "reload": 1.6,
-    "projectile": "missile", "splash": 2.5, "speed": 230, "hitsGround": false, "hitsSea": false, "hitsAir": true,
+    "id": "air_missile", "flight": "air_short", "name": "Heat-seeking air-to-air missile",
+    "damage": "antiAir", "power": 135, "splash": 6,
+    "range": 1300, "reload": 1.6, "hitsGround": false, "hitsSea": false, "hitsAir": true,
+    "projectile": "missile", "speed": 820, "thrust": 330, "mass": 86, "drag": 0.00016, "turn": 45,
     "effect": "airburst", "sound": "missile"
   },
   {
-    "id": "air_missile_long", "flight": "air_long", "name": "Long-range air-to-air missile", "damage": "antiAir", "power": 150, "range": 230,
-    "reload": 1.8, "projectile": "missile", "splash": 2.5, "speed": 260, "hitsGround": false, "hitsSea": false,
-    "hitsAir": true, "effect": "airburst", "sound": "missile"
+    "id": "air_missile_long", "flight": "air_long", "name": "Radar-guided air-to-air missile",
+    "damage": "antiAir", "power": 150, "splash": 7,
+    "range": 2400, "reload": 1.8, "hitsGround": false, "hitsSea": false, "hitsAir": true,
+    "projectile": "missile", "speed": 1080, "thrust": 300, "mass": 152, "drag": 9e-05, "turn": 38,
+    "effect": "airburst", "sound": "missile"
   },
   {
-    "id": "jet_cannon", "name": "Aircraft cannon", "damage": "bullet", "power": 15, "range": 60, "reload": 1.4,
-    "projectile": "bullet", "burst": 8, "burstDelay": 0.05, "hitsAir": true, "effect": "spark_big", "sound": "jet_gun"
+    "id": "jet_cannon", "name": "Aircraft cannon",
+    "damage": "bullet", "power": 11,
+    "range": 430, "reload": 1.2, "burst": 12, "burstDelay": 0.05, "hitsAir": true,
+    "projectile": "bullet",
+    "effect": "spark_big", "sound": "jet_gun"
   },
   {
-    "id": "jet_heavy_gun", "name": "Rotary tank-killer gun", "damage": "shell", "power": 19, "range": 72, "reload": 2.0,
-    "projectile": "bullet", "burst": 16, "burstDelay": 0.05, "splash": 1, "effect": "spark_big", "sound": "jet_gun"
+    "id": "jet_heavy_gun", "name": "Rotary tank-killer gun",
+    "damage": "shell", "power": 15, "splash": 2.5,
+    "range": 640, "reload": 1.6, "burst": 22, "burstDelay": 0.05,
+    "projectile": "bullet",
+    "effect": "spark_big", "sound": "jet_gun"
   },
   {
-    "id": "jet_ground_missile", "flight": "ground_missile", "name": "Air-to-ground missile", "damage": "antiTank", "power": 235, "range": 120,
-    "reload": 0.9, "projectile": "missile", "splash": 3, "speed": 170, "effect": "medium", "sound": "missile"
+    "id": "heli_gun", "name": "Chin gun",
+    "damage": "bullet", "power": 11,
+    "range": 170, "reload": 1.0, "burst": 6, "burstDelay": 0.07,
+    "projectile": "bullet",
+    "effect": "spark_big", "sound": "mg"
   },
   {
-    "id": "jet_bomb", "flight": "guided_bomb", "crater": 0.8, "name": "General-purpose bomb", "damage": "bomb", "power": 320, "range": 46, "reload": 0.8,
-    "projectile": "bomb", "splash": 8, "spread": 2, "effect": "large", "sound": "bomb_drop"
+    "id": "heli_missile", "flight": "laser_missile", "name": "Helicopter anti-armour missile",
+    "damage": "antiTank", "power": 115, "splash": 2.5,
+    "range": 340, "reload": 3.2,
+    "projectile": "missile", "speed": 330, "thrust": 160, "mass": 48, "turn": 16,
+    "effect": "small", "sound": "missile"
   },
   {
-    "id": "heli_gun", "name": "Chin gun", "damage": "bullet", "power": 11, "range": 42, "reload": 1.0,
-    "projectile": "bullet", "burst": 6, "burstDelay": 0.07, "effect": "spark_big", "sound": "mg"
+    "id": "heli_rockets", "flight": "rocket", "name": "Rocket pods",
+    "damage": "blast", "power": 30, "splash": 6,
+    "range": 260, "reload": 5.2, "burst": 6, "burstDelay": 0.13, "spread": 9,
+    "projectile": "rocket", "speed": 420, "mass": 10,
+    "effect": "small", "sound": "rocket_salvo"
   },
   {
-    "id": "heli_missile", "flight": "laser_missile", "name": "Helicopter anti-armour missile", "damage": "antiTank", "power": 115, "range": 60,
-    "reload": 3.2, "projectile": "missile", "splash": 1.5, "speed": 110, "effect": "small", "sound": "missile"
+    "id": "drone_missile", "flight": "laser_missile", "name": "Light drone missile",
+    "damage": "antiTank", "power": 105, "splash": 3,
+    "range": 300, "reload": 4.6,
+    "projectile": "missile", "speed": 230, "thrust": 130, "mass": 22, "turn": 16,
+    "effect": "small", "sound": "missile"
   },
   {
-    "id": "heli_rockets", "flight": "rocket", "name": "Rocket pods", "damage": "blast", "power": 30, "range": 48, "reload": 5.2,
-    "projectile": "rocket", "splash": 4, "burst": 6, "burstDelay": 0.13, "speed": 95, "spread": 4, "effect": "small",
-    "sound": "rocket_salvo"
+    "id": "drone_missile_heavy", "flight": "laser_missile", "name": "Drone missile",
+    "damage": "antiTank", "power": 150, "splash": 4,
+    "range": 420, "reload": 4.4,
+    "projectile": "missile", "speed": 330, "thrust": 160, "mass": 48, "turn": 16,
+    "effect": "small", "sound": "missile"
   },
   {
-    "id": "drone_missile", "flight": "laser_missile", "name": "Light drone missile", "damage": "antiTank", "power": 105, "range": 56, "reload": 4.6,
-    "projectile": "missile", "splash": 2, "speed": 105, "effect": "small", "sound": "missile"
+    "id": "drone_charge", "name": "Flying charge",
+    "damage": "blast", "power": 125, "splash": 8,
+    "range": 8, "reload": 1,
+    "projectile": "shell",
+    "effect": "small", "sound": "charge"
   },
   {
-    "id": "drone_missile_heavy", "flight": "laser_missile", "name": "Drone missile", "damage": "antiTank", "power": 150, "range": 60, "reload": 4.4,
-    "projectile": "missile", "splash": 2.5, "speed": 105, "effect": "small", "sound": "missile"
-  },
-  {
-    "id": "drone_charge", "name": "Flying charge", "damage": "blast", "power": 125, "range": 6, "reload": 1,
-    "projectile": "shell", "splash": 4.5, "effect": "small", "sound": "charge"
-  },
-  {
-    "id": "visitor_beam", "name": "Unknown Beam", "damage": "antiTank", "power": 62, "splash": 3, "range": 85, "reload": 1.6, "burst": 6, "burstDelay": 0.08,
-    "projectile": "bullet", "hitsAir": true, "effect": "beam", "sound": "beam"
+    "id": "visitor_beam", "name": "Unknown Beam",
+    "damage": "antiTank", "power": 62, "splash": 4,
+    "range": 260, "reload": 1.6, "burst": 6, "burstDelay": 0.08, "hitsAir": true,
+    "projectile": "bullet",
+    "effect": "beam", "sound": "beam"
   }
 ]

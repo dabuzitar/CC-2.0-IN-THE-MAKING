@@ -4,21 +4,21 @@
     "id": "radar", "name": "Radar Station",
     "description": "Sees aircraft and missiles from very far away, so that air defence can fire early. Opens artillery, missiles and drones.",
     "kind": "building", "role": "radar", "section": "intelligence", "cost": 1200, "buildTime": 16, "health": 1000,
-    "armor": "structure", "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 14, "power": -5, "vision": 95,
-    "requires": ["logistics"], "radarRange": 780, "detectRange": 34, "intelPerMinute": 3
+    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 18.4, "height": 26, "power": -5, "vision": 240,
+    "requires": ["logistics"], "radarRange": 3800, "detectRange": 85, "intelPerMinute": 3, "modelScale": 2.3
   },
   {
     "id": "intel_centre", "name": "Intelligence Centre",
     "description": "Slowly reveals the enemy base for the satellite view and opens secret operations.",
     "kind": "building", "role": "intelCentre", "section": "intelligence", "cost": 1700, "buildTime": 22, "health": 1200,
-    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 9.2, "height": 10, "power": -6, "vision": 44,
-    "requires": ["radar"], "intelPerMinute": 9, "limit": 1
+    "armor": "structure", "sizeX": 7, "sizeY": 6, "radius": 22.1, "height": 22, "power": -6, "vision": 110,
+    "requires": ["radar"], "intelPerMinute": 9, "limit": 1, "modelScale": 2.4
   },
   {
     "id": "satellite_uplink", "name": "Satellite Ground Station",
     "description": "Lets you zoom out into space and look at the enemy base. The more intelligence, the more you see.",
     "kind": "building", "role": "satelliteUplink", "section": "satellite", "cost": 2400, "buildTime": 28, "health": 1200,
-    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 9.2, "height": 13, "power": -8, "vision": 44,
-    "group": "satellites", "requires": ["intelCentre"], "intelPerMinute": 7, "limit": 1
+    "armor": "structure", "sizeX": 7, "sizeY": 7, "radius": 25.8, "height": 22, "power": -8, "vision": 110,
+    "group": "satellites", "requires": ["intelCentre"], "intelPerMinute": 7, "limit": 1, "modelScale": 2.5
   }
 ]

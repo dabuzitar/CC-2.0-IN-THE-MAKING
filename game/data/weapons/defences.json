@@ -1,21 +1,21 @@
 // Weapons on fixed defences.
 [
   {
-    "id": "post_autocannon", "name": "Post autocannon", "damage": "bullet", "power": 15, "range": 46, "reload": 0.85,
+    "id": "post_autocannon", "name": "Post autocannon", "damage": "bullet", "power": 15, "range": 118, "reload": 0.85,
     "projectile": "bullet", "burst": 4, "burstDelay": 0.08, "hitsAir": true, "effect": "spark_big", "sound": "autocannon"
   },
   {
-    "id": "post_missile", "flight": "antitank", "name": "Emplaced anti-armour missile", "damage": "antiTank", "power": 140, "range": 58,
-    "reload": 3.0, "projectile": "missile", "splash": 1.5, "speed": 105, "effect": "small", "sound": "missile"
+    "id": "post_missile", "flight": "antitank", "name": "Emplaced anti-armour missile", "damage": "antiTank", "power": 140, "range": 180,
+    "reload": 3.0, "projectile": "missile", "splash": 2.5, "speed": 280, "effect": "small", "sound": "missile"
   },
   {
-    "id": "coast_gun", "flight": "shell", "name": "Coastal gun", "damage": "shell", "power": 175, "range": 190, "reload": 4.6,
-    "projectile": "artillery", "minRange": 14, "splash": 6, "speed": 150, "spread": 2.5, "effect": "medium",
+    "id": "coast_gun", "flight": "shell", "name": "Coastal gun", "damage": "shell", "power": 175, "range": 850, "reload": 4.6,
+    "projectile": "artillery", "minRange": 40, "splash": 10, "speed": 150, "spread": 6, "effect": "medium",
     "sound": "howitzer"
   },
   {
-    "id": "coast_missile", "flight": "ship_killer", "name": "Coastal anti-ship missile", "damage": "antiTank", "power": 420, "range": 330,
-    "reload": 14, "projectile": "missile", "splash": 4, "speed": 140, "hitsGround": false, "effect": "large",
+    "id": "coast_missile", "flight": "ship_killer", "name": "Coastal anti-ship missile", "damage": "antiTank", "power": 420, "range": 2400,
+    "reload": 14, "projectile": "missile", "splash": 7, "speed": 290, "hitsGround": false, "effect": "large",
     "sound": "missile_heavy"
   }
 ]

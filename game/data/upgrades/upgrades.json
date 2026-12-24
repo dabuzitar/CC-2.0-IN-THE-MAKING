@@ -14,10 +14,17 @@
     "bonuses": {"air.speed": 0.12, "air.rearm": -0.25}
   },
   {
-    "id": "smart_bombs", "name": "Smart Bombs", "branch": "air", "tier": 1,
-    "description": "Aircraft do 20% more damage.",
+    "id": "smart_bombs", "name": "Satellite Guidance", "branch": "air", "tier": 1,
+    "description": "Opens 2000-pound satellite-guided bombs: each one finds its own building, in any weather. Aircraft do 10% more damage.",
     "section": "offence", "cost": 1500, "time": 32,
-    "bonuses": {"air.damage": 0.2}
+    "unlocks": ["satnav"],
+    "bonuses": {"air.damage": 0.1}
+  },
+  {
+    "id": "small_bombs", "name": "Small Gliding Bombs", "branch": "air", "tier": 2, "needs": ["smart_bombs"],
+    "description": "Opens light bombs with folding wings: up to sixteen targets in one flight.",
+    "section": "offence", "cost": 1800, "time": 36,
+    "unlocks": ["small"]
   },
   {
     "id": "stealth_technology", "name": "Stealth Technology", "branch": "air", "tier": 2, "rank": 2, "needs": ["jet_engines"],
@@ -33,9 +40,21 @@
   },
   {
     "id": "bunker_busters", "name": "Bunker Busters", "branch": "air", "tier": 2, "needs": ["smart_bombs"],
-    "description": "Opens the Deep Strike: one bomb that digs in and breaks silos and headquarters.",
-    "section": "offence", "cost": 1500, "time": 32,
+    "description": "Opens the 2000-pound bunker buster: a steel bomb that drills through concrete and breaks silos.",
+    "section": "offence", "cost": 2000, "time": 38,
     "unlocks": ["deep"]
+  },
+  {
+    "id": "heavy_busters", "name": "Heavy Bunker Busters", "branch": "air", "tier": 3, "rank": 2, "needs": ["bunker_busters"],
+    "description": "Opens the 5000-pound bunker buster for large fighters and the stealth bomber.",
+    "section": "offence", "cost": 2900, "time": 50,
+    "unlocks": ["deep_heavy"]
+  },
+  {
+    "id": "giant_buster", "name": "Giant Bunker Buster", "branch": "air", "tier": 4, "rank": 4, "needs": ["heavy_busters", "flying_wing"],
+    "description": "Opens the 30,000-pound bomb. Only the stealth bomber can lift it. One hit is enough for a headquarters.",
+    "section": "offence", "cost": 4400, "time": 70,
+    "unlocks": ["deep_giant"]
   },
   {
     "id": "flying_wing", "name": "Flying Wing", "branch": "air", "tier": 3, "rank": 3, "needs": ["stealth_technology", "strategic_bombers"],

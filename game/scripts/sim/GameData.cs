@@ -68,8 +68,13 @@ public sealed class GameData
             d.Broadcasts.Add(b);
         foreach (var r in d.ReadAll<RulesDef>(root, "rules").Concat(d.ReadAll<RulesDef>(custom, "rules")))
             d.Rules = r;
-        foreach (var e in d.Entities.Values.Where(e => e.Model == ""))
-            e.Model = e.Id;
+        foreach (var e in d.Entities.Values)
+        {
+            if (e.Model == "")
+                e.Model = e.Id;
+            if (e.Loads.Count > 0)
+                e.Strikes = [.. e.Loads.Keys];
+        }
         foreach (var u in d.Upgrades.Values)
         foreach (string id in u.Unlocks)
             d.LockedBy[id] = u;
@@ -140,6 +145,13 @@ public sealed class GameData
                 Check(Weapons.ContainsKey(m.Weapon), $"{e.Id}: unknown weapon '{m.Weapon}'");
             foreach (var s in e.Strikes)
                 Check(Strikes.ContainsKey(s), $"{e.Id}: unknown strike '{s}'");
+            foreach (var (s, rounds) in e.Loads)
+                if (Strikes.TryGetValue(s, out var strike) && Weapons.TryGetValue(strike.Weapon, out var bomb))
+                    Check(
+                        e.Flight != null && rounds > 0 && bomb.Mass * rounds <= e.Flight.Payload,
+                        $"{e.Id}: {rounds} x {bomb.Id} weigh {bomb.Mass * rounds} kg, more than it can lift"
+                    );
+            Check(e.Move is not (MoveClass.Jet or MoveClass.Wing) || e.Flight != null, $"{e.Id}: an aircraft with wings needs a 'flight' block");
             if (e.Super != null)
                 foreach (string s in e.Super.Also.Append(e.Super.Strike))
                     Check(Strikes.ContainsKey(s), $"{e.Id}: unknown strike '{s}'");

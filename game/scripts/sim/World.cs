@@ -209,10 +209,10 @@ public sealed class World
                 side = new(-f.Y, f.X);
             if (FindDef(p, Role.Builder) is { } builder)
                 for (int i = 0; i < 2; i++)
-                    Create(builder, p.Id, start + f * 21 + side * (i * 10 - 5), face);
+                    Create(builder, p.Id, start + f * 44 + side * (i * 14 - 7), face);
             if (FindDef(p, Role.Rifle) is { } rifle)
                 for (int i = 0; i < 4; i++)
-                    Create(rifle, p.Id, start + f * 27 + side * (i * 4 - 6), face);
+                    Create(rifle, p.Id, start + f * 58 + side * (i * 8 - 12), face);
         }
     }
 
@@ -287,7 +287,14 @@ public sealed class World
             }
             if (def.Carry > 0)
                 e.Harvest = new HarvestPart();
-            e.Alt = e.PrevAlt = def.Move == MoveClass.Hover ? def.Altitude : Map.SurfaceAt(pos);
+            e.Alt = e.PrevAlt = Map.SurfaceAt(Map.Clamp(pos)) + (def.Move is MoveClass.Hover or MoveClass.Wing ? def.Altitude : 0);
+            if (def.IsAir)
+            {
+                e.Flight = new FlightPart { Mass = def.Flight?.Mass ?? 5000, Turn = e.Id % 2 == 0 ? 1 : -1 };
+                e.Flying = !def.NeedsAirbase;
+                if (def.Move == MoveClass.Wing)
+                    e.Speed = FlightModel.StallSpeed(def.Flight!, e.Flight.Mass) * 1.3f; // a catapult gives it its first speed
+            }
         }
         if (def.Seats > 0)
             e.Cargo = [];
@@ -415,9 +422,9 @@ public sealed class World
         else
             owner.Stats.UnitsLost++;
         if (e.Air != null)
-            Air.ReleaseSlot(e);
+            Air.Fields.Release(e);
         if (e.Slots != null)
-            Air.OnBaseLost(e);
+            Air.Fields.OnBaseLost(e);
         if (e.Cargo != null)
             foreach (int id in e.Cargo.ToArray())
                 if (Get(id) is { } inside)
@@ -485,7 +492,7 @@ public sealed class World
         if (e.Span != null)
         {
             Map.SetBridge(e.Span, false);
-            foreach (var u in Grid.Near(e.Pos, e.Span.Length / 2 + 6))
+            foreach (var u in Grid.Near(e.Pos, e.Span.Length / 2 + 12))
                 if (
                     u.Alive
                     && !u.Def.IsBuilding
@@ -494,7 +501,7 @@ public sealed class World
                     && !u.Contained
                     && !Map.Passable(u.Pos, u.Def.Move)
                     && u.Alt > -1
-                    && Vector2.Distance(u.Pos, e.Pos) < e.Span.Length / 2 + 5
+                    && Vector2.Distance(u.Pos, e.Pos) < e.Span.Length / 2 + 10
                 )
                     Kill(u, byPlayer);
             Notice(-1, "bridge_down", e.Pos);
@@ -529,7 +536,7 @@ public sealed class World
             new Hazard
             {
                 Pos = well.Pos,
-                Radius = 6.5f,
+                Radius = 14,
                 DamagePerSecond = 12,
                 Remaining = seconds,
                 Total = seconds,
@@ -553,16 +560,16 @@ public sealed class World
         bool friendlyFire = true
     )
     {
-        var near = Grid.Near(pos, radius + 16);
-        foreach (var e in near)
+        foreach (var e in Grid.Near(pos, radius + 10))
         {
             if (!e.Alive || e.Contained || e.Id == directHit)
                 continue;
-            if (e.IsAirborne != height > 12 && type != DamageType.Nuclear)
-                continue;
             if (!friendlyFire && !Hostile(byPlayer, e.Owner) && e.Owner != NeutralId)
                 continue;
-            float gap = e.GapTo(pos);
+            // the real distance in space, from the hull and not from its middle
+            float flat = e.GapTo(pos),
+                rise = MathF.Max(0, MathF.Max(e.Alt - height, height - e.Alt - e.Def.Height)),
+                gap = MathF.Sqrt(flat * flat + rise * rise);
             if (gap > radius)
                 continue;
             float fall = 1 - 0.75f * gap / radius;
@@ -587,6 +594,7 @@ public sealed class World
             e.PrevAlt = e.Alt;
             e.PrevFacing = e.Facing;
             e.PrevTurret = e.Turret;
+            e.Flight?.Remember();
         }
 
         foreach (var brain in Brains)
@@ -657,40 +665,93 @@ public sealed class World
     }
 }
 
-/// <summary>Coarse grid that answers "who is near this point" quickly.</summary>
+/// <summary>
+/// Coarse grid that answers "who is near this point" quickly. Units are sorted in again every step;
+/// buildings stand still, so they stay listed in every square they touch.
+/// </summary>
 public sealed class SpatialGrid
 {
-    private const float Size = 16;
+    private const float Size = 32;
     private readonly int _w,
         _h;
-    private readonly List<Entity>[] _buckets;
+    private readonly List<Entity>?[] _units,
+        _houses;
+    private readonly List<int> _used = [];
+    private readonly HashSet<int> _known = [];
+    private readonly List<Entity> _standing = [];
     private readonly Stack<List<Entity>> _pool = new();
     private readonly List<List<Entity>> _lent = [];
+    private readonly List<Entity> _everyone = [];
+    private int _question;
+
+    /// <summary>Everything in the air at the moment.</summary>
+    public readonly List<Entity> Flying = [];
 
     public SpatialGrid(float sizeX, float sizeY)
     {
         _w = (int)(sizeX / Size) + 1;
         _h = (int)(sizeY / Size) + 1;
-        _buckets = new List<Entity>[_w * _h];
-        for (int i = 0; i < _buckets.Length; i++)
-            _buckets[i] = [];
+        _units = new List<Entity>?[_w * _h];
+        _houses = new List<Entity>?[_w * _h];
     }
 
     private int Clamp(float v, int max) => Math.Clamp((int)(v / Size), 0, max - 1);
 
     public void Rebuild(List<Entity> all)
     {
-        foreach (var b in _buckets)
-            b.Clear();
+        foreach (int i in _used)
+            _units[i]!.Clear();
+        _used.Clear();
+        Flying.Clear();
+        _everyone.Clear();
+        for (int i = _standing.Count - 1; i >= 0; i--)
+            if (!_standing[i].Alive)
+            {
+                Strike(_standing[i]);
+                _known.Remove(_standing[i].Id);
+                _standing.RemoveAt(i);
+            }
         foreach (var e in all)
-            if (e.Alive && !e.Contained)
-                _buckets[Clamp(e.Pos.Y, _h) * _w + Clamp(e.Pos.X, _w)].Add(e);
+        {
+            if (!e.Alive || e.Contained)
+                continue;
+            _everyone.Add(e);
+            if (e.Def.IsBuilding)
+            {
+                if (_known.Add(e.Id))
+                {
+                    _standing.Add(e);
+                    ForSquares(e, (list, house) => list.Add(house));
+                }
+                continue;
+            }
+            int at = Clamp(e.Pos.Y, _h) * _w + Clamp(e.Pos.X, _w);
+            var bucket = _units[at] ??= [];
+            if (bucket.Count == 0)
+                _used.Add(at);
+            bucket.Add(e);
+            if (e.IsAirborne)
+                Flying.Add(e);
+        }
         foreach (var l in _lent)
             _pool.Push(l);
         _lent.Clear();
     }
 
-    /// <summary>Entities whose centre is within the radius. The list is only valid during the current step.</summary>
+    private void Strike(Entity house) => ForSquares(house, (list, gone) => list.Remove(gone));
+
+    private void ForSquares(Entity house, Action<List<Entity>, Entity> act)
+    {
+        Vector2 half = house.HalfSize;
+        for (int y = Clamp(house.Pos.Y - half.Y, _h); y <= Clamp(house.Pos.Y + half.Y, _h); y++)
+        for (int x = Clamp(house.Pos.X - half.X, _w); x <= Clamp(house.Pos.X + half.X, _w); x++)
+            act(_houses[y * _w + x] ??= [], house);
+    }
+
+    /// <summary>
+    /// Units whose centre, and buildings whose outline, is within the radius.
+    /// The list is only valid during the current step.
+    /// </summary>
     public List<Entity> Near(Vector2 pos, float radius)
     {
         var result = _pool.Count > 0 ? _pool.Pop() : [];
@@ -701,17 +762,33 @@ public sealed class SpatialGrid
             y0 = Clamp(pos.Y - radius, _h),
             y1 = Clamp(pos.Y + radius, _h);
         float r2 = radius * radius;
+        _question++;
+        // over very long distances it is quicker to look at everybody
+        if ((x1 - x0) * (y1 - y0) > _everyone.Count * 3)
+        {
+            foreach (var e in _everyone)
+                if (e.Def.IsBuilding ? e.GapTo(pos) <= radius : Vector2.DistanceSquared(e.Pos, pos) <= r2)
+                    result.Add(e);
+            return result;
+        }
         for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
-            foreach (var e in _buckets[y * _w + x])
-                if (Vector2.DistanceSquared(e.Pos, pos) <= r2)
-                    result.Add(e);
+        {
+            int at = y * _w + x;
+            if (_units[at] is { Count: > 0 } units)
+                foreach (var e in units)
+                    if (Vector2.DistanceSquared(e.Pos, pos) <= r2)
+                        result.Add(e);
+            if (_houses[at] is { Count: > 0 } houses)
+                foreach (var e in houses)
+                {
+                    if (e.Asked == _question)
+                        continue; // already found in a neighbouring square
+                    e.Asked = _question;
+                    if (e.GapTo(pos) <= radius)
+                        result.Add(e);
+                }
+        }
         return result;
     }
-}
-
-public static class EntityExtensions
-{
-    /// <summary>Distance from a point to the outline of an entity.</summary>
-    public static float GapTo(this Entity e, Vector2 p) => MathF.Max(0, Vector2.Distance(e.Pos, p) - e.Def.Radius);
 }

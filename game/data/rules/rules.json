@@ -25,7 +25,7 @@
   "repairPerSecond": 0.005,
 
   // Stealth aircraft: metres they can fly above the enemy until they are noticed, how close that is, and how many seconds they stay noticed
-  "stealthMetres": 650, "stealthDistance": 62, "noticedSeconds": 12,
+  "stealthMetres": 2400, "stealthDistance": 150, "noticedSeconds": 12,
   "rangeWithoutRadar": 0.5,        // reach of long-range air defence without a radar station
 
   // World opinion, 0 to 100

@@ -42,7 +42,7 @@ public sealed class Zone
     public bool Gate;
 
     /// <summary>Places of the two posts.</summary>
-    public IEnumerable<Vector2> Posts => [Landmark + new Vector2(5.2f, -5.2f), Landmark - new Vector2(5.2f, -5.2f)];
+    public IEnumerable<Vector2> Posts => [Landmark + new Vector2(11.5f, -11.5f), Landmark - new Vector2(11.5f, -11.5f)];
 
     /// <summary>Whoever stands inside this circle holds the place.</summary>
     public float Radius;
@@ -99,18 +99,28 @@ public enum PropKind : byte
     Boat,
 }
 
-/// <summary>Terrain grid. One cell is 4 x 4 metres.</summary>
+/// <summary>Terrain grid. One cell is 8 x 8 metres; the height of the ground is known every 4 metres.</summary>
 public sealed class GameMap
 {
-    public const float Cell = 4f;
+    public const float Cell = 8f;
+
+    /// <summary>Height points along one side of a cell.</summary>
+    public const int Fine = 2;
+
+    /// <summary>Metres between two height points.</summary>
+    public const float Step = Cell / Fine;
     public const float SeaLevel = 0f;
-    public const float DeckHeight = 2.2f;
+    public const float DeckHeight = 4.6f;
 
     /// <summary>Cells along one side of a block. Blocks are the unit in which changes of the ground are tracked.</summary>
     public const int Block = 8;
 
     public readonly int W,
         H;
+
+    /// <summary>Height points in one row and in one column; <see cref="Heights"/> is stored row by row.</summary>
+    public readonly int Row,
+        Rows;
     public readonly float[] Heights;
     public readonly Ground[] Kind;
     public readonly int[] Occupant;
@@ -144,7 +154,9 @@ public sealed class GameMap
     {
         W = w;
         H = h;
-        Heights = new float[(w + 1) * (h + 1)];
+        Row = w * Fine + 1;
+        Rows = h * Fine + 1;
+        Heights = new float[Row * Rows];
         Kind = new Ground[w * h];
         Occupant = new int[w * h];
         BlocksX = (w + Block - 1) / Block;
@@ -183,15 +195,15 @@ public sealed class GameMap
 
     public float HeightAt(Vector2 p)
     {
-        float fx = Math.Clamp(p.X / Cell, 0, W - 0.001f),
-            fy = Math.Clamp(p.Y / Cell, 0, H - 0.001f);
+        float fx = Math.Clamp(p.X / Step, 0, Row - 1.001f),
+            fy = Math.Clamp(p.Y / Step, 0, Rows - 1.001f);
         int x = (int)fx,
             y = (int)fy;
         float tx = fx - x,
             ty = fy - y;
-        int i = y * (W + 1) + x;
+        int i = y * Row + x;
         float a = Heights[i] + (Heights[i + 1] - Heights[i]) * tx;
-        float b = Heights[i + W + 1] + (Heights[i + W + 2] - Heights[i + W + 1]) * tx;
+        float b = Heights[i + Row] + (Heights[i + Row + 1] - Heights[i + Row]) * tx;
         return a + (b - a) * ty;
     }
 
@@ -202,26 +214,34 @@ public sealed class GameMap
         return Kind[IndexOf(p)] == Ground.Bridge ? MathF.Max(h, DeckHeight) : MathF.Max(h, SeaLevel - 0.6f);
     }
 
+    /// <summary>Difference between the highest and the lowest point of a cell.</summary>
     public float Slope(int x, int y)
     {
-        int i = y * (W + 1) + x;
-        float a = Heights[i],
-            b = Heights[i + 1],
-            c = Heights[i + W + 1],
-            d = Heights[i + W + 2];
-        return MathF.Max(MathF.Max(a, b), MathF.Max(c, d)) - MathF.Min(MathF.Min(a, b), MathF.Min(c, d));
+        float low = float.MaxValue,
+            high = float.MinValue;
+        for (int j = 0; j <= Fine; j++)
+        for (int k = 0; k <= Fine; k++)
+        {
+            float h = Heights[(y * Fine + j) * Row + x * Fine + k];
+            low = MathF.Min(low, h);
+            high = MathF.Max(high, h);
+        }
+        return high - low;
     }
+
+    /// <summary>From this slope on a cell counts as a cliff that no vehicle can climb.</summary>
+    public const float CliffSlope = 8.4f;
 
     public static bool GroundAllows(Ground g, MoveClass m) =>
         m switch
         {
             MoveClass.Ship => g is Ground.Water,
-            MoveClass.Hover or MoveClass.Jet => true,
+            MoveClass.Hover or MoveClass.Jet or MoveClass.Wing => true,
             MoveClass.None => false,
             _ => g is not (Ground.Water or Ground.Cliff),
         };
 
-    public bool Passable(int index, MoveClass m) => m is MoveClass.Hover or MoveClass.Jet || (Occupant[index] == 0 && GroundAllows(Kind[index], m));
+    public bool Passable(int index, MoveClass m) => m is MoveClass.Hover or MoveClass.Jet or MoveClass.Wing || (Occupant[index] == 0 && GroundAllows(Kind[index], m));
 
     public bool Passable(Vector2 p, MoveClass m) => Inside(p) && Passable(IndexOf(p), m);
 
@@ -251,13 +271,13 @@ public sealed class GameMap
         if (!Inside(x0, y0) || !Inside(x0 + w - 1, y0 + h - 1))
             return;
         float sum = 0;
-        for (int y = y0; y <= y0 + h; y++)
-        for (int x = x0; x <= x0 + w; x++)
-            sum += Heights[y * (W + 1) + x];
-        float level = MathF.Max(sum / ((w + 1) * (h + 1)), 0.3f);
-        for (int y = y0; y <= y0 + h; y++)
-        for (int x = x0; x <= x0 + w; x++)
-            Heights[y * (W + 1) + x] = level;
+        for (int y = y0 * Fine; y <= (y0 + h) * Fine; y++)
+        for (int x = x0 * Fine; x <= (x0 + w) * Fine; x++)
+            sum += Heights[y * Row + x];
+        float level = MathF.Max(sum / ((w * Fine + 1) * (h * Fine + 1)), 0.4f);
+        for (int y = y0 * Fine; y <= (y0 + h) * Fine; y++)
+        for (int x = x0 * Fine; x <= (x0 + w) * Fine; x++)
+            Heights[y * Row + x] = level;
     }
 
     /// <summary>Clears the ground under a building that is gone.</summary>
@@ -274,10 +294,10 @@ public sealed class GameMap
     public Ground NaturalKind(int index)
     {
         float h = HeightAt(Center(index));
-        return h < -1.5f ? Ground.Water
-            : h < -0.1f ? Ground.Shallow
-            : Slope(index % W, index / W) > 4.4f ? Ground.Cliff
-            : h < 1.1f ? Ground.Beach
+        return h < -2.4f ? Ground.Water
+            : h < -0.15f ? Ground.Shallow
+            : Slope(index % W, index / W) > CliffSlope ? Ground.Cliff
+            : h < 1.9f ? Ground.Beach
             : Ground.Land;
     }
 
@@ -305,17 +325,17 @@ public sealed class GameMap
     public bool Crater(Vector2 at, float radius, float depth)
     {
         bool changed = false;
-        var (x0, y0) = CellOf(at - new Vector2(radius));
-        var (x1, y1) = CellOf(at + new Vector2(radius));
-        for (int y = Math.Max(1, y0); y <= Math.Min(H - 1, y1 + 1); y++)
-        for (int x = Math.Max(1, x0); x <= Math.Min(W - 1, x1 + 1); x++)
+        int x0 = Math.Max(Fine, (int)((at.X - radius) / Step)),
+            y0 = Math.Max(Fine, (int)((at.Y - radius) / Step)),
+            x1 = Math.Min(Row - 1 - Fine, (int)((at.X + radius) / Step) + 1),
+            y1 = Math.Min(Rows - 1 - Fine, (int)((at.Y + radius) / Step) + 1);
+        for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++)
         {
-            float t = Vector2.Distance(new Vector2(x, y) * Cell, at) / radius;
-            if (t >= 1)
+            float t = Vector2.Distance(new Vector2(x, y) * Step, at) / radius;
+            if (t >= 1 || Built(x, y))
                 continue;
-            if (Occupant[Index(x, y)] != 0 || Occupant[Index(x - 1, y)] != 0 || Occupant[Index(x, y - 1)] != 0 || Occupant[Index(x - 1, y - 1)] != 0)
-                continue;
-            ref float h = ref Heights[y * (W + 1) + x];
+            ref float h = ref Heights[y * Row + x];
             if (h < 0.7f)
                 continue;
             // a bowl with a low rim of thrown-out earth
@@ -324,6 +344,16 @@ public sealed class GameMap
             changed = true;
         }
         return changed;
+    }
+
+    /// <summary>Does this height point touch a cell with a building on it?</summary>
+    private bool Built(int x, int y)
+    {
+        for (int cy = (y - 1) / Fine; cy <= y / Fine; cy++)
+        for (int cx = (x - 1) / Fine; cx <= x / Fine; cx++)
+            if (Inside(cx, cy) && Occupant[Index(cx, cy)] != 0)
+                return true;
+        return false;
     }
 
     /// <summary>Closest cell the given kind of unit can stand on, or -1.</summary>

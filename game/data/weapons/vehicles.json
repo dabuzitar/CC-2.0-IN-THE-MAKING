@@ -1,51 +1,51 @@
 // Direct-fire weapons on vehicles.
 [
   {
-    "id": "heavy_mg", "name": "Heavy machine gun", "damage": "bullet", "power": 9, "range": 34, "reload": 0.9,
+    "id": "heavy_mg", "name": "Heavy machine gun", "damage": "bullet", "power": 9, "range": 76, "reload": 0.9,
     "projectile": "bullet", "burst": 4, "burstDelay": 0.08, "effect": "spark", "sound": "mg"
   },
   {
-    "id": "autocannon", "name": "Autocannon", "damage": "bullet", "power": 16, "range": 37, "reload": 1.1,
+    "id": "autocannon", "name": "Autocannon", "damage": "bullet", "power": 16, "range": 92, "reload": 1.1,
     "projectile": "bullet", "burst": 4, "burstDelay": 0.1, "effect": "spark_big", "sound": "autocannon"
   },
   {
-    "id": "autocannon_heavy", "name": "Heavy autocannon", "damage": "bullet", "power": 20, "range": 39, "reload": 1.15,
+    "id": "autocannon_heavy", "name": "Heavy autocannon", "damage": "bullet", "power": 20, "range": 98, "reload": 1.15,
     "projectile": "bullet", "burst": 4, "burstDelay": 0.11, "effect": "spark_big", "sound": "autocannon"
   },
   {
-    "id": "vehicle_missile", "flight": "antitank", "name": "Vehicle missile", "damage": "antiTank", "power": 115, "range": 50, "reload": 5.5,
-    "projectile": "missile", "splash": 1.2, "speed": 90, "effect": "small", "sound": "missile"
+    "id": "vehicle_missile", "flight": "antitank", "name": "Vehicle missile", "damage": "antiTank", "power": 115, "range": 165, "reload": 5.5,
+    "projectile": "missile", "splash": 2, "speed": 280, "effect": "small", "sound": "missile"
   },
   {
-    "id": "cannon_citadel", "name": "120 mm smooth cannon", "damage": "shell", "power": 102, "range": 42, "reload": 2.1,
-    "projectile": "shell", "splash": 2.2, "speed": 240, "effect": "small", "sound": "cannon"
+    "id": "cannon_citadel", "name": "120 mm smooth cannon", "damage": "shell", "power": 102, "range": 108, "reload": 2.1,
+    "projectile": "shell", "splash": 3, "speed": 900, "effect": "small", "sound": "cannon"
   },
   {
-    "id": "cannon_granit", "name": "125 mm cannon", "damage": "shell", "power": 96, "range": 40, "reload": 2.0,
-    "projectile": "shell", "splash": 2.5, "speed": 230, "effect": "small", "sound": "cannon"
+    "id": "cannon_granit", "name": "125 mm cannon", "damage": "shell", "power": 96, "range": 104, "reload": 2.0,
+    "projectile": "shell", "splash": 3.4, "speed": 900, "effect": "small", "sound": "cannon"
   },
   {
-    "id": "cannon_ironwood", "name": "Autoloading cannon", "damage": "shell", "power": 90, "range": 40, "reload": 1.85,
-    "projectile": "shell", "splash": 2.2, "speed": 230, "effect": "small", "sound": "cannon"
+    "id": "cannon_ironwood", "name": "Autoloading cannon", "damage": "shell", "power": 90, "range": 104, "reload": 1.85,
+    "projectile": "shell", "splash": 3, "speed": 900, "effect": "small", "sound": "cannon"
   },
   {
-    "id": "cannon_light", "name": "105 mm light cannon", "damage": "shell", "power": 70, "range": 37, "reload": 1.8,
-    "projectile": "shell", "splash": 2, "speed": 220, "effect": "small", "sound": "cannon"
+    "id": "cannon_light", "name": "105 mm light cannon", "damage": "shell", "power": 70, "range": 96, "reload": 1.8,
+    "projectile": "shell", "splash": 2.8, "speed": 850, "effect": "small", "sound": "cannon"
   },
   {
-    "id": "cannon_old", "name": "Old rifled cannon", "damage": "shell", "power": 74, "range": 36, "reload": 2.4,
-    "projectile": "shell", "splash": 2.4, "speed": 200, "spread": 0.8, "effect": "small", "sound": "cannon"
+    "id": "cannon_old", "name": "Old rifled cannon", "damage": "shell", "power": 74, "range": 92, "reload": 2.4,
+    "projectile": "shell", "splash": 3.2, "speed": 800, "spread": 1.6, "effect": "small", "sound": "cannon"
   },
   {
-    "id": "cannon_rampart", "name": "Long 130 mm cannon", "damage": "shell", "power": 150, "range": 47, "reload": 2.3,
-    "projectile": "shell", "splash": 2.8, "speed": 250, "effect": "medium", "sound": "cannon_heavy"
+    "id": "cannon_rampart", "name": "Long 130 mm cannon", "damage": "shell", "power": 150, "range": 120, "reload": 2.3,
+    "projectile": "shell", "splash": 3.8, "speed": 950, "effect": "medium", "sound": "cannon_heavy"
   },
   {
-    "id": "cannon_monolith", "name": "152 mm siege cannon", "damage": "shell", "power": 185, "range": 42, "reload": 3.0,
-    "projectile": "shell", "splash": 4.2, "speed": 210, "effect": "medium", "sound": "cannon_heavy"
+    "id": "cannon_monolith", "name": "152 mm siege cannon", "damage": "shell", "power": 185, "range": 108, "reload": 3.0,
+    "projectile": "shell", "splash": 6, "speed": 850, "effect": "medium", "sound": "cannon_heavy"
   },
   {
-    "id": "cannon_basalt", "name": "Twin-feed heavy cannon", "damage": "shell", "power": 125, "range": 43, "reload": 2.0,
-    "projectile": "shell", "splash": 2.6, "speed": 230, "effect": "medium", "sound": "cannon_heavy"
+    "id": "cannon_basalt", "name": "Twin-feed heavy cannon", "damage": "shell", "power": 125, "range": 110, "reload": 2.0,
+    "projectile": "shell", "splash": 3.6, "speed": 900, "effect": "medium", "sound": "cannon_heavy"
   }
 ]

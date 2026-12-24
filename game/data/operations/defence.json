@@ -12,7 +12,7 @@
   {
     "id": "smoke", "name": "Smoke Screen",
     "description": "Enemy fire on units in the circle becomes very inaccurate.",
-    "section": "defence", "effect": "smoke", "target": "point", "cost": 300, "cooldown": 55, "radius": 24, "seconds": 16
+    "section": "defence", "effect": "smoke", "target": "point", "cost": 300, "cooldown": 55, "radius": 55, "seconds": 18
   },
   {
     "id": "reserves", "name": "Call Up Reserves",

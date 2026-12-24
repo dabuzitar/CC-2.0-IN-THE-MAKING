@@ -37,9 +37,9 @@ public sealed class ProductionSystem(World w)
         {
             if (!Makers(p, d).Any())
                 return "Needs " + (MakerName(p, d) ?? "another building");
-            if (d.NeedsAirbase && w.Air.FreeSlots(p.Id) - StandsQueued(p) < d.Stands)
+            if (d.NeedsAirbase && w.Air.Fields.FreeSlots(p.Id) - StandsQueued(p) < d.Stands)
                 return d.Stands > 1 ? $"Needs {d.Stands} free aircraft stands" : "No free aircraft stand";
-            if (d.Stands > 1 && w.Air.BaseWithRoom(p.Id, default, d) == null)
+            if (d.Stands > 1 && w.Air.Fields.BaseWithRoom(p.Id, default, d) == null)
                 return $"Needs {d.Stands} free stands side by side on an air base";
             if (UnitsOf(p) >= UnitCap)
                 return "Unit limit reached";
@@ -138,7 +138,7 @@ public sealed class ProductionSystem(World w)
         if (item.Progress < 1)
             return;
 
-        f.Blocked = UnitsOf(p) >= UnitCap || (item.Def.NeedsAirbase && w.Air.BaseWithRoom(p.Id, b.Pos, item.Def) == null);
+        f.Blocked = UnitsOf(p) >= UnitCap || (item.Def.NeedsAirbase && w.Air.Fields.BaseWithRoom(p.Id, b.Pos, item.Def) == null);
         if (f.Blocked)
             return;
         f.Queue.RemoveAt(0);
@@ -147,23 +147,25 @@ public sealed class ProductionSystem(World w)
 
     private void Deliver(Entity b, EntityDef d, Player p)
     {
-        Vector2 door = b.Pos + b.Forward * (b.Def.IsBuilding ? b.Def.SizeX * GameMap.Cell / 2 + 3 : b.Def.Radius + 3);
+        Vector2 door =
+            b.Def.Role == Role.Airbase ? Airfields.Helipad(b)
+            : b.Pos + b.Forward * (b.Def.IsBuilding ? b.Def.SizeX * GameMap.Cell / 2 + 6 : b.Def.Radius + 4);
         Vector2 spot = d.IsNaval ? w.Map.Center(Math.Max(0, w.Map.NearestPassable(door, MoveClass.Ship, 12))) : w.Movement.FreeSpotNear(door, d.Move, 0);
         var u = w.Create(d, p.Id, spot, b.Facing);
         _units[p.Id]++;
         p.Stats.UnitsBuilt++;
         if (d.NeedsAirbase)
         {
-            if (w.Air.BaseWithRoom(p.Id, b.Pos, d) is { } home)
-                w.Air.Park(u, b.Slots != null && AirSystem.FreeStand(b, d) >= 0 ? b : home);
+            if (w.Air.Fields.BaseWithRoom(p.Id, b.Pos, d) is { } home)
+                w.Air.Fields.Park(u, b.Slots != null && Airfields.FreeStand(b, d) >= 0 ? b : home);
         }
         else if (u.Harvest != null)
             w.Commander.Give(u, new Order(OrderKind.Harvest), false);
         else
         {
-            if (d.Move == MoveClass.Hover)
-                u.Alt = u.PrevAlt = b.Alt + 2;
-            Vector2 rally = b.Factory!.Rally ?? w.Map.Clamp(door + b.Forward * 12);
+            if (d.IsAir)
+                u.Alt = u.PrevAlt = b.Alt + (d.Move == MoveClass.Wing ? b.Def.Height * 0.6f : 1.5f);
+            Vector2 rally = b.Factory!.Rally ?? w.Map.Clamp(door + (b.Def.Role == Role.Airbase ? new Vector2(-b.Forward.Y, b.Forward.X) * 75 : b.Forward * 30));
             w.Commander.Give(u, new Order(OrderKind.Move, Muster(rally, u)), false);
         }
         w.Notice(p.Id, "unit_ready", u.Pos, d.Name);
@@ -174,7 +176,7 @@ public sealed class ProductionSystem(World w)
     {
         for (int i = 0; i < 90; i++)
         {
-            Vector2 p = w.Map.Clamp(rally + Geo.Dir(i * 2.399963f) * MathF.Sqrt(i) * 4.6f);
+            Vector2 p = w.Map.Clamp(rally + Geo.Dir(i * 2.399963f) * MathF.Sqrt(i) * 6.4f);
             if (!w.Map.Passable(p, u.Def.Move))
                 continue;
             bool taken = false;
@@ -186,7 +188,7 @@ public sealed class ProductionSystem(World w)
                     && !o.Def.IsBuilding
                     && !o.Contained
                     && o.Air == null
-                    && Vector2.Distance(o.HasGoal ? o.Goal : o.Pos, p) < o.Def.Radius + u.Def.Radius + 0.8f
+                    && Vector2.Distance(o.HasGoal ? o.Goal : o.Pos, p) < o.Def.Radius + u.Def.Radius + 1.6f
                 )
                 {
                     taken = true;
@@ -326,21 +328,23 @@ public sealed class ProductionSystem(World w)
             low = MathF.Min(low, h);
             high = MathF.Max(high, h);
         }
-        if (high - low > (navy ? 6 : 3.4f))
+        if (high - low > (navy ? 12 : 7.5f))
             return "Ground is too steep";
         if (navy)
         {
-            for (int y = y0 - 3; y <= y0 + sh + 2 && !nearWater; y++)
-            for (int x = x0 - 3; x <= x0 + sw + 2 && !nearWater; x++)
+            for (int y = y0 - 2; y <= y0 + sh + 1 && !nearWater; y++)
+            for (int x = x0 - 2; x <= x0 + sw + 1 && !nearWater; x++)
                 nearWater = w.Map.Inside(x, y) && w.Map.Kind[w.Map.Index(x, y)] == Ground.Water;
             if (!nearWater)
                 return "Must be built at the coast";
         }
+        Vector2 half = new Vector2(sw, sh) * (GameMap.Cell / 2);
+        float Gap(Vector2 at) => Vector2.Max(Vector2.Abs(at - pos) - half, Vector2.Zero).Length();
         foreach (var f in w.Map.Fields)
-            if (f.Amount > 0 && Vector2.Distance(f.Pos, pos) < MathF.Max(sw, sh) * 2 + 7)
+            if (f.Amount > 0 && Gap(f.Pos) < 21)
                 return "Too close to raw materials";
-        foreach (var e in w.Grid.Near(pos, MathF.Max(sw, sh) * 2 + 2))
-            if (w.Hostile(p.Id, e.Owner) && !e.IsAirborne)
+        foreach (var e in w.Grid.Near(pos, half.Length() + 12))
+            if (w.Hostile(p.Id, e.Owner) && !e.IsAirborne && Gap(e.Pos) < 12)
                 return "Enemy forces are too close";
         return "";
     }
@@ -348,7 +352,7 @@ public sealed class ProductionSystem(World w)
     public Entity? WellAt(Vector2 pos)
     {
         foreach (var e in w.Entities)
-            if (e.Alive && e.Def.Role == Role.OilWell && Vector2.Distance(e.Pos, pos) < 11)
+            if (e.Alive && e.Def.Role == Role.OilWell && Vector2.Distance(e.Pos, pos) < 22)
                 return e;
         return null;
     }
@@ -392,14 +396,22 @@ public sealed class ProductionSystem(World w)
     private Entity? BestBuilder(Player p, Vector2 pos) =>
         w.Of(p.Id)
             .Where(b => b.Def.CanBuild && !b.Contained)
-            .OrderBy(b => Vector2.Distance(b.Pos, pos) + (b.Order.Kind == OrderKind.Build ? 160 + b.Queue.Count * 120 : 0))
+            .OrderBy(b => Vector2.Distance(b.Pos, pos) + (b.Order.Kind == OrderKind.Build ? 420 + b.Queue.Count * 300 : 0))
             .FirstOrDefault();
 
     private void PushUnitsAway(Entity site)
     {
-        foreach (var u in w.Grid.Near(site.Pos, site.Def.Radius + 6))
-            if (u.Alive && !u.Def.IsBuilding && !u.Def.IsAir && !w.Map.Passable(u.Pos, u.Def.Move) && !u.Contained)
-                u.Pos = w.Movement.FreeSpotNear(site.Pos + Geo.Normalize(u.Pos - site.Pos) * (site.Def.Radius + 4), u.Def.Move, 0);
+        Vector2 half = site.HalfSize;
+        foreach (var u in w.Grid.Near(site.Pos, half.Length() + 6))
+        {
+            if (!u.Alive || u.Def.IsBuilding || u.Def.IsAir || u.Contained || w.Map.Passable(u.Pos, u.Def.Move))
+                continue;
+            // out over the nearest wall
+            Vector2 off = u.Pos - site.Pos,
+                room = half - Vector2.Abs(off);
+            Vector2 edge = room.X < room.Y ? new Vector2(MathF.CopySign(half.X + 7, off.X), off.Y) : new Vector2(off.X, MathF.CopySign(half.Y + 7, off.Y));
+            u.Pos = w.Movement.FreeSpotNear(site.Pos + edge, u.Def.Move, 0);
+        }
     }
 
     public void Work(Entity site, Entity builder)

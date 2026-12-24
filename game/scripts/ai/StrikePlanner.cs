@@ -35,7 +35,7 @@ public sealed class StrikePlanner(ComputerPlayer ai)
     private void AirPatrol()
     {
         var intruder = ai.Seen.Where(s => s.IsAirborne).OrderBy(s => Vector2.Distance(s.Pos, _me.Home)).FirstOrDefault();
-        if (intruder == null || Vector2.Distance(intruder.Pos, _me.Home) > 420)
+        if (intruder == null || Vector2.Distance(intruder.Pos, _me.Home) > 1900)
             return;
         int up = ai.Jets.Count(j => j.Air!.Phase != AirPhase.Parked && j.Weapons.Any(w => w.Def.HitsAir));
         if (up >= 1 + ai.Seen.Count(s => s.IsAirborne))
@@ -78,69 +78,107 @@ public sealed class StrikePlanner(ComputerPlayer ai)
             );
         }
 
-        // jets: suppress air defence first, then go for the valuable buildings
-        int sams = targets.Count(t => t.Def.Role == Role.SamSite);
-        (StrikeDef S, List<Entity> Jets, int Id, Vector2 Pos)? best = null;
+        // aircraft: what the load really destroys, minus what it costs and what the enemy's air defence will shoot down
+        (StrikeDef S, List<Entity> Jets, int Id, Vector2 Pos, Vector2 End)? best = null;
         float bestScore = 0;
+        int most = 2 + (int)(ai.Level.Aggression * 5),
+            intact = _w.Tick - 600;
         foreach (var s in _w.Data.Strikes.Values.Where(s => s.Method == StrikeMethod.Aircraft && s.Id != "sea"))
         {
-            var jets = _w.Strategic.Carriers(_me, s).ToList();
-            if (jets.Count == 0 || _w.Strategic.WhyNot(_me, s) != "")
-                continue;
-            if (s.Cost > 0 && !ai.CanSpend(s.Cost, 1200 + ai.Base.Saving))
+            if (_w.Strategic.WhyNot(_me, s) != "")
                 continue;
             // stealth aircraft first: they come back
-            jets = [.. jets.OrderByDescending(j => j.Def.Stealth)];
+            var jets = _w.Strategic.Carriers(_me, s).OrderByDescending(j => j.Def.Stealth).ThenByDescending(j => StrategicSystem.RoundsOf(j.Def, s)).ToList();
+            float spare = _me.Money - 700 - ai.Base.Saving;
+            int send = 0;
+            float price = 0;
+            while (send < Math.Min(jets.Count, s.Group == RuleGroup.Nuclear ? 1 : most) && price + StrategicSystem.PriceOf(jets[send].Def, s) <= spare)
+                price += StrategicSystem.PriceOf(jets[send++].Def, s);
+            if (send == 0)
+                continue;
+            jets = jets[..send];
+            var bomb = _w.Data.Weapons[s.Weapon];
+            int rounds = jets.Sum(j => StrategicSystem.RoundsOf(j.Def, s));
             foreach (var t in targets)
             {
-                float score = t.Value;
-                int cover = targets.Count(o => o.Def.Role == Role.SamSite && Vector2.Distance(o.G.Pos, t.G.Pos) < 200);
-                switch (s.Id)
-                {
-                    case "radar_hunt":
-                        score *= t.Def.Role is Role.SamSite or Role.Radar or Role.InterceptorSite ? 2.4f : 0.2f;
-                        break;
-                    case "deep":
-                        score *= t.Def.Super != null || t.Def.Role is Role.Headquarters or Role.Research ? 1.9f : 0.9f;
-                        break;
-                    case "carpet":
-                        score += Cluster(targets, t.G.Pos, 40) * 0.6f;
-                        break;
-                    case "tac_nuke":
-                        score = Cluster(targets, t.G.Pos, s.Radius) * 1.5f;
-                        break;
-                    case "blackout":
-                        score *= sams > 1 && t.Def.Role == Role.SamSite ? 1.6f : 0.3f;
-                        break;
-                    case "fire" or "scatter":
-                        score *= 0.6f;
-                        break;
-                    case "standoff":
-                        score *= 1.3f;
-                        break;
-                }
-                score *= jets[0].Def.Stealth || s.Id is "standoff" or "radar_hunt" ? 1 : 1f / (1 + cover * 0.45f);
-                score *= 0.6f + 0.4f * Math.Min(jets.Count, 4) * ai.Rng.Range(0.8f, 1.2f);
+                Vector2 end = t.G.Pos + Geo.Normalize(t.G.Pos - _me.Home) * StrategicSystem.RowOf(jets[0].Def, s);
+                float score = Destroyed(targets, t, s, bomb, rounds, end);
+                if (s.Id == "blackout")
+                    score = Cluster(targets.Where(o => o.Def.Kind == EntityKind.Defence).ToList(), t.G.Pos, s.Radius) * 0.7f;
+                if (s.Id == "radar_hunt")
+                    score *= t.Def.Role is Role.SamSite or Role.Radar or Role.InterceptorSite ? 2.2f : 0.2f;
+                int cover = targets.Count(o => o.Def.Role == Role.SamSite && Vector2.Distance(o.G.Pos, t.G.Pos) < 1300);
+                if (!jets[0].Def.Stealth && s.Id is not ("standoff" or "radar_hunt"))
+                    score /= 1 + cover * 0.4f;
+                score = (score - price * 0.0016f) * ai.Rng.Range(0.75f, 1.25f);
                 if (score > bestScore)
                 {
                     bestScore = score;
-                    best = (s, jets, t.Id, t.G.Pos);
+                    best = (s, jets, t.Id, t.G.Pos, end);
                 }
             }
         }
-        if (best is not { } b || (b.Jets.Count < 2 && ai.Level.Aggression < 0.6f && ai.Jets.Count > 2))
+        if (best is not { } b || bestScore < 0.8f || (b.Jets.Count < 2 && ai.Level.Aggression < 0.6f && ai.Jets.Count > 2 && !b.Jets[0].Def.Stealth))
             return;
-        int send = b.S.Cost > 0 ? 1 : Math.Min(b.Jets.Count, 2 + (int)(ai.Level.Aggression * 5));
         ai.Order(
             new Command(CommandKind.Strike, _me.Id)
             {
                 Id = b.S.Id,
-                Units = ComputerPlayer.Ids(b.Jets.Take(send)),
+                Units = ComputerPlayer.Ids(b.Jets),
                 Pos = b.Pos,
-                Target = b.S.Pattern == StrikePattern.Point ? b.Id : 0,
-                Pos2 = b.Pos + Geo.Normalize(b.Pos - _me.Home) * b.S.LineLength,
+                Target = b.S.Pattern is StrikePattern.Point or StrikePattern.Spread ? b.Id : 0,
+                Pos2 = b.End,
             }
         );
+    }
+
+    /// <summary>Value of everything that so many rounds would destroy around a target. A building that only gets a scratch counts little.</summary>
+    private float Destroyed(
+        List<(int Id, Ghost G, EntityDef Def, float Value)> targets,
+        (int Id, Ghost G, EntityDef Def, float Value) t,
+        StrikeDef s,
+        WeaponDef bomb,
+        int rounds,
+        Vector2 end
+    )
+    {
+        float Worth(float damage, EntityDef d, float value)
+        {
+            float share = MathF.Min(1, damage * _w.DamageFactor(bomb.Damage, d.Armor) / d.Health);
+            return value * (share >= 1 ? 1 : share * share * 0.7f);
+        }
+        float sum = 0;
+        switch (s.Pattern)
+        {
+            case StrikePattern.Point when bomb.Splash < 60:
+                return Worth(bomb.Power * rounds, t.Def, t.Value);
+            case StrikePattern.Point or StrikePattern.Area:
+                foreach (var o in targets)
+                    if (Vector2.Distance(o.G.Pos, t.G.Pos) < bomb.Splash)
+                        sum += Worth(bomb.Power * (1 - 0.7f * Vector2.Distance(o.G.Pos, t.G.Pos) / bomb.Splash), o.Def, o.Value);
+                return sum;
+            case StrikePattern.Line:
+                float length = Vector2.Distance(t.G.Pos, end),
+                    gap = length / rounds;
+                foreach (var o in targets)
+                {
+                    float half = MathF.Min(o.Def.SizeX, o.Def.SizeY) * GameMap.Cell / 2;
+                    if (Geo.SegmentDistance(o.G.Pos, t.G.Pos, end) < half + bomb.Splash * 0.5f)
+                        sum += Worth(bomb.Power * MathF.Max(1, (half * 2 + bomb.Splash * 0.6f) / MathF.Max(gap, 1)), o.Def, o.Value);
+                }
+                return sum;
+            default: // every bomb takes the next building that still stands
+                foreach (var o in targets.OrderBy(o => Vector2.Distance(o.G.Pos, t.G.Pos)))
+                {
+                    if (rounds <= 0 || Vector2.Distance(o.G.Pos, t.G.Pos) > s.Radius)
+                        break;
+                    float each = bomb.Power * _w.DamageFactor(bomb.Damage, o.Def.Armor);
+                    int need = Math.Min(rounds, (int)MathF.Ceiling(o.Def.Health / MathF.Max(1, each)));
+                    sum += Worth(bomb.Power * need, o.Def, o.Value);
+                    rounds -= need;
+                }
+                return sum;
+        }
     }
 
     private static float ValueOf(EntityDef d) =>
@@ -182,7 +220,7 @@ public sealed class StrikePlanner(ComputerPlayer ai)
         var strike = silo
             .Def.Super!.Also.Append(silo.Def.Super.Strike)
             .Select(id => _w.Data.Strikes[id])
-            .FirstOrDefault(s => _w.Strategic.WhyNot(_me, s) == "" && (s.Cost == 0 || ai.CanSpend(s.Cost, 800)) && (s.Id != "hypersonic" || shield));
+            .FirstOrDefault(s => _w.Strategic.WhyNot(_me, s) == "" && (s.Cost == 0 || ai.CanSpend(s.Cost * s.Rounds, 800)) && (s.Id != "hypersonic" || shield));
         if (strike == null)
             return;
         var targets = ai.KnownBuildings().Select(k => (k.Id, k.G, k.Def, Value: ValueOf(k.Def))).ToList();
@@ -297,7 +335,7 @@ public sealed class StrikePlanner(ComputerPlayer ai)
         float intel = _me.Intel[ai.Foe.Id];
         bool rich = _me.Money > 3500;
         float damaged = ai.Mine.Count == 0 ? 0 : ai.Mine.Average(m => 1 - m.HealthShare);
-        bool attacked = _w.Tick - _me.LastAlarmTick < 160 && ai.Seen.Count(s => s.Armed && Vector2.Distance(s.Pos, _me.Home) < 120) >= 4;
+        bool attacked = _w.Tick - _me.LastAlarmTick < 160 && ai.Seen.Count(s => s.Armed && Vector2.Distance(s.Pos, _me.Home) < 420) >= 4;
 
         switch (o.Effect)
         {
@@ -318,7 +356,7 @@ public sealed class StrikePlanner(ComputerPlayer ai)
             case OperationEffect.LiveFeed or OperationEffect.JamRadar or OperationEffect.Blackout or OperationEffect.Overdrive:
                 return rich && ai.Rng.Chance(0.12f) ? At(_me.Home) : null;
             case OperationEffect.Reveal:
-                return ai.Rng.Chance(0.25f) ? At(_w.Map.Clamp(ai.FoeBase + ai.Rng.InCircle(70))) : null;
+                return ai.Rng.Chance(0.25f) ? At(_w.Map.Clamp(ai.FoeBase + ai.Rng.InCircle(220))) : null;
             case OperationEffect.Smoke or OperationEffect.SatelliteJam or OperationEffect.CounterIntel:
                 return null;
             case OperationEffect.Barrage
@@ -336,14 +374,14 @@ public sealed class StrikePlanner(ComputerPlayer ai)
                     .OrderByDescending(s => ai.Seen.Count(x => Vector2.Distance(x.Pos, s.Pos) < o.Radius))
                     .FirstOrDefault();
                 if (crowd != null && ai.Seen.Count(x => Vector2.Distance(x.Pos, crowd.Pos) < o.Radius) >= 5)
-                    return At(crowd.Pos, crowd.Pos + ai.Rng.InCircle(40));
+                    return At(crowd.Pos, crowd.Pos + ai.Rng.InCircle(160));
                 if (!rich || o.Effect == OperationEffect.Convert)
                     return null;
                 var known = ai.KnownBuildings().ToList();
                 if (known.Count < 3)
                     return null;
-                var k = known.OrderByDescending(a => known.Count(b => Vector2.Distance(a.G.Pos, b.G.Pos) < o.Radius + 8)).First();
-                return At(k.G.Pos, k.G.Pos + Geo.Normalize(k.G.Pos - _me.Home) * 70);
+                var k = known.OrderByDescending(a => known.Count(b => Vector2.Distance(a.G.Pos, b.G.Pos) < o.Radius + 25)).First();
+                return At(k.G.Pos, k.G.Pos + Geo.Normalize(k.G.Pos - _me.Home) * 420);
             }
             case OperationEffect.Sabotage:
             {

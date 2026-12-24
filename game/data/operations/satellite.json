@@ -2,7 +2,7 @@
   {
     "id": "satellite_pass", "name": "Satellite Pass",
     "description": "Shows a wide circle of the map for 14 seconds.",
-    "section": "satellite", "effect": "reveal", "target": "point", "cost": 350, "cooldown": 45, "radius": 130, "seconds": 14,
+    "section": "satellite", "effect": "reveal", "target": "point", "cost": 350, "cooldown": 45, "radius": 480, "seconds": 16,
     "amount": 6, "group": "satellites", "requires": ["satelliteUplink"]
   },
   {
@@ -20,7 +20,7 @@
   {
     "id": "orbital_rods", "name": "Rods from Orbit",
     "description": "Five metal rods fall from space at enormous speed. Nothing can stop them.",
-    "section": "satellite", "effect": "barrage", "target": "point", "cost": 3200, "cooldown": 280, "radius": 17, "seconds": 2.4, "amount": 5, "payload": "orbital_rod",
+    "section": "satellite", "effect": "barrage", "target": "point", "cost": 3200, "cooldown": 280, "radius": 42, "seconds": 2.4, "amount": 5, "payload": "orbital_rod",
     "group": "satellites", "requires": ["satelliteUplink"]
   }
 ]

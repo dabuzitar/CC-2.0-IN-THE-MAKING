@@ -34,7 +34,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
         _marchTicks = 1300,
         _nextRaid = 3000;
 
-    private Vector2 Rally => _w.Map.Clamp(_me.Home + Geo.Normalize(ai.FoeBase - _me.Home) * 92, 10);
+    private Vector2 Rally => _w.Map.Clamp(_me.Home + Geo.Normalize(ai.FoeBase - _me.Home) * 300, 24);
 
     private List<Entity> Members(HashSet<int> set)
     {
@@ -80,7 +80,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
         Vector2 from = ComputerPlayer.Center(hunters);
         var guns = ai.KnownBuildings().Where(k => k.Def.Role is Role.SamSite or Role.GunTurret).Select(k => k.G.Pos).ToList();
         var prey = ai
-            .Seen.Where(s => (s.Convoy != null || s.Harvest != null) && guns.All(g => Vector2.Distance(g, s.Pos) > 90))
+            .Seen.Where(s => (s.Convoy != null || s.Harvest != null) && guns.All(g => Vector2.Distance(g, s.Pos) > 260))
             .OrderBy(s => Vector2.Distance(s.Pos, from))
             .FirstOrDefault();
         if (prey != null)
@@ -102,7 +102,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
             float near = float.MaxValue;
             foreach (var b in ai.Buildings)
                 near = MathF.Min(near, Vector2.Distance(b.Pos, s.Pos));
-            if (near > 115)
+            if (near > 320)
                 continue;
             danger += ComputerPlayer.Worth(s);
             if (worst == null || near < Vector2.Distance(worst.Pos, _me.Home))
@@ -137,7 +137,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
             if (
                 !z.IsCity
                 || z.Owner == _me.Id
-                || Vector2.Distance(z.Pos, _me.Home) > Vector2.Distance(z.Pos, ai.FoeBase) + (ai.Level.Aggression > 0.6f ? 80 : 0)
+                || Vector2.Distance(z.Pos, _me.Home) > Vector2.Distance(z.Pos, ai.FoeBase) + (ai.Level.Aggression > 0.6f ? 260 : 0)
             )
                 continue;
             if (towns.Any(t => Vector2.Distance(t.Order.Kind == OrderKind.AttackMove ? t.Order.Pos : t.Pos, z.Pos) < z.Radius))
@@ -179,7 +179,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
         {
             case Phase.Gather:
             {
-                var near = reserve.Where(u => Vector2.Distance(u.Pos, _front) < 85).ToList();
+                var near = reserve.Where(u => Vector2.Distance(u.Pos, _front) < 200).ToList();
                 foreach (var u in near)
                     _wave.Add(u.Id);
                 strength += near.Sum(ComputerPlayer.Worth);
@@ -188,7 +188,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
                     Send(far.Where(u => u.Order.Kind == OrderKind.Idle).ToList(), _front, CommandKind.AttackMove);
 
                 // driven back: gather at home again
-                if (_front != Rally && strength < 900 && ai.Seen.Any(s => s.Armed && Vector2.Distance(s.Pos, _front) < 85))
+                if (_front != Rally && strength < 900 && ai.Seen.Any(s => s.Armed && Vector2.Distance(s.Pos, _front) < 240))
                     _front = Rally;
 
                 bool full = _w.Production.UnitsOf(_me) >= _w.Production.UnitCap - 6;
@@ -197,7 +197,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
                     return;
                 wave = Members(_wave);
                 _startStrength = strength;
-                _forRoute = ai.Level.Expands && route != null && route.Owner != _me.Id && Vector2.Distance(_front, route.Pos) > 30;
+                _forRoute = ai.Level.Expands && route != null && route.Owner != _me.Id && Vector2.Distance(_front, route.Pos) > 80;
                 if (_forRoute)
                     SetTarget(route!.Pos);
                 else
@@ -216,14 +216,14 @@ public sealed class BattlePlanner(ComputerPlayer ai)
                     FallBack();
                     return;
                 }
-                int there = wave.Count(u => Vector2.Distance(u.Pos, _stage) < 55);
+                int there = wave.Count(u => Vector2.Distance(u.Pos, _stage) < 140);
                 if (there >= wave.Count * 0.75f || _w.Tick - _phaseTick > _marchTicks)
                 {
                     Send(wave, _target, CommandKind.AttackMove);
                     Enter(Phase.Assault);
                 }
                 else
-                    Send(wave.Where(u => u.Order.Kind == OrderKind.Idle && Vector2.Distance(u.Pos, _stage) > 55).ToList(), _stage, CommandKind.AttackMove);
+                    Send(wave.Where(u => u.Order.Kind == OrderKind.Idle && Vector2.Distance(u.Pos, _stage) > 140).ToList(), _stage, CommandKind.AttackMove);
                 break;
             }
             case Phase.Assault:
@@ -234,7 +234,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
                     return;
                 }
                 Vector2 center = ComputerPlayer.Center(wave);
-                float against = ai.Seen.Where(s => s.Armed && Vector2.Distance(s.Pos, center) < 85).Sum(ComputerPlayer.Worth);
+                float against = ai.Seen.Where(s => s.Armed && Vector2.Distance(s.Pos, center) < 230).Sum(ComputerPlayer.Worth);
                 if (ai.Level.Retreats && strength < _startStrength * 0.38f && against > strength * 1.25f)
                 {
                     Send(wave, Rally, CommandKind.Move);
@@ -245,7 +245,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
                 if (ai.Level.UsesFocusFire)
                     FocusFire(wave);
                 bool clear =
-                    !ai.Seen.Any(s => Vector2.Distance(s.Pos, _target) < 48) && wave.Count(u => Vector2.Distance(u.Pos, _target) < 55) > wave.Count / 3;
+                    !ai.Seen.Any(s => Vector2.Distance(s.Pos, _target) < 130) && wave.Count(u => Vector2.Distance(u.Pos, _target) < 150) > wave.Count / 3;
                 if (_forRoute && clear && route!.Owner == _me.Id)
                 {
                     // leave a guard, the rest waits here for the next push
@@ -264,7 +264,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
                     Enter(Phase.Gather);
                     return;
                 }
-                if ((clear && !_forRoute) || _w.Tick - _phaseTick > 2400 + (_forRoute ? 1200 : 0))
+                if ((clear && !_forRoute) || _w.Tick - _phaseTick > 3200 + (_forRoute ? 1600 : 0))
                 {
                     _forRoute = false;
                     ChooseTarget(center);
@@ -313,13 +313,13 @@ public sealed class BattlePlanner(ComputerPlayer ai)
         var known = ai.KnownBuildings().ToList();
         foreach (var (id, g, d) in known)
         {
-            float score = -Vector2.Distance(g.Pos, from) * 0.09f + MathF.Min(d.Cost, 3000) * 0.004f;
+            float score = -Vector2.Distance(g.Pos, from) * 0.022f + MathF.Min(d.Cost, 3000) * 0.004f;
             if (d.Role is Role.Derrick or Role.Logistics or Role.Trade or Role.Power)
                 score += 6;
             if (d.Super != null)
                 score += 9;
             if (ai.Level.Aggression > 0.4f)
-                score -= known.Count(k => k.Def.Kind == EntityKind.Defence && Vector2.Distance(k.G.Pos, g.Pos) < 48) * 2.6f;
+                score -= known.Count(k => k.Def.Kind == EntityKind.Defence && Vector2.Distance(k.G.Pos, g.Pos) < 140) * 2.6f;
             score += ai.Rng.Range(0f, 4f);
             if (score > best)
             {
@@ -335,11 +335,11 @@ public sealed class BattlePlanner(ComputerPlayer ai)
         _target = target;
         var path = _w.Paths.FindPath(_front, _target, MoveClass.Tracked);
         _stage = _target;
-        _marchTicks = (int)(Vector2.Distance(_front, _target) * 2.6f) + 900; // slow tanks make about 10 metres a second on the march
+        _marchTicks = (int)(Vector2.Distance(_front, _target) * 1.7f) + 900; // slow tanks make about 15 metres a second on the march
         if (path == null)
             return;
         // walk back along the road until we are outside the range of most defences
-        const float safe = 150;
+        const float safe = 400;
         for (int i = path.Count - 1; i > 0; i--)
         {
             float a = Vector2.Distance(path[i], _target),
@@ -361,7 +361,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
             return;
         Vector2 c = ComputerPlayer.Center(shooters);
         var prey = ai
-            .Seen.Where(s => s.Armed && !s.IsAirborne && Vector2.Distance(s.Pos, c) < 48)
+            .Seen.Where(s => s.Armed && !s.IsAirborne && Vector2.Distance(s.Pos, c) < 130)
             .OrderBy(s => s.Health / (s.Def.Cost + 200f))
             .FirstOrDefault();
         if (prey == null)
@@ -387,7 +387,7 @@ public sealed class BattlePlanner(ComputerPlayer ai)
         if (cell < 0)
             return;
         Vector2 at = _w.Map.Center(cell);
-        var far = idle.Where(s => Vector2.Distance(s.Pos, at) > 25).ToList();
+        var far = idle.Where(s => Vector2.Distance(s.Pos, at) > 70).ToList();
         Send(far, at, CommandKind.AttackMove);
     }
 
@@ -397,8 +397,8 @@ public sealed class BattlePlanner(ComputerPlayer ai)
         if (drone == null)
             return;
         Vector2 to = ai.Rng.Chance(0.6f)
-            ? ai.FoeBase + ai.Rng.InCircle(140)
+            ? ai.FoeBase + ai.Rng.InCircle(420)
             : new Vector2(ai.Rng.Range(0.15f, 0.85f) * _w.Map.SizeX, ai.Rng.Range(0.15f, 0.85f) * _w.Map.SizeY);
-        ai.Order(new Command(CommandKind.Move, _me.Id) { Units = [drone.Id], Pos = _w.Map.Clamp(to, 10) });
+        ai.Order(new Command(CommandKind.Move, _me.Id) { Units = [drone.Id], Pos = _w.Map.Clamp(to, 40) });
     }
 }

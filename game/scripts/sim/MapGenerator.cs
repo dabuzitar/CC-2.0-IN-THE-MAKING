@@ -33,16 +33,16 @@ public sealed class MapGenerator
 
     public static readonly Dictionary<string, int> Sizes = new()
     {
-        ["small"] = 288,
-        ["medium"] = 384,
-        ["large"] = 512,
+        ["small"] = 448,
+        ["medium"] = 640,
+        ["large"] = 896,
     };
 
     public static GameMap Create(CountryDef country, BiomeDef biome, string size, int players, int seed)
     {
         for (int attempt = 0; ; attempt++)
         {
-            var g = new MapGenerator(country, biome, Sizes.GetValueOrDefault(size, 168), players, seed + attempt * 7919);
+            var g = new MapGenerator(country, biome, Sizes.GetValueOrDefault(size, 640), players, seed + attempt * 7919);
             g.Build();
             if (g.IsFair() || attempt == 9)
                 return g._map;
@@ -112,7 +112,7 @@ public sealed class MapGenerator
     // ----- main steps -----------------------------------------------------
 
     /// <summary>Radius of the level ground every base starts on.</summary>
-    public const float BaseRadius = 122;
+    public const float BaseRadius = 340;
 
     private void Build()
     {
@@ -138,8 +138,8 @@ public sealed class MapGenerator
 
     private void PlaceStarts()
     {
-        float inset = 152 + Size * 0.03f;
-        var p = new Vector2(inset + _rng.Range(0f, Size * 0.025f), inset + _rng.Range(0f, Size * 0.04f));
+        float inset = BaseRadius + 60 + Size * 0.035f;
+        var p = new Vector2(inset + _rng.Range(0f, Size * 0.02f), inset + _rng.Range(0f, Size * 0.03f));
         var copies = Copies(p);
         for (int i = 0; i < Math.Max(2, _players); i++)
             _map.Starts.Add(copies[i]);
@@ -153,9 +153,9 @@ public sealed class MapGenerator
         if (layout is not ("strait" or "coast" or "islands"))
             return;
         Vector2 s = _map.Starts[0],
-            bay = s + new Vector2(BaseRadius + 86, -34);
+            bay = s + new Vector2(BaseRadius + 180, -70);
         Vector2 bend = new(Size * 0.6f, Size * 0.055f),
-            mouth = new(Size - 40, 40);
+            mouth = new(Size - 90, 90);
         Vector2[][] ways = [Copies(bay), Copies(bend), Copies(mouth)];
         for (int i = 0; i < _map.Starts.Count; i++)
         {
@@ -171,75 +171,77 @@ public sealed class MapGenerator
     /// <summary>How mountainous a spot is, 0..1. High ranges are barriers with passes between them.</summary>
     private float Mountain(Vector2 p)
     {
-        float region = Smooth((Fair(p, 540, 6, 2) + 0.12f + (_biome.Hills - 6) * 0.05f) * 2.4f);
+        float region = Smooth((Fair(p, 1300, 6, 2) + 0.12f + (_biome.Hills - 6) * 0.05f) * 2.4f);
         if (region <= 0)
             return 0;
-        float ridge = 1 - MathF.Abs(Fair(p, 330, 4, 3)) * 2.3f;
+        float ridge = 1 - MathF.Abs(Fair(p, 760, 4, 3)) * 2.3f;
         return Math.Clamp((ridge - 0.42f) / 0.58f, 0, 1) * region;
     }
 
     private void ShapeTerrain(string layout)
     {
-        int n1 = _n + 1;
+        int n1 = _map.Row;
         float hills = _biome.Hills,
-            peak = 22 + hills * 3.2f;
+            peak = 60 + hills * 9;
         _map.HasSea = layout is "strait" or "coast" or "islands";
-        System.Threading.Tasks.Parallel.For(0, n1, y =>
+        // the second half of a duel map is the first half turned around, so only one of them has to be computed
+        int rows = _players <= 2 ? n1 / 2 + 1 : n1;
+        System.Threading.Tasks.Parallel.For(0, rows, y =>
         {
             for (int x = 0; x < n1; x++)
             {
-                var p = new Vector2(x, y) * GameMap.Cell;
+                var p = new Vector2(x, y) * GameMap.Step;
                 // rolling country, never low enough to flood
-                float roll = Fair(p, 340, 0) * hills * 1.5f + Fair(p, 88, 1, 3) * hills * 0.5f;
-                float h = 4.2f + (roll > 0 ? roll : roll * 0.32f);
+                float roll = Fair(p, 760, 0) * hills * 3 + Fair(p, 190, 1, 3) * hills * 0.9f;
+                float h = 8 + (roll > 0 ? roll : roll * 0.32f);
                 float m = Mountain(p);
                 if (m > 0)
-                    h += MathF.Pow(m, 1.25f) * peak * (1 + Fair(p, 46, 7, 3) * 0.55f);
-                float wobble = Fair(p, 170, 2, 3) * 34;
+                    h += MathF.Pow(m, 1.25f) * peak * (1 + Fair(p, 110, 7, 4) * 0.55f);
+                float wobble = Fair(p, 400, 2, 3) * 80;
 
                 switch (layout)
                 {
                     case "strait":
                     {
-                        float d = MathF.Abs(FrontLine(p)) - 58 - wobble * 0.8f;
-                        h = Math.Min(h, Lerp(-8, h, Smooth(d / 44)));
+                        float d = MathF.Abs(FrontLine(p)) - 150 - wobble * 0.8f;
+                        h = Math.Min(h, Lerp(-15, h, Smooth(d / 100)));
                         break;
                     }
                     case "river":
                     {
-                        float bend = MathF.Sin((p.X - p.Y) / Size * 7.5f) * 46;
-                        float d = MathF.Abs(FrontLine(p) + (_players <= 2 ? OddBend(p, bend) * Smooth(MathF.Abs(p.X - p.Y) / 160) : 0)) - 17 - wobble * 0.12f;
-                        h = Math.Min(h, Lerp(-4f, h, Smooth(d / 34)));
+                        float bend = MathF.Sin((p.X - p.Y) / Size * 7.5f) * 150;
+                        float d = MathF.Abs(FrontLine(p) + (_players <= 2 ? OddBend(p, bend) * Smooth(MathF.Abs(p.X - p.Y) / 420) : 0)) - 40 - wobble * 0.12f;
+                        h = Math.Min(h, Lerp(-7.5f, h, Smooth(d / 72)));
                         break;
                     }
                     case "coast":
                     {
                         // sea in the two corners that hold no base
                         float d = MathF.Min(Vector2.Distance(p, new(Size, 0)), Vector2.Distance(p, new(0, Size))) - Size * 0.33f - wobble * 1.6f;
-                        h = Math.Min(h, Lerp(-8, h, Smooth(d / 52)));
+                        h = Math.Min(h, Lerp(-15, h, Smooth(d / 120)));
                         break;
                     }
                     case "lake":
                     {
                         float d = Vector2.Distance(p, new(Size / 2)) - Size * 0.1f - wobble;
-                        h = Math.Min(h, Lerp(-6, h, Smooth(d / 46)));
+                        h = Math.Min(h, Lerp(-11, h, Smooth(d / 100)));
                         break;
                     }
                     case "islands":
                     {
-                        float land = Fair(p, 230, 5, 3) * 1.3f + 0.3f;
+                        float land = Fair(p, 620, 5, 3) * 1.3f + 0.3f;
                         foreach (var s in _map.Starts)
-                            land = MathF.Max(land, 1.7f - Vector2.Distance(p, s) / (BaseRadius + 60));
+                            land = MathF.Max(land, 1.7f - Vector2.Distance(p, s) / (BaseRadius + 150));
                         land = MathF.Max(land, 1.3f - Vector2.Distance(p, new(Size / 2)) / (Size * 0.13f));
-                        land = MathF.Max(land, 1 - MathF.Abs(MathF.Abs(p.X - p.Y) - wobble) / 74f);
-                        h = Lerp(-8, h, Smooth(land * 1.6f));
+                        land = MathF.Max(land, 1 - MathF.Abs(MathF.Abs(p.X - p.Y) - wobble) / 190f);
+                        h = Lerp(-15, h, Smooth(land * 1.6f));
                         break;
                     }
                     case "pass":
                     {
-                        float ridge = Smooth(1 - MathF.Abs(FrontLine(p) + wobble * 0.7f * MathF.Sign(p.X - p.Y)) / 92f);
-                        float gap = MathF.Min(MathF.Abs(p.X - p.Y), MathF.Min(MathF.Abs(MathF.Abs(p.X - p.Y) - Size * 0.46f), Size)) / 62f;
-                        h += ridge * Smooth(gap - 0.5f) * (34 + hills * 2.4f) * (1 + Fair(p, 40, 7, 3) * 0.5f);
+                        float ridge = Smooth(1 - MathF.Abs(FrontLine(p) + wobble * 0.7f * MathF.Sign(p.X - p.Y)) / 250f);
+                        float gap = MathF.Min(MathF.Abs(p.X - p.Y), MathF.Min(MathF.Abs(MathF.Abs(p.X - p.Y) - Size * 0.46f), Size)) / 160f;
+                        h += ridge * Smooth(gap - 0.5f) * (90 + hills * 6.5f) * (1 + Fair(p, 100, 7, 4) * 0.5f);
                         break;
                     }
                 }
@@ -247,28 +249,30 @@ public sealed class MapGenerator
                 // small streams wander through the open country; every vehicle can wade through them
                 if (layout is "plain" or "pass" or "river" or "lake" && m < 0.05f)
                 {
-                    float s = MathF.Abs(Fair(p, 480, 3, 2));
-                    if (s < 0.03f)
-                        h = MathF.Min(h, Lerp(-0.75f, h, Smooth((s - 0.006f) / 0.024f)));
+                    float s = MathF.Abs(Fair(p, 1250, 3, 2));
+                    if (s < 0.024f)
+                        h = MathF.Min(h, Lerp(-1.1f, h, Smooth((s - 0.005f) / 0.019f)));
                 }
 
                 foreach (var (a, b) in _channels)
                 {
-                    float d = Geo.SegmentDistance(p, a, b) - 46 - wobble * 0.35f;
-                    if (d < 40)
-                        h = Math.Min(h, Lerp(-7.5f, h, Smooth(d / 40)));
+                    float d = Geo.SegmentDistance(p, a, b) - 105 - wobble * 0.35f;
+                    if (d < 90)
+                        h = Math.Min(h, Lerp(-14, h, Smooth(d / 90)));
                 }
 
                 // a gentle rim keeps the edge of the map from looking cut off
                 float edge = MathF.Min(MathF.Min(p.X, p.Y), MathF.Min(Size - p.X, Size - p.Y));
                 if (h > 0 && !_map.HasSea)
-                    h += Smooth(1 - edge / 60) * hills * 1.8f;
+                    h += Smooth(1 - edge / 150) * hills * 3.6f;
 
                 foreach (var s in _map.Starts)
-                    h = Lerp(3f, h, Smooth((Vector2.Distance(p, s) - BaseRadius) / 66));
+                    h = Lerp(6, h, Smooth((Vector2.Distance(p, s) - BaseRadius) / 190));
                 _map.Heights[y * n1 + x] = h;
             }
         });
+        for (int i = rows * n1; i < _map.Heights.Length; i++)
+            _map.Heights[i] = _map.Heights[_map.Heights.Length - 1 - i];
         Classify();
     }
 
@@ -300,21 +304,26 @@ public sealed class MapGenerator
         }
     }
 
-    private void Flatten(Vector2 p, float radius, float height, float blend = 14)
+    private void Flatten(Vector2 p, float radius, float height, float blend) =>
+        Mould(p, radius + blend, (h, at) => Lerp(height, h, Smooth((Vector2.Distance(at, p) - radius) / blend)));
+
+    /// <summary>Gives every height point within a circle a new height and works out again what kind of ground lies there.</summary>
+    private void Mould(Vector2 p, float radius, Func<float, Vector2, float> shape)
     {
-        int n1 = _n + 1,
-            r = (int)((radius + blend) / GameMap.Cell) + 2;
-        var (cx, cy) = _map.CellOf(p);
-        for (int y = Math.Max(0, cy - r); y <= Math.Min(_n, cy + r); y++)
-        for (int x = Math.Max(0, cx - r); x <= Math.Min(_n, cx + r); x++)
+        int x0 = Math.Max(0, (int)((p.X - radius) / GameMap.Step)),
+            x1 = Math.Min(_map.Row - 1, (int)((p.X + radius) / GameMap.Step) + 1),
+            y0 = Math.Max(0, (int)((p.Y - radius) / GameMap.Step)),
+            y1 = Math.Min(_map.Rows - 1, (int)((p.Y + radius) / GameMap.Step) + 1);
+        for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++)
         {
-            float d = Vector2.Distance(new Vector2(x, y) * GameMap.Cell, p);
-            if (d > radius + blend)
+            var at = new Vector2(x, y) * GameMap.Step;
+            if (Vector2.DistanceSquared(at, p) > radius * radius)
                 continue;
-            ref float h = ref _map.Heights[y * n1 + x];
-            h = Lerp(height, h, Smooth((d - radius) / blend));
+            ref float h = ref _map.Heights[y * _map.Row + x];
+            h = shape(h, at);
         }
-        Classify(cx - r, cy - r, cx + r, cy + r);
+        Classify(x0 / GameMap.Fine - 1, y0 / GameMap.Fine - 1, x1 / GameMap.Fine + 1, y1 / GameMap.Fine + 1);
     }
 
     // ----- the place both sides fight for ---------------------------------
@@ -337,15 +346,15 @@ public sealed class MapGenerator
         if (layout is "strait" or "river" or "lake" or "islands")
         {
             float island =
-                layout == "strait" ? 38
-                : layout == "lake" ? 46
+                layout == "strait" ? 90
+                : layout == "lake" ? 105
                 : 0;
             if (island > 0)
-                Flatten(mid, island, 2.6f, 22);
+                Flatten(mid, island, 5.4f, 48);
             float reach =
-                layout == "strait" ? 150
-                : layout == "lake" ? Size * 0.1f + 96
-                : 84;
+                layout == "strait" ? 370
+                : layout == "lake" ? Size * 0.1f + 230
+                : 200;
             Bridge(mid, new Vector2(1, 1) / MathF.Sqrt(2), reach);
             if (_players > 2)
                 Bridge(mid, new Vector2(1, -1) / MathF.Sqrt(2), reach);
@@ -353,11 +362,11 @@ public sealed class MapGenerator
             {
                 float side = Size * (layout == "river" ? 0.27f : 0.3f);
                 foreach (var c in Copies(mid + new Vector2(side, -side) / MathF.Sqrt(2)).Take(2))
-                    Bridge(c, new Vector2(1, 1) / MathF.Sqrt(2), reach + 34);
+                    Bridge(c, new Vector2(1, 1) / MathF.Sqrt(2), reach + 80);
             }
         }
         else
-            Flatten(mid, 46, layout == "pass" ? 5f : 4f, 44);
+            Flatten(mid, 110, layout == "pass" ? 11 : 8, 110);
         _map.Zones.Add(
             new Zone
             {
@@ -365,13 +374,16 @@ public sealed class MapGenerator
                 Kind = kind,
                 Name = name,
                 Pos = mid,
-                Radius = 30,
-                Extent = 30,
+                Radius = 64,
+                Extent = 64,
             }
         );
     }
 
     private readonly List<(Vector2 End, Vector2 Outward)> _bridgeEnds = [];
+
+    /// <summary>Half the width of the strip of cells that a bridge covers.</summary>
+    private const float DeckHalf = 12.4f;
 
     /// <summary>Lays a passable strip over water and ramps its ends down to the banks.</summary>
     private void Bridge(Vector2 center, Vector2 dir, float reach)
@@ -385,12 +397,12 @@ public sealed class MapGenerator
             float along = MathF.Abs(Vector2.Dot(d, dir)),
                 across = MathF.Abs(d.X * dir.Y - d.Y * dir.X);
             int i = _map.Index(x, y);
-            if (along <= reach && across <= 6.2f && _map.Kind[i] is Ground.Water or Ground.Shallow or Ground.Beach)
+            if (along <= reach && across <= DeckHalf && _map.Kind[i] is Ground.Water or Ground.Shallow or Ground.Beach)
                 _map.Kind[i] = Ground.Bridge;
-            else if (along <= reach + 10 && across <= 9 && _map.Kind[i] == Ground.Cliff)
+            else if (along <= reach + 20 && across <= DeckHalf + 6 && _map.Kind[i] == Ground.Cliff)
                 _map.Kind[i] = Ground.Land;
         }
-        // every stretch over water becomes sections of about 24 metres
+        // every stretch over water becomes sections of about 48 metres
         for (float t = -reach; t < reach; t++)
         {
             if (_map.Kind[_map.IndexOf(center + dir * t)] != Ground.Bridge)
@@ -401,19 +413,19 @@ public sealed class MapGenerator
             float length = t - from;
             (first, last) = (MathF.Min(first, from), MathF.Max(last, t));
             RaiseBanks(center, dir, from, t);
-            if (length < 6)
+            if (length < 12)
                 continue;
-            int n = Math.Max(1, (int)MathF.Round(length / 24));
+            int n = Math.Max(1, (int)MathF.Round(length / 48));
             for (int k = 0; k < n; k++)
                 AddSection(center + dir * (from + length * (k + 0.5f) / n), dir, length / n, k == 0, k == n - 1);
         }
         if (first > last)
             return;
         // the road itself ends just behind the banks; BuildRoads leads it on to the next town
-        const float approach = 16;
+        const float approach = 34;
         Vector2 a = center + dir * (first - approach),
             b = center + dir * (last + approach);
-        _map.Roads.Add((a, b, 9));
+        _map.Roads.Add((a, b, 13));
         _bridgeEnds.Add((a, -dir));
         _bridgeEnds.Add((b, dir));
     }
@@ -435,7 +447,7 @@ public sealed class MapGenerator
             Vector2 d = _map.Center(x, y) - pos;
             float along = Vector2.Dot(d, dir),
                 across = MathF.Abs(d.X * dir.Y - d.Y * dir.X);
-            if (across <= 6.3f && (along >= -length / 2 || first && along > -length / 2 - 6) && (along < length / 2 || last && along < length / 2 + 6))
+            if (across <= DeckHalf + 0.1f && (along >= -length / 2 || first && along > -length / 2 - 12) && (along < length / 2 || last && along < length / 2 + 12))
                 s.Cells.Add(_map.Index(x, y));
         }
         _map.Bridges.Add(s);
@@ -444,27 +456,32 @@ public sealed class MapGenerator
     /// <summary>Raises the banks to the height of the deck, so that the road runs onto the bridge without a step.</summary>
     private void RaiseBanks(Vector2 center, Vector2 dir, float first, float last)
     {
-        const float ramp = 20;
-        int n1 = _n + 1,
-            r = (int)(((last - first) / 2 + ramp + 16) / GameMap.Cell) + 2;
-        var (cx, cy) = _map.CellOf(center + dir * ((first + last) / 2));
-        for (int y = Math.Max(0, cy - r); y <= Math.Min(_n, cy + r); y++)
-        for (int x = Math.Max(0, cx - r); x <= Math.Min(_n, cx + r); x++)
+        const float ramp = 46;
+        int n1 = _map.Row,
+            r = (int)(((last - first) / 2 + ramp + 36) / GameMap.Step) + 2;
+        Vector2 middle = (center + dir * ((first + last) / 2)) / GameMap.Step;
+        int cx = (int)middle.X,
+            cy = (int)middle.Y;
+        for (int y = Math.Max(0, cy - r); y <= Math.Min(n1 - 1, cy + r); y++)
+        for (int x = Math.Max(0, cx - r); x <= Math.Min(n1 - 1, cx + r); x++)
         {
-            Vector2 d = new Vector2(x, y) * GameMap.Cell - center;
+            Vector2 d = new Vector2(x, y) * GameMap.Step - center;
             float along = Vector2.Dot(d, dir),
                 across = MathF.Abs(d.X * dir.Y - d.Y * dir.X),
                 beyond = MathF.Max(first - along, along - last);
-            if (beyond is < -5 or > ramp || across > 15)
+            if (beyond is < -8 or > ramp || across > DeckHalf + 18)
                 continue;
             ref float h = ref _map.Heights[y * n1 + x];
             float want = Lerp(GameMap.DeckHeight, h, Smooth(beyond / ramp));
             if (want > h)
-                h = Lerp(want, h, Smooth((across - 7) / 8));
+                h = Lerp(want, h, Smooth((across - DeckHalf - 2) / 16));
         }
     }
 
     // ----- cities ---------------------------------------------------------
+
+    /// <summary>Metres from the middle of a city to its last houses. A block with its street is 80 metres long.</summary>
+    private static float CityRadius(int blocks) => blocks * 80 + 52;
 
     /// <summary>One big city and several towns, far from the bases and from each other.</summary>
     private void PlaceCities(string layout)
@@ -478,51 +495,52 @@ public sealed class MapGenerator
                 (
                     mid,
                     layout == "pass" ? 3
-                    : _n > 330 ? 5
+                    : _n > 500 ? 5
                     : 4
                 )
             );
 
         int pairs =
             _players > 2 ? 1
-            : _n > 450 ? 3
+            : _n > 800 ? 4
+            : _n > 500 ? 3
             : 2;
         for (int k = 0; k < pairs; k++)
         {
             int blocks =
-                k == 0 ? (_n > 330 ? 4 : 3)
-                : _n > 330 ? 3
+                k == 0 ? (_n > 500 ? 4 : 3)
+                : k == 1 && _n > 500 ? 3
                 : 2;
-            float radius = blocks * 40 + 26,
+            float radius = CityRadius(blocks),
                 best = float.MinValue;
             Vector2 pick = default;
             for (int i = 0; i < 160; i++)
             {
-                var p = new Vector2(_rng.Range(radius + 14, Size - radius - 14), _rng.Range(radius + 14, Size - radius - 14));
+                var p = new Vector2(_rng.Range(radius + 60, Size - radius - 60), _rng.Range(radius + 60, Size - radius - 60));
                 var twins = Copies(p);
                 float room = twins.Skip(1).Min(c => Vector2.Distance(c, p));
-                if (room < radius * 2 + 120)
+                if (room < radius * 2 + 420)
                     continue;
                 float bases = _map.Starts.Min(s => Vector2.Distance(s, p)) - radius - BaseRadius;
-                if (bases < 60)
+                if (bases < 260)
                     continue;
-                float others = spots.Count == 0 ? 400 : spots.Min(o => Vector2.Distance(o.Pos, p) - o.Blocks * 40 - radius);
-                if (others < 90)
+                float others = spots.Count == 0 ? 1300 : spots.Min(o => Vector2.Distance(o.Pos, p) - CityRadius(o.Blocks) - radius);
+                if (others < 320)
                     continue;
-                if (_channels.Any(c => Geo.SegmentDistance(p, c.A, c.B) < radius * 0.7f + 40))
+                if (_channels.Any(c => Geo.SegmentDistance(p, c.A, c.B) < radius * 0.7f + 95))
                     continue;
                 float wet = 0,
                     steep = 0;
                 for (int q = 0; q < 24; q++)
                 {
                     float h = _map.HeightAt(p + Geo.Dir(q * 2.4f) * radius * MathF.Sqrt((q + 0.5f) / 24));
-                    if (h < 1)
+                    if (h < 1.6f)
                         wet++;
-                    steep += MathF.Max(0, h - 16) / 24;
+                    steep += MathF.Max(0, h - 32) / 24;
                 }
                 if (wet > (layout is "strait" or "river" or "coast" or "islands" ? 7 : 3))
                     continue;
-                float score = MathF.Min(others, 420) + MathF.Min(bases, 380) * 0.8f - steep * 26 - wet * 14 + _rng.Range(0f, 60f);
+                float score = MathF.Min(others, 1400) + MathF.Min(bases, 1200) * 0.8f - steep * 34 - wet * 44 + _rng.Range(0f, 200f);
                 if (score > best)
                 {
                     best = score;
@@ -539,17 +557,17 @@ public sealed class MapGenerator
             named = 0;
         foreach (var (pos, blocks) in spots)
         {
-            float radius = blocks * 40 + 26;
+            float radius = CityRadius(blocks);
             if (pos != mid)
             {
                 // the ground a city stands on is almost level, whatever was there before
                 float mean = 0;
                 for (int q = 0; q < 24; q++)
-                    mean += MathF.Max(2.4f, MathF.Min(14, _map.HeightAt(pos + Geo.Dir(q * 2.4f) * radius * MathF.Sqrt((q + 0.5f) / 24)))) / 24;
+                    mean += MathF.Max(5, MathF.Min(28, _map.HeightAt(pos + Geo.Dir(q * 2.4f) * radius * MathF.Sqrt((q + 0.5f) / 24)))) / 24;
                 LevelCity(pos, radius, mean);
             }
             else if (capital)
-                LevelCity(pos, radius, layout == "pass" ? 5 : 4);
+                LevelCity(pos, radius, layout == "pass" ? 11 : 8);
             int people = BuildCity(pos, blocks, pos == mid);
             if (people == 0)
                 continue;
@@ -560,7 +578,7 @@ public sealed class MapGenerator
                     Kind = ZoneKind.City,
                     Name = named < names.Length ? names[named] : $"{names[named % names.Length]} {(named / names.Length == 1 ? "New Town" : "Heights")}",
                     Pos = pos,
-                    Radius = MathF.Min(radius, 58),
+                    Radius = MathF.Min(radius, 120),
                     Extent = radius,
                     Population = people,
                     StartPopulation = people,
@@ -581,24 +599,14 @@ public sealed class MapGenerator
     /// <summary>Levels the ground for a city but leaves rivers and the sea alone.</summary>
     private void LevelCity(Vector2 p, float radius, float height)
     {
-        const float blend = 70;
-        int n1 = _n + 1,
-            r = (int)((radius + blend) / GameMap.Cell) + 2;
-        var (cx, cy) = _map.CellOf(p);
-        for (int y = Math.Max(0, cy - r); y <= Math.Min(_n, cy + r); y++)
-        for (int x = Math.Max(0, cx - r); x <= Math.Min(_n, cx + r); x++)
+        const float blend = 170;
+        Mould(p, radius + blend, (h, at) =>
         {
-            float d = Vector2.Distance(new Vector2(x, y) * GameMap.Cell, p);
-            if (d > radius + blend)
-                continue;
-            ref float h = ref _map.Heights[y * n1 + x];
-            float flat = Lerp(height, h, Smooth((d - radius) / blend));
-            h =
-                h > 2.2f ? flat
-                : h < 0.4f ? h
-                : Lerp(h, flat, (h - 0.4f) / 1.8f);
-        }
-        Classify(cx - r, cy - r, cx + r, cy + r);
+            float flat = Lerp(height, h, Smooth((Vector2.Distance(at, p) - radius) / blend));
+            return h > 4 ? flat
+                : h < 0.8f ? h
+                : Lerp(h, flat, (h - 0.8f) / 3.2f);
+        });
     }
 
     /// <summary>Water and cliffs can cut a street into pieces; bits that lead nowhere become open land again.</summary>
@@ -725,7 +733,7 @@ public sealed class MapGenerator
             Vector2 p = new Vector2(lx + _rng.Range(0.6f, lot - 0.6f), ly + _rng.Range(0.6f, lot - 0.6f)) * GameMap.Cell;
             float angle = _rng.Range(0f, 6.28f),
                 scale = _rng.Range(0.7f, 1f);
-            if (_map.Inside(p) && _map.Kind[_map.IndexOf(p)] == Ground.Urban && _map.HeightAt(p) > 0.7f)
+            if (_map.Inside(p) && _map.Kind[_map.IndexOf(p)] == Ground.Urban && _map.HeightAt(p) > 1.2f)
                 _map.Props.Add(new Prop((byte)PropKind.Tree, p, angle, scale));
         }
     }
@@ -737,7 +745,7 @@ public sealed class MapGenerator
             if (!_map.Inside(xx, yy) || _map.Kind[_map.Index(xx, yy)] != Ground.Urban)
                 return false;
         Vector2 p = new Vector2(x + size / 2f, y + size / 2f) * GameMap.Cell;
-        if (_map.Starts.Any(s => Vector2.Distance(s, p) < BaseRadius + 20))
+        if (_map.Starts.Any(s => Vector2.Distance(s, p) < BaseRadius + 40))
             return false;
         _map.CityBuildings.Add((def, p, _rng.Range(0, 4) * MathF.PI / 2));
         return true;
@@ -753,21 +761,21 @@ public sealed class MapGenerator
             side = new(-toMid.Y, toMid.X);
 
         // two fields and a well belong to the base; richer ones lie out in the country
-        AddFields(s + side * 72 - toMid * 8, 26000);
-        AddFields(s - side * 74 + toMid * 6, 26000);
-        AddWells(s + toMid * 84 + side * 22);
+        AddFields(s + side * 230 - toMid * 26, 26000);
+        AddFields(s - side * 234 + toMid * 20, 26000);
+        AddWells(s + toMid * 262 + side * 70);
         float far = Vector2.Distance(s, mid);
         AddFields(s + toMid * (far * 0.36f) + side * (far * 0.24f), 34000);
         AddFields(s + toMid * (far * 0.42f) - side * (far * 0.32f), 34000);
         AddFields(s + toMid * (far * 0.74f) + side * (far * 0.34f), 42000);
         AddWells(s + toMid * (far * 0.34f) - side * (far * 0.12f));
         AddWells(s + toMid * (far * 0.56f) + side * (far * 0.42f));
-        if (_n > 330)
+        if (_n > 500)
         {
             AddWells(s + toMid * (far * 0.3f) - side * (far * 0.5f));
             AddFields(s + toMid * (far * 0.62f) - side * (far * 0.6f), 42000);
         }
-        if (_n > 450)
+        if (_n > 800)
         {
             AddWells(s + toMid * (far * 0.7f) - side * (far * 0.34f));
             AddFields(s + toMid * (far * 0.2f) + side * (far * 0.5f), 34000);
@@ -778,18 +786,18 @@ public sealed class MapGenerator
     {
         for (int i = 0; i < 140; i++)
         {
-            Vector2 q = _map.Clamp(p + _rng.InCircle(i * 1.1f), 24);
+            Vector2 q = _map.Clamp(p + _rng.InCircle(i * 2.6f), 60);
             var (x, y) = _map.CellOf(q);
             int r = (int)MathF.Ceiling(clear / GameMap.Cell);
             bool ok = true;
             for (int yy = y - r; yy <= y + r && ok; yy++)
             for (int xx = x - r; xx <= x + r && ok; xx++)
-                ok = _map.Inside(xx, yy) && _map.Kind[_map.Index(xx, yy)] is Ground.Land or Ground.Beach && _map.Slope(xx, yy) < 2.6f;
-            if (!ok || _map.CityBuildings.Any(b => Vector2.Distance(b.Pos, q) < clear + 14))
+                ok = _map.Inside(xx, yy) && _map.Kind[_map.Index(xx, yy)] is Ground.Land or Ground.Beach && _map.Slope(xx, yy) < 5;
+            if (!ok || _map.CityBuildings.Any(b => Vector2.Distance(b.Pos, q) < clear + 30))
                 continue;
-            if (_map.OilWells.Any(o => Vector2.Distance(o, q) < 22) || _map.Fields.Any(f => Vector2.Distance(f.Pos, q) < 30))
+            if (_map.OilWells.Any(o => Vector2.Distance(o, q) < 50) || _map.Fields.Any(f => Vector2.Distance(f.Pos, q) < 66))
                 continue;
-            if (_map.Zones.Any(z => z.IsRoute && Vector2.Distance(z.Pos, q) < 48))
+            if (_map.Zones.Any(z => z.IsRoute && Vector2.Distance(z.Pos, q) < 104))
                 continue;
             p = q;
             return true;
@@ -799,7 +807,7 @@ public sealed class MapGenerator
 
     private void AddFields(Vector2 p, float amount)
     {
-        if (!FindOpen(ref p, 8))
+        if (!FindOpen(ref p, 16))
             return;
         foreach (var c in Copies(p).Take(_map.Starts.Count))
             _map.Fields.Add(
@@ -815,7 +823,7 @@ public sealed class MapGenerator
 
     private void AddWells(Vector2 p)
     {
-        if (!FindOpen(ref p, 6))
+        if (!FindOpen(ref p, 12))
             return;
         foreach (var c in Copies(p).Take(_map.Starts.Count))
         {
@@ -851,7 +859,7 @@ public sealed class MapGenerator
         }
         // roads lead past oil wells and raw materials, not across them
         var closed = new List<int>();
-        foreach (var (spot, room) in _map.OilWells.Select(o => (o, 13f)).Concat(_map.Fields.Select(f => (f.Pos, 15f))))
+        foreach (var (spot, room) in _map.OilWells.Select(o => (o, 27f)).Concat(_map.Fields.Select(f => (f.Pos, 31f))))
             for (int i = 0; i < 81; i++)
             {
                 var (cx, cy) = _map.CellOf(spot);
@@ -872,7 +880,7 @@ public sealed class MapGenerator
             foreach (var b in path)
             {
                 PaintRoad(a, b);
-                _map.Roads.Add((a, b, 7));
+                _map.Roads.Add((a, b, RoadWidth));
                 a = b;
             }
         }
@@ -893,14 +901,14 @@ public sealed class MapGenerator
                 continue;
             for (int i = 0; i < 40; i++)
             {
-                float r = i == 0 ? 0 : 5 + i * 0.35f;
+                float r = i == 0 ? 0 : 11 + i * 0.8f;
                 Vector2 p = z.Pos + Geo.Dir(i * 2.399963f) * r;
                 if (!_map.Inside(p))
                     continue;
                 float road = _map.Roads.Count == 0 ? 99 : _map.Roads.Min(k => Geo.SegmentDistance(p, k.A, k.B) - k.Width / 2);
                 bool wet = _map.Kind[_map.IndexOf(p)] is Ground.Water or Ground.Shallow or Ground.Bridge or Ground.Cliff;
-                bool taken = _map.Zones.Any(o => o.Gate && Vector2.Distance(o.Pos, p) < 13);
-                float score = -r + (road < 4 ? -60 : 0) + (wet ? -25 : 0) + (taken ? -40 : 0);
+                bool taken = _map.Zones.Any(o => o.Gate && Vector2.Distance(o.Pos, p) < 28);
+                float score = -r + (road < 9 ? -130 : 0) + (wet ? -55 : 0) + (taken ? -90 : 0);
                 if (score > best)
                 {
                     best = score;
@@ -910,16 +918,19 @@ public sealed class MapGenerator
         }
     }
 
+    /// <summary>Two lanes and hard shoulders.</summary>
+    private const float RoadWidth = 10.5f;
+
     private void PaintRoad(Vector2 a, Vector2 b)
     {
         float len = Vector2.Distance(a, b);
-        for (float t = 0; t <= len; t += 1.5f)
+        for (float t = 0; t <= len; t += 3)
         {
             Vector2 p = Vector2.Lerp(a, b, len < 0.01f ? 0 : t / len);
             var (cx, cy) = _map.CellOf(p);
             for (int y = cy - 1; y <= cy + 1; y++)
             for (int x = cx - 1; x <= cx + 1; x++)
-                if (_map.Inside(x, y) && Vector2.Distance(_map.Center(x, y), p) < 4.2f && _map.Kind[_map.Index(x, y)] is Ground.Land or Ground.Beach)
+                if (_map.Inside(x, y) && Vector2.Distance(_map.Center(x, y), p) < 7.6f && _map.Kind[_map.Index(x, y)] is Ground.Land or Ground.Beach)
                     _map.Kind[_map.Index(x, y)] = Ground.Road;
         }
     }
@@ -930,18 +941,18 @@ public sealed class MapGenerator
         int tries = (int)(_n * _n * 0.42f);
         for (int i = 0; i < tries; i++)
         {
-            var p = new Vector2(_rng.Range(4f, Size - 4), _rng.Range(4f, Size - 4));
+            var p = new Vector2(_rng.Range(8f, Size - 8), _rng.Range(8f, Size - 8));
             var g = _map.Kind[_map.IndexOf(p)];
             if (g is not (Ground.Land or Ground.Cliff or Ground.Beach))
                 continue;
             float home = _map.Starts.Min(s => Vector2.Distance(s, p));
-            if (home < BaseRadius - 8 || _map.Fields.Any(f => Vector2.Distance(f.Pos, p) < 16) || _map.OilWells.Any(o => Vector2.Distance(o, p) < 13))
+            if (home < BaseRadius - 10 || _map.Fields.Any(f => Vector2.Distance(f.Pos, p) < 34) || _map.OilWells.Any(o => Vector2.Distance(o, p) < 28))
                 continue;
-            if (_map.Zones.Any(z => z.IsRoute && Vector2.Distance(z.Pos, p) < 16) || NearRoad(p))
+            if (_map.Zones.Any(z => z.IsRoute && Vector2.Distance(z.Pos, p) < 40) || NearRoad(p))
                 continue;
             // dense woods with clear edges, single trees in between; high up they thin out
-            float wood = Math.Clamp(Fractal(p, 150, 6, 4) * 3.4f + 0.42f, 0, 1),
-                high = Math.Clamp((_map.HeightAt(p) - 26) / 16, 0, 1);
+            float wood = Math.Clamp(Fractal(p, 340, 6, 4) * 3.4f + 0.42f, 0, 1),
+                high = Math.Clamp((_map.HeightAt(p) - 62) / 40, 0, 1);
             float forest = 0.10f + wood * wood * (3 - 2 * wood) * 0.95f;
             if (g == Ground.Land && _rng.Next() < forest * _biome.Trees * (1 - high))
                 _map.Props.Add(new Prop((byte)(_rng.Chance(0.22f) ? PropKind.Bush : PropKind.Tree), p, _rng.Range(0f, 6.28f), _rng.Range(0.75f, 1.35f)));
@@ -958,27 +969,27 @@ public sealed class MapGenerator
         foreach (var (a, b, width) in _map.Roads)
         {
             float len = Vector2.Distance(a, b);
-            if (len < 8)
+            if (len < 16)
                 continue;
             Vector2 dir = (b - a) / len,
                 side = new(-dir.Y, dir.X);
-            for (float t = 4; t < len; t += 8.5f)
+            for (float t = 6; t < len; t += 14)
             {
                 Vector2 at = a + dir * t;
-                if (Fractal(at, 90, 7, 2) < 0.05f)
+                if (Fractal(at, 200, 7, 2) < 0.05f)
                     continue;
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    Vector2 p = at + side * s * (width / 2 + 4.6f);
-                    if (!_map.Inside(p) || _map.Kind[_map.IndexOf(p)] != Ground.Land || _map.Starts.Any(o => Vector2.Distance(o, p) < BaseRadius - 8))
+                    Vector2 p = at + side * s * (width / 2 + 6);
+                    if (!_map.Inside(p) || _map.Kind[_map.IndexOf(p)] != Ground.Land || _map.Starts.Any(o => Vector2.Distance(o, p) < BaseRadius - 10))
                         continue;
                     if (
-                        _map.Zones.Any(z => Vector2.Distance(z.Pos, p) < 18)
-                        || _map.Fields.Any(f => Vector2.Distance(f.Pos, p) < 16)
-                        || _map.OilWells.Any(o => Vector2.Distance(o, p) < 13)
+                        _map.Zones.Any(z => Vector2.Distance(z.Pos, p) < 40)
+                        || _map.Fields.Any(f => Vector2.Distance(f.Pos, p) < 34)
+                        || _map.OilWells.Any(o => Vector2.Distance(o, p) < 28)
                     )
                         continue;
-                    if (_map.Roads.Any(o => Geo.SegmentDistance(p, o.A, o.B) < o.Width / 2 + 3.4f))
+                    if (_map.Roads.Any(o => Geo.SegmentDistance(p, o.A, o.B) < o.Width / 2 + 4.6f))
                         continue;
                     _map.Props.Add(new Prop((byte)PropKind.Tree, p, _rng.Range(0f, 6.28f), _rng.Range(0.95f, 1.2f)));
                 }

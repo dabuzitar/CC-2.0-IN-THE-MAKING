@@ -53,6 +53,82 @@ public enum AirPhase
     TaxiIn,
 }
 
+/// <summary>Attitude of everything that flies. Angles are radians; the "Prev" values let the picture glide between two rule steps.</summary>
+public sealed class FlightPart
+{
+    /// <summary>Angle of the path above the horizon.</summary>
+    public float Climb,
+        PrevClimb;
+
+    /// <summary>Lean to the side, positive towards growing headings.</summary>
+    public float Bank,
+        PrevBank;
+
+    /// <summary>Nose above the path: the angle of attack of a wing, or the tilt of a helicopter (negative = nose down).</summary>
+    public float Nose,
+        PrevNose;
+
+    /// <summary>Lift in multiples of the weight.</summary>
+    public float Load = 1;
+
+    /// <summary>Kilograms at the moment, with weapons.</summary>
+    public float Mass = 1000;
+
+    /// <summary>Drag area of weapons that hang outside, in square metres.</summary>
+    public float Stores;
+
+    /// <summary>1 = full thrust without afterburner.</summary>
+    public float Throttle;
+    public float Brake;
+
+    /// <summary>Newtons of the rockets that help a heavy aircraft off a short runway.</summary>
+    public float Rockets;
+    public bool Burner,
+        Gear,
+        Flaps,
+        Chute;
+
+    /// <summary>Movement over the ground; helicopters can drift sideways.</summary>
+    public Vector2 Velocity;
+
+    /// <summary>Faster than sound at the moment.</summary>
+    public bool Supersonic;
+
+    /// <summary>Which way round it circles: 1 or -1.</summary>
+    public int Turn = 1;
+
+    public void Remember()
+    {
+        PrevClimb = Climb;
+        PrevBank = Bank;
+        PrevNose = Nose;
+    }
+}
+
+/// <summary>What a pilot is doing on a mission.</summary>
+public enum Leg
+{
+    /// <summary>Needs a new plan.</summary>
+    None,
+    Transit,
+
+    /// <summary>On the straight line towards the target.</summary>
+    RunIn,
+
+    /// <summary>Hard turn away after an attack or from a missile.</summary>
+    Break,
+}
+
+public enum Homeward
+{
+    Inbound,
+    Break,
+
+    /// <summary>Waits in a circle until the runway is free.</summary>
+    Hold,
+    Pattern,
+}
+
 /// <summary>Extra state for aircraft that need a runway.</summary>
 public sealed class AirPart
 {
@@ -65,9 +141,48 @@ public sealed class AirPart
     /// <summary>Strike type whose weapon is loaded at the moment ("" = standard weapon).</summary>
     public string Loadout = "";
     public WeaponState? StrikeWeapon;
-    public bool PassDone;
-    public float Bank;
+
+    /// <summary>Planned way of the current leg.</summary>
+    public FlightPath? Path;
+    public Leg Leg;
+
+    /// <summary>Weapon of this attack run, the place it is meant for and the direction of the run.</summary>
+    public WeaponState? Attack;
+    public Vector2 Aim;
+    public float Course;
+
+    /// <summary>Metres that a row of bombs should cover.</summary>
+    public float RowLength;
+
+    /// <summary>Share of the usual speed on this run: a tight space needs a slower and therefore tighter turn.</summary>
+    public float Pace = 1;
+
+    /// <summary>Rounds still to be released in this run, and seconds until the next one.</summary>
     public int DropsLeft;
+
+    /// <summary>Bombs of the whole salvo, and how far from the first target the others may look for their own.</summary>
+    public int Salvo;
+    public float Spread;
+    public float DropTimer,
+        RowGap;
+
+    /// <summary>Seconds that it flies straight on over the target before it turns away.</summary>
+    public float StraightOn;
+
+    /// <summary>Seconds in the air since take-off, and seconds left in which it hurries away from the enemy.</summary>
+    public float Airtime,
+        Hurry;
+
+    /// <summary>Hard turn away from a missile: seconds left and direction.</summary>
+    public float Dodge;
+    public int DodgeSide = 1;
+
+    /// <summary>Corner of the way between stand and runway.</summary>
+    public int Corner;
+
+    /// <summary>Way home: fast inbound, a hard turn above the field that burns off speed, then the landing pattern.</summary>
+    public Homeward Home;
+    public int BreakSide = 1;
 }
 
 public enum HarvestPhase
@@ -183,7 +298,11 @@ public sealed class Entity
     /// <summary>On a long march, away from any enemy.</summary>
     public bool Marching;
 
+    /// <summary>Soldiers who sit in a lorry for a long way.</summary>
+    public bool Riding;
+
     // parts that only some entities have
+    public FlightPart? Flight;
     public AirPart? Air;
     public HarvestPart? Harvest;
     public FactoryPart? Factory;
@@ -196,6 +315,12 @@ public sealed class Entity
     public int[]? Slots;
     public int RunwayFreeAt;
 
+    /// <summary>The first aircraft of a pair is already on the runway.</summary>
+    public bool RunwayPair;
+
+    /// <summary>The next aircraft may leave its stand from this tick on.</summary>
+    public int TaxiFreeAt;
+
     // conditions
     public int DisabledUntil,
         RevealedUntil,
@@ -205,6 +330,10 @@ public sealed class Entity
         FortifiedUntil,
         BoostUntil,
         SmokeUntil;
+
+    /// <summary>When and from where a missile last came close to this aircraft.</summary>
+    public int ThreatTick = -9999;
+    public Vector2 ThreatFrom;
     public float CaptureProgress;
     public int CapturingBy = -1;
 
@@ -225,7 +354,10 @@ public sealed class Entity
 
     public bool Contained => ContainerId != 0;
     public bool UnderConstruction => Site != null;
-    public bool IsAirborne => Def.IsAir && Alt > 3;
+
+    /// <summary>Wheels off the ground.</summary>
+    public bool Flying;
+    public bool IsAirborne => Flying;
     public Vector2 Forward => Geo.Dir(Facing);
     public float HealthShare => Health / MaxHealth;
 
@@ -236,10 +368,54 @@ public sealed class Entity
     /// <summary>Destroyed, but its remains can be rebuilt.</summary>
     public bool Ruined => Site != null && Def.Rebuildable;
 
-    /// <summary>Gap between two outlines, never below zero.</summary>
-    public float GapTo(Entity o) => MathF.Max(0, Vector2.Distance(Pos, o.Pos) - o.Def.Radius);
+    /// <summary>Half the length and width of the outline of a building, along the map axes. Buildings only stand in quarter turns.</summary>
+    public Vector2 HalfSize
+    {
+        get
+        {
+            if (Def.SizeX <= 0)
+                return new Vector2(Def.Radius);
+            var (w, h) = World.Footprint(Def, Facing);
+            return new Vector2(w, h) * (GameMap.Cell / 2);
+        }
+    }
+
+    /// <summary>Distance from a point to the outline: the walls of a building, the circle around a unit.</summary>
+    public float GapTo(Vector2 p)
+    {
+        if (!Def.IsBuilding || Def.SizeX <= 0 || Def.Open)
+            return MathF.Max(0, Vector2.Distance(Pos, p) - Def.Radius);
+        Vector2 half = HalfSize,
+            over = Vector2.Max(Vector2.Abs(p - Pos) - half, Vector2.Zero);
+        return over.Length();
+    }
+
+    /// <summary>Distance from the middle of this entity to the outline of another one.</summary>
+    public float GapTo(Entity o) => o.GapTo(Pos);
+
+    /// <summary>The spot of this entity's outline that is closest to a point.</summary>
+    public Vector2 Nearest(Vector2 p)
+    {
+        if (!Def.IsBuilding || Def.SizeX <= 0 || Def.Open)
+            return Pos;
+        Vector2 half = HalfSize;
+        return Vector2.Clamp(p, Pos - half, Pos + half);
+    }
+
+    /// <summary>Marks buildings that a search of the <see cref="SpatialGrid"/> has already looked at.</summary>
+    internal int Asked;
 
     public Vector3 Center => new(Pos.X, Alt + Def.Height * 0.5f, Pos.Y);
+
+    /// <summary>What a gunner at the given place aims at: the wall in front of him, or the middle of a unit.</summary>
+    public Vector3 HitPoint(Vector2 from)
+    {
+        if (!Def.IsBuilding || Def.Open)
+            return Center;
+        Vector2 wall = Nearest(from);
+        wall += Geo.Normalize(Pos - wall) * 1.2f;
+        return new Vector3(wall.X, Alt + MathF.Min(Def.Height * 0.4f, 6), wall.Y);
+    }
 }
 
 public sealed class Projectile
@@ -259,9 +435,25 @@ public sealed class Projectile
         Life,
         Speed;
     public float Damage;
+
+    /// <summary>Metres per second.</summary>
     public Vector3 Velocity;
+
+    /// <summary>Muzzle velocity of a shot that flies a parabola.</summary>
+    public Vector3 Throw;
+
+    /// <summary>Seconds of the first phase: rising of a big missile, start of a rocket engine, falling free of an aircraft.</summary>
+    public float Boost;
+    public float Closest = 1e6f;
     public bool Alive = true;
+
+    /// <summary>It will be led astray by flares or jamming.</summary>
     public bool Missed;
+    public bool BurntOut,
+        Flared;
+
+    /// <summary>Has drilled in and explodes when its delay is over.</summary>
+    public bool Buried;
 
     /// <summary>Defenders already shooting at it.</summary>
     public int Hunters;
@@ -322,6 +514,15 @@ public enum SimEventKind
     WellFire,
     ConvoyHome,
     Converted,
+
+    /// <summary>An aircraft becomes faster than sound; Size is the Mach number, To its direction.</summary>
+    SonicBoom,
+
+    /// <summary>Wheels touch the runway.</summary>
+    Touchdown,
+
+    /// <summary>An aircraft throws out burning decoys because a missile is near.</summary>
+    Flares,
 }
 
 /// <summary>Something the picture, sound or interface may want to react to.</summary>

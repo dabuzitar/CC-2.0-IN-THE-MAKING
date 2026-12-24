@@ -29,7 +29,12 @@ public enum MoveClass
     Tracked,
     Ship,
     Hover,
+
+    /// <summary>Needs an air base with a runway.</summary>
     Jet,
+
+    /// <summary>Drones with wings: started by a catapult, need no runway, and never stand still in the air.</summary>
+    Wing,
 }
 
 public enum ArmorClass
@@ -182,6 +187,41 @@ public enum Role
     Bridge,
 }
 
+/// <summary>Figures of an aircraft with wings, in SI units. See flight/FlightModel.cs for what they do.</summary>
+public sealed class AirframeDef
+{
+    /// <summary>Kilograms with crew and fuel, without weapons.</summary>
+    public float Mass { get; set; } = 12000;
+
+    /// <summary>Kilograms of weapons it can lift.</summary>
+    public float Payload { get; set; } = 5000;
+
+    /// <summary>Wing area in square metres.</summary>
+    public float Wing { get; set; } = 28;
+
+    /// <summary>Kilonewtons of all engines together, without and with afterburner (0 = none).</summary>
+    public float Thrust { get; set; } = 76;
+    public float Burner { get; set; }
+
+    /// <summary>Kilowatts of propeller engines; their thrust falls with speed. 0 = jet engines.</summary>
+    public float Shaft { get; set; }
+
+    /// <summary>Greatest lift coefficient of the wing.</summary>
+    public float Lift { get; set; } = 1.5f;
+
+    /// <summary>Drag coefficient without lift, the rise beyond the speed of sound, and the factor of the drag that lift causes.</summary>
+    public float Drag { get; set; } = 0.021f;
+    public float WaveDrag { get; set; } = 0.024f;
+    public float Induced { get; set; } = 0.12f;
+
+    /// <summary>Greatest load factor and roll rate in degrees per second.</summary>
+    public float MaxG { get; set; } = 9;
+    public float Roll { get; set; } = 220;
+
+    /// <summary>Highest speed the airframe may reach near the ground, m/s.</summary>
+    public float Limit { get; set; } = 405;
+}
+
 public sealed class WeaponDef
 {
     public string Id { get; set; } = "";
@@ -229,6 +269,35 @@ public sealed class WeaponDef
 
     /// <summary>Entry of data/flights that says how it looks in the air: model, flame, smoke. Empty = the usual one for its kind.</summary>
     public string Flight { get; set; } = "";
+
+    // ---- how it flies; 0 = the usual value for its kind (see ProjectileSystem) ----
+
+    /// <summary>Kilograms of one round. Aircraft become heavier and slower with it.</summary>
+    public float Mass { get; set; }
+
+    /// <summary>Air drag in 1/m: it loses drag · speed² every second.</summary>
+    public float Drag { get; set; }
+
+    /// <summary>Sharpest turn in multiples of g. A bomb with a value above 0 steers itself to its target.</summary>
+    public float Turn { get; set; }
+
+    /// <summary>Acceleration of the engine in m/s², until the greatest speed is reached.</summary>
+    public float Thrust { get; set; }
+
+    /// <summary>Elevation of the barrel or launcher in degrees. The charge is chosen to fit the distance.</summary>
+    public float Elevation { get; set; }
+
+    /// <summary>Metres from its target at which it goes off.</summary>
+    public float Fuse { get; set; }
+
+    /// <summary>Metres that a bomb with wings glides for every metre of height at its best speed.</summary>
+    public float Glide { get; set; }
+
+    /// <summary>Drills into the ground or through concrete before it explodes: seconds of delay.</summary>
+    public float Delay { get; set; }
+
+    /// <summary>Metres above ground or water that a cruise missile keeps.</summary>
+    public float Height { get; set; } = 28;
 }
 
 public sealed class MountDef
@@ -289,10 +358,16 @@ public sealed class EntityDef
     public float Acceleration { get; set; } = 12;
     public float Altitude { get; set; }
 
+    /// <summary>Only aircraft with wings.</summary>
+    public AirframeDef? Flight { get; set; }
+
     public MountDef[] Weapons { get; set; } = [];
 
-    /// <summary>Strike types this unit can carry out (see data/strikes).</summary>
+    /// <summary>Strike types this vehicle or ship can carry out (see data/strikes). For aircraft it follows from the loads.</summary>
     public string[] Strikes { get; set; } = [];
+
+    /// <summary>Aircraft: everything that fits under the wings or into the bomb bay, as strike id and number of rounds.</summary>
+    public Dictionary<string, int> Loads { get; set; } = [];
 
     /// <summary>Chance that a guided missile misses this target.</summary>
     public float Evasion { get; set; }
@@ -361,9 +436,17 @@ public enum StrikeMethod
 
 public enum StrikePattern
 {
+    /// <summary>The whole load on one target.</summary>
     Point,
+
+    /// <summary>One bomb after the other along a line.</summary>
     Line,
+
+    /// <summary>Warheads that need no exact target.</summary>
     Area,
+
+    /// <summary>Every bomb takes its own target inside the circle.</summary>
+    Spread,
 }
 
 public sealed class StrikeDef
@@ -377,15 +460,17 @@ public sealed class StrikeDef
     public RuleGroup Group { get; set; }
     public string Weapon { get; set; } = "";
 
-    /// <summary>Rounds carried by each aircraft for this strike.</summary>
+    /// <summary>Rounds of one silo or launcher. Aircraft carry what their own list of loads says.</summary>
     public int Rounds { get; set; } = 2;
     public float Radius { get; set; } = 10;
-    public float LineLength { get; set; } = 60;
+
+    /// <summary>Greatest distance between two bombs of a row, in metres.</summary>
+    public float Spacing { get; set; } = 16;
 
     /// <summary>Everyone on the map gets a warning when it is launched.</summary>
     public bool Alarm { get; set; }
 
-    /// <summary>Price of the weapon itself for every carrier that is sent.</summary>
+    /// <summary>Price of one round.</summary>
     public int Cost { get; set; }
 
     /// <summary>Seconds before the same strike can be ordered again.</summary>

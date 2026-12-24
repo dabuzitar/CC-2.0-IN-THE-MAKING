@@ -91,7 +91,7 @@ public sealed class PoliticsSystem(World w)
     public void OnAttacked(Entity e)
     {
         var p = w.Players[e.Owner];
-        if (w.Tick - p.LastAlarmTick < 240 && Vector2.Distance(p.LastAlarmPos, e.Pos) < 70 || w.Tick - p.LastAlarmTick < 100)
+        if (w.Tick - p.LastAlarmTick < 240 && Vector2.Distance(p.LastAlarmPos, e.Pos) < 220 || w.Tick - p.LastAlarmTick < 100)
             return;
         p.LastAlarmTick = w.Tick;
         p.LastAlarmPos = e.Pos;

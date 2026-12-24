@@ -41,12 +41,11 @@ public sealed class VisionSystem(World w)
     {
         _reveals.RemoveAll(r => r.Until < w.Tick);
         foreach (var p in w.Fighters)
-        {
-            var fog = p.Fog;
-            for (int i = 0; i < fog.Length; i++)
-                if (fog[i] == 2)
-                    fog[i] = 1;
-        }
+            Dim(p.Fog);
+        _radars.Clear();
+        foreach (var e in w.Entities)
+            if (e.Alive && e.Def.RadarRange > 0 && e.Site == null && w.Tick >= e.DisabledUntil)
+                _radars.Add(e);
         foreach (var e in w.Entities)
         {
             if (!e.Alive || e.Contained)
@@ -54,7 +53,7 @@ public sealed class VisionSystem(World w)
             var p = w.Players[e.Owner];
             if (p.IsNeutral)
                 continue;
-            float r = (e.Site != null ? 10 : e.Def.Vision * e.VisionMul) * w.Sight;
+            float r = (e.Site != null ? 34 : e.Def.Vision * e.VisionMul) * w.Sight;
             foreach (var friend in w.Fighters)
                 if (friend.Team == p.Team)
                     Stamp(friend.Fog, e.Pos, r);
@@ -81,7 +80,7 @@ public sealed class VisionSystem(World w)
         float step = 0.25f * MathF.Max(30, e.Speed); // metres since the last look
         bool near = false;
         if (e.IsAirborne)
-            foreach (var o in w.Grid.Near(e.Pos, r.StealthDistance + 12))
+            foreach (var o in w.Grid.Near(e.Pos, r.StealthDistance + 6))
                 if (o.Alive && !o.Contained && o.Site == null && w.Hostile(e, o) && o.GapTo(e.Pos) < r.StealthDistance)
                 {
                     near = true;
@@ -96,6 +95,19 @@ public sealed class VisionSystem(World w)
         if (!noticed)
             w.Notice(e.Owner, "stealth_noticed", e.Pos, w.Players[e.Owner].NameOf(e.Def));
     }
+
+    /// <summary>Everything seen until now becomes "seen before": 2 turns into 1, many fields at a time.</summary>
+    private static void Dim(byte[] fog)
+    {
+        var one = Vector<byte>.One;
+        int i = 0;
+        for (; i <= fog.Length - Vector<byte>.Count; i += Vector<byte>.Count)
+            Vector.Min(new Vector<byte>(fog, i), one).CopyTo(fog, i);
+        for (; i < fog.Length; i++)
+            fog[i] = Math.Min(fog[i], (byte)1);
+    }
+
+    private readonly List<Entity> _radars = [];
 
     private void Stamp(byte[] fog, Vector2 pos, float radius)
     {
@@ -151,15 +163,8 @@ public sealed class VisionSystem(World w)
     {
         if (w.Tick < p.RadarJammedUntil || p.Blackout)
             return false;
-        foreach (var e in w.Entities)
-            if (
-                e.Alive
-                && e.Def.RadarRange > 0
-                && e.Site == null
-                && w.Players[e.Owner].Team == p.Team
-                && w.Tick >= e.DisabledUntil
-                && Vector2.Distance(e.Pos, pos) < e.Def.RadarRange * e.VisionMul
-            )
+        foreach (var e in _radars)
+            if (e.Alive && w.Players[e.Owner].Team == p.Team && Vector2.Distance(e.Pos, pos) < e.Def.RadarRange * e.VisionMul)
                 return true;
         return false;
     }
@@ -191,13 +196,13 @@ public sealed class VisionSystem(World w)
 
     private bool Detected(Player p, Vector2 pos)
     {
-        foreach (var e in w.Grid.Near(pos, 90))
+        foreach (var e in w.Grid.Near(pos, 200))
             if (
                 e.Alive
                 && w.Players[e.Owner].Team == p.Team
                 && !w.Players[e.Owner].IsNeutral
                 && e.Site == null
-                && Vector2.Distance(e.Pos, pos) < MathF.Max(e.Def.DetectRange, 7)
+                && Vector2.Distance(e.Pos, pos) < MathF.Max(e.Def.DetectRange, 14)
             )
                 return true;
         return false;

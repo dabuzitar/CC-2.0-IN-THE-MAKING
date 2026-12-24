@@ -2,80 +2,80 @@
 [
   {
     "id": "city_house", "name": "Town House", "kind": "building", "role": "house", "health": 420, "armor": "structure",
-    "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 7, "vision": 0, "population": 60
+    "sizeX": 2, "sizeY": 2, "radius": 7.4, "height": 9, "vision": 0, "population": 60, "modelScale": 2
   },
   {
     "id": "city_shop", "name": "Corner Shop", "kind": "building", "role": "house", "health": 420, "armor": "structure",
-    "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 6, "vision": 0, "population": 40
+    "sizeX": 2, "sizeY": 2, "radius": 7.4, "height": 9, "vision": 0, "population": 40, "modelScale": 2
   },
   {
     "id": "city_apartment", "name": "Apartment Block", "kind": "building", "role": "apartment", "health": 1100,
-    "armor": "structure", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 20, "vision": 0, "population": 420, "seats": 6,
-    "seatsShoot": true
+    "armor": "structure", "sizeX": 3, "sizeY": 3, "radius": 11, "height": 28, "vision": 0, "population": 420, "seats": 6,
+    "seatsShoot": true, "modelScale": 2
   },
   {
     "id": "city_office", "name": "Office Building", "kind": "building", "role": "office", "health": 1200,
-    "armor": "structure", "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 26, "vision": 0, "population": 350, "seats": 6,
-    "seatsShoot": true
+    "armor": "structure", "sizeX": 3, "sizeY": 3, "radius": 11, "height": 42, "vision": 0, "population": 350, "seats": 6,
+    "seatsShoot": true, "modelScale": 2
   },
   {
     "id": "city_tower", "name": "High-Rise", "kind": "building", "role": "tower", "health": 1700, "armor": "structure",
-    "sizeX": 3, "sizeY": 3, "radius": 5.5, "height": 46, "vision": 0, "population": 900
+    "sizeX": 3, "sizeY": 3, "radius": 11, "height": 92, "vision": 0, "population": 900, "modelScale": 2
   },
   {
     "id": "city_school", "name": "School", "kind": "building", "role": "school", "health": 900, "armor": "structure",
-    "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 9, "vision": 0, "population": 260
+    "sizeX": 4, "sizeY": 4, "radius": 14.8, "height": 14, "vision": 0, "population": 260, "modelScale": 2
   },
   {
     "id": "city_hospital", "name": "Hospital", "kind": "building", "role": "hospital", "health": 1200, "armor": "structure",
-    "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 16, "vision": 0, "population": 300
+    "sizeX": 4, "sizeY": 4, "radius": 14.8, "height": 30, "vision": 0, "population": 300, "modelScale": 2
   },
   {
     "id": "city_landmark", "name": "Old Hall", "kind": "building", "role": "landmark", "health": 1500, "armor": "structure",
-    "sizeX": 4, "sizeY": 4, "radius": 7.4, "height": 22, "vision": 0, "population": 50
+    "sizeX": 4, "sizeY": 4, "radius": 14.8, "height": 40, "vision": 0, "population": 50, "modelScale": 2
   },
   {
     "id": "oil_well", "description": "Build an oil pump on it to earn money.", "name": "Oil Well", "kind": "building", "role": "oilWell", "health": 700, "armor": "structure",
-    "sizeX": 2, "sizeY": 2, "radius": 3.6, "height": 2, "vision": 0
+    "sizeX": 2, "sizeY": 2, "radius": 7.4, "height": 3, "vision": 0, "modelScale": 2
   },
   {
     "id": "monument_city", "name": "City Monument", "description": "Marks the centre of the city. Keep troops here to collect its taxes.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
-    "sizeX": 2, "sizeY": 2, "radius": 3.6, "height": 12, "vision": 0, "model": "control_point", "rebuildable": true, "cost": 600, "buildTime": 14
+    "sizeX": 2, "sizeY": 2, "radius": 7.4, "height": 24, "vision": 0, "model": "control_point", "rebuildable": true, "cost": 600, "buildTime": 14, "modelScale": 2
   },
   {
     "id": "monument_strait", "name": "Strait Control Tower", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
-    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 18, "vision": 0, "model": "route_strait", "rebuildable": true, "cost": 600, "buildTime": 14
+    "sizeX": 2, "sizeY": 2, "radius": 7.6, "height": 36, "vision": 0, "model": "route_strait", "rebuildable": true, "cost": 600, "buildTime": 14, "modelScale": 2
   },
   {
     "id": "monument_canal", "name": "Canal Control Tower", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
-    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 16, "vision": 0, "model": "route_canal", "rebuildable": true, "cost": 600, "buildTime": 14
+    "sizeX": 2, "sizeY": 2, "radius": 7.6, "height": 30, "vision": 0, "model": "route_canal", "rebuildable": true, "cost": 600, "buildTime": 14, "modelScale": 2
   },
   {
     "id": "monument_port", "name": "Port Control Tower", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
-    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 16, "vision": 0, "model": "route_port", "rebuildable": true, "cost": 600, "buildTime": 14
+    "sizeX": 2, "sizeY": 2, "radius": 7.6, "height": 30, "vision": 0, "model": "route_port", "rebuildable": true, "cost": 600, "buildTime": 14, "modelScale": 2
   },
   {
     "id": "monument_pipeline", "name": "Pumping Station", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
-    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 12, "vision": 0, "model": "route_pipeline", "rebuildable": true, "cost": 600, "buildTime": 14
+    "sizeX": 2, "sizeY": 2, "radius": 7.6, "height": 24, "vision": 0, "model": "route_pipeline", "rebuildable": true, "cost": 600, "buildTime": 14, "modelScale": 2
   },
   {
     "id": "monument_pass", "name": "Mountain Gate", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
-    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 14, "vision": 0, "model": "route_pass", "rebuildable": true, "cost": 600, "buildTime": 14
+    "sizeX": 2, "sizeY": 2, "radius": 7.6, "height": 28, "vision": 0, "model": "route_pass", "rebuildable": true, "cost": 600, "buildTime": 14, "modelScale": 2
   },
   {
     "id": "monument_pass_gate", "name": "Mountain Gate", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
-    "sizeX": 2, "sizeY": 2, "radius": 7, "height": 14, "vision": 0, "model": "route_pass", "rebuildable": true, "cost": 600, "buildTime": 14, "open": true
+    "sizeX": 2, "sizeY": 2, "radius": 15, "height": 28, "vision": 0, "model": "route_pass", "rebuildable": true, "cost": 600, "buildTime": 14, "open": true, "modelScale": 2
   },
   {
     "id": "monument_bridge", "name": "Bridge Gate", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
-    "sizeX": 2, "sizeY": 2, "radius": 3.8, "height": 14, "vision": 0, "model": "route_bridge", "rebuildable": true, "cost": 600, "buildTime": 14
+    "sizeX": 2, "sizeY": 2, "radius": 7.6, "height": 28, "vision": 0, "model": "route_bridge", "rebuildable": true, "cost": 600, "buildTime": 14, "modelScale": 2
   },
   {
     "id": "monument_bridge_gate", "name": "Bridge Gate", "description": "Marks the trade route. Keep troops here to hold it.", "kind": "building", "role": "monument", "health": 2400, "armor": "fortified",
-    "sizeX": 2, "sizeY": 2, "radius": 7, "height": 14, "vision": 0, "model": "route_bridge", "rebuildable": true, "cost": 600, "buildTime": 14, "open": true
+    "sizeX": 2, "sizeY": 2, "radius": 15, "height": 28, "vision": 0, "model": "route_bridge", "rebuildable": true, "cost": 600, "buildTime": 14, "open": true, "modelScale": 2
   },
   {
     "id": "bridge_section", "name": "Bridge", "description": "Destroy it to cut the road. A construction rig can rebuild it.", "kind": "building", "role": "bridge", "health": 1900, "armor": "fortified",
-    "sizeX": 6, "sizeY": 3, "radius": 11, "height": 2, "vision": 0, "open": true, "rebuildable": true, "cost": 500, "buildTime": 11
+    "sizeX": 6, "sizeY": 3, "radius": 22, "height": 4, "vision": 0, "open": true, "rebuildable": true, "cost": 500, "buildTime": 11
   }
 ]

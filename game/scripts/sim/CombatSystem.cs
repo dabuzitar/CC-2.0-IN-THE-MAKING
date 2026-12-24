@@ -147,7 +147,7 @@ public sealed class CombatSystem(World w)
         float look = e.Order.Kind switch
         {
             OrderKind.AttackMove or OrderKind.Guard => MathF.Max(reach, e.Def.Vision * 0.95f),
-            OrderKind.Idle when !e.Def.IsBuilding && !e.Contained => reach + 10,
+            OrderKind.Idle when !e.Def.IsBuilding && !e.Contained => reach + 25,
             _ => reach,
         };
         if (
@@ -156,7 +156,7 @@ public sealed class CombatSystem(World w)
                 !w.Hostile(e, current)
                 || current.Contained
                 || !w.Vision.CanSee(e.Owner, current)
-                || Vector2.Distance(e.Pos, current.Pos) - current.Def.Radius > look * 1.15f
+                || current.GapTo(e.Pos) > look * 1.15f
             )
         )
             current = null;
@@ -164,11 +164,13 @@ public sealed class CombatSystem(World w)
         Vector2 from = FirePos(e);
         Entity? best = null;
         float bestScore = float.MinValue;
-        foreach (var t in w.Grid.Near(from, look + 14))
+        // weapons that only reach into the air need not look at everything on the ground
+        bool airOnly = e.Weapons.All(s => s.Def is { HitsAir: true, HitsGround: false, HitsSea: false });
+        foreach (var t in airOnly ? w.Grid.Flying : w.Grid.Near(from, look + 6))
         {
             if (!t.Alive || !w.Hostile(e, t) || t.Contained)
                 continue;
-            float gap = MathF.Max(0, Vector2.Distance(from, t.Pos) - t.Def.Radius);
+            float gap = t.GapTo(from);
             if (gap > look || !w.Vision.CanSee(e.Owner, t))
                 continue;
             float effect = 0;
@@ -215,7 +217,7 @@ public sealed class CombatSystem(World w)
         }
 
         Vector2 from = FirePos(e),
-            aim = ground ? e.Order.Pos : t!.Pos;
+            aim = ground ? e.Order.Pos : t!.Nearest(from);
         float want = Geo.Angle(aim - from);
         bool turret = e.Weapons.Any(s => s.Mount.Turret);
         if (turret)
@@ -226,7 +228,7 @@ public sealed class CombatSystem(World w)
             if (!turret)
                 e.Turret = e.Facing;
         }
-        float dist = ground ? Vector2.Distance(from, aim) : MathF.Max(0, Vector2.Distance(from, aim) - t!.Def.Radius);
+        float dist = ground ? Vector2.Distance(from, aim) : t!.GapTo(from);
 
         foreach (var s in e.Weapons)
         {
@@ -273,7 +275,7 @@ public sealed class CombatSystem(World w)
                 s.Ammo--;
         }
         if (e.Air != null)
-            e.Exposure += e.Def.Stealth ? 45 : 0; // the bomb bay is open for a moment
+            e.Exposure += e.Def.Stealth ? 90 : 0; // the bomb bay is open for a moment
         else if (e.Def.Stealth)
             e.RevealedUntil = w.Tick + 70;
         w.Shots.Fire(e, s.Def, t, aim, from, s.Mount.Turret ? e.Turret : e.Facing);
@@ -297,10 +299,10 @@ public sealed class CombatSystem(World w)
             return;
         if (t != null && e.Order.Kind == OrderKind.AttackMove)
             w.Movement.GoTo(e, t.Pos, 0);
-        if (Vector2.Distance(e.Pos, aim) > (t?.Def.Radius ?? 0) * 0.7f + 2.2f)
+        if ((t != null ? t.GapTo(e.Pos) : Vector2.Distance(e.Pos, aim)) > 3)
             return;
         var def = e.Weapons[0].Def;
-        w.Shots.Detonate(def, e.Pos, t?.Alt ?? w.Map.SurfaceAt(aim), e.Owner, e.Id, t, def.Power * e.DamageMul);
+        w.Shots.Detonate(def, e.Pos, t?.IsAirborne == true ? t.Alt : w.Map.SurfaceAt(w.Map.Clamp(e.Pos)) + 1, e.Owner, e.Id, t, def.Power * e.DamageMul);
         w.Kill(e, quiet: true);
     }
 
@@ -322,8 +324,11 @@ public sealed class CombatSystem(World w)
                     continue;
                 var at = new Vector2(p.Pos.X, p.Pos.Z);
                 float d = Vector2.Distance(at, e.Pos);
-                // rockets on their way up are out of reach, and those that fall somewhere else are left alone
-                if (d > bestDist || (p.Def.Projectile == ProjectileKind.Ballistic && p.Travel < 0.4f) || Vector2.Distance(p.Aim, e.Pos) > bestDist * 1.2f + 60)
+                // rockets on their way up are out of reach, and those that fall somewhere else are left alone;
+                // a cruise missile between the hills is only seen when it is near
+                if (d > bestDist || (p.Def.Projectile == ProjectileKind.Ballistic && p.Age < p.Boost) || Vector2.Distance(p.Aim, e.Pos) > bestDist * 1.2f + 150)
+                    continue;
+                if (p.Def.Projectile == ProjectileKind.Cruise && d > 750 || p.Def.Projectile == ProjectileKind.Bomb && d > 400)
                     continue;
                 bestDist = d;
                 best = p;

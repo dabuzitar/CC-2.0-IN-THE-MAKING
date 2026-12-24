@@ -146,42 +146,43 @@ public sealed class BasePlanner(ComputerPlayer ai)
         Vector2 front = Geo.Normalize(ai.FoeBase - home);
         bool defence = d.Kind == EntityKind.Defence;
         Vector2 middle = d.Role == Role.Logistics ? BestFieldSpot(home) : home;
-        float near = d.Role == Role.Logistics ? 14
-            : defence ? 34
-            : 24,
+        float near = d.Role == Role.Logistics ? 50
+            : d.Role == Role.Airbase ? 110
+            : defence ? 90
+            : 62,
             far = d.Role switch
             {
-                Role.Shipyard => 260,
-                Role.Logistics => 36,
-                Role.Airbase => 150,
-                _ => defence ? 100 : 112,
+                Role.Shipyard => 800,
+                Role.Logistics => 95,
+                Role.Airbase => 420,
+                _ => defence ? 330 : 300,
             };
         float turn = MathF.Round(Geo.Angle(front) / (MathF.PI / 2)) * (MathF.PI / 2);
 
         (Vector2, float)? best = null;
         float bestScore = float.MinValue;
-        int tries = d.Role is Role.Shipyard or Role.Airbase or Role.Reactor ? 520 : 220;
+        int tries = d.Role is Role.Shipyard or Role.Airbase or Role.Reactor ? 900 : 260;
         if (d.Role == Role.Shipyard && Harbour(home) is { } bay)
         {
             middle = bay;
-            near = 4;
-            far = 70;
+            near = 8;
+            far = 170;
         }
         for (int i = 0; i < tries; i++)
         {
             float r = near + (far - near) * MathF.Sqrt(i / (float)tries);
-            Vector2 p = _w.Map.Clamp(middle + Geo.Dir(i * 2.399963f + ai.Rng.Range(0f, 0.6f)) * r, 14);
+            Vector2 p = _w.Map.Clamp(middle + Geo.Dir(i * 2.399963f + ai.Rng.Range(0f, 0.6f)) * r, 40);
             float angle = turn + (ai.Rng.Chance(0.3f) ? MathF.PI / 2 : 0);
             if (_w.Production.CanPlace(_me, d, p, angle) != "" || !HasLane(d, p, angle))
                 continue;
-            float score = -Vector2.Distance(p, middle) * (d.Role == Role.Logistics ? 1f : 0.35f) + ai.Rng.Range(0f, 6f);
+            float score = -Vector2.Distance(p, middle) * (d.Role == Role.Logistics ? 0.4f : 0.13f) + ai.Rng.Range(0f, 6f);
             if (defence)
             {
                 score +=
-                    Vector2.Dot(Geo.Normalize(p - home), front) * (d.Role is Role.SamSite or Role.InterceptorSite ? 4 : 16) + Vector2.Distance(p, home) * 0.35f;
+                    Vector2.Dot(Geo.Normalize(p - home), front) * (d.Role is Role.SamSite or Role.InterceptorSite ? 4 : 16) + Vector2.Distance(p, home) * 0.11f;
                 foreach (var b in ai.Buildings)
                     if (b.Def.Role == d.Role)
-                        score += MathF.Min(Vector2.Distance(b.Pos, p), 45) * 0.3f;
+                        score += MathF.Min(Vector2.Distance(b.Pos, p), 140) * 0.1f;
             }
             else
                 score -= Vector2.Dot(Geo.Normalize(p - home), front) * 5; // valuable buildings to the rear
@@ -215,7 +216,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
     {
         Vector2? best = null;
         foreach (var h in _w.Map.Harbours)
-            if (Vector2.Distance(h, home) < 300 && (best == null || Vector2.Distance(h, home) < Vector2.Distance(best.Value, home)))
+            if (Vector2.Distance(h, home) < 950 && (best == null || Vector2.Distance(h, home) < Vector2.Distance(best.Value, home)))
                 best = h;
         return best;
     }
@@ -237,7 +238,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
                 e.Alive
                 && e.Ruined
                 && e.Span != null
-                && !ai.Seen.Any(s => s.Armed && Vector2.Distance(s.Pos, e.Pos) < 110)
+                && !ai.Seen.Any(s => s.Armed && Vector2.Distance(s.Pos, e.Pos) < 300)
                 && (best == null || Vector2.Distance(e.Pos, _me.Home) < Vector2.Distance(best.Pos, _me.Home))
             )
                 best = e;
@@ -258,10 +259,10 @@ public sealed class BasePlanner(ComputerPlayer ai)
                 continue;
             float d = Vector2.Distance(f.Pos, home);
             foreach (var b in ai.Buildings)
-                if (b.Def.DropOff && b.Def.Role != Role.Headquarters && Vector2.Distance(b.Pos, f.Pos) < 45)
-                    d += 260;
+                if (b.Def.DropOff && b.Def.Role != Role.Headquarters && Vector2.Distance(b.Pos, f.Pos) < 125)
+                    d += 700;
             if (Vector2.Distance(f.Pos, ai.FoeBase) < d)
-                d += 200;
+                d += 600;
             if (d < score)
             {
                 score = d;
@@ -280,7 +281,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
             if (!e.Alive || e.Def.Role != Role.OilWell || _w.Tick < e.BurningUntil)
                 continue;
             float d = Vector2.Distance(e.Pos, _me.Home);
-            if (d > dist || Vector2.Distance(e.Pos, ai.FoeBase) < d || ai.Seen.Any(s => Vector2.Distance(s.Pos, e.Pos) < 50))
+            if (d > dist || Vector2.Distance(e.Pos, ai.FoeBase) < d || ai.Seen.Any(s => Vector2.Distance(s.Pos, e.Pos) < 160))
                 continue;
             dist = d;
             best = e;

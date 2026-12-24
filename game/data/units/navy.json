@@ -4,71 +4,71 @@
     "id": "boat_cutter", "name": "Coast Cutter",
     "description": "Small patrol boat that guards harbours.",
     "kind": "ship", "role": "patrolBoat", "section": "offence", "cost": 750, "buildTime": 7.5, "health": 520,
-    "armor": "ship", "speed": 17.6, "move": "ship", "radius": 5.2, "height": 4.6, "turnRate": 60, "vision": 90.0,
-    "acceleration": 3.2, "group": "ships", "weapons": [{"weapon": "deck_gun_light"}]
+    "armor": "ship", "speed": 21, "move": "ship", "radius": 7.6, "height": 6.5, "turnRate": 60, "vision": 300,
+    "acceleration": 3.2, "group": "ships", "weapons": [{"weapon": "deck_gun_light"}], "modelScale": 1.5
   },
   {
     "id": "boat_raider", "name": "Reef Raider",
     "description": "Very fast boat that attacks in groups.",
     "kind": "ship", "role": "patrolBoat", "section": "offence", "cost": 480, "buildTime": 5, "health": 260, "armor": "ship",
-    "speed": 24.3, "move": "ship", "radius": 3.7, "height": 2.6, "turnRate": 85, "vision": 90.0, "acceleration": 6,
-    "group": "ships", "weapons": [{"weapon": "deck_gun_light"}]
+    "speed": 28, "move": "ship", "radius": 5.2, "height": 3.6, "turnRate": 85, "vision": 280, "acceleration": 6,
+    "group": "ships", "weapons": [{"weapon": "deck_gun_light"}], "modelScale": 1.4
   },
   {
     "id": "ship_corvette", "name": "Saltwind Corvette",
     "description": "Small warship with heavy missiles.",
     "kind": "ship", "role": "missileBoat", "section": "offence", "cost": 1250, "buildTime": 11, "health": 760,
-    "armor": "ship", "speed": 16.2, "move": "ship", "radius": 7.4, "height": 7, "turnRate": 46, "vision": 90.0,
+    "armor": "ship", "speed": 19.5, "move": "ship", "radius": 14.8, "height": 14, "turnRate": 46, "vision": 320,
     "acceleration": 3.2, "group": "ships",
-    "weapons": [{"weapon": "deck_gun_light"}, {"weapon": "ship_missile"}]
+    "weapons": [{"weapon": "deck_gun_light"}, {"weapon": "ship_missile"}], "modelScale": 2
   },
   {
-    "id": "ship_frigate", "radarRange": 300, "name": "Tradewind Frigate",
+    "id": "ship_frigate", "radarRange": 2000, "name": "Tradewind Frigate",
     "description": "Escort with a deck gun, missiles and air defence.",
     "kind": "ship", "role": "destroyer", "section": "offence", "cost": 1900, "buildTime": 16, "health": 1150,
-    "armor": "ship", "speed": 13.5, "move": "ship", "radius": 9.6, "height": 9, "turnRate": 36, "vision": 90.0,
-    "acceleration": 3.2, "group": "ships", "detectRange": 46,
-    "weapons": [{"weapon": "deck_gun"}, {"weapon": "ship_sam"}, {"weapon": "torpedo"}]
+    "armor": "ship", "speed": 17, "move": "ship", "radius": 19.2, "height": 18, "turnRate": 36, "vision": 330,
+    "acceleration": 3.2, "group": "ships", "detectRange": 170,
+    "weapons": [{"weapon": "deck_gun"}, {"weapon": "ship_sam"}, {"weapon": "torpedo"}], "modelScale": 2
   },
   {
-    "id": "ship_destroyer", "radarRange": 420, "name": "Breakwater Destroyer",
+    "id": "ship_destroyer", "radarRange": 2800, "name": "Breakwater Destroyer",
     "description": "Heavy warship. Shells the coast, shields the fleet and launches cruise missiles.",
     "kind": "ship", "role": "destroyer", "section": "offence", "cost": 2600, "buildTime": 21, "health": 1500,
-    "armor": "ship", "speed": 12.8, "move": "ship", "radius": 11.4, "height": 10.5, "turnRate": 36, "vision": 90.0,
-    "acceleration": 3.2, "group": "ships", "detectRange": 52,
+    "armor": "ship", "speed": 16.5, "move": "ship", "radius": 22.8, "height": 21, "turnRate": 36, "vision": 340,
+    "acceleration": 3.2, "group": "ships", "detectRange": 190,
     "weapons": [{"weapon": "deck_gun"}, {"weapon": "ship_sam"}, {"weapon": "torpedo"}, {"weapon": "sea_cruise_missile", "strikeOnly": true}],
-    "strikes": ["sea_cruise"]
+    "strikes": ["sea_cruise"], "modelScale": 2
   },
   {
     "id": "sub_deepwater", "name": "Deepwater Submarine",
     "description": "Hidden hunter that can fire cruise missiles at the coast.",
     "kind": "submarine", "role": "submarine", "section": "offence", "cost": 2200, "buildTime": 18, "health": 720,
-    "armor": "ship", "speed": 11.5, "move": "ship", "radius": 8.6, "height": 3.4, "turnRate": 36, "vision": 90.0,
-    "acceleration": 3.2, "group": "ships", "stealth": true, "detectRange": 40,
+    "armor": "ship", "speed": 14, "move": "ship", "radius": 16.3, "height": 6.4, "turnRate": 36, "vision": 260,
+    "acceleration": 3.2, "group": "ships", "stealth": true, "detectRange": 150,
     "weapons": [{"weapon": "torpedo"}, {"weapon": "sea_cruise_missile", "strikeOnly": true}],
-    "strikes": ["sea_cruise"]
+    "strikes": ["sea_cruise"], "modelScale": 1.9
   },
   {
     "id": "sub_stillwater", "name": "Stillwater Submarine",
     "description": "Small and very quiet. Deadly in narrow waters.",
     "kind": "submarine", "role": "submarine", "section": "offence", "cost": 1500, "buildTime": 13, "health": 520,
-    "armor": "ship", "speed": 10.8, "move": "ship", "radius": 6.6, "height": 3, "turnRate": 36, "vision": 90.0,
-    "acceleration": 3.2, "group": "ships", "stealth": true, "detectRange": 36, "weapons": [{"weapon": "torpedo"}]
+    "armor": "ship", "speed": 12.5, "move": "ship", "radius": 12.5, "height": 5.7, "turnRate": 36, "vision": 250,
+    "acceleration": 3.2, "group": "ships", "stealth": true, "detectRange": 140, "weapons": [{"weapon": "torpedo"}], "modelScale": 1.9
   },
   {
-    "id": "carrier_sovereign", "radarRange": 420, "name": "Sovereign Carrier",
+    "id": "carrier_sovereign", "radarRange": 2800, "name": "Sovereign Carrier",
     "description": "A floating air base with six aircraft stands.",
     "kind": "ship", "role": "carrier", "section": "offence", "cost": 4800, "buildTime": 36, "health": 3400, "armor": "ship",
-    "speed": 8.8, "move": "ship", "radius": 16, "height": 13, "turnRate": 16, "vision": 90.0, "acceleration": 1.6,
+    "speed": 14.5, "move": "ship", "radius": 38, "height": 31, "turnRate": 16, "vision": 340, "acceleration": 1.6,
     "group": "ships", "aircraftSlots": 6, "produces": ["fighter", "stealthFighter", "attackJet"], "requires": ["research"],
-    "limit": 2, "weapons": [{"weapon": "point_defence"}]
+    "limit": 2, "weapons": [{"weapon": "point_defence"}], "modelScale": 2.4
   },
   {
-    "id": "carrier_seabridge", "radarRange": 340, "name": "Seabridge Carrier",
+    "id": "carrier_seabridge", "radarRange": 2300, "name": "Seabridge Carrier",
     "description": "A smaller carrier with a ski-jump and four aircraft stands.",
     "kind": "ship", "role": "carrier", "section": "offence", "cost": 3400, "buildTime": 27, "health": 2300, "armor": "ship",
-    "speed": 9.5, "move": "ship", "radius": 13.5, "height": 11.5, "turnRate": 20, "vision": 90.0, "acceleration": 1.8,
+    "speed": 14, "move": "ship", "radius": 32, "height": 27, "turnRate": 20, "vision": 330, "acceleration": 1.8,
     "group": "ships", "aircraftSlots": 4, "produces": ["fighter", "stealthFighter", "attackJet"], "requires": ["research"],
-    "limit": 2, "weapons": [{"weapon": "point_defence"}]
+    "limit": 2, "weapons": [{"weapon": "point_defence"}], "modelScale": 2.4
   }
 ]

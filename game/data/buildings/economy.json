@@ -4,40 +4,40 @@
     "id": "hq", "name": "Field Headquarters",
     "description": "The heart of the base. Trains construction rigs and accepts raw materials. Lose it and you lose the match if nothing else stands.",
     "kind": "building", "role": "headquarters", "section": "economy", "cost": 3200, "buildTime": 45, "health": 5200,
-    "armor": "structure", "sizeX": 6, "sizeY": 6, "radius": 11.0, "height": 13, "power": 6, "vision": 150,
-    "produces": ["builder"], "dropOff": true, "limit": 1
+    "armor": "structure", "sizeX": 8, "sizeY": 7, "radius": 25.8, "height": 26, "power": 6, "vision": 380,
+    "produces": ["builder"], "dropOff": true, "limit": 1, "modelScale": 2.4
   },
   {
     "id": "power", "name": "Power Station",
     "description": "Supplies electricity. With too little, everything slows down; below 75% radar, defences and silos switch off.",
     "kind": "building", "role": "power", "section": "economy", "cost": 800, "buildTime": 11, "health": 1050,
-    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 9.2, "height": 16, "power": 14, "vision": 44
+    "armor": "structure", "sizeX": 7, "sizeY": 6, "radius": 22.1, "height": 34, "power": 14, "vision": 110, "modelScale": 2.4
   },
   {
     "id": "logistics", "name": "Logistics Hub",
     "description": "Haulers unload here. Comes with one hauler.",
     "kind": "building", "role": "logistics", "section": "economy", "cost": 1700, "buildTime": 19, "health": 1700,
-    "armor": "structure", "sizeX": 6, "sizeY": 5, "radius": 11.0, "height": 8, "power": -2, "vision": 44,
-    "produces": ["harvester"], "dropOff": true
+    "armor": "structure", "sizeX": 8, "sizeY": 6, "radius": 22.1, "height": 14, "power": -2, "vision": 110,
+    "produces": ["harvester"], "dropOff": true, "modelScale": 2.4
   },
   {
     "id": "derrick", "name": "Oil Pump",
     "description": "Built on an oil well. Earns money all by itself. Burns when destroyed.",
     "kind": "building", "role": "derrick", "section": "economy", "cost": 650, "buildTime": 9, "health": 650,
-    "armor": "structure", "sizeX": 2, "sizeY": 2, "radius": 3.7, "height": 9, "power": 0, "vision": 30, "income": 4.2
+    "armor": "structure", "sizeX": 2, "sizeY": 2, "radius": 7.4, "height": 11, "power": 0, "vision": 80, "income": 4.2, "modelScale": 1.3
   },
   {
     "id": "trade", "name": "Trade Exchange",
     "description": "Raises income from world trade. Convoys start here.",
     "kind": "building", "role": "trade", "section": "economy", "cost": 2000, "buildTime": 24, "health": 1200,
-    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 9.2, "height": 12, "power": -4, "vision": 44,
-    "requires": ["research"], "limit": 4
+    "armor": "structure", "sizeX": 7, "sizeY": 6, "radius": 22.1, "height": 20, "power": -4, "vision": 110,
+    "requires": ["research"], "limit": 4, "modelScale": 2.4
   },
   {
     "id": "reactor", "name": "Nuclear Power Station",
     "description": "As much electricity as five power stations. If it is destroyed, the ground around it is deadly for two minutes. Must be researched.",
     "kind": "building", "role": "reactor", "section": "economy", "cost": 3000, "buildTime": 34, "health": 1900,
-    "armor": "structure", "sizeX": 8, "sizeY": 7, "radius": 14.5, "height": 24, "power": 70, "vision": 50,
-    "requires": ["research"], "fallout": 120
+    "armor": "structure", "sizeX": 13, "sizeY": 10, "radius": 36.8, "height": 58, "power": 70, "vision": 130,
+    "requires": ["research"], "fallout": 120, "modelScale": 2.8
   }
 ]

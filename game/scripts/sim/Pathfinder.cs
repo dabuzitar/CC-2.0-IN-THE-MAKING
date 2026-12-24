@@ -407,7 +407,7 @@ public sealed class Pathfinder
     /// <summary>True when a unit can get from one point to the other.</summary>
     public bool Connected(Vector2 a, Vector2 b, MoveClass m)
     {
-        if (m is MoveClass.Hover or MoveClass.Jet)
+        if (m is MoveClass.Hover or MoveClass.Jet or MoveClass.Wing)
             return true;
         int ia = _map.NearestPassable(a, m, 8),
             ib = _map.NearestPassable(b, m, 8);

@@ -15,7 +15,7 @@ using Meridian.Sim;
 //   dotnet run -c Release --project tests -- launches             (when do the big missiles fly?)
 //   dotnet run -c Release --project tests -- strikes              (what does every strike do to an undefended base?)
 //   dotnet run -c Release --project tests -- operations           (what changes after every special operation?)
-
+//   dotnet run -c Release --project tests -- flight [unit] [file] (do aircraft obey the laws of flight? writes the track of one unit to a file)
 //   dotnet run -c Release --project tests -- arena [unit]         (what each unit is worth for its price)
 
 // stay in the background: half of the processor at low priority
@@ -55,6 +55,8 @@ switch (Arg(0, "check"))
         return Idle(int.Parse(Arg(1, "6")));
     case "launches":
         return Launches(int.Parse(Arg(1, "8")));
+    case "flight":
+        return Flight(Arg(1, ""), Arg(2, ""), Arg(3, ""), Arg(4, "medium"));
     case "strikes":
         return Strikes();
     case "operations":
@@ -348,9 +350,211 @@ int Idle(int matches)
     return 0;
 }
 
+/// A new aircraft on its stand, ready to fly. Null when the base is full.
+Entity? Station(World w, EntityDef d, Entity field)
+{
+    if (Airfields.FreeStand(field, d) < 0)
+        return null;
+    var jet = w.Create(d, field.Owner, field.Pos, field.Facing);
+    w.Air.Fields.Park(jet, field);
+    return jet;
+}
+
+/// Sends every aircraft from its stand to a target far away and back, and watches whether it obeys the laws of flight.
+/// With one aircraft and a file name the whole track is written down; a strike and a map size can follow.
+int Flight(string only, string file, string strike, string size)
+{
+    int faults = 0;
+    Console.WriteLine("figures at 110 m with half fuel and no load");
+    Console.WriteLine($"{"", -20} {"stall", 6} {"dry", 6} {"burner", 7} {"Mach", 5} {"7 g circle", 11} {"holds", 6} {"climbs", 7} {"take-off", 9} {"run, full load", 15}");
+    foreach (var d in data.Entities.Values.Where(d => d.Flight != null).OrderBy(d => d.Kind).ThenBy(d => d.Id))
+    {
+        var f = d.Flight!;
+        float load = MathF.Min(7, f.MaxG),
+            top = FlightModel.TopSpeed(f, f.Mass, true),
+            heavy = f.Mass + d.Loads.Select(l => data.Weapons[data.Strikes[l.Key].Weapon].Mass * l.Value).DefaultIfEmpty(0).Max(),
+            v = d.Speed,
+            pressure = 0.5f * 1.21f * v * v * f.Wing,
+            lift = f.Mass * 9.81f / pressure,
+            climb = (FlightModel.ThrustAt(f, v, true) - pressure * (FlightModel.DragAt(f, v / 340) + f.Induced * lift * lift)) * v / (f.Mass * 9.81f);
+        Console.WriteLine(
+            $"{d.Id, -20} {FlightModel.StallSpeed(f, f.Mass), 4:0}   {FlightModel.TopSpeed(f, f.Mass, false), 4:0}   {top, 5:0}   {top / 340, 5:0.00} {FlightModel.TurnRadius(v, load), 7:0} m   {FlightModel.SustainedLoad(f, f.Mass, v, true), 4:0.0} g {climb, 4:0} m/s {FlightModel.TakeOffRun(f, f.Mass), 6:0} m {FlightModel.TakeOffRun(f, heavy), 10:0} m"
+        );
+    }
+    Console.WriteLine("one strike each, 3 aircraft, on a building in the enemy base");
+    var lines = new ConcurrentDictionary<string, string>();
+    var track = new List<string>();
+    Parallel.ForEach(data.Entities.Values.Where(d => d.NeedsAirbase && (only == "" || d.Id == only)), parallel, d =>
+    {
+        var settings = Settings("averica", "rusovia", "medium", "medium", size, 5, "polavia");
+        foreach (var p in settings.Players)
+            p.Computer = false;
+        var w = Match.Create(data, settings);
+        foreach (var p in w.Players.Take(2))
+        {
+            p.Money = 90000;
+            foreach (string u in data.Upgrades.Keys)
+                p.Upgrades.Add(u);
+        }
+        var field = w.Create(data.Entities["airbase"], 0, w.Players[0].Home + new Vector2(0, 190), 0);
+        var target = w.Create(data.Entities[strike == "sea" ? "ship_corvette" : "factory"], 1, w.Players[1].Home + new Vector2(90, 90), 0);
+        var jets = new List<Entity>();
+        for (int i = 0; i < 3 && Station(w, d, field) is { } jet; i++)
+            jets.Add(jet);
+        w.Step();
+        string load = strike != "" ? strike : d.Loads.Keys.First(k => data.Strikes[k].Pattern is StrikePattern.Point or StrikePattern.Spread && data.Weapons[data.Strikes[k].Weapon].Projectile == ProjectileKind.Bomb);
+        w.Commands.Enqueue(new Command(CommandKind.Strike, 0) { Id = load, Units = [.. jets.Select(j => j.Id)], Pos = target.Pos, Pos2 = target.Pos + new Vector2(200, 0), Target = data.Strikes[load].Pattern == StrikePattern.Line ? 0 : target.Id });
+        float slowest = 999,
+            fastest = 0,
+            hardest = 0,
+            steepest = 0,
+            lowest = 999,
+            jump = 0,
+            off = 0,
+            hit = 0,
+            mach = 0,
+            nearest = 1e9f,
+            stall = FlightModel.StallSpeed(d.Flight!, d.Flight!.Mass, true);
+        int tick = 0;
+        var said = new Dictionary<int, AirPhase>();
+        var log = new List<string>();
+        for (; tick < 20 * 420; tick++)
+        {
+            w.Step();
+            foreach (var e in w.Events)
+                if (e.Kind == SimEventKind.SonicBoom && mach == 0)
+                    mach = w.Time;
+            w.Events.Clear();
+            if (hit == 0 && target.Health < target.MaxHealth - 1)
+                hit = w.Time;
+            foreach (var j in jets.Where(j => !j.Alive && said.TryAdd(-j.Id, AirPhase.Parked)))
+                log.Add($"LOST {w.Time:0} {j.Air!.Phase} {j.Air.Leg} at {j.Alt:0} m, {j.Speed:0} m/s, {Vector2.Distance(j.Pos, field.Pos):0} m from home, hit by {w.Get(j.LastHitBy)?.Def.Id ?? "?"} {(w.Tick - j.LastHitTick) / 20f:0.0} s before");
+            foreach (var j in jets.Where(j => j.Alive))
+            {
+                var f = j.Flight!;
+                if (said.GetValueOrDefault(j.Id, AirPhase.Parked) != j.Air!.Phase)
+                {
+                    said[j.Id] = j.Air.Phase;
+                    if (j == jets[0])
+                        log.Add($"{j.Air.Phase} {w.Time:0}");
+                }
+                if (file != "")
+                    lock (track)
+                        track.Add(FormattableString.Invariant($"{jets.IndexOf(j)};{w.Time:0.00};{j.Pos.X:0.0};{j.Pos.Y:0.0};{j.Alt:0.0};{w.Map.SurfaceAt(w.Map.Clamp(j.Pos)):0.0};{j.Speed:0.0};{f.Bank:0.000};{f.Climb:0.000};{f.Load:0.00};{f.Throttle:0.00};{(f.Burner ? 1 : 0)};{j.Air.Phase};{j.Air.Leg}"));
+                float moved = Vector2.Distance(j.Pos, j.PrevPos);
+                jump = MathF.Max(jump, moved - j.Speed / 20);
+                if (!j.Flying)
+                    continue;
+                if (off == 0)
+                    off = w.Time;
+                if (j.Air.Phase != AirPhase.TakeOff && j.Air.Phase != AirPhase.Landing)
+                    slowest = MathF.Min(slowest, j.Speed);
+                fastest = MathF.Max(fastest, j.Speed);
+                hardest = MathF.Max(hardest, f.Load);
+                steepest = MathF.Max(steepest, MathF.Abs(f.Bank) * 57.3f);
+                if (j.Air.Phase == AirPhase.Flying)
+                    lowest = MathF.Min(lowest, j.Alt - MathF.Max(0, w.Map.SurfaceAt(w.Map.Clamp(j.Pos))));
+                nearest = MathF.Min(nearest, Vector2.Distance(j.Pos, target.Pos));
+            }
+            if (tick > 400 && jets.All(j => !j.Alive || j.Air!.Phase == AirPhase.Parked))
+                break;
+        }
+        int back = jets.Count(j => j.Alive && j.Air!.Phase == AirPhase.Parked);
+        bool good = back == jets.Count && slowest > stall * 0.98f && lowest > 12 && jump < 0.6f && hit > 0;
+        if (!good)
+            Interlocked.Increment(ref faults);
+        lines[d.Id] =
+            $"{(good ? "   " : "!! ")}{d.Id, -20} {load, -10} first hit {hit, 4:0} s, all home after {w.Time, 4:0} s, {back}/{jets.Count} back, speed {slowest:0}..{fastest:0} m/s (falls below {stall:0}), {hardest:0.0} g, bank {steepest:0}°, lowest {lowest:0} m, target {target.HealthShare * 100:0}%, Mach 1 {(mach > 0 ? $"after {mach:0} s" : "never")}, jump {jump:0.0} | {string.Join(", ", log)}";
+    });
+    foreach (var l in lines.OrderBy(l => l.Key))
+        Console.WriteLine(l.Value);
+    if (file != "")
+        File.WriteAllLines(file, track);
+    if (only != "")
+        return faults == 0 ? 0 : 1;
+
+    Console.WriteLine("helicopters and drones: 1500 m to a place, then two minutes there");
+    foreach (var d in data.Entities.Values.Where(d => d.IsAir && !d.NeedsAirbase).OrderBy(d => d.Id))
+    {
+        var settings = Settings("averica", "rusovia", "medium", "medium", "medium", 5, "polavia");
+        foreach (var p in settings.Players)
+            p.Computer = false;
+        var w = Match.Create(data, settings);
+        var u = w.Create(d, 0, w.Players[0].Home, 0);
+        Vector2 goal = w.Players[0].Home + Geo.Normalize(new Vector2(w.Map.SizeX, w.Map.SizeY) / 2 - w.Players[0].Home) * 1500;
+        w.Step();
+        w.Commands.Enqueue(new Command(CommandKind.Move, 0) { Units = [u.Id], Pos = goal });
+        float there = 0,
+            slowest = 999,
+            far = 0,
+            lean = 0,
+            over = 0;
+        for (int t = 0; t < 20 * 200 && u.Alive; t++)
+        {
+            w.Step();
+            w.Events.Clear();
+            float dist = Vector2.Distance(u.Pos, goal);
+            if (there == 0 && dist < (d.Move == MoveClass.Wing ? 450 : 60))
+                there = w.Time;
+            lean = MathF.Max(lean, MathF.Max(MathF.Abs(u.Flight!.Bank), MathF.Abs(u.Flight.Nose)) * 57.3f);
+            if (there == 0 || w.Time < there + 25)
+            {
+                if (there > 0)
+                    over = MathF.Max(over, dist);
+                continue;
+            }
+            slowest = MathF.Min(slowest, u.Speed);
+            far = MathF.Max(far, dist);
+        }
+        bool wing = d.Move == MoveClass.Wing,
+            good = u.Alive && there > 0 && (wing ? slowest > FlightModel.StallSpeed(d.Flight!, d.Flight!.Mass) && far < 460 && lean < 65 : far < 20);
+        if (!good)
+            faults++;
+        Console.WriteLine(
+            $"{(good ? "   " : "!! ")}{d.Id, -18} there after {there:0} s, flies past by {over:0} m, then {(wing ? $"circles within {far:0} m, never slower than {slowest:0} m/s" : $"stands within {far:0} m")}, leans up to {lean:0}°"
+        );
+    }
+    Console.WriteLine($"{faults} faults");
+    return faults == 0 ? 0 : 1;
+}
+
+/// A plain attack order for every aircraft, with the weapons that it always carries, against a building without air defence.
+void PlainAttacks()
+{
+    var lines = new ConcurrentDictionary<string, string>();
+    Parallel.ForEach(data.Entities.Values.Where(d => d.NeedsAirbase), parallel, d =>
+    {
+        var settings = Settings("averica", "rusovia", "medium", "medium", "small", 5, "averica");
+        foreach (var p in settings.Players)
+            p.Computer = false;
+        var w = Match.Create(data, settings);
+        var field = w.Create(data.Entities["airbase"], 0, w.Players[0].Home + new Vector2(0, 190), 0);
+        var target = w.Create(data.Entities["factory"], 1, w.Players[1].Home + new Vector2(90, 90), 0);
+        var jets = new List<Entity>();
+        for (int i = 0; i < 2 && Station(w, d, field) is { } jet; i++)
+            jets.Add(jet);
+        w.Step();
+        w.Commands.Enqueue(new Command(CommandKind.Attack, 0) { Units = [.. jets.Select(j => j.Id)], Target = target.Id });
+        var hits = new List<string>();
+        float least = 1;
+        for (int t = 0; t < 20 * 200; t++)
+        {
+            w.Step();
+            least = MathF.Min(least, target.Alive ? target.HealthShare : 0);
+            foreach (var e in w.Events.Where(e => e.Kind == SimEventKind.Explosion && e.Player == 0))
+                hits.Add($"{Vector2.Distance(new(e.From.X, e.From.Z), target.Pos):0}");
+            w.Events.Clear();
+        }
+        lines[d.Id] = $"   attack      {d.Id, -20} x{jets.Count}  target down to {least * 100, 3:0}%, hits at a distance of {string.Join(" ", hits.Take(14))} m";
+    });
+    foreach (var l in lines.OrderBy(l => l.Key))
+        Console.WriteLine(l.Value);
+}
+
 /// Every strike with every carrier against the same small base without air defence: it must fly, arrive and do harm.
 int Strikes()
 {
+    PlainAttacks();
     var jobs = data
         .Strikes.Values.SelectMany(s =>
             data.Entities.Values.Where(d => s.Method == StrikeMethod.Silo ? d.Super?.Fits(s.Id) == true : d.Strikes.Contains(s.Id))
@@ -362,7 +566,8 @@ int Strikes()
     Parallel.ForEach(jobs, parallel, job =>
     {
         var (s, d) = job;
-        var settings = Settings("averica", "rusovia", "medium", "medium", "small", 5, "averica");
+        // ships are attacked where ships are
+        var settings = Settings("averica", "rusovia", "medium", "medium", "small", 5, s.Id == "sea" ? "japora" : "averica");
         foreach (var p in settings.Players)
             p.Computer = false;
         var w = Match.Create(data, settings);
@@ -378,38 +583,32 @@ int Strikes()
             var (id, x, y) in new[]
             {
                 ("factory", 0, 0),
-                ("power", 30, 4),
-                ("barracks", -28, 6),
-                ("radar", 4, 30),
-                ("sam_site", 24, 28),
-                ("tank_granit", 14, -20),
-                ("tank_granit", 22, -20),
-                ("inf_rifle", -14, -20),
-                ("inf_rifle", -20, -22),
-                ("gun_truck", -8, -24),
+                ("power", 84, 6),
+                ("barracks", -80, 10),
+                ("radar", 8, 76),
+                ("sam_site", 66, 74),
+                ("tank_granit", 26, -56),
+                ("tank_granit", 38, -56),
+                ("inf_rifle", -26, -50),
+                ("inf_rifle", -34, -52),
+                ("gun_truck", -12, -56),
             }
         )
             foes.Add(w.Create(data.Entities[id], 1, home + new Vector2(x, y), 0));
         foreach (var f in foes.Where(f => f.Def.Id == "sam_site"))
             f.DisabledUntil = int.MaxValue;
         if (s.Id == "sea")
-            foes.Add(w.Create(data.Entities["ship_corvette"], 1, home + new Vector2(-6, 0), 0));
+            foes.Add(w.Create(data.Entities["ship_corvette"], 1, w.Map.Harbours.MinBy(h => Vector2.Distance(h, w.Players[1].Home)), 0));
         var mine = new List<Entity>();
         Vector2 start = w.Players[0].Home;
         if (d.NeedsAirbase)
         {
-            var field = w.Create(data.Entities["airbase"], 0, start + new Vector2(60, 60), 0);
-            for (int i = 0; i < 3 && w.Air.BaseWithRoom(0, field.Pos, d) is { } b; i++)
-            {
-                var jet = w.Create(d, 0, b.Pos, b.Facing);
-                w.Air.Assign(jet, b);
-                jet.Air!.Phase = AirPhase.Parked;
-                jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
+            var field = w.Create(data.Entities["airbase"], 0, start + new Vector2(0, 190), 0);
+            for (int i = 0; i < 3 && Station(w, d, field) is { } jet; i++)
                 mine.Add(jet);
-            }
         }
         else
-            mine.Add(w.Create(d, 0, start + new Vector2(50, 50), 0));
+            mine.Add(w.Create(d, 0, start + new Vector2(90, 90), 0));
         if (mine[0].Super != null)
             mine[0].Super!.Charge = 1;
         w.Step();
@@ -431,13 +630,13 @@ int Strikes()
                 Id = s.Id,
                 Units = [.. mine.Select(m => m.Id)],
                 Pos = aim.Pos,
-                Pos2 = aim.Pos + new Vector2(40, 0),
-                Target = s.Pattern == StrikePattern.Point ? aim.Id : 0,
+                Pos2 = aim.Pos + new Vector2(200, 0),
+                Target = s.Pattern is StrikePattern.Point or StrikePattern.Spread ? aim.Id : 0,
             }
         );
         float least = before,
             left = 1;
-        for (int t = 0; t < 20 * 110; t++)
+        for (int t = 0; t < 20 * 150; t++)
         {
             w.Step();
             w.Events.Clear();
@@ -516,13 +715,13 @@ int Operations()
         ];
         foreach (var p in w.Players.Take(2))
             for (int i = 0; i < town.Length; i++)
-                w.Create(data.Entities[town[i]], p.Id, p.Home + Geo.Dir(i * MathF.Tau / town.Length) * (town[i] == "airbase" ? 105 : 62), 0);
-        Vector2 there = foe.Home + Geo.Normalize(me.Home - foe.Home) * 34,
-            here = me.Home + Geo.Normalize(foe.Home - me.Home) * 34;
+                w.Create(data.Entities[town[i]], p.Id, p.Home + Geo.Dir(i * MathF.Tau / town.Length) * (town[i] == "airbase" ? 300 : 170), 0);
+        Vector2 there = foe.Home + Geo.Normalize(me.Home - foe.Home) * 90,
+            here = me.Home + Geo.Normalize(foe.Home - me.Home) * 90;
         for (int i = 0; i < 6; i++)
         {
-            w.Create(data.Entities[i < 3 ? "tank_granit" : "gun_truck"], 1, there + Geo.Dir(i) * 12, 0);
-            w.Create(data.Entities["tank_granit"], 0, here + Geo.Dir(i) * 12, 0);
+            w.Create(data.Entities[i < 3 ? "tank_granit" : "gun_truck"], 1, there + Geo.Dir(i) * 24, 0);
+            w.Create(data.Entities["tank_granit"], 0, here + Geo.Dir(i) * 24, 0);
         }
         w.Step();
         foreach (var e in w.Of(0))
@@ -540,7 +739,7 @@ int Operations()
                 {
                     Id = o.Id,
                     Pos = at,
-                    Pos2 = there + new Vector2(50, 0),
+                    Pos2 = there + new Vector2(260, 0),
                 }
             );
         var sums = new Dictionary<string, float>();
@@ -816,25 +1015,20 @@ int Arena(string only)
         {
             var d = data.Entities[id];
             float back =
-                d.Role is Role.Artillery or Role.RocketArtillery or Role.Sam or Role.AntiAir ? 72
-                : d.IsAir ? 80
-                : 45;
+                d.Role is Role.Artillery or Role.RocketArtillery or Role.Sam or Role.AntiAir ? 330
+                : d.IsAir ? 330
+                : 110;
             Vector2 at =
-                middle - across * (p == 0 ? 1 : -1) * (back + rng.NextSingle() * 14) + new Vector2(-across.Y, across.X) * (rng.NextSingle() - 0.5f) * 60;
+                middle - across * (p == 0 ? 1 : -1) * (back + rng.NextSingle() * 30) + new Vector2(-across.Y, across.X) * (rng.NextSingle() - 0.5f) * 170;
             if (d.NeedsAirbase)
             {
-                var b = w.Air.BaseWithRoom(p, at) ?? Base(p);
-                var jet = w.Create(d, p, b.Pos, b.Facing);
-                w.Air.Assign(jet, b);
-                jet.Air!.Phase = AirPhase.Parked;
-                jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
-                armies[p].Add(jet);
+                armies[p].Add(Station(w, d, w.Of(p).First(b => b.Slots != null)) ?? Station(w, d, Base(p))!);
                 return;
             }
             armies[p].Add(w.Create(d, p, w.Map.Center(w.Map.NearestPassable(at, d.Move, 40)), 0));
         }
         Entity Base(int p) =>
-            w.Create(data.Entities["airbase"], p, middle - across * (p == 0 ? 1 : -1) * 190 + new Vector2(rng.Next(-40, 40), rng.Next(-40, 40)), 0);
+            w.Create(data.Entities["airbase"], p, middle - across * (p == 0 ? 1 : -1) * 900 + new Vector2(rng.Next(-300, 300), rng.Next(-300, 300)), 0);
         for (int p = 0; p < 2; p++)
         {
             Base(p);
@@ -915,18 +1109,18 @@ int Sky(int rounds)
             side = new(-front.Y, front.X);
         Entity Put(string id, float ahead, float across) => w.Create(data.Entities[id], 1, home + front * ahead + side * across, 0);
         for (int i = 0; i < 3; i++)
-            Put("reactor", -60, i * 44 - 44);
+            Put("reactor", -190, i * 130 - 130);
         if (radar)
-            Put("radar", -28, 30);
-        Put("sam_site", 52, 40);
-        Put("sam_site", 52, -40);
-        Put("sam_site", -20, 66);
-        Put("interceptor_site", 34, 0);
-        Put("gun_post", 60, 14);
-        Put("gun_post", 60, -14);
-        Put("sam_long", 72, 0);
-        Put("aa_tracked", 40, 22);
-        return (w, Put("factory", 14, -34));
+            Put("radar", -80, 90);
+        Put("sam_site", 180, 130);
+        Put("sam_site", 180, -130);
+        Put("sam_site", -60, 220);
+        Put("interceptor_site", 120, 0);
+        Put("gun_post", 210, 50);
+        Put("gun_post", 210, -50);
+        Put("sam_long", 250, 0);
+        Put("aa_tracked", 140, 70);
+        return (w, Put("factory", 50, -110));
     }
     var raids = data.Entities.Values.Where(d => d.NeedsAirbase && d.Weapons.Any(x => data.Weapons[x.Weapon].HitsGround)).ToList();
     var lines = new ConcurrentDictionary<string, string>();
@@ -938,19 +1132,13 @@ int Sky(int rounds)
         for (int r = 0; r < rounds; r++)
         {
             var (w, target) = Defended(r + 1);
-            var field = w.Create(data.Entities["airbase"], 0, w.Players[0].Home + new Vector2(60, 60), 0);
+            var field = w.Create(data.Entities["airbase"], 0, w.Players[0].Home + new Vector2(0, 190), 0);
             var jets = new List<Entity>();
-            for (int i = 0; i < 4 && w.Air.BaseWithRoom(0, field.Pos, d) is { } b; i++)
-            {
-                var jet = w.Create(d, 0, b.Pos, b.Facing);
-                w.Air.Assign(jet, b);
-                jet.Air!.Phase = AirPhase.Parked;
-                jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
+            for (int i = 0; i < 4 && Station(w, d, field) is { } jet; i++)
                 jets.Add(jet);
-            }
             w.Step();
             w.Commands.Enqueue(new Command(CommandKind.Attack, 0) { Units = [.. jets.Select(j => j.Id)], Target = target.Id });
-            for (int t = 0; t < 20 * 150; t++)
+            for (int t = 0; t < 20 * 240; t++)
             {
                 w.Step();
                 w.Events.Clear();
@@ -969,7 +1157,7 @@ int Sky(int rounds)
 
     lines.Clear();
     Parallel.ForEach(
-        new[] { "cruise_missile", "ballistic_missile", "silo_missile", "silo_nuclear", "silo_hydrogen", "silo_glider", "strike_air_cruise" }.SelectMany(m =>
+        new[] { "cruise_missile", "ballistic_missile", "silo_missile", "silo_nuclear", "silo_hydrogen", "silo_glider", "missile_standoff" }.SelectMany(m =>
             new[] { (m, true), (m, false) }
         ),
         parallel,

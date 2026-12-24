@@ -1,45 +1,45 @@
 // Weapons carried by soldiers. Ranges are metres, times are seconds.
 [
   {
-    "id": "rifle", "name": "Assault rifles", "damage": "bullet", "power": 8, "range": 28, "reload": 1.0,
+    "id": "rifle", "name": "Assault rifles", "damage": "bullet", "power": 8, "range": 62, "reload": 1.0,
     "projectile": "bullet", "burst": 3, "burstDelay": 0.1, "effect": "spark", "sound": "rifle"
   },
   {
-    "id": "guard_rifle", "name": "Heavy rifles", "damage": "bullet", "power": 9.5, "range": 30, "reload": 0.95,
+    "id": "guard_rifle", "name": "Heavy rifles", "damage": "bullet", "power": 9.5, "range": 66, "reload": 0.95,
     "projectile": "bullet", "burst": 3, "burstDelay": 0.1, "effect": "spark", "sound": "rifle"
   },
   {
-    "id": "militia_rifle", "name": "Old rifles", "damage": "bullet", "power": 6, "range": 26, "reload": 1.05,
+    "id": "militia_rifle", "name": "Old rifles", "damage": "bullet", "power": 6, "range": 57, "reload": 1.05,
     "projectile": "bullet", "burst": 3, "burstDelay": 0.12, "effect": "spark", "sound": "rifle"
   },
   {
-    "id": "commando_rifle", "name": "Silenced carbines", "damage": "bullet", "power": 21, "range": 32, "reload": 0.9,
+    "id": "commando_rifle", "name": "Silenced carbines", "damage": "bullet", "power": 21, "range": 74, "reload": 0.9,
     "projectile": "bullet", "burst": 3, "burstDelay": 0.09, "effect": "spark", "sound": "silenced"
   },
   {
-    "id": "raider_launcher", "flight": "grenade_rocket", "name": "Folding rocket launcher", "damage": "antiTank", "power": 64, "range": 33, "reload": 5.0,
-    "projectile": "rocket", "splash": 1.4, "speed": 90, "spread": 1.4, "effect": "small", "sound": "rocket"
+    "id": "raider_launcher", "flight": "grenade_rocket", "name": "Folding rocket launcher", "damage": "antiTank", "power": 64, "range": 76, "reload": 5.0,
+    "projectile": "rocket", "splash": 2, "speed": 200, "spread": 2, "effect": "small", "sound": "rocket"
   },
   {
-    "id": "marine_gun", "name": "Squad machine guns", "damage": "bullet", "power": 9, "range": 30, "reload": 1.1,
+    "id": "marine_gun", "name": "Squad machine guns", "damage": "bullet", "power": 9, "range": 66, "reload": 1.1,
     "projectile": "bullet", "burst": 6, "burstDelay": 0.07, "effect": "spark", "sound": "mg"
   },
   {
-    "id": "satchel", "name": "Demolition charge", "damage": "bomb", "power": 420, "range": 6, "reload": 9,
-    "projectile": "shell", "splash": 6, "speed": 20, "hitsSea": false, "fireOnMove": false, "effect": "medium",
+    "id": "satchel", "name": "Demolition charge", "damage": "bomb", "power": 420, "range": 9, "reload": 9,
+    "projectile": "shell", "splash": 9, "speed": 20, "hitsSea": false, "fireOnMove": false, "effect": "medium",
     "sound": "charge"
   },
   {
-    "id": "shoulder_rocket", "flight": "grenade_rocket", "name": "Shoulder rocket", "damage": "antiTank", "power": 76, "range": 36, "reload": 3.3,
-    "projectile": "rocket", "splash": 1.6, "speed": 90, "spread": 1.4, "effect": "small", "sound": "rocket"
+    "id": "shoulder_rocket", "flight": "grenade_rocket", "name": "Shoulder rocket", "damage": "antiTank", "power": 76, "range": 82, "reload": 3.3,
+    "projectile": "rocket", "splash": 2.2, "speed": 220, "spread": 2, "effect": "small", "sound": "rocket"
   },
   {
-    "id": "guided_team_missile", "flight": "antitank", "name": "Guided anti-armour missile", "damage": "antiTank", "power": 98, "range": 46,
-    "reload": 3.8, "projectile": "missile", "splash": 1.2, "speed": 85, "effect": "small", "sound": "missile"
+    "id": "guided_team_missile", "flight": "antitank", "name": "Guided anti-armour missile", "damage": "antiTank", "power": 98, "range": 150,
+    "reload": 3.8, "projectile": "missile", "splash": 2, "speed": 170, "effect": "small", "sound": "missile"
   },
   {
-    "id": "shoulder_sam", "flight": "manpad", "name": "Shoulder air-defence missile", "damage": "antiAir", "power": 95, "range": 84,
-    "reload": 3.0, "projectile": "missile", "splash": 2, "speed": 170, "hitsGround": false, "hitsSea": false,
+    "id": "shoulder_sam", "flight": "manpad", "name": "Shoulder air-defence missile", "damage": "antiAir", "power": 95, "range": 850,
+    "reload": 3.0, "projectile": "missile", "splash": 3, "speed": 700, "hitsGround": false, "hitsSea": false,
     "hitsAir": true, "effect": "airburst", "sound": "missile"
   }
 ]

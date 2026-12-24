@@ -4,64 +4,64 @@
     "id": "inf_rifle", "name": "Rifle Team",
     "description": "Cheap all-round soldiers. They can capture buildings and enter strongpoints.",
     "kind": "infantry", "role": "rifle", "section": "offence", "cost": 150, "buildTime": 3, "health": 130,
-    "armor": "infantry", "speed": 6.2, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
-    "vision": 50.6, "canCapture": true, "weapons": [{"weapon": "rifle"}]
+    "armor": "infantry", "speed": 6.4, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
+    "vision": 115, "canCapture": true, "weapons": [{"weapon": "rifle"}]
   },
   {
     "id": "inf_guard", "name": "Guard Team",
     "description": "Elite riflemen with better armour and aim.",
     "kind": "infantry", "role": "rifle", "section": "offence", "cost": 220, "buildTime": 4, "health": 175,
-    "armor": "infantry", "speed": 6.2, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
-    "vision": 50.6, "canCapture": true, "weapons": [{"weapon": "guard_rifle"}]
+    "armor": "infantry", "speed": 6.4, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
+    "vision": 118, "canCapture": true, "weapons": [{"weapon": "guard_rifle"}]
   },
   {
     "id": "inf_militia", "name": "Home Militia",
     "description": "Volunteers with old rifles. Very cheap and quick to call up.",
     "kind": "infantry", "role": "rifle", "section": "offence", "cost": 95, "buildTime": 2, "health": 95, "armor": "infantry",
-    "speed": 6.4, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20, "vision": 50.6,
+    "speed": 6.6, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20, "vision": 110,
     "canCapture": true, "weapons": [{"weapon": "militia_rifle"}]
   },
   {
     "id": "inf_rocket", "name": "Rocket Team",
     "description": "Cheap answer to tanks at close range.",
     "kind": "infantry", "role": "antiTankInfantry", "section": "offence", "cost": 240, "buildTime": 4, "health": 115,
-    "armor": "infantry", "speed": 5.9, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
-    "vision": 50.6, "weapons": [{"weapon": "shoulder_rocket"}]
+    "armor": "infantry", "speed": 6, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
+    "vision": 115, "weapons": [{"weapon": "shoulder_rocket"}]
   },
   {
     "id": "inf_guided", "name": "Anti-Armour Team",
     "description": "Guided missiles that destroy tanks from a safe distance.",
     "kind": "infantry", "role": "antiTankInfantry", "section": "offence", "cost": 330, "buildTime": 5, "health": 120,
-    "armor": "infantry", "speed": 5.7, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
-    "vision": 50.6, "weapons": [{"weapon": "guided_team_missile"}]
+    "armor": "infantry", "speed": 5.8, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
+    "vision": 175, "weapons": [{"weapon": "guided_team_missile"}]
   },
   {
     "id": "inf_aa", "name": "Air-Watch Team",
     "description": "Shoulder missiles against helicopters, drones and jets.",
     "kind": "infantry", "role": "antiAirInfantry", "section": "defence", "cost": 290, "buildTime": 4.5, "health": 115,
-    "armor": "infantry", "speed": 5.9, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
-    "vision": 63.8, "weapons": [{"weapon": "shoulder_sam"}]
+    "armor": "infantry", "speed": 6, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
+    "vision": 170, "weapons": [{"weapon": "shoulder_sam"}]
   },
   {
     "id": "inf_commando", "name": "Shadow Team",
     "description": "Hard to see. Captures buildings quickly, beats other infantry and carries a small launcher against vehicles.",
     "kind": "infantry", "role": "specialForces", "section": "intelligence", "cost": 620, "buildTime": 11, "health": 280,
-    "armor": "infantry", "speed": 7.0, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
-    "vision": 66.0, "stealth": true, "detectRange": 30, "canCapture": true, "intelPerMinute": 2, "requires": ["intelCentre"],
+    "armor": "infantry", "speed": 7.2, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
+    "vision": 180, "stealth": true, "detectRange": 70, "canCapture": true, "intelPerMinute": 2, "requires": ["intelCentre"],
     "weapons": [{"weapon": "commando_rifle"}, {"weapon": "raider_launcher"}]
   },
   {
     "id": "inf_marine", "name": "Shore Raiders",
     "description": "Tough assault troops with machine guns and a small launcher.",
     "kind": "infantry", "role": "specialForces", "section": "offence", "cost": 430, "buildTime": 8, "health": 290,
-    "armor": "infantry", "speed": 6.4, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
-    "vision": 50.6, "canCapture": true, "requires": ["research"], "weapons": [{"weapon": "marine_gun"}, {"weapon": "raider_launcher"}]
+    "armor": "infantry", "speed": 6.6, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
+    "vision": 118, "canCapture": true, "requires": ["research"], "weapons": [{"weapon": "marine_gun"}, {"weapon": "raider_launcher"}]
   },
   {
     "id": "inf_engineer", "name": "Field Engineer",
     "description": "Repairs buildings and vehicles and captures enemy buildings.",
     "kind": "infantry", "role": "engineer", "section": "economy", "cost": 380, "buildTime": 6, "health": 95,
-    "armor": "infantry", "speed": 5.9, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
-    "vision": 50.6, "canCapture": true, "canRepair": true
+    "armor": "infantry", "speed": 6, "move": "foot", "radius": 1.3, "height": 1.9, "turnRate": 360, "acceleration": 20,
+    "vision": 115, "canCapture": true, "canRepair": true
   }
 ]

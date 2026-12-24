@@ -1,48 +1,48 @@
 // Guns, rockets and missiles that fire over long distances.
 [
   {
-    "id": "howitzer_tracked", "flight": "shell", "crater": 0.35, "name": "155 mm howitzer", "damage": "blast", "power": 146, "range": 195, "reload": 5.0,
-    "projectile": "artillery", "minRange": 30, "splash": 7, "speed": 105, "spread": 6, "fireOnMove": false,
+    "id": "howitzer_tracked", "flight": "shell", "crater": 0.6, "name": "155 mm howitzer", "damage": "blast", "power": 146, "range": 820, "reload": 5.0,
+    "projectile": "artillery", "minRange": 80, "splash": 11, "speed": 105, "spread": 14, "fireOnMove": false,
     "effect": "medium", "sound": "howitzer"
   },
   {
-    "id": "howitzer_wheeled", "flight": "shell", "crater": 0.35, "name": "Truck howitzer", "damage": "blast", "power": 122, "range": 185, "reload": 4.4,
-    "projectile": "artillery", "minRange": 30, "splash": 6.5, "speed": 105, "spread": 5.5, "fireOnMove": false,
+    "id": "howitzer_wheeled", "flight": "shell", "crater": 0.6, "name": "Truck howitzer", "damage": "blast", "power": 122, "range": 780, "reload": 4.4,
+    "projectile": "artillery", "minRange": 80, "splash": 10, "speed": 105, "spread": 13, "fireOnMove": false,
     "effect": "medium", "sound": "howitzer"
   },
   {
-    "id": "mortar", "flight": "mortar", "name": "Automatic mortar", "damage": "blast", "power": 68, "range": 100, "reload": 2.8,
-    "projectile": "artillery", "minRange": 16, "splash": 5.5, "speed": 58, "spread": 5, "fireOnMove": false,
+    "id": "mortar", "flight": "mortar", "name": "Automatic mortar", "damage": "blast", "power": 68, "range": 360, "reload": 2.8,
+    "projectile": "artillery", "minRange": 40, "splash": 8, "speed": 58, "spread": 10, "fireOnMove": false,
     "effect": "small", "sound": "mortar"
   },
   {
-    "id": "siege_gun", "flight": "shell", "crater": 0.7, "name": "203 mm siege gun", "damage": "blast", "power": 330, "range": 235, "reload": 9.0,
-    "projectile": "artillery", "minRange": 42, "splash": 10, "speed": 110, "spread": 7, "fireOnMove": false,
+    "id": "siege_gun", "flight": "shell", "crater": 1.2, "name": "203 mm siege gun", "damage": "blast", "power": 330, "range": 1100, "reload": 9.0,
+    "projectile": "artillery", "minRange": 120, "splash": 16, "speed": 110, "spread": 16, "fireOnMove": false,
     "effect": "large", "sound": "howitzer_heavy"
   },
   {
-    "id": "rockets_light", "flight": "rocket", "name": "Light rocket salvo", "damage": "blast", "power": 40, "range": 170, "reload": 13,
-    "projectile": "rocket", "minRange": 34, "splash": 5, "burst": 12, "burstDelay": 0.18, "speed": 120, "spread": 11,
+    "id": "rockets_light", "flight": "rocket", "name": "Light rocket salvo", "damage": "blast", "power": 40, "range": 700, "reload": 13,
+    "projectile": "rocket", "minRange": 90, "splash": 8, "burst": 12, "burstDelay": 0.18, "speed": 120, "spread": 24,
     "fireOnMove": false, "effect": "small", "sound": "rocket_salvo"
   },
   {
-    "id": "rockets_heavy", "flight": "rocket_heavy", "name": "Heavy fire rockets", "damage": "fire", "power": 80, "range": 215, "reload": 18,
-    "projectile": "rocket", "minRange": 40, "splash": 8.5, "burst": 8, "burstDelay": 0.32, "speed": 120, "spread": 12,
+    "id": "rockets_heavy", "flight": "rocket_heavy", "name": "Heavy fire rockets", "damage": "fire", "power": 80, "range": 900, "reload": 18,
+    "projectile": "rocket", "minRange": 110, "splash": 13, "burst": 8, "burstDelay": 0.32, "speed": 120, "spread": 26,
     "fireOnMove": false, "hazardSeconds": 5, "hazardDamage": 12, "effect": "fire", "sound": "rocket_salvo"
   },
   {
-    "id": "rockets_guided", "flight": "rocket_heavy", "crater": 0.3, "name": "Guided rockets", "damage": "blast", "power": 125, "range": 290, "reload": 15,
-    "projectile": "rocket", "minRange": 40, "splash": 6, "burst": 4, "burstDelay": 0.55, "speed": 130, "spread": 1.6,
+    "id": "rockets_guided", "flight": "rocket_heavy", "crater": 0.5, "name": "Guided rockets", "damage": "blast", "power": 125, "range": 1500, "reload": 15,
+    "projectile": "rocket", "minRange": 110, "splash": 10, "burst": 4, "burstDelay": 0.55, "speed": 130, "spread": 3,
     "fireOnMove": false, "effect": "medium", "sound": "rocket_salvo"
   },
   {
-    "id": "ballistic_missile", "evasion": 0.45, "flight": "ballistic", "crater": 1.6, "name": "Short-range ballistic missile", "damage": "bomb", "power": 720, "range": 3000,
-    "reload": 45, "projectile": "ballistic", "minRange": 90, "splash": 13, "spread": 6, "fireOnMove": false,
+    "id": "ballistic_missile", "evasion": 0.45, "flight": "ballistic", "crater": 2.6, "name": "Short-range ballistic missile", "damage": "bomb", "power": 720, "range": 20000,
+    "reload": 45, "projectile": "ballistic", "minRange": 500, "splash": 24, "spread": 12, "fireOnMove": false,
     "effect": "huge", "sound": "launch"
   },
   {
-    "id": "cruise_missile", "evasion": 0.3, "flight": "cruise", "crater": 1.0, "name": "Ground-launched cruise missile", "damage": "bomb", "power": 470, "range": 3000,
-    "reload": 32, "projectile": "cruise", "minRange": 60, "splash": 9, "burst": 2, "burstDelay": 0.9, "speed": 112,
-    "spread": 1, "fireOnMove": false, "effect": "large", "sound": "launch"
+    "id": "cruise_missile", "evasion": 0.3, "flight": "cruise", "crater": 1.7, "name": "Ground-launched cruise missile", "damage": "bomb", "power": 470, "range": 20000,
+    "reload": 32, "projectile": "cruise", "minRange": 350, "splash": 17, "burst": 2, "burstDelay": 0.9, "speed": 245,
+    "spread": 1.5, "fireOnMove": false, "effect": "large", "sound": "launch"
   }
 ]

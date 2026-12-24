@@ -1,17 +1,35 @@
 using System;
-using System.Linq;
 using System.Numerics;
 
 namespace Meridian.Sim;
 
-/// <summary>Everything that flies from a barrel, rail or bomb bay until it hits something.</summary>
+/// <summary>
+/// Everything that flies from a barrel, rail or bomb bay until it hits something.
+///
+///   bullets            arrive at once
+///   shells, artillery  fly the parabola of a real shot; the crew chooses the charge for the distance
+///   rockets            the same parabola, but they need a moment to get up to speed
+///   bombs              keep the speed of the aircraft, fall with gravity and air drag; guided ones correct their fall
+///   missiles           engine, then coasting with drag; they can only turn as sharply as their fins allow
+///   ballistic missiles rise slowly, leave the picture and come down steeply at four times the speed of sound
+/// </summary>
 public sealed class ProjectileSystem(World w)
 {
+    private const float G = Atmosphere.Gravity,
+        EntryHeight = 4200, // where a ballistic warhead enters the last part of its way
+        DiveSeconds = 3.2f,
+        GliderHeight = 420,
+        GliderSpeed = 1700;
+
     private int _nextId = 1;
 
     private static Vector2 Flat(Vector3 v) => new(v.X, v.Z);
 
-    private Vector3 OnGround(Vector2 p, float up = 0) => new(p.X, MathF.Max(w.Map.SurfaceAt(p), 0) + up, p.Y);
+    private static Vector3 Wide(Vector2 v, float up = 0) => new(v.X, up, v.Y);
+
+    private float GroundAt(Vector2 p) => MathF.Max(w.Map.SurfaceAt(w.Map.Clamp(p)), 0);
+
+    private Vector3 OnGround(Vector2 p, float up = 0) => new(p.X, GroundAt(p) + up, p.Y);
 
     // ----- launching ------------------------------------------------------
 
@@ -29,7 +47,7 @@ public sealed class ProjectileSystem(World w)
             Vector3 end = t?.Center ?? OnGround(aim);
             bool hit = w.Rng.Chance((t is { IsAirborne: true } ? 0.42f : 0.92f) * MathF.Min(1, accuracy + 0.1f));
             if (!hit)
-                end += new Vector3(w.Rng.Range(-2.5f, 2.5f), w.Rng.Range(-0.5f, 1.5f), w.Rng.Range(-2.5f, 2.5f));
+                end += new Vector3(w.Rng.Range(-3.5f, 3.5f), w.Rng.Range(-0.5f, 2f), w.Rng.Range(-3.5f, 3.5f));
             w.Events.Add(new SimEvent(SimEventKind.Shot, e.Owner, e.Id, origin, end, d.Id, hit ? 1 : 0));
             if (!hit)
                 return;
@@ -40,12 +58,44 @@ public sealed class ProjectileSystem(World w)
             return;
         }
 
-        var p = Launch(d, e.Owner, e.Id, origin, t, aim, damage, e.RangeMul, accuracy);
+        var p = Launch(d, e.Owner, e.Id, origin, t, aim, damage, e.RangeMul, accuracy, SpeedOf(e));
         w.Events.Add(new SimEvent(SimEventKind.Shot, e.Owner, e.Id, origin, new Vector3(p.Aim.X, p.AimHeight, p.Aim.Y), d.Id, p.Speed));
     }
 
+    /// <summary>What a round takes over from its carrier.</summary>
+    private static Vector3 SpeedOf(Entity e) =>
+        !e.IsAirborne || e.Flight is not { } f ? Vector3.Zero
+        : e.Def.Move == MoveClass.Hover ? Wide(f.Velocity)
+        : Wide(e.Forward * (e.Speed * MathF.Cos(f.Climb)), e.Speed * MathF.Sin(f.Climb));
+
+    /// <summary>A bomb leaves the aircraft with its full speed and falls.</summary>
+    /// <param name="late">Seconds since the moment of release, for bombs that follow each other very quickly.</param>
+    public Projectile Drop(Entity e, WeaponDef d, Entity? t, Vector2 aim, Vector3 speed, float late = 0)
+    {
+        Vector3 back = speed * late;
+        // the air behind the wing shakes it a little
+        float shake = d.Turn > 0 ? 0.2f : 1.1f / MathF.Max(0.5f, w.Weather.Accuracy);
+        speed += Ballistics.Push + new Vector3(w.Rng.Range(-shake, shake), 0, w.Rng.Range(-shake, shake));
+        var origin = new Vector3(e.Pos.X, e.Alt - 1.5f, e.Pos.Y) - back;
+        var p = Launch(d, e.Owner, e.Id, origin, t, aim, d.Power * e.DamageMul * w.Players[e.Owner].Morale, 1, 1, speed);
+        w.Events.Add(new SimEvent(SimEventKind.Shot, e.Owner, e.Id, origin, new Vector3(p.Aim.X, p.AimHeight, p.Aim.Y), d.Id, speed.Length()));
+        return p;
+    }
+
     /// <summary>Creates a projectile without needing a unit, so strikes and operations can use it too.</summary>
-    public Projectile Launch(WeaponDef d, int owner, int source, Vector3 origin, Entity? t, Vector2 aim, float damage, float rangeMul = 1, float accuracy = 1)
+    /// <param name="carried">Speed of the aircraft that it comes from.</param>
+    public Projectile Launch(
+        WeaponDef d,
+        int owner,
+        int source,
+        Vector3 origin,
+        Entity? t,
+        Vector2 aim,
+        float damage,
+        float rangeMul = 1,
+        float accuracy = 1,
+        Vector3 carried = default
+    )
     {
         Vector2 from = Flat(origin);
         float dist = MathF.Max(1, Vector2.Distance(from, aim)),
@@ -64,45 +114,86 @@ public sealed class ProjectileSystem(World w)
             Damage = damage,
         };
 
+        bool thrown = d.Projectile is ProjectileKind.Shell or ProjectileKind.Artillery or ProjectileKind.Rocket;
         // aim ahead of moving targets
-        if (t != null && !t.Def.IsBuilding && d.Projectile is ProjectileKind.Shell or ProjectileKind.Artillery or ProjectileKind.Rocket)
-            aim = t.Pos + t.Forward * MathF.Min(t.Speed * dist / speed, 14);
+        if (t != null && !t.Def.IsBuilding && thrown)
+        {
+            float time = d.Projectile == ProjectileKind.Shell || d.Elevation <= 0 && d.Projectile == ProjectileKind.Rocket ? dist / speed : FlightTime(d, dist);
+            aim = t.Pos + t.Forward * MathF.Min(t.Speed * time, 60);
+        }
         float error = d.Spread * Math.Clamp(dist / (d.Range * rangeMul), 0.25f, 1.2f) / MathF.Max(0.4f, accuracy);
-        if (error > 0)
+        if (error > 0 && d.Projectile != ProjectileKind.Bomb)
             aim += w.Rng.InCircle(error);
         p.Aim = w.Map.Clamp(aim);
-        p.AimHeight = t?.Center.Y ?? MathF.Max(w.Map.SurfaceAt(p.Aim), 0);
+        p.AimHeight = t?.Center.Y ?? GroundAt(p.Aim);
+        Vector3 end = Wide(p.Aim, p.AimHeight),
+            along = Wide(Geo.Normalize(p.Aim - from));
 
         switch (d.Projectile)
         {
             case ProjectileKind.Shell:
-                p.Life = Vector2.Distance(from, p.Aim) / speed;
+                Shoot(p, end, MathF.Max(0.05f, Vector3.Distance(origin, end) / speed));
                 break;
-            case ProjectileKind.Artillery or ProjectileKind.Rocket:
-                p.Life = MathF.Max(0.7f, dist / speed);
+            case ProjectileKind.Artillery:
+                Lob(p, end, d.Elevation > 0 ? d.Elevation : 17);
+                break;
+            case ProjectileKind.Rocket:
+                if (d.Elevation > 0)
+                    Lob(p, end, d.Elevation);
+                else
+                    Shoot(p, end, MathF.Max(0.1f, Vector3.Distance(origin, end) / speed));
+                p.Boost = MathF.Min(0.9f, p.Life * 0.35f);
+                p.Life += p.Boost / 2;
                 break;
             case ProjectileKind.Bomb:
-                p.Life = MathF.Max(0.5f, MathF.Sqrt(MathF.Max(origin.Y - p.AimHeight, 1) / 16f));
+                if (carried == default)
+                    carried = along * 60;
+                p.Velocity = carried;
+                if (d.Turn <= 0)
+                {
+                    var (hit, _) = Ballistics.Impact(origin, carried, d.Drag, p.AimHeight);
+                    p.Aim = w.Map.Clamp(Flat(hit));
+                    p.AimHeight = GroundAt(p.Aim);
+                }
+                p.Life = 60;
                 break;
             case ProjectileKind.Ballistic:
-                p.Life = 7f + dist / 95f;
+                p.Boost = 7;
+                p.Life = p.Boost + 3.5f + dist / 1000 + DiveSeconds;
                 break;
             case ProjectileKind.Glider:
-                p.Life = 2.5f + dist / 260f;
+                p.Boost = 3.4f;
+                p.Life = p.Boost + 1.2f + dist / GliderSpeed;
                 break;
             case ProjectileKind.Rod:
-                p.Life = 1.5f;
+                p.Life = 1.1f;
                 break;
             default: // guided
-                p.Life = dist / speed * 2.4f + 2;
+                bool air = t is { IsAirborne: true };
                 float dodge =
                     d.Projectile == ProjectileKind.Cruise || t == null ? 0 : MathF.Min(0.7f, t.Def.Evasion * w.Players[t.Owner].Bonus(t.Def, "evasion"));
                 if (w.Combat.Jammed(p.Aim, owner))
                     dodge += 0.3f;
                 p.Missed = w.Rng.Chance(dodge / MathF.Max(0.5f, accuracy));
-                p.Velocity = Vector3.Normalize(
-                    new Vector3(p.Aim.X, p.AimHeight, p.Aim.Y) - origin + new Vector3(0, dist * (d.Projectile == ProjectileKind.Torpedo ? 0 : 0.18f), 0)
-                );
+                p.Life = dist / speed * 2.6f + 5;
+                if (carried != default)
+                {
+                    // falls free of the aircraft for a moment before the engine starts
+                    p.Velocity = carried + new Vector3(0, -3, 0);
+                    p.Speed = MathF.Max(30, p.Velocity.Length());
+                    p.Boost = 0.25f;
+                    break;
+                }
+                float lift = d.Projectile switch
+                {
+                    ProjectileKind.Torpedo => 0,
+                    ProjectileKind.Cruise => 0.6f,
+                    _ => d.Elevation > 0 ? d.Elevation * MathF.PI / 180 : air ? 0.85f : 0.1f,
+                };
+                if (air)
+                    lift = MathF.Max(lift, MathF.Atan2(end.Y - origin.Y, dist) + 0.1f);
+                p.Speed = d.Projectile == ProjectileKind.Torpedo ? speed : MathF.Min(speed, 45);
+                p.Velocity = (along * MathF.Cos(lift) + new Vector3(0, MathF.Sin(lift), 0)) * p.Speed;
                 break;
         }
         if (t != null)
@@ -111,9 +202,50 @@ public sealed class ProjectileSystem(World w)
         return p;
     }
 
+    /// <summary>A flat shot that arrives after the given time.</summary>
+    private static void Shoot(Projectile p, Vector3 end, float seconds)
+    {
+        p.Life = seconds;
+        p.Throw = (end - p.Start) / seconds + new Vector3(0, G / 2 * seconds, 0);
+        p.Velocity = p.Throw;
+    }
+
+    /// <summary>A shot over hills: the barrel goes up until the shell clears everything on its way.</summary>
+    private void Lob(Projectile p, Vector3 end, float degrees)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            (p.Throw, p.Life) = Ballistics.Throw(p.Start, end, MathF.Min(degrees, 62) * MathF.PI / 180);
+            bool clear = true;
+            for (int k = 1; k < 9 && clear; k++)
+            {
+                Vector3 at = Ballistics.Arc(p.Start, p.Throw, p.Life * k / 9f);
+                clear = at.Y > GroundAt(Flat(at)) + 1;
+            }
+            if (clear)
+                break;
+            degrees *= 1.45f;
+        }
+        p.Velocity = p.Throw;
+    }
+
+    private static float FlightTime(WeaponDef d, float dist) => Ballistics.Throw(Vector3.Zero, new Vector3(dist, 0, 0), (d.Elevation > 0 ? d.Elevation : 17) * MathF.PI / 180).Seconds;
+
+    /// <summary>Fires at a missile or bomb in flight. Guns decide at once, missiles have to get there first.</summary>
     public void FireInterceptor(Entity e, WeaponDef d, Projectile target)
     {
         var origin = new Vector3(e.Pos.X, e.Alt + e.Def.Height * 0.8f, e.Pos.Y);
+        w.Events.Add(new SimEvent(SimEventKind.Shot, e.Owner, e.Id, origin, target.Pos, d.Id, d.Speed));
+        if (d.Projectile == ProjectileKind.Bullet)
+        {
+            target.Hunters--;
+            Meet(d, e.Owner, e.Id, origin, target, target.Pos);
+            return;
+        }
+        // big launchers fire straight up, the others lift their boxes towards the target
+        Vector3 to = target.Pos - origin;
+        float lift = d.Projectile == ProjectileKind.Interceptor ? 1.5f : Math.Clamp(MathF.Atan2(to.Y, Flat(to).Length()) + 0.2f, 0.65f, 1.4f);
+        Vector3 way = Wide(Geo.Normalize(Flat(to)) * MathF.Cos(lift), MathF.Sin(lift));
         w.Projectiles.Add(
             new Projectile
             {
@@ -125,13 +257,12 @@ public sealed class ProjectileSystem(World w)
                 Pos = origin,
                 Prev = origin,
                 Start = origin,
-                Speed = MathF.Max(150, d.Speed),
-                Life = 9,
-                Velocity = Vector3.UnitY,
+                Speed = 60,
+                Life = 14,
+                Velocity = way * 60,
                 Aim = Flat(target.Pos),
             }
         );
-        w.Events.Add(new SimEvent(SimEventKind.Shot, e.Owner, e.Id, origin, target.Pos, d.Id, d.Speed));
     }
 
     // ----- flight ---------------------------------------------------------
@@ -145,31 +276,36 @@ public sealed class ProjectileSystem(World w)
                 continue;
             p.Prev = p.Pos;
             p.Age += World.Dt;
+            if (p.Buried)
+            {
+                if (p.Age >= p.Life)
+                    Explode(p);
+                continue;
+            }
+            if (p.TargetProjectile != 0)
+            {
+                Hunt(p);
+                continue;
+            }
             switch (p.Def.Projectile)
             {
-                case ProjectileKind.Shell:
-                    Along(p, 0.02f);
+                case ProjectileKind.Shell or ProjectileKind.Artillery or ProjectileKind.Rocket:
+                    Arc(p);
                     break;
-                case ProjectileKind.Artillery:
-                    Along(p, 0.3f);
-                    break;
-                case ProjectileKind.Rocket:
-                    Along(p, 0.2f);
-                    break;
-                case ProjectileKind.Ballistic:
-                    Along(p, 0.2f, 70, 1.4f);
-                    break;
-                case ProjectileKind.Glider:
-                    Glide(p);
-                    break;
-                case ProjectileKind.Rod:
-                    Along(p, 0);
+                case ProjectileKind.Ballistic or ProjectileKind.Glider or ProjectileKind.Rod:
+                    p.Pos = Future(p, 0);
+                    p.Velocity = (p.Pos - p.Prev) / World.Dt;
+                    if (p.Age >= p.Life)
+                        Impact(p);
                     break;
                 case ProjectileKind.Bomb:
-                    Drop(p);
+                    Fall(p);
                     break;
-                case ProjectileKind.Interceptor when p.TargetProjectile != 0:
-                    Hunt(p);
+                case ProjectileKind.Cruise:
+                    Cruise(p);
+                    break;
+                case ProjectileKind.Torpedo:
+                    Swim(p);
                     break;
                 default:
                     Home(p);
@@ -179,96 +315,325 @@ public sealed class ProjectileSystem(World w)
         StepHazards();
     }
 
-    /// <param name="climb">Above 1 it rises straight up first and tips over later, like a missile out of a silo.</param>
-    private void Along(Projectile p, float arc, float extra = 0, float climb = 1)
+    /// <summary>Along the parabola. Rockets need a moment until their engine has done its work.</summary>
+    private void Arc(Projectile p)
     {
-        float t = p.Travel,
-            share = climb > 1 ? MathF.Pow(t, climb) : t;
-        var end = new Vector3(p.Aim.X, p.AimHeight, p.Aim.Y);
-        float height = Vector2.Distance(Flat(p.Start), p.Aim) * arc + extra;
-        p.Pos = Vector3.Lerp(p.Start, end, share) + new Vector3(0, height * 4 * t * (1 - t), 0);
-        if (t >= 1)
-            Impact(p);
+        float t =
+            p.Boost <= 0 ? p.Age
+            : p.Age < p.Boost ? p.Age * p.Age / (2 * p.Boost)
+            : p.Age - p.Boost / 2;
+        p.Pos = Ballistics.Arc(p.Start, p.Throw, t);
+        p.Velocity = p.Throw - new Vector3(0, G * t, 0);
+        if (p.Age < p.Life)
+            return;
+        p.Pos = Wide(p.Aim, p.AimHeight);
+        Impact(p);
     }
 
-    /// <summary>Up in a steep climb, then level and extremely fast, then down onto the target.</summary>
-    private void Glide(Projectile p)
+    /// <summary>Where a missile on a fixed course will be after some more seconds.</summary>
+    public static Vector3 Future(Projectile p, float seconds)
     {
-        float t = p.Travel,
-            high = 105,
-            share = t * t * (1.6f - 0.6f * t);
-        float height =
-            t < 0.22f ? high * MathF.Sin(t / 0.22f * MathF.PI / 2)
-            : t > 0.86f ? high * (1 - (t - 0.86f) / 0.14f * ((t - 0.86f) / 0.14f))
-            : high;
-        p.Pos = new Vector3(float.Lerp(p.Start.X, p.Aim.X, share), float.Lerp(p.Start.Y, p.AimHeight, share) + height, float.Lerp(p.Start.Z, p.Aim.Y, share));
-        if (t >= 1)
+        float t = MathF.Min(p.Age + seconds, p.Life);
+        Vector3 end = Wide(p.Aim, p.AimHeight),
+            dir = Wide(Geo.Normalize(p.Aim - Flat(p.Start)));
+        switch (p.Def.Projectile)
         {
-            p.Pos = new Vector3(p.Aim.X, p.AimHeight, p.Aim.Y);
-            Impact(p);
+            case ProjectileKind.Rod:
+                return Vector3.Lerp(p.Start, end, t / p.Life);
+            case ProjectileKind.Ballistic:
+            {
+                if (t <= p.Boost)
+                    return Rise(p.Start, dir, t);
+                Vector3 entry = end - dir * (EntryHeight * 0.4f) + new Vector3(0, EntryHeight, 0),
+                    dive = (end - entry) / DiveSeconds;
+                float rest = p.Life - t;
+                if (rest <= DiveSeconds)
+                    return end - dive * rest;
+                float middle = p.Life - DiveSeconds - p.Boost;
+                return Curve(Rise(p.Start, dir, p.Boost), RiseSpeed(dir, p.Boost), entry, dive, middle, (t - p.Boost) / middle);
+            }
+            case ProjectileKind.Glider:
+            {
+                if (t <= p.Boost)
+                    return Rise(p.Start, dir, t);
+                float dist = Vector2.Distance(p.Aim, Flat(p.Start)),
+                    level = MathF.Min(2600, dist * 0.45f),
+                    high = p.AimHeight + GliderHeight;
+                Vector3 joined = Wide(Flat(p.Start), high) + dir * level,
+                    leave = end - dir * GliderHeight + new Vector3(0, GliderHeight, 0);
+                float dive = GliderHeight * 1.41f / GliderSpeed,
+                    glide = MathF.Max(0.01f, Vector3.Distance(joined, leave) / GliderSpeed),
+                    first = p.Life - p.Boost - dive - glide,
+                    rest = p.Life - t;
+                if (rest <= dive)
+                    return Vector3.Lerp(end, leave, rest / dive);
+                if (rest <= dive + glide)
+                    return Vector3.Lerp(leave, joined, (rest - dive) / glide);
+                return Curve(Rise(p.Start, dir, p.Boost), RiseSpeed(dir, p.Boost), joined, dir * GliderSpeed, first, (t - p.Boost) / first);
+            }
+            default:
+                return p.Pos + p.Velocity * seconds;
         }
     }
 
-    private void Drop(Projectile p)
+    /// <summary>A heavy rocket leaves slowly and becomes faster and faster while its tanks empty; after two seconds it tips over.</summary>
+    private static Vector3 Rise(Vector3 from, Vector3 dir, float t)
     {
-        float t = p.Travel;
-        p.Pos = new Vector3(float.Lerp(p.Start.X, p.Aim.X, t), float.Lerp(p.Start.Y, p.AimHeight, t * t), float.Lerp(p.Start.Z, p.Aim.Y, t));
-        if (t >= 1)
-            Impact(p);
+        float tip = MathF.Max(0, t - 2);
+        return from + new Vector3(0, 7 * t * t + 1.5f * t * t * t, 0) + dir * (2 * tip * tip * tip);
     }
 
-    private void Home(Projectile p)
+    private static Vector3 RiseSpeed(Vector3 dir, float t)
     {
+        float tip = MathF.Max(0, t - 2);
+        return new Vector3(0, 14 * t + 4.5f * t * t, 0) + dir * (6 * tip * tip);
+    }
+
+    /// <summary>Smooth curve between two places with the given speeds at both ends.</summary>
+    private static Vector3 Curve(Vector3 a, Vector3 va, Vector3 b, Vector3 vb, float seconds, float s)
+    {
+        float s2 = s * s,
+            s3 = s2 * s;
+        return a * (2 * s3 - 3 * s2 + 1) + va * ((s3 - 2 * s2 + s) * seconds) + b * (3 * s2 - 2 * s3) + vb * ((s3 - s2) * seconds);
+    }
+
+    // ----- bombs ----------------------------------------------------------
+
+    private void Fall(Projectile p)
+    {
+        var d = p.Def;
         var t = w.Get(p.Target);
-        Vector3 goal = t != null ? t.Center : new Vector3(p.Aim.X, p.AimHeight, p.Aim.Y);
         if (t != null)
         {
             p.Aim = t.Pos;
-            p.AimHeight = goal.Y;
+            p.AimHeight = t.Alt + (t.Def.IsBuilding ? t.Def.Height * (d.Glide > 0 ? 0.45f : 0.8f) : 0);
         }
-        Vector3 to = goal - p.Pos;
-        float left = to.Length(),
-            flat = Vector2.Distance(Flat(p.Pos), p.Aim);
-        bool cruise = p.Def.Projectile == ProjectileKind.Cruise;
-        float speed = p.Speed * (cruise ? 1 : MathF.Min(1, 0.45f + p.Age * 1.5f));
-
-        if (p.Missed && left < 9)
+        if (d.Glide > 0)
+            Ballistics.Glide(ref p.Pos, ref p.Velocity, d, OverHills(p), World.Dt);
+        else
         {
-            p.Target = 0;
-            p.Aim += w.Rng.InCircle(7);
-            p.AimHeight = t is { IsAirborne: true } ? goal.Y + 6 : MathF.Max(w.Map.SurfaceAt(p.Aim), 0);
-            p.Missed = false;
-            if (t != null)
-                t.IncomingDamage = MathF.Max(0, t.IncomingDamage - p.Damage);
+            Ballistics.Fall(ref p.Pos, ref p.Velocity, d.Drag, World.Dt);
+            if (d.Turn > 0)
+                Steer(p, d);
+        }
+        if (p.Age > p.Life)
+        {
+            p.Alive = false;
             return;
         }
-        if (left <= speed * World.Dt + 1.2f || p.Age >= p.Life)
+        // the walls of a building stop it as well as the ground
+        for (int k = 1; k <= 3; k++)
         {
-            p.Pos = left < 4 ? goal : p.Pos;
+            Vector3 at = Vector3.Lerp(p.Prev, p.Pos, k / 3f);
+            Vector2 flat = Flat(at);
+            float floor = GroundAt(flat);
+            if (at.Y > floor + 110)
+                continue;
+            int on = w.Map.Inside(flat) ? w.Map.Occupant[w.Map.IndexOf(flat)] : 0;
+            if (at.Y <= floor || (w.Get(on) is { } wall && at.Y < wall.Alt + wall.Def.Height * 0.9f))
+            {
+                p.Pos = at with { Y = MathF.Max(at.Y, floor) };
+                Impact(p);
+                return;
+            }
+        }
+    }
+
+    /// <summary>The goal of a bomb with wings, raised while a hill is still in the way.</summary>
+    private Vector3 OverHills(Projectile p)
+    {
+        Vector3 goal = Wide(p.Aim, p.AimHeight),
+            way = goal - p.Pos;
+        Vector2 dir = Geo.Normalize(Flat(way));
+        float far = Flat(way).Length(),
+            slope = way.Y / MathF.Max(far, 1),
+            v = p.Velocity.Length();
+        for (int k = 1; k <= 4; k++)
+        {
+            float x = v * 0.45f * k;
+            if (x < far - 60)
+                slope = MathF.Max(slope, (GroundAt(Flat(p.Pos) + dir * x) + 14 - p.Pos.Y) / x);
+        }
+        return slope * far > way.Y + 1 ? p.Pos + Wide(dir * 100, slope * 100) : goal;
+    }
+
+    /// <summary>Fins push the computed point of impact towards the target.</summary>
+    private void Steer(Projectile p, WeaponDef d)
+    {
+        float left = p.Pos.Y - p.AimHeight;
+        if (left < 2)
+            return;
+        var (hit, seconds) = Ballistics.Impact(p.Pos, p.Velocity, d.Drag, p.AimHeight);
+        Vector3 miss = Wide(p.Aim, p.AimHeight) - hit;
+        float most = d.Turn * G;
+        Vector3 push = miss * (2.6f / MathF.Max(0.12f, seconds * seconds));
+        push.Y = 0;
+        float size = push.Length();
+        if (size > most)
+            push *= most / size;
+        p.Velocity += push * World.Dt;
+    }
+
+    // ----- guided missiles ------------------------------------------------
+
+    private void Home(Projectile p)
+    {
+        var d = p.Def;
+        var t = w.Get(p.Target);
+        Vector3 goal = Wide(p.Aim, p.AimHeight),
+            before = goal,
+            drift = default;
+        if (t != null)
+        {
+            goal = t.Center;
+            before = new Vector3(t.PrevPos.X, t.PrevAlt + t.Def.Height * 0.5f, t.PrevPos.Y);
+            drift = (goal - before) * World.TicksPerSecond;
+            p.Aim = t.Pos;
+            p.AimHeight = goal.Y;
+        }
+        bool air = t is { IsAirborne: true };
+        float left = Vector3.Distance(goal, p.Pos);
+
+        if (air && t!.Flight != null)
+        {
+            if (left < 1100)
+            {
+                t.ThreatTick = w.Tick;
+                t.ThreatFrom = Flat(p.Pos);
+            }
+            if (left < 700 && !p.Flared && t.Def.Kind != EntityKind.Drone)
+            {
+                p.Flared = true;
+                w.Events.Add(new SimEvent(SimEventKind.Flares, t.Owner, t.Id, t.Center, p.Pos, d.Id, 1));
+            }
+        }
+        if (p.Missed && left < (air ? 420 : 60))
+        {
+            // follows a flare, or loses its target in the smoke
+            p.Missed = false;
+            p.Target = 0;
+            p.Aim = Flat(goal) + w.Rng.InCircle(air ? 25 : 12);
+            p.AimHeight = air ? goal.Y - 12 : GroundAt(p.Aim);
+            if (t != null)
+                t.IncomingDamage = MathF.Max(0, t.IncomingDamage - p.Damage * w.DamageFactor(d.Damage, t.Def.Armor));
+            return;
+        }
+
+        // engine, then coasting
+        float top = d.Speed + (p.Boost > 0 ? 60 : 0),
+            push = d.Thrust > 0 ? d.Thrust : d.Speed / 1.1f;
+        if (p.Age < p.Boost)
+            p.Speed -= 2 * World.Dt;
+        else if (!p.BurntOut)
+        {
+            p.Speed += push * World.Dt;
+            p.BurntOut = p.Speed >= top;
+        }
+        else
+            p.Speed -= (d.Drag > 0 ? d.Drag : 6e-5f) * p.Speed * p.Speed * World.Dt;
+
+        // steers to the point where both will meet, as sharply as the fins allow
+        Vector3 now = Vector3.Normalize(p.Velocity);
+        if (p.Age > MathF.Max(p.Boost, 0.12f))
+        {
+            float time = left / MathF.Max(60, p.Speed - Vector3.Dot(drift, now)),
+                turn = (d.Turn > 0 ? d.Turn : air ? 42 : 20) * G / MathF.Max(p.Speed, 40);
+            Vector3 meet = goal + drift * MathF.Min(time, 3);
+            now = Ballistics.Turn(now, Vector3.Normalize(meet - p.Pos), turn * World.Dt);
+        }
+        p.Velocity = now * p.Speed;
+        Vector3 next = p.Pos + p.Velocity * World.Dt;
+
+        var (gap, when) = Ballistics.Closest(p.Pos, next, before, goal);
+        float fuse = d.Fuse > 0 ? d.Fuse : air ? 5 + t!.Def.Radius * 0.6f : 1.5f + (t?.Def.IsBuilding == true ? 2 : 0);
+        if (gap <= fuse)
+        {
+            p.Pos = air ? Vector3.Lerp(p.Pos, next, when) : goal;
             Impact(p);
             return;
         }
-
-        if (cruise && flat > 34)
+        p.Pos = next;
+        float ground = GroundAt(Flat(next));
+        if (next.Y <= ground)
         {
-            // hugs the ground, but looks ahead so that it climbs over ridges in time
-            Vector2 at = Flat(p.Pos),
-                way = Geo.Normalize(p.Aim - at);
-            float ground = 0;
-            for (int k = 0; k < 3; k++)
-                ground = MathF.Max(ground, w.Map.SurfaceAt(w.Map.Clamp(at + way * (k * 26))));
-            to.Y = (ground + 13 - p.Pos.Y) * 3;
+            p.Pos.Y = ground;
+            Impact(p);
         }
-        else if (p.Def.Projectile == ProjectileKind.Torpedo)
-            to.Y = -0.8f - p.Pos.Y;
-        Vector3 want = Vector3.Normalize(to);
-        p.Velocity = Vector3.Normalize(Vector3.Lerp(p.Velocity, want, Math.Clamp(0.1f + p.Age * 0.5f, 0, 1)));
-        p.Pos += p.Velocity * speed * World.Dt;
+        else if (p.Age >= p.Life || (p.BurntOut && p.Speed < 70))
+            Impact(p); // destroys itself
     }
 
-    /// <summary>An interceptor: straight up out of its box, over in a wide curve, then onto the point where the two will meet.</summary>
+    /// <summary>A small jet aeroplane without a pilot: hugs the ground, looks ahead, and dives at the end.</summary>
+    private void Cruise(Projectile p)
+    {
+        var d = p.Def;
+        var t = w.Get(p.Target);
+        if (t != null)
+        {
+            p.Aim = t.Pos;
+            p.AimHeight = t.Center.Y;
+        }
+        Vector3 goal = Wide(p.Aim, p.AimHeight);
+        Vector2 at = Flat(p.Pos);
+        float flat = Vector2.Distance(at, p.Aim);
+        p.Speed = Geo.Approach(p.Speed, d.Speed, (p.Age < 3 ? 95 : 30) * World.Dt);
+        Vector3 now = Vector3.Normalize(p.Velocity),
+            want;
+        if (flat > 300)
+        {
+            Vector2 way = Geo.Normalize(p.Aim - at);
+            float reach = MathF.Max(p.Speed * 1.6f, 80),
+                ground = 0;
+            for (int k = 0; k < 5; k++)
+                ground = MathF.Max(ground, GroundAt(at + way * (k * reach * 0.3f)));
+            float climb = Math.Clamp((ground + d.Height - p.Pos.Y) / reach, -0.45f, 0.5f);
+            // out of its box it climbs first and then levels out
+            want = Vector3.Normalize(Wide(way, p.Age < 1.4f ? 0.7f : climb));
+        }
+        else
+            want = Vector3.Normalize(goal - p.Pos);
+        now = Ballistics.Turn(now, want, (d.Turn > 0 ? d.Turn : 9) * G / MathF.Max(p.Speed, 60) * World.Dt);
+        p.Velocity = now * p.Speed;
+        Vector3 next = p.Pos + p.Velocity * World.Dt;
+        if (Ballistics.Closest(p.Pos, next, goal, goal).Distance < 5 || p.Age > p.Life)
+        {
+            p.Pos = goal;
+            Impact(p);
+            return;
+        }
+        p.Pos = next;
+        float floor = GroundAt(Flat(next));
+        if (next.Y > floor)
+            return;
+        if (flat < 60)
+            Impact(p);
+        else
+            p.Pos.Y = floor + 2;
+    }
+
+    private void Swim(Projectile p)
+    {
+        if (w.Get(p.Target) is { } t)
+            p.Aim = t.Pos;
+        Vector2 at = Flat(p.Pos),
+            way = p.Aim - at;
+        float left = way.Length(),
+            size = w.Get(p.Target)?.Def.Radius * 0.5f ?? 1;
+        if (left <= p.Speed * World.Dt + size || p.Age > p.Life)
+        {
+            Impact(p);
+            return;
+        }
+        Vector2 now = Geo.Normalize(Vector2.Lerp(Geo.Normalize(Flat(p.Velocity)), way / left, 0.12f));
+        at += now * p.Speed * World.Dt;
+        p.Velocity = Wide(now * p.Speed);
+        p.Pos = Wide(at, Geo.Approach(p.Pos.Y, -1.6f, 6 * World.Dt));
+    }
+
+    /// <summary>An interceptor: out of its box, over in a curve while it is still slow, then onto the point where the two will meet.</summary>
     private void Hunt(Projectile p)
     {
+        var d = p.Def;
         Projectile? prey = null;
         foreach (var o in w.Projectiles)
             if (o.Id == p.TargetProjectile && o.Alive)
@@ -278,63 +643,111 @@ public sealed class ProjectileSystem(World w)
             }
         if (prey == null || p.Age > p.Life)
         {
-            p.Alive = false;
-            w.Events.Add(new SimEvent(SimEventKind.Explosion, p.Owner, 0, p.Pos, p.Pos, "airburst", 1.5f));
+            GiveUp(p, prey);
             return;
         }
-        float speed = p.Speed * MathF.Min(1, 0.3f + p.Age),
-            step = speed * World.Dt,
-            left = Vector3.Distance(prey.Pos, p.Pos);
-        if (left <= step + Vector3.Distance(prey.Pos, prey.Prev) + 2)
+        p.Speed = MathF.Min(d.Speed, p.Speed + (d.Thrust > 0 ? d.Thrust : 420) * World.Dt);
+        // looks for the moment at which it can be where the target will be
+        float time = 0;
+        Vector3 meet = prey.Pos;
+        for (int i = 0; i < 4; i++)
         {
-            p.Alive = false;
-            prey.Hunters--;
-            bool stopped = w.Rng.Chance(p.Def.InterceptChance * (1 - prey.Def.Evasion));
-            w.Events.Add(new SimEvent(SimEventKind.Intercept, p.Owner, p.Source, p.Start, prey.Pos, prey.Def.Id, stopped ? 1 : 0));
-            if (!stopped)
-                return;
-            prey.Alive = false;
-            if (w.Get(prey.Target) is { } t)
-                t.IncomingDamage = MathF.Max(0, t.IncomingDamage - prey.Damage);
-            w.Players[p.Owner].Stats.MissilesStopped++;
-            if (prey.Def.Projectile == ProjectileKind.Ballistic)
-            {
-                w.Notice(p.Owner, "missile_stopped", Flat(prey.Pos), $"{prey.Def.Name}, {Vector2.Distance(Flat(prey.Pos), prey.Aim):0} m before its target");
-                w.Notice(prey.Owner, "missile_lost", Flat(prey.Pos), prey.Def.Name);
-            }
+            float mean = (p.Speed + MathF.Min(d.Speed, p.Speed + 420 * time)) / 2;
+            time = MathF.Min(9, Vector3.Distance(meet, p.Pos) / MathF.Max(mean, 60));
+            meet = Future(prey, time);
+        }
+        Vector3 now = Vector3.Normalize(p.Velocity);
+        if (p.Age > (d.Projectile == ProjectileKind.Interceptor ? 0.35f : 0.15f))
+            now = Ballistics.Turn(now, Vector3.Normalize(meet - p.Pos), 75 * G / MathF.Max(p.Speed, 120) * World.Dt);
+        p.Velocity = now * p.Speed;
+        Vector3 next = p.Pos + p.Velocity * World.Dt;
+        var (gap, when) = Ballistics.Closest(p.Pos, next, prey.Prev, prey.Pos);
+        p.Closest = MathF.Min(p.Closest, gap);
+        if (gap > 34)
+        {
+            p.Pos = next;
+            // flown past: the two are moving apart again
+            if (p.Closest < 400 && gap > p.Closest + 500)
+                GiveUp(p, prey);
             return;
         }
-        Vector3 meet = prey.Pos + (prey.Pos - prey.Prev) * World.TicksPerSecond * MathF.Min(1.2f, left / (speed + 60));
-        float bend =
-            p.Age < 0.2f ? 0
-            : left < 70 ? 12
-            : 2.8f + p.Age * 2.5f;
-        p.Velocity = Turn(p.Velocity, Vector3.Normalize(meet - p.Pos), bend * World.Dt);
-        p.Pos += p.Velocity * step;
+        p.Alive = false;
+        prey.Hunters--;
+        Meet(d, p.Owner, p.Source, p.Start, prey, Vector3.Lerp(prey.Prev, prey.Pos, when));
     }
 
-    /// <summary>Turns one direction towards another, by no more than the given angle.</summary>
-    private static Vector3 Turn(Vector3 now, Vector3 want, float most)
+    /// <summary>The moment in which an interceptor reaches its target: destroyed or missed.</summary>
+    private void Meet(WeaponDef d, int owner, int source, Vector3 from, Projectile prey, Vector3 at)
     {
-        float along = Math.Clamp(Vector3.Dot(now, want), -1, 1);
-        if (MathF.Acos(along) <= most)
-            return want;
-        Vector3 side = want - now * along;
-        side = side.LengthSquared() < 1e-6f ? Vector3.Normalize(Vector3.Cross(now, new Vector3(0.3f, 0.2f, 0.9f))) : Vector3.Normalize(side);
-        return now * MathF.Cos(most) + side * MathF.Sin(most);
+        bool stopped = w.Rng.Chance(d.InterceptChance * (1 - prey.Def.Evasion));
+        w.Events.Add(new SimEvent(SimEventKind.Intercept, owner, source, from, at, prey.Def.Id, stopped ? 1 : 0));
+        if (!stopped)
+            return;
+        prey.Alive = false;
+        if (w.Get(prey.Target) is { } t)
+            t.IncomingDamage = MathF.Max(0, t.IncomingDamage - prey.Damage);
+        w.Players[owner].Stats.MissilesStopped++;
+        if (prey.Def.Projectile == ProjectileKind.Ballistic)
+        {
+            w.Notice(owner, "missile_stopped", Flat(prey.Pos), $"{prey.Def.Name}, {Vector2.Distance(Flat(prey.Pos), prey.Aim):0} m before its target");
+            w.Notice(prey.Owner, "missile_lost", Flat(prey.Pos), prey.Def.Name);
+        }
+    }
+
+    private void GiveUp(Projectile p, Projectile? prey)
+    {
+        p.Alive = false;
+        if (prey != null)
+            prey.Hunters--;
+        w.Events.Add(new SimEvent(SimEventKind.Explosion, p.Owner, 0, p.Pos, p.Pos, "airburst", 1.5f));
     }
 
     // ----- impact ---------------------------------------------------------
 
     private void Impact(Projectile p)
     {
+        if (p.Def.Delay > 0)
+        {
+            // drills through the roof or into the ground first
+            p.Buried = true;
+            p.Age = 0;
+            p.Life = p.Def.Delay;
+            w.Events.Add(new SimEvent(SimEventKind.Explosion, p.Owner, 0, p.Pos, p.Velocity, "dig", 3));
+            return;
+        }
+        Explode(p);
+    }
+
+    private void Explode(Projectile p)
+    {
         p.Alive = false;
         var t = w.Get(p.Target);
         if (t != null)
             t.IncomingDamage = MathF.Max(0, t.IncomingDamage - p.Damage * w.DamageFactor(p.Def.Damage, t.Def.Armor));
         Vector2 at = Flat(p.Pos);
-        bool direct = t != null && t.GapTo(at) < 2.2f && (!t.IsAirborne || MathF.Abs(p.Pos.Y - t.Center.Y) < 7);
-        Detonate(p.Def, at, p.Pos.Y, p.Owner, p.Source, direct ? t : null, p.Damage);
+        bool direct = t != null && t.GapTo(at) < 2.5f + p.Def.Fuse && (!t.IsAirborne || MathF.Abs(p.Pos.Y - t.Center.Y) < 9 + t.Def.Radius);
+        if (!direct)
+            t = p.Pos.Y - GroundAt(at) > 60 ? null : Struck(p.Def, at);
+        Detonate(p.Def, at, p.Pos.Y, p.Owner, p.Source, t, p.Damage);
+    }
+
+    /// <summary>Whatever stands exactly where an unguided round came down.</summary>
+    private Entity? Struck(WeaponDef d, Vector2 at)
+    {
+        Entity? best = null;
+        float near = 1.2f;
+        foreach (var e in w.Grid.Near(at, 8))
+        {
+            if (!e.Alive || e.Contained || !CombatSystem.CanHit(d, e))
+                continue;
+            float gap = e.GapTo(at);
+            if (gap < near)
+            {
+                near = gap;
+                best = e;
+            }
+        }
+        return best;
     }
 
     public void Detonate(WeaponDef d, Vector2 at, float height, int owner, int source, Entity? direct, float damage)
@@ -354,7 +767,7 @@ public sealed class ProjectileSystem(World w)
         if (direct != null)
             w.Damage(direct, damage, d.Damage, owner, source);
         if (d.Splash > 0)
-            w.Blast(at, height, d.Splash, damage, d.Damage, owner, source, direct?.Id ?? 0, d.Splash >= 6);
+            w.Blast(at, height, d.Splash, damage, d.Damage, owner, source, direct?.Id ?? 0, d.Splash >= 9);
         if (d.Disable > 0)
             foreach (var e in w.Grid.Near(at, d.Splash + 10))
                 if (e.Alive && e.Def.Kind != EntityKind.Infantry && e.GapTo(at) <= d.Splash && !w.Players[e.Owner].IsNeutral)
@@ -372,19 +785,19 @@ public sealed class ProjectileSystem(World w)
                     Owner = owner,
                 }
             );
-        if (d.Crater > 0 && direct is not { IsAirborne: true } && height - w.Map.SurfaceAt(at) < 9)
+        if (d.Crater > 0 && direct is not { IsAirborne: true } && height - w.Map.SurfaceAt(w.Map.Clamp(at)) < 14)
         {
-            float wide = MathF.Max(4.5f, MathF.Min(d.Crater * 3.4f, d.Splash));
+            float wide = MathF.Max(5, MathF.Min(d.Crater * 3.6f, d.Splash));
             if (w.Map.Crater(at, wide, d.Crater))
                 w.Events.Add(new SimEvent(SimEventKind.Crater, owner, 0, new Vector3(at.X, 0, at.Y), default, d.Effect, wide));
         }
         // raw materials burn and scatter too
         if (damage >= 200)
             foreach (var f in w.Map.Fields)
-                if (f.Amount > 0 && Vector2.Distance(f.Pos, at) < d.Splash + 6)
+                if (f.Amount > 0 && Vector2.Distance(f.Pos, at) < d.Splash + 12)
                     f.Amount = MathF.Max(0, f.Amount - damage * (nuclear ? 6 : 3));
         if (nuclear)
-            w.Politics.OnNuclear(owner, at, MathF.Min(1.4f, d.Splash / 52));
+            w.Politics.OnNuclear(owner, at, MathF.Min(1.4f, d.Splash / 146));
     }
 
     private void StepHazards()

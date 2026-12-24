@@ -65,11 +65,11 @@ public sealed class EconomySystem(World w)
         if (start == null || !w.Paths.Connected(start.Pos, route.Pos, def.Move))
             return;
         int n = w.Data.Rules.ConvoyTrucks;
-        Vector2 door = start.Pos + Geo.Normalize(route.Pos - start.Pos) * (start.Def.Radius + 7);
+        Vector2 door = start.Pos + Geo.Normalize(route.Pos - start.Pos) * (start.Def.Radius + 16);
         for (int i = 0; i < n; i++)
         {
-            var t = w.Create(def, p.Id, w.Movement.FreeSpotNear(door, def.Move, i * 5f), Geo.Angle(route.Pos - start.Pos));
-            t.Convoy = new ConvoyPart { Value = value / n, Timer = i * 1.6f };
+            var t = w.Create(def, p.Id, w.Movement.FreeSpotNear(door, def.Move, i * 13f), Geo.Angle(route.Pos - start.Pos));
+            t.Convoy = new ConvoyPart { Value = value / n, Timer = i * 1.8f };
         }
         static int Order(Entity b) =>
             b.Def.Role switch
@@ -93,14 +93,14 @@ public sealed class EconomySystem(World w)
                     c.Timer -= World.Dt;
                     return;
                 }
-                if (Vector2.Distance(e.Pos, route.Pos) < 24)
+                if (Vector2.Distance(e.Pos, route.Pos) < 52)
                 {
                     w.Movement.Halt(e);
                     c.Phase = ConvoyPhase.Trading;
                     c.Timer = 5;
                 }
                 else if (!e.HasGoal && (w.Tick + e.Id) % 10 == 0)
-                    w.Movement.GoTo(e, route.Pos + Geo.Dir(e.Id * 2.1f) * 9, 3);
+                    w.Movement.GoTo(e, route.Pos + Geo.Dir(e.Id * 2.1f) * 22, 5);
                 break;
             case ConvoyPhase.Trading:
                 if ((c.Timer -= World.Dt) <= 0)
@@ -111,8 +111,7 @@ public sealed class EconomySystem(World w)
                 var p = w.Players[e.Owner];
                 var home = NearestDepot(e);
                 Vector2 to = home?.Pos ?? p.Home;
-                float reach = (home?.Def.Radius ?? 8) + 9;
-                if (Vector2.Distance(e.Pos, to) > reach)
+                if ((home?.GapTo(e.Pos) ?? Vector2.Distance(e.Pos, to)) > 16)
                 {
                     if (!e.HasGoal && (w.Tick + e.Id) % 10 == 0)
                         w.Movement.GoTo(e, to, 2);
@@ -174,9 +173,9 @@ public sealed class EconomySystem(World w)
                     return;
                 }
                 var spot = LoadingSpot(e, h, f);
-                bool near = Vector2.Distance(e.Pos, f.Pos) < 10;
+                bool near = Vector2.Distance(e.Pos, f.Pos) < 21;
                 // at its own place, or as close as the other trucks let it come
-                if (near && (Vector2.Distance(e.Pos, spot) < 2.5f || (h.Timer += World.Dt) > 2.5f))
+                if (near && (Vector2.Distance(e.Pos, spot) < 3.5f || (h.Timer += World.Dt) > 2.5f))
                 {
                     w.Movement.Halt(e);
                     h.Phase = HarvestPhase.Loading;
@@ -208,8 +207,7 @@ public sealed class EconomySystem(World w)
                     if (d == null)
                         return;
                 }
-                float reach = MathF.Max(d.Def.SizeX, d.Def.SizeY) * GameMap.Cell * 0.5f + 5.5f;
-                if (Vector2.Distance(e.Pos, d.Pos) < reach)
+                if (d.GapTo(e.Pos) < 10)
                 {
                     w.Movement.Halt(e);
                     h.Phase = HarvestPhase.Unloading;
@@ -244,8 +242,8 @@ public sealed class EconomySystem(World w)
                 rank++;
         rank %= 7;
         Vector2 from = (w.Get(h.DepotId)?.Pos ?? e.Pos) - f.Pos;
-        Vector2 spot = f.Pos + Geo.Dir(MathF.Atan2(from.Y, from.X) + (rank + 1) / 2 * (rank % 2 == 1 ? 0.72f : -0.72f)) * 7.2f;
-        return w.Map.Passable(spot, e.Def.Move) ? spot : f.Pos + Geo.Normalize(e.Pos - f.Pos) * 4.5f;
+        Vector2 spot = f.Pos + Geo.Dir(MathF.Atan2(from.Y, from.X) + (rank + 1) / 2 * (rank % 2 == 1 ? 0.72f : -0.72f)) * 15;
+        return w.Map.Passable(spot, e.Def.Move) ? spot : f.Pos + Geo.Normalize(e.Pos - f.Pos) * 10;
     }
 
     private ResourceField? Field(int id)
@@ -283,7 +281,7 @@ public sealed class EconomySystem(World w)
             if (f.Amount <= 0 || !w.Paths.Connected(e.Pos, f.Pos, e.Def.Move))
                 continue;
             int crowd = w.Entities.Count(o => o.Alive && o.Owner == e.Owner && o.Harvest != null && o.Harvest.FieldId == f.Id);
-            float d = Vector2.Distance(f.Pos, from) + crowd * 9;
+            float d = Vector2.Distance(f.Pos, from) + crowd * 20;
             if (d < dist)
             {
                 dist = d;

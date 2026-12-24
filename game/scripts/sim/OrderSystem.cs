@@ -7,10 +7,11 @@ namespace Meridian.Sim;
 /// <summary>Turns orders ("attack that", "build this") into movement goals and actions.</summary>
 public sealed class OrderSystem(World w)
 {
-    private const float Leash = 32;
+    private const float Leash = 80;
 
     public void Begin(Entity e, Order o)
     {
+        bool arrived = e.Order.Kind is OrderKind.Move or OrderKind.AttackMove && !e.HasGoal;
         e.Order = o;
         e.CaptureProgress = 0;
         e.Target = o.Kind == OrderKind.Attack ? o.Target : 0;
@@ -22,7 +23,8 @@ public sealed class OrderSystem(World w)
         switch (o.Kind)
         {
             case OrderKind.Idle or OrderKind.Hold:
-                e.Anchor = e.Pos;
+                if (!arrived || e.Def.Move != MoveClass.Wing) // a drone goes on circling around its goal
+                    e.Anchor = e.Pos;
                 w.Movement.Halt(e);
                 break;
             case OrderKind.Move or OrderKind.AttackMove or OrderKind.Guard:
@@ -132,14 +134,14 @@ public sealed class OrderSystem(World w)
             else if (e.HasGoal)
                 w.Movement.Halt(e);
         }
-        else if (!e.HasGoal && Vector2.Distance(e.Pos, e.Anchor) > 9 && (w.Tick + e.Id) % 20 == 0)
-            w.Movement.GoTo(e, e.Anchor, 3);
+        else if (!e.HasGoal && Vector2.Distance(e.Pos, e.Anchor) > 16 && e.Def.Move != MoveClass.Wing && (w.Tick + e.Id) % 20 == 0)
+            w.Movement.GoTo(e, e.Anchor, 4);
     }
 
     private void FindBuilderWork(Entity e)
     {
         Entity? best = null;
-        float bestDist = 90;
+        float bestDist = 260;
         foreach (var o in w.Entities)
         {
             if (!o.Alive || o.Owner != e.Owner || !o.Def.IsBuilding)
@@ -174,7 +176,10 @@ public sealed class OrderSystem(World w)
         }
         if (e.HasGoal && Vector2.DistanceSquared(e.Goal, e.Order.Pos) < 4)
             return;
-        if (Vector2.Distance(e.Pos, e.Order.Pos) < 7)
+        // a circling drone stays over the place until it gets something else to do
+        if (e.Def.Move == MoveClass.Wing && e.Queue.Count == 0)
+            return;
+        if (Vector2.Distance(e.Pos, e.Order.Pos) < 12)
         {
             Next(e);
             return;
@@ -221,10 +226,10 @@ public sealed class OrderSystem(World w)
         if (gap < min)
         {
             if (!e.HasGoal)
-                w.Movement.GoTo(e, w.Map.Clamp(t.Pos + Geo.Normalize(e.Pos - t.Pos) * (min + 12)), 2);
+                w.Movement.GoTo(e, w.Map.Clamp(t.Pos + Geo.Normalize(e.Pos - t.Pos) * (min + 35)), 3);
             return;
         }
-        if (!e.HasGoal || ((w.Tick + e.Id) % 12 == 0 && Vector2.DistanceSquared(e.Goal, t.Pos) > 9))
+        if (!e.HasGoal || ((w.Tick + e.Id) % 12 == 0 && Vector2.DistanceSquared(e.Goal, t.Pos) > 16))
             w.Movement.GoTo(e, t.Pos, MathF.Max(1, range * 0.85f));
     }
 
@@ -253,7 +258,7 @@ public sealed class OrderSystem(World w)
         if (dist < min)
         {
             if (!e.HasGoal)
-                w.Movement.GoTo(e, w.Map.Clamp(e.Order.Pos + Geo.Normalize(e.Pos - e.Order.Pos) * (min + 10)), 2);
+                w.Movement.GoTo(e, w.Map.Clamp(e.Order.Pos + Geo.Normalize(e.Pos - e.Order.Pos) * (min + 30)), 3);
             return;
         }
         if (dist <= range * 0.96f)
@@ -279,14 +284,14 @@ public sealed class OrderSystem(World w)
             else if (!e.HasGoal || (w.Tick + e.Id) % 20 == 0)
                 w.Movement.GoTo(e, t.Pos, range * 0.8f);
         }
-        else if (Vector2.Distance(e.Pos, e.Anchor) > 14 && (!e.HasGoal || (w.Tick + e.Id) % 30 == 0))
-            w.Movement.GoTo(e, e.Anchor, 6);
+        else if (Vector2.Distance(e.Pos, e.Anchor) > 32 && (!e.HasGoal || (w.Tick + e.Id) % 30 == 0))
+            w.Movement.GoTo(e, e.Anchor, 12);
     }
 
     private bool Reach(Entity e, Entity t, float gap)
     {
-        // footprint corners stick out further than the round outline, so allow some slack
-        float slack = t.Def.IsBuilding ? MathF.Max(t.Def.SizeX, t.Def.SizeY) * 0.35f * GameMap.Cell : 0;
+        // paths end in the middle of a cell, so a vehicle beside a wall can be up to one cell away from it
+        float slack = t.Def.IsBuilding ? GameMap.Cell : 0;
         if (e.GapTo(t) - e.Def.Radius <= gap + slack)
         {
             if (e.HasGoal)
@@ -306,7 +311,7 @@ public sealed class OrderSystem(World w)
             Next(e);
             return;
         }
-        if (!Reach(e, t, t.Span != null ? 9 : 3))
+        if (!Reach(e, t, t.Span != null ? 16 : 3))
         {
             if (e.StuckTicks > 200)
                 Next(e);
@@ -396,7 +401,7 @@ public sealed class OrderSystem(World w)
             }
             Vector2 around = e.Pos + Geo.Dir(e.Facing + MathF.PI + (k++ - 2) * 0.6f) * (e.Def.Radius + 3);
             Vector2 spot = w.Movement.FreeSpotNear(around, u.Def.Move, 0);
-            if (e.Def.IsNaval && Vector2.Distance(spot, e.Pos) > 26)
+            if (e.Def.IsNaval && Vector2.Distance(spot, e.Pos) > 70)
                 return; // too far from the shore
             u.ContainerId = 0;
             u.Pos = u.PrevPos = spot;

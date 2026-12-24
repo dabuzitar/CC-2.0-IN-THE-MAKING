@@ -4,28 +4,28 @@
     "id": "aa_tracked", "name": "Skyfence Air-Defence Vehicle",
     "description": "Radar-aimed guns. Also dangerous to infantry.",
     "kind": "vehicle", "role": "antiAir", "section": "defence", "cost": 950, "buildTime": 9, "health": 480, "armor": "light",
-    "speed": 12.6, "radius": 3.2, "height": 2.8, "vision": 77.5, "acceleration": 9, "move": "tracked", "turnRate": 120,
+    "speed": 18, "radius": 3.2, "height": 2.8, "vision": 210, "acceleration": 3.8, "move": "tracked", "turnRate": 120,
     "weapons": [{"weapon": "aa_guns_tracked"}]
   },
   {
     "id": "aa_wheeled", "name": "Magpie Air-Defence Truck",
     "description": "Light guns on wheels. Cheap cover for a column.",
     "kind": "vehicle", "role": "antiAir", "section": "defence", "cost": 700, "buildTime": 7, "health": 320, "armor": "light",
-    "speed": 16.8, "radius": 2.9, "height": 2.8, "vision": 75.0, "acceleration": 9, "move": "wheeled", "turnRate": 120,
+    "speed": 25, "radius": 2.9, "height": 2.8, "vision": 205, "acceleration": 4.2, "move": "wheeled", "turnRate": 120,
     "weapons": [{"weapon": "aa_guns_wheeled"}]
   },
   {
     "id": "sam_short", "name": "Palisade Missile Vehicle",
     "description": "Mobile missiles against jets and helicopters.",
     "kind": "vehicle", "role": "sam", "section": "defence", "cost": 1250, "buildTime": 13, "health": 400, "armor": "light",
-    "speed": 12.6, "radius": 3.3, "height": 3.6, "vision": 87.5, "acceleration": 9, "move": "tracked", "turnRate": 120,
+    "speed": 18, "radius": 3.3, "height": 3.6, "vision": 240, "acceleration": 3.6, "move": "tracked", "turnRate": 120,
     "requires": ["radar"], "weapons": [{"weapon": "sam_short"}]
   },
   {
-    "id": "sam_long", "radarRange": 320, "name": "Highwatch Missile Battery",
+    "id": "sam_long", "radarRange": 2400, "name": "Highwatch Missile Battery",
     "description": "Missiles that reach very far and also stop incoming missiles. Must stand still to fire. A radar station doubles its reach.",
     "kind": "vehicle", "role": "sam", "section": "defence", "cost": 1950, "buildTime": 19, "health": 380, "armor": "light",
-    "speed": 10.2, "radius": 3.8, "height": 4, "vision": 92.5, "acceleration": 9, "move": "wheeled", "turnRate": 120,
-    "detectRange": 40, "requires": ["radar"], "weapons": [{"weapon": "sam_long"}]
+    "speed": 18, "radius": 3.8, "height": 4, "vision": 250, "acceleration": 2.8, "move": "wheeled", "turnRate": 120,
+    "detectRange": 100, "requires": ["radar"], "weapons": [{"weapon": "sam_long"}]
   }
 ]
