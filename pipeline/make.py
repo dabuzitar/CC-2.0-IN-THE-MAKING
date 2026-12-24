@@ -14,6 +14,7 @@ One command for every step that produces game files. Nothing opens a window.
     python pipeline/make.py music [track ...]      composed and played by code         -> game/sounds/music
     python pipeline/make.py all                    everything above except photos and effects, takes a while
 
+    python pipeline/make.py check                  lists files that the data names but that do not exist, and what has no photograph yet
     python pipeline/make.py test                   checks all data files and plays a few matches without graphics
     python pipeline/make.py export                 the finished Windows game           -> build/IronMeridian.exe
 
@@ -72,6 +73,7 @@ def battle(names): return build() and engine(["tool=battle", *names])
 def sheet(names): return build() and engine(["tool=sheet", "out=" + os.path.abspath(names[0]), "names=" + names[1], *names[2:]])
 
 def play(names): return build() and engine(["tool=play", *names])
+def check(names): return build() and engine(["tool=check"])
 
 
 def python(script, *args, isolated=False):
@@ -158,7 +160,7 @@ def test(names):
 def everything(names): return all(step([]) for step in (textures, models, icons, glyphs, flags, globe, portraits, sounds, music))
 
 STEPS = {"models": models, "textures": textures, "icons": icons, "glyphs": glyphs, "flags": flags, "globe": globe, "portraits": portraits, "sounds": sounds, "music": music, "photos": photos, "effects": effects,
-         "sheet": sheet, "battle": battle, "play": play, "test": test, "export": export, "all": everything}
+         "sheet": sheet, "battle": battle, "play": play, "check": check, "test": test, "export": export, "all": everything}
 
 if __name__ == "__main__":
     step, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]

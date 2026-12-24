@@ -31,7 +31,7 @@
     "reload": 1, "projectile": "missile", "splash": 5, "speed": 270, "evasion": 0.4, "effect": "medium", "sound": "missile"
   },
   {
-    "id": "strike_air_cruise", "flight": "air_cruise", "crater": 1.0, "name": "Air-launched cruise missile", "damage": "bomb", "power": 520, "range": 480,
+    "id": "strike_air_cruise", "evasion": 0.3, "flight": "air_cruise", "crater": 1.0, "name": "Air-launched cruise missile", "damage": "bomb", "power": 520, "range": 480,
     "reload": 1, "projectile": "cruise", "splash": 9, "speed": 118, "spread": 1, "effect": "large", "sound": "missile_heavy"
   },
   {
@@ -39,12 +39,12 @@
     "projectile": "bomb", "splash": 28, "disable": 22, "effect": "emp", "sound": "bomb_drop"
   },
   {
-    "id": "silo_missile", "flight": "ballistic", "crater": 1.5, "name": "Medium-range ballistic missile", "damage": "bomb", "power": 640, "range": 5000,
+    "id": "silo_missile", "evasion": 0.5, "flight": "ballistic", "crater": 1.5, "name": "Medium-range ballistic missile", "damage": "bomb", "power": 640, "range": 5000,
     "reload": 1, "projectile": "ballistic", "splash": 14, "effect": "huge", "sound": "launch"
   },
   {
     "id": "silo_nuclear", "flight": "icbm", "crater": 5.2, "name": "Strategic nuclear warhead", "damage": "nuclear", "power": 5200, "range": 5000,
-    "reload": 1, "projectile": "ballistic", "splash": 66, "hazardSeconds": 40, "hazardDamage": 14, "evasion": 0.35,
+    "reload": 1, "projectile": "ballistic", "splash": 66, "hazardSeconds": 40, "hazardDamage": 14, "evasion": 0.76,
     "effect": "nuke", "sound": "launch"
   },
   {
@@ -70,7 +70,7 @@
   },
   {
     "id": "silo_hydrogen", "flight": "icbm_heavy", "name": "Hydrogen Warhead", "damage": "nuclear", "power": 12000, "splash": 128, "range": 5000, "reload": 1,
-    "projectile": "ballistic", "evasion": 0.35, "hazardSeconds": 60, "hazardDamage": 20, "crater": 8, "effect": "nuke", "sound": "nuke"
+    "projectile": "ballistic", "evasion": 0.76, "hazardSeconds": 60, "hazardDamage": 20, "crater": 8, "effect": "nuke", "sound": "nuke"
   },
   {
     "id": "silo_glider", "flight": "glider", "name": "Hypersonic Glider", "damage": "bomb", "power": 1500, "splash": 13, "range": 5000, "reload": 1,

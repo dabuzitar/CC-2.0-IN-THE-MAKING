@@ -16,13 +16,16 @@
 
   // Command rank (opens special operations) and veteran crews
   "experiencePerKillValue": 0.01, "experiencePerBuildValue": 0.005, "experiencePerResearch": 12, "experiencePerZone": 18, "experiencePerConvoy": 4,
-  "rankThresholds": [0, 60, 170, 360, 650],
+  "rankThresholds": [0, 90, 280, 600, 1050],
   "rankNames": ["Colonel", "Brigadier", "Major General", "Lieutenant General", "Marshal"],
   "veterancyThresholds": [1.5, 4, 9],
   "veterancyBonus": 0.15,
 
-  // Stealth aircraft: seconds above the enemy until they are noticed, how close that is, and how long they stay noticed
-  "stealthSeconds": 7, "stealthDistance": 62, "noticedSeconds": 12,
+  // Share of its health a building gets back every second for each vehicle that repairs it
+  "repairPerSecond": 0.010,
+
+  // Stealth aircraft: metres they can fly above the enemy until they are noticed, how close that is, and how many seconds they stay noticed
+  "stealthMetres": 650, "stealthDistance": 62, "noticedSeconds": 12,
   "rangeWithoutRadar": 0.5,        // reach of long-range air defence without a radar station
 
   // World opinion, 0 to 100

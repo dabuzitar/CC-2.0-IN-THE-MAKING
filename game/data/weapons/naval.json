@@ -23,7 +23,7 @@
     "sound": "torpedo"
   },
   {
-    "id": "sea_cruise_missile", "flight": "cruise", "crater": 1.0, "name": "Naval cruise missile", "damage": "bomb", "power": 430, "range": 3000, "reload": 40,
+    "id": "sea_cruise_missile", "evasion": 0.3, "flight": "cruise", "crater": 1.0, "name": "Naval cruise missile", "damage": "bomb", "power": 430, "range": 3000, "reload": 40,
     "projectile": "cruise", "minRange": 60, "splash": 8.5, "burst": 2, "burstDelay": 0.9, "speed": 112, "spread": 1,
     "effect": "large", "sound": "launch"
   }

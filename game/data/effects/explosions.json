@@ -94,6 +94,14 @@
     { "image": "glow", "count": 1, "size": [40, 46], "life": [0.8, 1.1], "color": "#3f9dff", "glow": 1.5 },
     { "image": "spark", "count": 70, "size": [0.14, 0.3], "life": [0.4, 1.3], "speed": [22, 54], "rise": [2, 20], "gravity": 6, "stretch": 0.06, "color": "#8fd4ff", "glow": 9 } ] },
 
+  { "id": "signal", "light": { "color": "#a98bff", "power": 9, "range": 80, "seconds": 3.2 }, "layers": [
+    { "image": "ring", "count": 6, "size": [5, 6], "life": [1.5, 1.7], "grow": 10, "flat": true, "delay": [0, 2.2], "color": "#b9a0ff", "alpha": 0.85, "glow": 2.6 },
+    { "image": "glow", "count": 2, "size": [30, 40], "life": [1.6, 2.6], "color": "#8f6cff", "glow": 0.9 },
+    { "image": "spark", "count": 46, "size": [0.12, 0.24], "life": [0.9, 2.4], "speed": [3, 14], "rise": [6, 16], "gravity": 1, "delay": [0, 1.6], "color": "#cdbbff", "glow": 6 } ] },
+
+  { "id": "storm_flash", "light": { "color": "#cfe0ff", "power": 13, "range": 130, "seconds": 0.3 }, "layers": [
+    { "image": "glow", "count": 2, "size": [34, 52], "life": [0.12, 0.34], "color": "#b9ceff", "glow": 2.2, "delay": [0, 0.12] } ] },
+
   { "id": "water", "shake": 0.2, "layers": [
     { "image": "dirt", "count": 1, "size": [18, 23], "life": [2.8, 3.8], "color": "#dfeaef", "alpha": 0.95 },
     { "image": "splash", "count": 5, "size": [6, 10], "life": [0.8, 1.3], "grow": 1.35, "spread": 1.6, "color": "#e6f2f7", "alpha": 0.8 },
@@ -124,16 +132,16 @@
   { "id": "launch_medium", "light": { "color": "#ffbe74", "power": 9, "range": 38, "seconds": 1.0 }, "shake": 0.2, "layers": [
     { "image": "flash", "count": 1, "size": [7, 9], "life": [0.16, 0.24], "color": "#ffdca2", "glow": 8 },
     { "image": "ring", "count": 1, "size": [3, 3.6], "life": [0.6, 0.8], "grow": 4.5, "flat": true, "color": "#e3dccf", "alpha": 0.5 },
-    { "image": "smoke", "count": 16, "size": [2.6, 3.8], "life": [3.4, 5.6], "grow": 3.0, "speed": [5, 14], "rise": [0.3, 1.3], "drag": 1.9, "spread": 1.2, "delay": [0, 0.35], "alpha": 0.62, "color": "#dedad3" } ] },
+    { "image": "smoke", "count": 13, "size": [2.6, 4.4], "life": [2.8, 5.2], "grow": 3.4, "speed": [6, 17], "rise": [0.2, 0.9], "drag": 1.7, "spread": 1.2, "delay": [0, 0.35], "alpha": 0.46, "color": "#cfcac1" } ] },
   { "id": "launch_large", "light": { "color": "#ffb866", "power": 15, "range": 64, "seconds": 2.2 }, "shake": 0.6, "scorch": 4, "soil": 0, "layers": [
     { "image": "flash", "count": 1, "size": [12, 15], "life": [0.25, 0.35], "color": "#ffdca2", "glow": 9 },
     { "image": "dirt", "count": 1, "size": [17, 20], "life": [3.4, 4.2], "color": "#d9d2c5", "alpha": 0.85 },
-    { "image": "smoke", "count": 30, "size": [3.6, 5.4], "life": [5.5, 9], "grow": 3.1, "speed": [8, 22], "rise": [0.3, 1.8], "drag": 1.6, "spread": 2, "delay": [0, 0.9], "alpha": 0.66, "color": "#dcd6cb" } ] },
+    { "image": "smoke", "count": 22, "size": [5, 8.5], "life": [5, 8.5], "grow": 2.8, "speed": [8, 24], "rise": [0.3, 1.6], "drag": 1.6, "spread": 2, "delay": [0, 0.9], "alpha": 0.48, "color": "#cfc8bb" } ] },
   { "id": "launch_silo", "light": { "color": "#ffc27c", "power": 30, "range": 140, "seconds": 4.2 }, "shake": 1.3, "layers": [
     { "image": "flash", "count": 2, "size": [20, 26], "life": [0.4, 0.6], "color": "#ffe2b0", "glow": 10 },
     { "image": "dirt", "count": 2, "size": [36, 44], "life": [5.5, 7.0], "delay": [0, 0.4], "color": "#e0dacf", "alpha": 0.95 },
     { "image": "ring", "count": 2, "size": [6, 8], "life": [1.2, 1.7], "grow": 6.5, "flat": true, "delay": [0, 0.4], "color": "#e8e1d3", "alpha": 0.7 },
-    { "image": "smoke", "count": 52, "size": [6, 9.5], "life": [9, 15], "grow": 3.2, "speed": [12, 34], "rise": [0.4, 3.2], "drag": 1.25, "spread": 3.5, "delay": [0, 1.8], "alpha": 0.72, "color": "#e2ddd3" } ] },
+    { "image": "smoke", "count": 34, "size": [9, 16], "life": [8, 14], "grow": 2.8, "speed": [12, 36], "rise": [0.4, 2.6], "drag": 1.25, "spread": 3.5, "delay": [0, 1.8], "alpha": 0.50, "color": "#d3ccbf" } ] },
 
   { "id": "lightning", "light": { "color": "#cfe2ff", "power": 26, "range": 110, "seconds": 0.7 }, "shake": 0.8, "scorch": 5, "soil": 0.2, "debris": 3, "streamers": 4, "layers": [
     { "image": "flash", "count": 2, "size": [18, 26], "life": [0.12, 0.26], "color": "#dcebff", "glow": 12 },

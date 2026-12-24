@@ -370,7 +370,7 @@ class Model:
         """Tyre with tread, steel rim and hub."""
         x, y, z = loc
         self.cyl(r, w, loc, "rubber", "y", seg=20, mirror=mirror, bevel=r * .15)
-        for i in range(12): t = i * math.tau / 12; self.box((r * .17, w * .98, r * .07), (x + math.cos(t) * r * .99, y, z + math.sin(t) * r * .99), "rubber", bevel=0, rot=(0, 90 - math.degrees(t), 0), mirror=mirror)
+        for i in range(12): t = i * math.tau / 12; self.box((r * .20, w * .96, r * .05), (x + math.cos(t) * r * .985, y, z + math.sin(t) * r * .985), "rubber", bevel=0, rot=(0, 90 - math.degrees(t), 0), mirror=mirror)
         self.cyl(r * .60, w * 1.03, loc, hub, "y", seg=16, mirror=mirror); self.cyl(r * .46, w * 1.05, loc, "dark", "y", seg=14, mirror=mirror); self.cyl(r * .40, w * 1.08, loc, hub, "y", seg=8, mirror=mirror); self.cyl(r * .17, w * 1.18, loc, hub, "y", seg=8, mirror=mirror)
 
     def tracks(self, length, height, width, y, x=0, wheels=6, r=None, skirt=None, skirt_color="camo2", rollers=3):

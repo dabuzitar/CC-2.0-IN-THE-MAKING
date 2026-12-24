@@ -19,12 +19,12 @@
     "id": "security_state", "name": "Security State",
     "description": "Very hard to spy on, and counter-intelligence is nearly free.",
     "passive": 1.5, "favoured": ["counter_intel", "radar_spoof"],
-    "bonuses": {"building.health": 0.06, "defence.health": 0.06}
+    "bonuses": {"building.health": 0.03, "defence.health": 0.04}
   },
   {
     "id": "cyber_corps", "name": "Cyber Corps",
     "description": "Attacks computers: money raids and grid attacks come cheaper and faster.",
-    "passive": 2, "favoured": ["raid_accounts", "grid_attack"], "bonuses": {"operations.cooldown": -0.05}
+    "passive": 2, "favoured": ["raid_accounts", "grid_attack"], "bonuses": {"operations.cooldown": -0.1, "research.cost": -0.08}
   },
   {
     "id": "allied_sharing", "name": "Shared Allied Intelligence",

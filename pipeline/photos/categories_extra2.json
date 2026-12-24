@@ -1,0 +1,26 @@
+{
+ "carrier_seabridge": [
+  "USS America (LHA-6)",
+  "USS Makin Island (LHD-8)",
+  "USS Essex (LHD-2)",
+  "USS Boxer (LHD-4)"
+ ],
+ "inf_engineer": [
+  "Mine detectors",
+  "Combat engineers of the United States",
+  "Demining",
+  "Combat engineering"
+ ],
+ "orbital_rods": [
+  "Launches of Atlas V",
+  "Atlas V launches",
+  "Rocket launches at night",
+  "Minotaur (rocket family)"
+ ],
+ "ship_destroyer": [
+  "USS John Paul Jones (DDG-53)",
+  "USS Fitzgerald (DDG-62)",
+  "USS Pinckney (DDG-91)",
+  "USS Halsey (DDG-97)"
+ ]
+}

@@ -35,6 +35,7 @@ switch (Arg(0, "check"))
     case "countries": return Countries(int.Parse(Arg(1, "1")));
     case "arena": return Arena(Arg(1, ""));
     case "sides": return Sides(int.Parse(Arg(1, "240")), int.Parse(Arg(2, "9000")));
+    case "sky": return Sky(int.Parse(Arg(1, "8")));
     case "idle": return Idle(int.Parse(Arg(1, "6")));
     case "mirror": return Mirror(Arg(1, "doctrine"), int.Parse(Arg(2, "5")));
     default: Console.WriteLine("unknown test"); return 2;
@@ -57,8 +58,18 @@ void Single()
     double worst = 0;
     var step = new Stopwatch();
     var notices = new Dictionary<string, int>();
+    var firsts = new List<string>[] { [], [] };
+    var known = new HashSet<string>();
+    void First(int player, string what) { if (known.Add(player + what)) firsts[player].Add($"{w.Time / 60:0.0} {what}"); }
     while (!w.Over && w.Tick < maxTick)
     {
+        if (w.Tick % 40 == 0)
+            foreach (var p in w.Players.Take(2))
+            {
+                if (p.Rank > 1) First(p.Id, "RANK " + p.Rank);
+                foreach (string u in p.Upgrades) First(p.Id, "(" + u + ")");
+                foreach (var e in w.Of(p.Id)) if (e.Site == null && (e.Def.Role is Role.Airbase or Role.MissileComplex or Role.NuclearSilo or Role.SatelliteUplink or Role.Research || e.Def.IsAir)) First(p.Id, e.Def.Id);
+            }
         step.Restart();
         w.Step();
         worst = Math.Max(worst, step.Elapsed.TotalMilliseconds);
@@ -67,6 +78,7 @@ void Single()
         if (w.Tick % 6000 == 0) Report(w);
     }
     Report(w);
+    for (int i = 0; i < 2; i++) Console.WriteLine($"{w.Players[i].Country.Name} first: " + string.Join(", ", firsts[i]));
     Console.WriteLine($"winner team {w.WinnerTeam} after {w.Time / 60:0.0} min; {clock.Elapsed.TotalSeconds:0.0} s real time, {w.Tick / clock.Elapsed.TotalSeconds:0} steps/s, slowest step {worst:0.0} ms");
     Console.WriteLine("notices: " + string.Join(", ", notices.OrderByDescending(n => n.Value).Select(n => n.Key + " " + n.Value)));
     foreach (var p in w.Fighters)
@@ -331,5 +343,67 @@ int Arena(string only)
         lock (result) { if (!result.TryGetValue(job.u.Id, out var l)) result[job.u.Id] = l = []; l.Add(a / MathF.Max(1, a + b2)); }
     });
     foreach (var g in units.GroupBy(u => u.Role)) Console.WriteLine($"{g.Key,-18} " + string.Join("   ", g.Select(u => $"{u.Id} {result[u.Id].Average():0.00}")));
+    return 0;
+}
+
+// Air raids and missile attacks on a defended base: who comes home, and how far out are missiles stopped?
+int Sky(int rounds)
+{
+    // a base with radar, three missile sites, an interceptor site, guns and a mobile battery; nobody gives it orders
+    (World W, Entity Target) Defended(int seed, bool radar = true)
+    {
+        var w = Match.Create(data, new MatchSettings { Location = "polavia", MapSize = "medium", Seed = seed, StartMoney = 100000,
+            Players = [new PlayerSetup { Country = "averica", Computer = false }, new PlayerSetup { Country = "rusovia", Computer = false }] });
+        Vector2 home = w.Players[1].Home, front = Vector2.Normalize(w.Players[0].Home - home), side = new(-front.Y, front.X);
+        Entity Put(string id, float ahead, float across) => w.Create(data.Entities[id], 1, home + front * ahead + side * across, 0);
+        for (int i = 0; i < 3; i++) Put("reactor", -60, i * 44 - 44);
+        if (radar) Put("radar", -28, 30);
+        Put("sam_site", 52, 40); Put("sam_site", 52, -40); Put("sam_site", -20, 66); Put("interceptor_site", 34, 0); Put("gun_post", 60, 14); Put("gun_post", 60, -14); Put("sam_long", 72, 0); Put("aa_tracked", 40, 22);
+        return (w, Put("factory", 14, -34));
+    }
+    var raids = data.Entities.Values.Where(d => d.NeedsAirbase && d.Weapons.Any(x => data.Weapons[x.Weapon].HitsGround)).ToList();
+    var lines = new ConcurrentDictionary<string, string>();
+    Parallel.ForEach(raids, parallel, d =>
+    {
+        int sent = 0, home = 0; float harm = 0;
+        for (int r = 0; r < rounds; r++)
+        {
+            var (w, target) = Defended(r + 1);
+            var field = w.Create(data.Entities["airbase"], 0, w.Players[0].Home + new Vector2(60, 60), 0);
+            var jets = new List<Entity>();
+            for (int i = 0; i < 4 && w.Air.BaseWithRoom(0, field.Pos, d) is { } b; i++)
+            {
+                var jet = w.Create(d, 0, b.Pos, b.Facing);
+                w.Air.Assign(jet, b); jet.Air!.Phase = AirPhase.Parked; jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
+                jets.Add(jet);
+            }
+            w.Step();
+            w.Commands.Enqueue(new Command(CommandKind.Attack, 0) { Units = [.. jets.Select(j => j.Id)], Target = target.Id });
+            for (int t = 0; t < 20 * 150; t++) { w.Step(); w.Events.Clear(); if (t > 200 && jets.All(j => !j.Alive || j.Air!.Phase == AirPhase.Parked)) break; }
+            sent += jets.Count; home += jets.Count(j => j.Alive); harm += target.Alive ? 1 - target.HealthShare : 1;
+        }
+        lines[d.Id] = $"{d.Id,-20} {(d.Stealth ? "stealth" : ""),-8} {home * 100 / Math.Max(1, sent),3}% come home, target destroyed to {harm / rounds * 100:0}%";
+    });
+    foreach (var l in lines.OrderBy(l => l.Key)) Console.WriteLine(l.Value);
+
+    lines.Clear();
+    Parallel.ForEach(new[] { "cruise_missile", "ballistic_missile", "silo_missile", "silo_nuclear", "silo_hydrogen", "silo_glider", "strike_air_cruise" }.SelectMany(m => new[] { (m, true), (m, false) }), parallel, job =>
+    {
+        int sent = 0, stopped = 0; var far = new List<float>();
+        for (int r = 0; r < rounds; r++)
+        {
+            var (w, target) = Defended(r + 1, job.Item2);
+            Vector2 at = w.Players[0].Home; var def = data.Weapons[job.m];
+            for (int t = 0; t < 20 * 100; t++)
+            {
+                if (t % 160 == 0 && t < 800) { w.Shots.Launch(def, 0, 0, new Vector3(at.X, 40, at.Y), target, target.Pos, 0); sent++; }
+                w.Step();
+                foreach (var e in w.Events) if (e.Kind == SimEventKind.Intercept && e.Size > 0) { stopped++; far.Add(Vector2.Distance(new(e.To.X, e.To.Z), target.Pos)); }
+                w.Events.Clear();
+            }
+        }
+        lines[job.ToString()] = $"{job.m,-20} {(job.Item2 ? "with radar" : "no radar"),-11} {stopped * 100 / sent,3}% stopped, on average {(far.Count > 0 ? far.Average() : 0):0} m before the target";
+    });
+    foreach (var l in lines.OrderBy(l => l.Key)) Console.WriteLine(l.Value);
     return 0;
 }

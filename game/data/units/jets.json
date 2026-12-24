@@ -42,7 +42,7 @@
     "kind": "jet", "role": "stealthFighter", "section": "offence", "cost": 1950, "buildTime": 17, "health": 410,
     "armor": "air", "speed": 100, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "stealth": true, "evasion": 0.36, "rearmSeconds": 11, "requires": ["research"],
-    "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}, {"weapon": "jet_bomb", "turret": false, "ammo": 1}],
+    "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 5}, {"weapon": "jet_bomb", "turret": false, "ammo": 2}],
     "strikes": ["precision", "sea", "radar_hunt", "tac_nuke"]
   },
   {
@@ -75,9 +75,9 @@
   {
     "id": "bomber_cloudbreaker", "stands": 2, "name": "Cloudbreaker Bomber",
     "description": "Eight engines and a huge load: long rows of bombs, or cruise missiles from far away. Must be researched.",
-    "kind": "jet", "role": "bomber", "section": "offence", "cost": 2500, "buildTime": 24, "health": 980, "armor": "air",
+    "kind": "jet", "role": "bomber", "section": "offence", "cost": 2500, "buildTime": 24, "health": 1400, "armor": "air",
     "speed": 72, "move": "jet", "radius": 7, "height": 4, "altitude": 56, "turnRate": 62, "vision": 95, "acceleration": 30,
-    "group": "aircraft", "evasion": 0.04, "rearmSeconds": 16, "requires": ["research"],
+    "group": "aircraft", "evasion": 0.22, "rearmSeconds": 16, "requires": ["research"],
     "weapons": [{"weapon": "jet_bomb", "turret": false, "ammo": 6}],
     "strikes": ["carpet", "standoff", "fire", "tac_nuke"]
   },
@@ -86,7 +86,7 @@
     "description": "Flying wing that radar cannot see. Drops heavy bombs and nuclear bombs, then slips away. Must be researched.",
     "kind": "jet", "role": "bomber", "section": "offence", "cost": 3100, "buildTime": 29, "health": 620, "armor": "air",
     "speed": 74, "move": "jet", "radius": 7, "height": 2.6, "altitude": 56, "turnRate": 66, "vision": 95, "acceleration": 30,
-    "group": "aircraft", "stealth": true, "evasion": 0.15, "rearmSeconds": 18, "requires": ["research"],
+    "group": "aircraft", "stealth": true, "evasion": 0.2, "rearmSeconds": 18, "requires": ["research"],
     "weapons": [{"weapon": "jet_bomb", "turret": false, "ammo": 4}],
     "strikes": ["carpet", "deep", "standoff", "tac_nuke"]
   },
@@ -120,9 +120,9 @@
   {
     "id": "bomber_bear", "stands": 2, "name": "Old Bear Bomber",
     "description": "Giant propeller bomber. Slow, but carries six cruise missiles or a long row of bombs. Must be researched.",
-    "kind": "jet", "role": "bomber", "section": "offence", "cost": 2300, "buildTime": 22, "health": 1000, "armor": "air",
+    "kind": "jet", "role": "bomber", "section": "offence", "cost": 2300, "buildTime": 22, "health": 1400, "armor": "air",
     "speed": 66, "move": "jet", "radius": 7, "height": 4, "altitude": 56, "turnRate": 60, "vision": 95,
-    "acceleration": 24, "group": "aircraft", "evasion": 0.05, "rearmSeconds": 15, "requires": ["research"],
+    "acceleration": 24, "group": "aircraft", "evasion": 0.22, "rearmSeconds": 15, "requires": ["research"],
     "weapons": [{"weapon": "jet_bomb", "turret": false, "ammo": 6}],
     "strikes": ["standoff", "carpet", "tac_nuke"]
   }

@@ -150,8 +150,8 @@ public partial class ResearchScreen : ColorRect
         text.CustomMinimumSize = new Vector2(620, 0);
         text.AddChild(Look.Label(u.Name, 21, color.Lightened(0.3f), true));
         text.AddChild(Look.Paragraph(u.Description, 15, 620));
-        string why = W.Production.WhyNot(P, u);
-        text.AddChild(Look.Label(P.Has(u.Id) ? "Finished" : $"{Look.Money(u.Cost)}   ·   {u.Time:0} seconds" + (why is "" or "Already finished" ? "" : "   ·   " + why), 14, P.Has(u.Id) ? Look.Good : why == "" ? Look.Text : Look.Bad, true));
+        string why = P.Researching == u.Id ? "" : W.Production.WhyNot(P, u);
+        text.AddChild(Look.Label(P.Has(u.Id) ? "Finished" : P.Researching == u.Id ? "In progress" : $"{Look.Money(u.Cost)}   ·   {u.Time:0} seconds" + (why is "" or "Already finished" ? "" : "   ·   " + why), 14, P.Has(u.Id) ? Look.Good : why == "" ? Look.Text : Look.Bad, true));
         _detail.AddChild(text);
         var opens = u.Unlocks.Where(id => P.Arsenal.Contains(id) || W.Data.Operations.ContainsKey(id) || W.Data.Strikes.ContainsKey(id)).ToList();
         if (opens.Count == 0) return;
@@ -159,9 +159,9 @@ public partial class ResearchScreen : ColorRect
         foreach (string id in opens.Take(6))
         {
             var box = Look.Column(2);
-            box.AddChild(Look.Framed(Look.Photo(id, P.Country), 118, 74, Look.Edge));
+            box.AddChild(Look.Framed(W.Data.Operations.TryGetValue(id, out var op) ? Catalogue.PhotoOf(op) : Look.Photo(id, P.Country), 118, 66, Look.Edge));
             var name = Look.Label(W.Data.Entities.TryGetValue(id, out var e) ? P.NameOf(e) : W.Data.Strikes.TryGetValue(id, out var s) ? s.Name : W.Data.Operations[id].Name, 12, null, true, HorizontalAlignment.Center);
-            name.CustomMinimumSize = new Vector2(122, 0); name.ClipText = true;
+            name.CustomMinimumSize = new Vector2(122, 0); name.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             box.AddChild(name);
             _detail.AddChild(box);
         }
@@ -240,7 +240,13 @@ public partial class ProjectTile : Control
             ProjectState.Soon => ($"${Project.Cost}  ·  {Project.Time:0} s", Why == "Not enough money" ? Look.Bad : Look.Dim), _ when Why.StartsWith("Needs project: ") => ("First: " + Why[15..], new Color(0.74f, 0.64f, 0.55f)), _ when Why.StartsWith("Needs rank: ") => ("Rank: " + Why[12..], new Color(0.74f, 0.64f, 0.55f)), _ => ($"${Project.Cost}  ·  {Project.Time:0} s", Look.Dim)
         };
         int small = 13;
-        while (small > 10 && Look.Font.GetStringSize(note, HorizontalAlignment.Left, -1, small).X > width) small--;
+        while (small > 11 && Look.Font.GetStringSize(note, HorizontalAlignment.Left, -1, small).X > width) small--;
+        if (note.StartsWith("First: ") && second == "" && Look.Font.GetStringSize(note, HorizontalAlignment.Left, -1, small).X > width)
+        {
+            // a long name goes on a line of its own
+            DrawString(Look.Font, new Vector2(x, s.Y - 24), "First:", HorizontalAlignment.Left, width, 12, color);
+            note = note[7..]; small = 12;
+        }
         DrawString(Look.Font, new Vector2(x, s.Y - 9), note, HorizontalAlignment.Left, width, small, color);
         if (State == ProjectState.Running) DrawRect(new Rect2(0, s.Y - 4, s.X * Progress, 4), Look.Accent);
         if (State == ProjectState.Done)

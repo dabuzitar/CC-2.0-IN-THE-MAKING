@@ -157,6 +157,17 @@ def emp(s):
     for _ in range(60): l = 0.004 + r.random() * 0.02; add(a, high(noise(l, r.integers(1e9)), 2500) * decay(l, l / 3), r.random() ** 1.5 * 1.6, 0.5 * r.random())
     return echo(a + low(noise(n, s), 140) * np.exp(-x / 0.3) * 4, 1.2, 0.45, 3800)
 
+@sound("beam", 2, peak=0.7)
+def beam(s):
+    """Energy beam: a falling hum with a fast flutter and crackling air."""
+    n = 0.95; x = t(n); r = np.random.default_rng(s)
+    f = 165 + 1500 * np.exp(-x / 0.05) + 25 * np.sin(2 * np.pi * 6 * x)
+    ph = 2 * np.pi * np.cumsum(f) / RATE
+    a = (np.sin(ph) + 0.6 * np.sin(ph * 2.01 + 1.5 * np.sin(ph * 0.5)) + 0.35 * np.sin(ph * 5.03)) * (0.75 + 0.25 * np.sin(2 * np.pi * 41 * x))
+    a = a * np.minimum(x / 0.008, 1) * np.exp(-x / 0.34) + low(noise(n, s), 180) * np.exp(-x / 0.12) * 3
+    for _ in range(34): l = 0.003 + r.random() * 0.012; add(a, high(noise(l, r.integers(1e9)), 3000) * decay(l, l / 3), r.random() ** 1.4 * 0.6, 0.4 * r.random())
+    return echo(drive(a, 1.5), 1.0, 0.4, 3200)
+
 @sound("thunder", 3)
 def thunder(s):
     n = 6.5; x = t(n); r = np.random.default_rng(s); out = low(noise(n, s), 95, 1) * 5 * np.minimum(x / 0.3, 1) * np.exp(-x / 1.9) * (1 + 0.6 * low(noise(n, s + 1), 4) / 0.014 * 0.3)

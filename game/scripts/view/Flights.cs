@@ -50,19 +50,12 @@ public static class Flights
         {
             if (_all != null) return _all;
             _all = [];
-            foreach (string root in new[] { Path.Combine(Content.Home, "data/flights"), Path.Combine(Content.Home, "custom/data/flights") })
-                if (Directory.Exists(root))
-                    foreach (string file in Directory.GetFiles(root, "*.json").Order())
-                        try
-                        {
-                            foreach (var f in JsonSerializer.Deserialize<FlightDef[]>(File.ReadAllText(file), GameData.Json) ?? [])
-                            {
-                                f.Fire = new Color(f.Color);
-                                if (f.Smoke != null) f.Trail = new Color(f.Smoke.Color);
-                                _all[f.Id] = f;
-                            }
-                        }
-                        catch (Exception e) { GD.PushError($"{file}: {e.Message}"); }
+            foreach (var f in Content.Entries<FlightDef>("flights"))
+            {
+                f.Fire = new Color(f.Color);
+                if (f.Smoke != null) f.Trail = new Color(f.Smoke.Color);
+                _all[f.Id] = f;
+            }
             return _all;
         }
     }
@@ -81,7 +74,4 @@ public static class Flights
 
     /// <summary>The picture of a weapon in the interface uses the same model.</summary>
     public static string ModelOf(WeaponDef d) => Of(d)?.Model ?? "";
-
-    /// <summary>Weapons that name a flight that does not exist, for the data check.</summary>
-    public static IEnumerable<string> Missing(GameData data) => data.Weapons.Values.Where(w => w.Flight != "" && !All.ContainsKey(w.Flight)).Select(w => $"weapon {w.Id}: no flight '{w.Flight}'");
 }

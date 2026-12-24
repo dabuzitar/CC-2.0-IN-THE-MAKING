@@ -59,6 +59,46 @@
   ],
   "from": "{\"from\": \"air/attack_firefinch/02\"}"
  },
+ "ballistic": {
+  "title": "170625-A-PP120-1213 - ROCKET SYSTEMS FIRE UP FORT MCCOY (Image 8 of 13).jpg",
+  "author": "Jamal Wilson",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:170625-A-PP120-1213_-_ROCKET_SYSTEMS_FIRE_UP_FORT_MCCOY_(Image_8_of_13).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/rockets_heavy/01\"}"
+ },
+ "blackout": {
+  "title": "Trestle 0001 01.jpg",
+  "author": "USAF",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Trestle_0001_01.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"crop\": [0.04, 0.06, 0.96, 0.94], \"from\": \"weapons/blackout/02\"}"
+ },
+ "boat_cutter": {
+  "title": "The patrol coastal ship USS Squall (PC 7) transits the Persian Gulf during exercise Spartan Kopis Dec. 9, 2013 131209-N-OU681-1798.jpg",
+  "author": "MC1 Michelle Turner",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:The_patrol_coastal_ship_USS_Squall_(PC_7)_transits_the_Persian_Gulf_during_exercise_Spartan_Kopis_Dec._9,_2013_131209-N-OU681-1798.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"extra/boat_cutter/07\"}"
+ },
+ "boat_raider": {
+  "title": "US Navy 080811-N-4205W-033 Special Warfare Combatant-craft Crewmen from Special Boat Team 22 (SBT-22) conduct live-fire immediate action drills.jpg",
+  "author": "U.S. Navy photo by Chief Mass Communication Specialist Kathryn Whittenberger",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:US_Navy_080811-N-4205W-033_Special_Warfare_Combatant-craft_Crewmen_from_Special_Boat_Team_22_(SBT-22)_conduct_live-fire_immediate_action_drills.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"sea/boat_raider/05\"}"
+ },
  "bomber_bear": {
   "title": "Grumman F-14A Tomcat of VF-51 escorts Soviet Tupolev Tu-95RTs over the Pacific Ocean on 21 November 1984 (330-CFD-DN-SC-85-10065).jpg",
   "author": "U.S. Navy photo 330-CFD-DN-SC-85-10065",
@@ -90,6 +130,96 @@
   ],
   "from": "{\"from\": \"air/bomber_manta/10\"}"
  },
+ "builder": {
+  "title": "Dothan, Alabama's 186th Engineer Company Excels in Romania 160611-A-BA126-045.jpg",
+  "author": "Staff Sgt. Christopher Davis",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Dothan,_Alabama%27s_186th_Engineer_Company_Excels_in_Romania_160611-A-BA126-045.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/builder/02\"}"
+ },
+ "carpet": {
+  "title": "330-PSA-29-65 (428-GX-USN 1108874) (22322919214).jpg",
+  "author": "National Museum of the U.S. Navy",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:330-PSA-29-65_(428-GX-USN_1108874)_(22322919214).jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"crop\": [0.12, 0.08, 1, 1], \"from\": \"weapons/carpet/04\"}"
+ },
+ "carrier_seabridge": {
+  "title": "160718-M-MK246-032 (28186354350).jpg",
+  "author": "Commander, U.S. Naval Forces Europe-Africa/U.S. 6th Fleet",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:160718-M-MK246-032_(28186354350).jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"sea/carrier_seabridge/10\"}"
+ },
+ "carrier_sovereign": {
+  "title": "USS Nimitz (CVN-68), USS Theodore Roosevelt (CVN-71) and USS Ronald Reagan (CVN-76) underway in the Western Pacific on 12 November 2017 (171112-N-LB724-346).jpg",
+  "author": "U.S. Navy photo by Lt. j.g. James Griffin",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:USS_Nimitz_(CVN-68),_USS_Theodore_Roosevelt_(CVN-71)_and_USS_Ronald_Reagan_(CVN-76)_underway_in_the_Western_Pacific_on_12_November_2017_(171112-N-LB724-346).jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"crop\": [0, 0.58, 1, 1], \"from\": \"sea/carrier_sovereign/02\"}"
+ },
+ "carrier_sovereign.east": {
+  "title": "Baku DN-SC-90-05958r.jpg",
+  "author": "Photographer's name: UNKNOWN",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Baku_DN-SC-90-05958r.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"sea/carrier_sovereign.east/02\"}"
+ },
+ "convoy_truck": {
+  "title": "Lifeliners demonstrate readiness to deploy 140226-A-LS265-259.jpg",
+  "author": "Sgt. Leejay Lockhart",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Lifeliners_demonstrate_readiness_to_deploy_140226-A-LS265-259.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/hauler/02\"}"
+ },
+ "cruise": {
+  "title": "AGM-86B C D Air-launched Cruise Missile (7414666668).jpg",
+  "author": "US Air Force from USA",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:AGM-86B_C_D_Air-launched_Cruise_Missile_(7414666668).jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"crop\": [0.05, 0.08, 1, 0.92], \"from\": \"weapons/standoff/02\"}"
+ },
+ "deep": {
+  "title": "USAF F-15E releases GBU-28 (cropped).jpg",
+  "author": "TSGT MICHAEL AMMONS, USAF",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:USAF_F-15E_releases_GBU-28_(cropped).jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"weapons/deep/01\"}"
+ },
+ "drone_albatross": {
+  "title": "First Grand Forks RQ-4 arrives.jpg",
+  "author": "Johnny Saldivar",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:First_Grand_Forks_RQ-4_arrives.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"air2/drone_albatross/04\"}"
+ },
  "drone_condor": {
   "title": "The Airman behind the aircraft 151013-F-SD165-008.jpg",
   "author": "Airman 1st Class Emily Kenney",
@@ -99,6 +229,26 @@
    "PD US Air Force"
   ],
   "from": "{\"from\": \"air/drone_condor/04\"}"
+ },
+ "drone_kite": {
+  "title": "A Scan Eagle unmanned aerial vehicle.jpg",
+  "author": "John F. Williams",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Scan_Eagle_unmanned_aerial_vehicle.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"air2/drone_kite/02\"}"
+ },
+ "drone_swarm": {
+  "title": "332 ESFS conducts training on Coyote Weapons System (9200195).jpg",
+  "author": "U.S. Air Force photo by Airman 1st Class Keagan Lee",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:332_ESFS_conducts_training_on_Coyote_Weapons_System_(9200195).jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"air2/drone_swarm/00\"}"
  },
  "ew_truck": {
   "title": "11th Airborne Division and 17th Long Range Fires and Effects Brigade deploy alongside HIMARS 260803-F-LM252-2004.jpg",
@@ -111,6 +261,26 @@
   ],
   "from": "{\"crop\": [0.05, 0, 0.95, 0.92], \"from\": \"land/ew_truck/00\"}"
  },
+ "fire": {
+  "title": "Ordnance explodes during a simulated napalm delivery for Airshow 1988, Marine Corps Base Quantico.jpg",
+  "author": "U.S. Marine Corps",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Ordnance_explodes_during_a_simulated_napalm_delivery_for_Airshow_1988,_Marine_Corps_Base_Quantico.jpg",
+  "tags": [
+   "PD US Marines"
+  ],
+  "from": "{\"crop\": [0.17, 0.08, 0.83, 0.62], \"from\": \"extra/fire/02\"}"
+ },
+ "ghost_signal": {
+  "title": "MoanaKeaMMWavelengthTelescope 3803.JPG",
+  "author": "Leonard G.",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:MoanaKeaMMWavelengthTelescope_3803.JPG",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"from\": \"weapons/ghost_signal/03\"}"
+ },
  "gun_truck": {
   "title": "United States Navy SEALs 490.jpg",
   "author": "United States Navy SEALs",
@@ -120,6 +290,56 @@
    "PD US Military"
   ],
   "from": "{\"crop\": [0.12, 0.12, 0.98, 1], \"from\": \"land/gun_truck/02\"}"
+ },
+ "hangar_nine": {
+  "title": "Back gate area 51.jpg",
+  "author": "Simon Johansson",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Back_gate_area_51.jpg",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"from\": \"weapons/hangar_nine/02\"}"
+ },
+ "hauler": {
+  "title": "A U.S. Soldier with the 3rd Brigade Combat Team, 1st Cavalry Division inspects the security of the containers, at Fort Hood, Texas, Sept 140902-A-FJ427-068.jpg",
+  "author": "Sgt. Brandon Banzhaf",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:A_U.S._Soldier_with_the_3rd_Brigade_Combat_Team,_1st_Cavalry_Division_inspects_the_security_of_the_containers,_at_Fort_Hood,_Texas,_Sept_140902-A-FJ427-068.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/hauler/05\"}"
+ },
+ "hauler.east": {
+  "title": "Cheremushsky (Kotlasky District of Arkhangelsk Oblast) (20).JPG",
+  "author": "Georg Pik",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheremushsky_(Kotlasky_District_of_Arkhangelsk_Oblast)_(20).JPG",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"from\": \"land/hauler.east/01\"}"
+ },
+ "hauler_heavy": {
+  "title": "Caterpillar 777D.jpg",
+  "author": "Jo Mateix",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Caterpillar_777D.jpg",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"from\": \"land/hauler_heavy/05\"}"
+ },
+ "hauler_light": {
+  "title": "210th Fires Bde. conducts ACL retrieval training exercise 131017-A-WV398-213.jpg",
+  "author": "Staff Sgt. Carlos Davis",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:210th_Fires_Bde._conducts_ACL_retrieval_training_exercise_131017-A-WV398-213.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/hauler_light/01\"}"
  },
  "heavy_basalt": {
   "title": "Gyeryong Ground Forces Festival 2025 (9326278).jpg",
@@ -221,6 +441,46 @@
   ],
   "from": "{\"from\": \"land/howitzer_tracked.east/06\"}"
  },
+ "howitzer_wheeled": {
+  "title": "ATROM self propeled artilery.jpg",
+  "author": "Dracula2007",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:ATROM_self_propeled_artilery.jpg",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"from\": \"extra/howitzer_wheeled/00\"}"
+ },
+ "howitzer_wheeled.east": {
+  "title": "Slovak Ground Forces Zuzana 2 first time outside Slovakia (1).jpg",
+  "author": "Pfc. Jacob Bradford",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Slovak_Ground_Forces_Zuzana_2_first_time_outside_Slovakia_(1).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"extra/howitzer_wheeled/01\"}"
+ },
+ "hydrogen": {
+  "title": "Castle Bravo nuclear test.jpg",
+  "author": "United States Department of Energy",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Castle_Bravo_nuclear_test.jpg",
+  "tags": [
+   "PD US DOE"
+  ],
+  "from": "{\"from\": \"weapons/hydrogen/08\"}"
+ },
+ "hypersonic": {
+  "title": "X-51A Waverider on B-52 2009.jpg",
+  "author": "U.S. Air Force/Chad Bellay",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:X-51A_Waverider_on_B-52_2009.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"crop\": [0, 0.1, 0.95, 1], \"from\": \"weapons/hypersonic/07\"}"
+ },
  "ifv_tracked": {
   "title": "1 ABCT, 3rd Infantry Division conducts live fire exercise (9200474).jpg",
   "author": "U.S. Army photo by Spc. Josefina Garcia",
@@ -260,6 +520,97 @@
    "PD US Marines"
   ],
   "from": "{\"from\": \"land/ifv_wheeled.east/07\"}"
+ },
+ "inf_aa": {
+  "title": "2nd LAAD Stinger Range (9351015).jpg",
+  "author": "U.S. Marine Corps photo by Cpl. Briseida Villasenor",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:2nd_LAAD_Stinger_Range_(9351015).jpg",
+  "tags": [
+   "PD US Marines"
+  ],
+  "from": "{\"from\": \"land/inf_aa/06\"}"
+ },
+ "inf_commando": {
+  "title": "060518 N 3093M-007 (19029234149).jpg",
+  "author": "National Museum of the U.S. Navy",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:060518_N_3093M-007_(19029234149).jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"land/inf_commando/00\"}"
+ },
+ "inf_engineer": {
+  "title": "120802-A-TQ625-008 (7734365382).jpg",
+  "author": "U.S. Department of Defense Current Photos",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:120802-A-TQ625-008_(7734365382).jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"crop\": [0.2, 0.51, 0.74, 1], \"from\": \"extra2/inf_engineer/00\"}"
+ },
+ "inf_guard": {
+  "title": "\"Cobra\" Company, Georgian Armed Forces complete company event (4949737).jpg",
+  "author": "U.S. Army National Guard photo by Spc. Hannah Tarkelly",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:%22Cobra%22_Company,_Georgian_Armed_Forces_complete_company_event_(4949737).jpg",
+  "tags": [
+   "PD US National Guard"
+  ],
+  "from": "{\"from\": \"land/inf_guard/00\"}"
+ },
+ "inf_guided": {
+  "title": "Demonstration 141016-A-WU248-063.jpg",
+  "author": "Staff Sgt. Keith Anderson",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Demonstration_141016-A-WU248-063.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/inf_guided/10\"}"
+ },
+ "inf_marine": {
+  "title": "'Lava Dogs' Landing (9707578771).jpg",
+  "author": "Marines from Arlington, VA, United States",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:%27Lava_Dogs%27_Landing_(9707578771).jpg",
+  "tags": [
+   "PD US Marines"
+  ],
+  "from": "{\"from\": \"land/inf_marine/04\"}"
+ },
+ "inf_militia": {
+  "title": "10th Mountain Assault Brigade Infantry Live Fire (5746716).jpg",
+  "author": "U.S. Army 2BCT-101ABN by 1st Lt. Lynn Chui",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:10th_Mountain_Assault_Brigade_Infantry_Live_Fire_(5746716).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/inf_militia/04\"}"
+ },
+ "inf_rifle": {
+  "title": "101st \"Rakkasans\" Soldiers Assault an Urban Training Village at JRTC 05.jpg",
+  "author": "Spc. Sandy Vera Vazquez",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:101st_%22Rakkasans%22_Soldiers_Assault_an_Urban_Training_Village_at_JRTC_05.jpg",
+  "tags": [
+   "PD-USGov missing SDC copyright status",
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/inf_rifle/00\"}"
+ },
+ "inf_rocket": {
+  "title": "Georgian soldier with RPG-7, 2025 - 1.jpg",
+  "author": "Sgt. Alex Lopez",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Georgian_soldier_with_RPG-7,_2025_-_1.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/inf_rocket.east/02\"}"
  },
  "jet_delta": {
   "title": "070723-N-6524M-004.jpg",
@@ -321,6 +672,17 @@
   ],
   "from": "{\"from\": \"air/jet_swiftlet/00\"}"
  },
+ "laser_shield": {
+  "title": "YAL-1A Airborne Laser unstowed crop.jpg",
+  "author": "US Missile Defense Agency",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:YAL-1A_Airborne_Laser_unstowed_crop.jpg",
+  "tags": [
+   "Featured photographs in the public domain",
+   "PD US MDA"
+  ],
+  "from": "{\"crop\": [0.02, 0.39, 0.24, 0.66], \"from\": \"weapons/laser_shield/01\"}"
+ },
  "launcher_ballistic": {
   "title": "ТРК Точка на военном параде в Астане 7 мая 2015 года.JPG",
   "author": "Kalabaha1969",
@@ -350,6 +712,36 @@
    "PD-self"
   ],
   "from": "{\"crop\": [0.05, 0.1, 0.95, 1], \"from\": \"land/mortar_carrier/00\"}"
+ },
+ "nuclear": {
+  "title": "Castle Romeo 001.jpg",
+  "author": "Federal government of the United States",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Castle_Romeo_001.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"weapons/nuclear/00\"}"
+ },
+ "precision": {
+  "title": "JDAM B-1B Lancer.jpg",
+  "author": "U.S. Air Force photo by Airman 1st Class Gustavo Gonzalez",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:JDAM_B-1B_Lancer.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"weapons/precision/01\"}"
+ },
+ "radar_hunt": {
+  "title": "AGM-88 HARM on F-4G (cropped).jpg",
+  "author": "SSGT. SCOTT STEWART",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:AGM-88_HARM_on_F-4G_(cropped).jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"weapons/radar_hunt/04\"}"
  },
  "rockets_guided": {
   "title": "41st Field Artillery Brigade conducts maintenance on M270A2 Multiple Launch Rocket System (8802331).jpg",
@@ -381,6 +773,16 @@
   ],
   "from": "{\"from\": \"land/rockets_light/04\"}"
  },
+ "salvo": {
+  "title": "Peacekeeper in silo 1987.jpg",
+  "author": "SSGT RONALD RUSH",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Peacekeeper_in_silo_1987.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"weapons/salvo/02\"}"
+ },
  "sam_long": {
   "title": "220305-F-EI268-1046 - Arctic sky illuminates Patriot (Image 1 of 2).jpg",
   "author": "Senior Airman Joseph Leveille",
@@ -400,6 +802,137 @@
    "CC-Zero"
   ],
   "from": "{\"crop\": [0, 0.15, 1, 1], \"from\": \"land/sam_long.east/02\"}"
+ },
+ "sam_short": {
+  "title": "M48 Chaparral Surface to Air Missile System Operator Desert Storm.jpg",
+  "author": "Unknown",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:M48_Chaparral_Surface_to_Air_Missile_System_Operator_Desert_Storm.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"land/sam_short/06\"}"
+ },
+ "scatter": {
+  "title": "DF-ST-92-07663 (5375899532).jpg",
+  "author": "US Air Force from USA",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:DF-ST-92-07663_(5375899532).jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"crop\": [0, 0.3, 0.64, 1], \"from\": \"weapons/scatter/04\"}"
+ },
+ "scout_armoured": {
+  "title": "BRDM-2 (1964) owned by James Stewart pic5A.JPG",
+  "author": "AlfvanBeem",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:BRDM-2_(1964)_owned_by_James_Stewart_pic5A.JPG",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"from\": \"land/scout_armoured/02\"}"
+ },
+ "scout_car": {
+  "title": "Security Forces airmen conduct routine patrol in the USCENTCOM (9800620).jpg",
+  "author": "U.S. Air Force photo by Senior Airman Sarah Hoover",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Security_Forces_airmen_conduct_routine_patrol_in_the_USCENTCOM_(9800620).jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"land/scout_car/01\"}"
+ },
+ "sea": {
+  "title": "U.S. Navy aviation ordnancemen assigned to Patrol Squadron (VP) 47 prepare to load an AGM-84D Harpoon missile onto the wing of a P-3C Orion.jpg",
+  "author": "U.S. Department of Defense Current Photos",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:U.S._Navy_aviation_ordnancemen_assigned_to_Patrol_Squadron_(VP)_47_prepare_to_load_an_AGM-84D_Harpoon_missile_onto_the_wing_of_a_P-3C_Orion.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"crop\": [0.28, 0.42, 1, 1], \"from\": \"weapons/sea/03\"}"
+ },
+ "sea_cruise": {
+  "title": "USS Fitzgerald (DDG-62) fires a Naval Strike Missile, as the first firing of the missile from a U.S. destroyer, during RIMPAC 2024 exercise on 18 July 2024 - 2.jpg",
+  "author": "Petty Officer 2nd Class Jordan Jennings",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:USS_Fitzgerald_(DDG-62)_fires_a_Naval_Strike_Missile,_as_the_first_firing_of_the_missile_from_a_U.S._destroyer,_during_RIMPAC_2024_exercise_on_18_July_2024_-_2.jpg",
+  "tags": [
+   "PD-USGov missing SDC copyright status",
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"land/launcher_cruise/05\"}"
+ },
+ "ship_corvette": {
+  "title": "The littoral combat ship USS Freedom (LCS 1), left, enters Pearl Harbor, Hawaii, for a port visit March 11, 2013 130311-F-MQ656-022.jpg",
+  "author": "TSgt Michael R. Holzworth",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:The_littoral_combat_ship_USS_Freedom_(LCS_1),_left,_enters_Pearl_Harbor,_Hawaii,_for_a_port_visit_March_11,_2013_130311-F-MQ656-022.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"sea/ship_corvette/05\"}"
+ },
+ "ship_corvette.east": {
+  "title": "Aerial starboard quarter view of the Russian Navy Northern Fleet Grisha III class corvette underway - DPLA - 50ac7e36c44c245a6fa75f74a219a1d8.jpeg",
+  "author": "Department of Defense. American Forces Information Service. Defense Visual Information Center. 1994",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Aerial_starboard_quarter_view_of_the_Russian_Navy_Northern_Fleet_Grisha_III_class_corvette_underway_-_DPLA_-_50ac7e36c44c245a6fa75f74a219a1d8.jpeg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"colour\": 0.35, \"from\": \"sea/ship_corvette.east/03\"}"
+ },
+ "ship_destroyer": {
+  "title": "US Navy 090206-N-8157C-016 MH-60S Sea Hawk helicopters from the.jpg",
+  "author": "U.S. Navy photo by Mass Communication Specialist 1st Class Denny Cantrell",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:US_Navy_090206-N-8157C-016_MH-60S_Sea_Hawk_helicopters_from_the.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"crop\": [0.42, 0.4, 1, 0.98], \"from\": \"extra/ship_destroyer/05\"}"
+ },
+ "ship_destroyer.east": {
+  "title": "Destroyer Admiral Panteleyev.jpg",
+  "author": "unknown, US Navy",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Destroyer_Admiral_Panteleyev.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"sea/ship_destroyer.east/02\"}"
+ },
+ "ship_frigate": {
+  "title": "US Navy 040512-N-8157C-086 Sailors aboard the guided missile frigate USS Crommelin (FFG 37) man the rails as the ship deploys from Pearl Harbor, Hawaii.jpg",
+  "author": "U.S. Navy photo by Photographer's Mate 2nd Class Dennis C. Cantrell.",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:US_Navy_040512-N-8157C-086_Sailors_aboard_the_guided_missile_frigate_USS_Crommelin_(FFG_37)_man_the_rails_as_the_ship_deploys_from_Pearl_Harbor,_Hawaii.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"extra/ship_frigate/07\"}"
+ },
+ "siege_gun": {
+  "title": "Army-2018-29.jpg",
+  "author": "Nickel nitride",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Army-2018-29.jpg",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"from\": \"land/siege_gun/01\"}"
+ },
+ "standoff": {
+  "title": "Agm-129 acm (cropped).jpg",
+  "author": "U.S. Air Force",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Agm-129_acm_(cropped).jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"weapons/standoff/08\"}"
  },
  "stealth_heron": {
   "title": "US Air Force F-117 Nighthawk.jpg",
@@ -430,6 +963,56 @@
    "PD US Air Force"
   ],
   "from": "{\"from\": \"air/stealth_paleowl/06\"}"
+ },
+ "storm_engine": {
+  "title": "HAARP20l.jpg",
+  "author": "Michael Kleiman, US Air Force",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:HAARP20l.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"weapons/storm_engine/00\"}"
+ },
+ "sub_deepwater": {
+  "title": "US Navy 070615-N-8467N-002 USS Seawolf (SSN 21) departs from Naval Submarine Base New London for the final time.jpg",
+  "author": "U.S. Navy photo by Mr. John Narewski",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:US_Navy_070615-N-8467N-002_USS_Seawolf_(SSN_21)_departs_from_Naval_Submarine_Base_New_London_for_the_final_time.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"extra/sub_deepwater/07\"}"
+ },
+ "sub_deepwater.east": {
+  "title": "Akula class submarine starboard quarter view.JPEG",
+  "author": "unknown",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Akula_class_submarine_starboard_quarter_view.JPEG",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"sea/sub_deepwater.east/03\"}"
+ },
+ "sub_stillwater": {
+  "title": "Submarine Kilo class.jpg",
+  "author": "Unknown author Unknown author",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Submarine_Kilo_class.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"sea/sub_stillwater/02\"}"
+ },
+ "tac_nuke": {
+  "title": "F-35 B61-12 trial.jpg",
+  "author": "Los Alamos National Laboratory",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:F-35_B61-12_trial.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"weapons/tac_nuke/04\"}"
  },
  "tank_citadel": {
   "title": "140821-A-SF231-268 (14885345147).jpg",
@@ -490,5 +1073,15 @@
    "PD US Government"
   ],
   "from": "{\"from\": \"land/tank_oldguard/07\"}"
+ },
+ "visitor_craft": {
+  "title": "Front 3-4 view of the Avrocar (A-26418-052).jpg",
+  "author": "NASA Ames Research Center / NASA",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Front_3-4_view_of_the_Avrocar_(A-26418-052).jpg",
+  "tags": [
+   "PD NASA"
+  ],
+  "from": "{\"from\": \"weapons/visitor_craft/06\"}"
  }
 }

@@ -292,6 +292,8 @@ public sealed class AirSystem(World w)
             if (!s.HasAmmo && s.BurstLeft == 0) continue;
             if (dist > w.Combat.RangeOf(e, s.Def) || off > 0.42f) { if (s.BurstLeft > 0) busy = true; continue; }
             fired |= w.Combat.TryFire(e, s, t, aim, e.Pos);
+            // bombs and missiles leave the aircraft one close after the other, so that one attack run is enough
+            if (Heavy(s) && s.HasAmmo) { s.Cooldown = MathF.Min(s.Cooldown, 0.16f); busy = true; }
             if (s.BurstLeft > 0) busy = true;
             else if (s.Cooldown > 0) fired = true;
         }
@@ -303,13 +305,18 @@ public sealed class AirSystem(World w)
         }
     }
 
-    private static bool HasRounds(Entity e, AirPart a, Entity? t)
+    private bool HasRounds(Entity e, AirPart a, Entity? t)
     {
         if (a.StrikeWeapon != null) return a.StrikeWeapon.HasAmmo || a.StrikeWeapon.BurstLeft > 0;
         foreach (var s in e.Weapons)
-            if ((s.HasAmmo || s.BurstLeft > 0) && s.Mount.Ammo > 0 && (t == null ? s.Def.HitsGround : CombatSystem.CanHit(s.Def, t))) return true;
+            if ((s.HasAmmo || s.BurstLeft > 0) && s.Mount.Ammo > 0 && (t == null ? s.Def.HitsGround && Heavy(s) : CombatSystem.CanHit(s.Def, t) && Worthwhile(s.Def, t))) return true;
         return false;
     }
+
+    private static bool Heavy(WeaponState s) => s.Mount.Ammo > 0 && s.Def.Projectile is ProjectileKind.Bomb or ProjectileKind.Missile && s.Def.HitsGround;
+
+    /// <summary>Nobody flies circles above air-defence guns to scratch a building with a cannon.</summary>
+    private bool Worthwhile(WeaponDef d, Entity t) => t.IsAirborne || w.DamageFactor(d.Damage, t.Def.Armor) >= 0.3f || t.HealthShare < 0.08f;
 
     private void Strike(Entity e, AirPart a)
     {
@@ -342,7 +349,7 @@ public sealed class AirSystem(World w)
         a.DropsLeft--;
         a.StrikeWeapon.Ammo--;
         w.Shots.Fire(e, a.StrikeWeapon.Def, null, w.Map.Clamp(e.Pos + e.Forward * 9), e.Pos, e.Facing);
-        if (e.Def.Stealth) e.Exposure += 0.12f;
+        if (e.Def.Stealth) e.Exposure += 10;
         if (a.DropsLeft <= 0) { a.PassDone = false; GoHome(e); }
     }
 

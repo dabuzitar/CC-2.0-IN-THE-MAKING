@@ -461,10 +461,12 @@ public sealed class RulesDef
     public int ConvoyTrucks { get; set; } = 3;
     /// <summary>Part of a destroyed convoy's goods that the attacker keeps.</summary>
     public float ConvoyLoot { get; set; } = 0.5f;
-    /// <summary>A stealth aircraft is noticed after this many seconds close above enemy forces.</summary>
-    public float StealthSeconds { get; set; } = 7;
+    /// <summary>A stealth aircraft is noticed after flying this many metres close above enemy forces: one attack run is safe, circling is not.</summary>
+    public float StealthMetres { get; set; } = 650;
     /// <summary>How close is close, in metres.</summary>
     public float StealthDistance { get; set; } = 62;
+    /// <summary>Share of its health a building gets back every second for each vehicle that repairs it.</summary>
+    public float RepairPerSecond { get; set; } = 0.014f;
     /// <summary>Seconds a noticed aircraft can be seen and attacked like any other.</summary>
     public float NoticedSeconds { get; set; } = 12;
     /// <summary>Reach of interceptors and long-range air defence without a working radar station.</summary>

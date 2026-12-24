@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Godot;
 using Meridian.Sim;
 
@@ -33,6 +35,22 @@ public static class Content
     public static string? FindAny(string relative, params string[] endings) => endings.Select(e => Find(relative + e)).FirstOrDefault(p => p != null);
 
     public static GameData LoadData() => GameData.Load(Path.Combine(Home, "data"), Directory.Exists(Path.Combine(Roots[0], "data")) ? Path.Combine(Roots[0], "data") : "");
+
+    /// <summary>All entries of the list files in one data folder, for example "effects". The player's own files in "custom" come last, so they win.</summary>
+    public static IEnumerable<T> Entries<T>(string folder)
+    {
+        foreach (string root in new[] { Path.Combine(Home, "data", folder), Path.Combine(Home, "custom", "data", folder) })
+        {
+            if (!Directory.Exists(root)) continue;
+            foreach (string file in Directory.GetFiles(root, "*.json").Order())
+            {
+                T[] list = [];
+                try { list = JsonSerializer.Deserialize<T[]>(File.ReadAllText(file), GameData.Json) ?? []; }
+                catch (Exception e) when (e is JsonException or IOException) { GD.PushError($"{file}: {e.Message}"); }
+                foreach (var entry in list) yield return entry;
+            }
+        }
+    }
 
     public static Image? LoadImage(string relative)
     {

@@ -125,16 +125,12 @@ public partial class Effects : Node3D
     {
         _q = q;
         _amount = q.Particles;
-        foreach (string root in new[] { Path.Combine(Content.Home, "data/effects"), Path.Combine(Content.Home, "custom/data/effects") })
-            if (Directory.Exists(root))
-                foreach (string file in Directory.GetFiles(root, "*.json").Order())
-                    try { foreach (var d in JsonSerializer.Deserialize<EffectDef[]>(File.ReadAllText(file), GameData.Json) ?? []) _defs[d.Id] = d; }
-                    catch (Exception e) { GD.PushError($"{file}: {e.Message}"); }
-
+        foreach (var d in Content.Entries<EffectDef>("effects")) _defs[d.Id] = d;
         _mat = new ShaderMaterial { Shader = new Shader { Code = GD.Load<Shader>("res://shaders/fx.gdshader").Code.Replace("//DEFINES", (q.SoftParticles ? "#define SOFT\n" : "") + (q.Level >= 2 ? "#define FLOW\n" : "")) }, RenderPriority = 10 };
         LoadSheets(q);
         _mat.SetShaderParameter("smoke_tex", Content.Texture("textures/fx/puffs")!);
         _mat.SetShaderParameter("small_tex", Content.Texture("textures/fx_small")!);
+        Ribbons.Paint.SetShaderParameter("billows", Content.Texture("textures/billows")!);
         AddChild(Ribbons);
         SetLight(sky);
         _multi = Copies.Of(new QuadMesh { Size = Vector2.One });

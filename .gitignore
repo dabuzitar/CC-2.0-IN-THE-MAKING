@@ -31,3 +31,6 @@ __pycache__/
 !/game/sounds/.gdignore
 !/game/globe/.gdignore
 !/game/portraits/.gdignore
+
+# left behind by the fluid simulation
+waveletNoiseTile.bin

@@ -86,7 +86,8 @@ public partial class Ribbons : MeshInstance3D
                 Vector3 dir = list[Math.Min(j + 1, list.Length - 1)].Pos - list[Math.Max(j - 1, 0)].Pos, side = dir.Cross(eye - p.Pos);
                 side = side.LengthSquared() > 1e-6f ? side.Normalized() : Vector3.Up;
                 float t = MathF.Min(p.Age, 0.999f), wide = r.Width * (0.35f + 2.1f * MathF.Sqrt(t)) * 0.5f;
-                float fade = r.Alpha * MathF.Pow(1 - t, 1.25f) * MathF.Min(1, 0.25f + t * 14) * (j == 0 ? 0 : 1);
+                float begin = Math.Clamp((p.Along - list[0].Along) / (r.Width * 3 + 1), 0, 1);
+                float fade = r.Alpha * MathF.Pow(1 - t, 1.25f) * MathF.Min(1, 0.25f + t * 14) * begin;
                 for (int s = 0; s < 2; s++)
                 {
                     _pos[v + s] = p.Pos + side * (s == 0 ? -wide : wide);

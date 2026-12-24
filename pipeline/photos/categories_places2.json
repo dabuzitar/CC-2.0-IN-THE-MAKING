@@ -1,0 +1,37 @@
+{
+ "hq": [
+  "Military bases of the United States",
+  "Military headquarters",
+  "Bunkers in the United States",
+  "Control towers in the United States"
+ ],
+ "derrick": [
+  "Pumpjacks",
+  "Pumpjacks in the United States",
+  "Oil fields of California",
+  "Drilling rigs in the United States"
+ ],
+ "logistics": [
+  "Military logistics of the United States",
+  "Forklift trucks",
+  "Warehouses",
+  "Supply vehicles"
+ ],
+ "power": [
+  "Coal-fired power stations in the United States",
+  "Electrical substations in the United States",
+  "Thermal power stations",
+  "Power stations in the United States"
+ ],
+ "airbase": [
+  "Elephant walk (aeronautics)",
+  "Flight lines",
+  "Hardened aircraft shelters",
+  "Aprons of military airports"
+ ],
+ "airbase.east": [
+  "Air bases of the Russian Air Force",
+  "Air bases in Ukraine",
+  "Air bases of the Soviet Union"
+ ]
+}

@@ -69,25 +69,44 @@ public partial class CountryCard : PanelContainer
         if (data.Entities.TryGetValue(c.Signature.Unit, out var unit))
         {
             var box = Look.Row(8).Grow();
-            box.AddChild(Look.Picture(Look.Icon(unit.Id), 64, 48));
+            box.AddChild(Look.Framed(Look.Photo(unit.Id, c), 84, 54, Look.Edge));
             var t = Look.Column(0);
-            t.AddChild(Look.Label("OWN DESIGN", 11, Look.Accent, true)); t.AddChild(Look.Paragraph(c.Signature.Name, 14, width / 2 - 84));
+            t.AddChild(Look.Label("OWN DESIGN", 11, Look.Accent, true)); t.AddChild(Look.Paragraph(c.Signature.Name, 14, width / 2 - 108));
             box.AddChild(t);
             special.AddChild(box);
         }
         if (data.Operations.TryGetValue(c.Special, out var op))
         {
             var box = Look.Row(8).Grow();
-            box.AddChild(Look.Picture(Look.Icon("glyph_" + System_(op.Effect)), 48, 48));
+            box.AddChild(Look.Framed(Catalogue.PhotoOf(op), 84, 54, Look.Edge));
             var t = Look.Column(0);
-            t.AddChild(Look.Label("SPECIAL OPERATION", 11, Look.Accent, true)); t.AddChild(Look.Paragraph(op.Name, 14, width / 2 - 68));
+            t.AddChild(Look.Label("SPECIAL OPERATION", 11, Look.Accent, true)); t.AddChild(Look.Paragraph(op.Name, 14, width / 2 - 108));
             box.AddChild(t);
             box.TooltipText = op.Description; box.MouseFilter = MouseFilterEnum.Stop;
             special.AddChild(box);
         }
         _body.AddChild(special);
+        _body.AddChild(Weapons(data, c));
         foreach (var n in below) _body.AddChild(n);
-        static string System_(OperationEffect e) => global::System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(e.ToString());
+    }
+
+    /// <summary>Photographs of the best weapon of each kind, attack first, then defence.</summary>
+    private static Control Weapons(GameData data, CountryDef c)
+    {
+        var row = Look.Row(6);
+        Role[][] kinds = [[Role.HeavyTank, Role.Tank], [Role.StealthFighter, Role.Fighter], [Role.Bomber, Role.AttackJet, Role.AttackHeli], [Role.MissileLauncher, Role.RocketArtillery, Role.Artillery], [Role.Destroyer, Role.Submarine, Role.MissileBoat], [Role.Sam, Role.AntiAir]];
+        var arsenal = c.Arsenal.Select(id => data.Entities[id]).ToList();
+        foreach (var kind in kinds)
+        {
+            // the first kind of the group that the country has, and of that the most valuable one
+            var best = kind.Select(r => arsenal.Where(e => e.Role == r).MaxBy(e => e.Cost)).FirstOrDefault(e => e != null);
+            if (best == null) continue;
+            var photo = Look.Framed(Look.Photo(best.Id, c), 78, 50, best.Section == Section.Defence ? Look.Of(Section.Defence) : Look.Of(Section.Offence));
+            photo.MouseFilter = MouseFilterEnum.Stop;
+            photo.TooltipText = c.Signature.Unit == best.Id ? c.Signature.Name : best.Name;
+            row.AddChild(photo);
+        }
+        return row;
     }
 
     private static Control Stars(int power)

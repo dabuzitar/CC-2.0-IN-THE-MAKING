@@ -10,7 +10,8 @@ namespace Meridian.App;
 public partial class Boot : Node
 {
     /// <summary>Words after "--" on the command line, for example "tool=icons".</summary>
-    public static readonly Dictionary<string, string> Args = OS.GetCmdlineUserArgs().Where(a => a.Contains('=')).ToDictionary(a => a[..a.IndexOf('=')], a => a[(a.IndexOf('=') + 1)..]);
+    public static readonly Dictionary<string, string> Args = OS.GetCmdlineUserArgs().Where(a => a.Contains('='))
+        .GroupBy(a => a[..a.IndexOf('=')], a => a[(a.IndexOf('=') + 1)..]).ToDictionary(g => g.Key, g => g.Last()); // given twice (as after two restarts), the last one counts
 
     public override void _Ready()
     {

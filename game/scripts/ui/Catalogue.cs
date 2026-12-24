@@ -122,9 +122,12 @@ public sealed class Catalogue
     /// <summary>Its own photograph, or the one that all operations of this kind share.</summary>
     public static Texture2D? PhotoOf(OperationDef o)
     {
-        string kind = System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(o.Effect.ToString());
-        return App.Content.Photo(o.Id) ?? App.Content.Photo("op_" + kind) ?? Look.Icon("glyph_" + kind);
+        string kind = KindOf(o);
+        return App.Content.Photo(o.Id) ?? App.Content.Photo(kind) ?? Look.Icon("glyph_" + kind[3..]);
     }
+
+    /// <summary>Name of the shared photograph, for example "op_paradrop".</summary>
+    public static string KindOf(OperationDef o) => "op_" + System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(o.Effect.ToString());
 
     public sealed class OperationItem(Catalogue k, OperationDef def) : Item(def.Id, def.Name, def.Description, def.Section, "Operations", PhotoOf(def))
     {

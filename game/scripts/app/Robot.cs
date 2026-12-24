@@ -90,7 +90,10 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
             case "wheel": for (int i = 0; i < Math.Abs(F(a)); i++) { Button(F(a) > 0 ? MouseButton.WheelUp : MouseButton.WheelDown, true, ""); await Frame(2); } break;
             case "money": Scene!.Player.Money = F(a); break;
             case "rank": Scene!.Player.Rank = int.Parse(a); break;
+            case "exp": Scene!.World.Politics.GiveExperience(Scene.Player, F(a)); await Frame(3); break;
             case "intel": Scene!.Player.Intel[1] = F(a); break;
+            case "know": foreach (string u in Scene!.World.Data.Upgrades.Keys) if (a == "" || a == u) Scene.Player.Upgrades.Add(u); await Frame(2); break;
+            case "op": { Scene!.Order(new Command(CommandKind.Operation, Scene.Me) { Id = a, Pos = Place(b), Pos2 = f.Length > 3 ? Place(f[3]) : Place(b) }); await Frame(2); break; }
             case "spawn":
             {
                 var (w, d) = (Scene!.World, Scene.World.Data.Entities[a]);

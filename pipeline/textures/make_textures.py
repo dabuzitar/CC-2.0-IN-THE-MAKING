@@ -189,6 +189,17 @@ def noises():
     a, b = spectral((512, 512), 2.0, 11, 3), spectral((512, 512), 2.0, 12, 3); e = lambda t, x: np.clip((x - t) * 26 + .5, 0, 1); d1, d2, ident = cells(512, 900, 5, .9); r = np.random.default_rng(1); q = r.random(ident.max() + 1); near = np.array([blur(a, 3)[ident == i].mean() if (ident == i).any() else .5 for i in range(ident.max() + 1)])[ident]; save("camo", np.dstack([e(.56, a), e(.60, b), (near > .55) * 1., (q[ident] > .62) * 1.]), 97)
 
 
+def billows():
+    """Rolling smoke for the trails: round heads of three sizes. Red and green hold the slope, blue the height."""
+    n = 512; warp = [spectral((n, n), 2.2, s, 2) - .5 for s in (71, 72)]; h = np.zeros((n, n))
+    for count, seed, w in ((49, 5, .56), (225, 6, .30), (1024, 7, .14)):
+        d, _, _ = cells(n, count, seed); yy, xx = np.mgrid[0:n, 0:n]; k = 70 / math.sqrt(count) * 7
+        d = d[(yy + warp[0] * k).astype(int) % n, (xx + warp[1] * k).astype(int) % n]; h += np.sqrt(np.clip(1 - (blur(d, 1.2) / .86) ** 2, 0, 1)) * w
+    h = h * .82 + spectral((n, n), 1.9, 73, 3) * .18; lo, hi = np.percentile(h, (3, 99)); h = blur(np.clip((h - lo) / (hi - lo), 0, 1), .8); k = 7.0
+    dx, dy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k; nz = 1 / np.sqrt(dx * dx + dy * dy + 1)
+    save("billows", np.dstack([-dx * nz * .5 + .5, -dy * nz * .5 + .5, h]), 95)
+
+
 # ---------------------------------------------------------------- volumetric fire and smoke
 _VOL = None
 def volume():
@@ -269,10 +280,10 @@ def _ground(n): GROUND[n](n); return n
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["ground", "leaves", "noise", "fire", "smoke", "fx"]
+    want = sys.argv[1:] or ["ground", "leaves", "noise", "billows", "fire", "smoke", "fx"]
     with ProcessPoolExecutor(8) as pool:
         if "ground" in want: print("ground", len(list(pool.map(_ground, GROUND))))
-        jobs = [pool.submit(f) for k, f in (("leaves", leaf_atlas), ("noise", noises), ("fx", fx)) if k in want]
+        jobs = [pool.submit(f) for k, f in (("leaves", leaf_atlas), ("noise", noises), ("billows", billows), ("fx", fx)) if k in want]
         if "fire" in want: fire(pool)
         if "smoke" in want: smoke(pool)
         for j in jobs: j.result()

@@ -3,7 +3,7 @@
   {
     "id": "sp_carrier_group", "name": "Carrier Group Strike",
     "description": "A fleet beyond the horizon fires ten cruise missiles at one area.",
-    "section": "offence", "effect": "barrage", "target": "point", "cost": 2600, "cooldown": 250, "radius": 20, "seconds": 6,
+    "section": "offence", "effect": "barrage", "target": "point", "cost": 2200, "cooldown": 220, "radius": 20, "seconds": 6,
     "amount": 10, "payload": "offmap_cruise", "rank": 2, "special": true
   },
   {
@@ -21,7 +21,7 @@
   {
     "id": "sp_thousand_drones", "name": "Thousand Drones",
     "description": "Twenty-two flying charges swarm over an area.",
-    "section": "offence", "effect": "droneSwarm", "target": "point", "cost": 1900, "cooldown": 210, "radius": 32,
+    "section": "offence", "effect": "droneSwarm", "target": "point", "cost": 1700, "cooldown": 200, "radius": 32,
     "amount": 22, "payload": "drone_swarm", "rank": 2, "group": "drones", "special": true
   },
   {
@@ -57,7 +57,7 @@
   {
     "id": "sp_zero_day", "name": "Zero-Day Attack",
     "description": "Every machine and defence in a wide circle freezes for 25 seconds.",
-    "section": "intelligence", "effect": "disableArea", "target": "point", "cost": 1500, "cooldown": 210, "radius": 44,
+    "section": "intelligence", "effect": "disableArea", "target": "point", "cost": 1200, "cooldown": 190, "radius": 44,
     "seconds": 25, "rank": 2, "special": true
   },
   {
@@ -80,8 +80,8 @@
   },
   {
     "id": "sp_sovereign_fund", "name": "Sovereign Fund",
-    "description": "Pays out $2700 from national savings.",
-    "section": "economy", "effect": "warBonds", "target": "none", "cost": 0, "cooldown": 300, "amount": 2700,
+    "description": "Pays out $2000 from national savings.",
+    "section": "economy", "effect": "warBonds", "target": "none", "cost": 0, "cooldown": 300, "amount": 2000,
     "special": true
   },
   {
@@ -93,7 +93,7 @@
   {
     "id": "sp_peace_mandate", "name": "Peace Mandate",
     "description": "The world stands behind you: a large payment from many nations.",
-    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 290, "amount": 1500,
+    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 290, "amount": 1150,
     "special": true
   },
   {

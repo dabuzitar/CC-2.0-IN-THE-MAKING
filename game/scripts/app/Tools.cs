@@ -14,6 +14,8 @@ namespace Meridian.App;
 ///   tool=icons            photographs every unit and building for the build buttons -> game/icons
 ///   tool=sheet names=a,b  one picture with the named models, to judge them
 ///   tool=battle           plays a match by itself and saves pictures of it (see Battle below)
+///   tool=play             clicks through the game like a person and saves pictures (see Robot)
+///   tool=check            lists everything that the data names but no folder holds (see ContentCheck)
 /// </summary>
 public static class Tools
 {
@@ -27,6 +29,7 @@ public static class Tools
                 case "sheet": await Sheet(host, args); break;
                 case "battle": await Battle(host, args); break;
                 case "play": await new Robot(host, args).Run(); break;
+                case "check": ContentCheck.Print(); break;
                 default: GD.PrintErr("unknown tool " + args["tool"]); break;
             }
         }

@@ -48,6 +48,10 @@ void vertex() {
 			q.y += (0.5 - sheet_info[int(set.z + 0.5) - 40].x) * clamp(INV_VIEW_MATRIX[1].y * 1.35, 0.0, 1.1);
 			pull = set.x * 0.36;
 		}
+#ifndef SOFT
+		// without soft edges the ground would cut single clouds off in a straight line
+		else if (set.z < 16.0) pull = set.x * 0.34;
+#endif
 		if (set.z < 16.0 || set.z > 39.0) uv2.x = mix(uv2.x, 1.0 - uv2.x, mirrored);
 		vec2 t = vec2(q.x * cos(set.y) - q.y * sin(set.y), q.x * sin(set.y) + q.y * cos(set.y)) * set.x;
 		world = pos + INV_VIEW_MATRIX[0].xyz * t.x + INV_VIEW_MATRIX[1].xyz * t.y;
@@ -87,7 +91,9 @@ void fragment() {
 	float alpha;
 	if (look.x < 16.0 || look.x > 39.0) {
 		vec4 t = look.x > 39.0 ? film(uv2, look.x - 40.0, look.w) : tile(smoke_tex, uv2, look.x, vec2(4.0));
-		alpha = t.a * a;
+		// clouds that reach the edge of their picture fade out there instead of ending in a straight line
+		float side = min(uv2.x, 1.0 - uv2.x);
+		alpha = t.a * a * smoothstep(0.0, 0.07, min(side, uv2.y)) * smoothstep(0.0, 0.03, 1.0 - uv2.y);
 		float above = t.r * t.r, lit = mix(t.b * t.b, above, sun_height), h = t.g;
 		c = color.rgb * (sky_color * (0.30 + 0.70 * above) + sun_color * (0.05 + 1.15 * lit)) * alpha;
 		if (OUTPUT_IS_SRGB) {

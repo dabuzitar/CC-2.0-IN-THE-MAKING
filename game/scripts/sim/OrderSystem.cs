@@ -189,7 +189,7 @@ public sealed class OrderSystem(World w)
         var t = w.Get(e.Order.Target);
         if (t == null || t.Site != null || t.HealthShare >= 1 || w.Hostile(e, t)) { Next(e); return; }
         if (!Reach(e, t, 3)) { if (e.StuckTicks > 200) Next(e); return; }
-        t.Health = MathF.Min(t.MaxHealth, t.Health + t.MaxHealth * 0.035f * World.Dt);
+        t.Health = MathF.Min(t.MaxHealth, t.Health + t.MaxHealth * w.Data.Rules.RepairPerSecond * World.Dt);
     }
 
     private void Capture(Entity e)

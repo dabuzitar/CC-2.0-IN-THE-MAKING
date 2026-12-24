@@ -36,12 +36,12 @@
     "fireOnMove": false, "effect": "medium", "sound": "rocket_salvo"
   },
   {
-    "id": "ballistic_missile", "flight": "ballistic", "crater": 1.6, "name": "Short-range ballistic missile", "damage": "bomb", "power": 720, "range": 3000,
+    "id": "ballistic_missile", "evasion": 0.45, "flight": "ballistic", "crater": 1.6, "name": "Short-range ballistic missile", "damage": "bomb", "power": 720, "range": 3000,
     "reload": 45, "projectile": "ballistic", "minRange": 90, "splash": 13, "spread": 6, "fireOnMove": false,
     "effect": "huge", "sound": "launch"
   },
   {
-    "id": "cruise_missile", "flight": "cruise", "crater": 1.0, "name": "Ground-launched cruise missile", "damage": "bomb", "power": 470, "range": 3000,
+    "id": "cruise_missile", "evasion": 0.3, "flight": "cruise", "crater": 1.0, "name": "Ground-launched cruise missile", "damage": "bomb", "power": 470, "range": 3000,
     "reload": 32, "projectile": "cruise", "minRange": 60, "splash": 9, "burst": 2, "burstDelay": 0.9, "speed": 112,
     "spread": 1, "fireOnMove": false, "effect": "large", "sound": "launch"
   }

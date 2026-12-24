@@ -23,7 +23,7 @@ public partial class MainMenu : Node
         var column = Look.Column(14);
         ui.AddChild(column);
         column.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterLeft);
-        column.OffsetLeft = 130; column.OffsetTop = -270; column.OffsetRight = 650;
+        column.OffsetLeft = 130; column.OffsetTop = -290; column.OffsetRight = 650;
         var title = Look.Label("IRON MERIDIAN", 78, Colors.White, true);
         title.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, 0.8f)); title.AddThemeConstantOverride("shadow_offset_y", 4);
         column.AddChild(title);
@@ -31,8 +31,9 @@ public partial class MainMenu : Node
         column.AddChild(new Control { CustomMinimumSize = new Vector2(0, 34) });
         column.AddChild(Look.Button("SKIRMISH", game.Skirmish, 30, Look.Accent, 420));
         column.AddChild(Look.Button("OPTIONS", () => { var o = new OptionsPanel(); ui.AddChild(o); o.Setup(() => o.QueueFree()); }, 22, null, 420));
+        column.AddChild(Look.Button("PHOTOS AND SOURCES", () => { var p = new SourcesPanel(); ui.AddChild(p); p.Setup(game.Data, () => p.QueueFree()); }, 22, null, 420));
         column.AddChild(Look.Button("QUIT", () => GetTree().Quit(), 22, null, 420));
-        var note = Look.Label("All countries, leaders, flags and weapons in this game are invented.", 14, Look.Dim);
+        var note = Look.Label("All countries, leaders, flags and names in this game are invented.", 14, Look.Dim);
         ui.AddChild(note);
         note.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
         note.OffsetLeft = 130; note.OffsetTop = -54;

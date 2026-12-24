@@ -2,69 +2,93 @@
 
 Start the game: `build\IronMeridian.exe`. It opens in full screen, measures the PC on the first start and picks one of five graphics levels. You can change all of it under Options.
 
-## How to play
+## Mouse
+
+| Button | With nothing selected | With units selected |
+|---|---|---|
+| **Left** on your own unit or building | selects it | selects it instead |
+| **Left**, hold and drag | selects everything in the box | the same |
+| **Left** on anything else: enemy, city, building, bridge | shows what it is | **attack it** |
+| **Left** on the ground | | **attack that place**: the army fights its way there, jets bomb the spot |
+| **Right** on the ground | drag to move the view | **go there** |
+| **Right** on your own unit | selects it | selects it |
+
+`Esc` or the Deselect button lets go of the units. The mouse pointer and the line next to it always say what a click will do. You don't have to hit exactly: a click close to an enemy counts.
+
+Options has two other schemes: "left does everything" (like the old classics) and "right gives orders" (like most newer games).
+
+## A match in five steps
 
 1. **Skirmish**: choose your country, the opponent, easy / medium / hard, map, weather and time of day. Weapon groups such as nuclear weapons can be switched off here.
-2. Select a construction rig and build a power plant, a logistics centre and a barracks. Trucks bring in raw materials by themselves; derricks bring oil.
-3. **Trade route**: the marked strip in the middle of the map. Whoever holds it earns from world trade. If the enemy holds it, your income falls until you take it back.
-4. Destroy all enemy buildings.
+2. **Build**: select a construction rig, then a power station, a logistics centre and a barracks. Trucks fetch raw materials by themselves.
+3. **Earn**: put oil pumps on oil wells, take cities with soldiers and hold the trade route in the middle. The list at the top left always shows what to **take**, **attack** and **protect** and what it is worth. A click on a line jumps there.
+4. **Grow**: fighting, building and research raise your rank. A new rank opens new projects in the Research Institute.
+5. **Win**: destroy every building of the enemy.
 
-The five sections at the bottom (F1 to F5):
+Watch the power bar at the top. With too little electricity everything is built more slowly, and below 75 percent radar, defences and silos switch off.
 
-| Section | What it holds |
-|---|---|
-| Offensive | army, aircraft, ships, strike planner, attack operations, research |
-| Defensive | guns, air defence, missile interceptors, repairs, smoke |
-| Economy | power, supply, oil, trade |
-| Intelligence | spies, sabotage, radar jamming |
-| Satellites | satellite pictures; the more you know, the closer you can zoom in on the enemy base |
+## Weapons
 
-**Strike planner** (Offensive > Strikes): pick the type of strike, choose how many aircraft from which air base, click any target, then press Enter. The jets strike and fly back.
+- The five sections at the bottom (F1 to F5) hold everything you can build or order: Offensive, Defensive, Economy, Intelligence, Satellites. Point at a picture to read what it does, what it is good against and what stops it.
+- **Strike planner** (Offensive > Strikes): pick a type of strike, choose aircraft and air base, click the target, press Enter. The jets fly there, strike and come back.
+- **Super weapons** are on the right side: every one you have, its loading time and one click to aim. Aiming switches to the satellite picture when you have one. You can also click a silo and then the target.
+- **Research** (F6 or T): the tree starts with F-16 and F-15 class jets. Stealth jets, heavy bombers, the flying wing, small nuclear bombs for jets, ballistic missiles, the hydrogen bomb and the secret projects have to be researched.
+- **Stealth aircraft** cannot be seen by radar. They strike and come home unharmed, unless they fly above the enemy for too long. Then he sees them for some seconds and shoots.
+- **Radar** makes air defence and interceptors reach much further. With a radar station, missiles are stopped far outside the base.
+- Everything can be destroyed: cities, bridges, oil wells, harbours, power lines. World opinion falls when civilians die, and that costs trade.
 
-### Keys
-
-Left button selects, right button gives orders (Options has a classic mode with orders on the left button).
+## Keys
 
 | Key | Action | Key | Action |
 |---|---|---|---|
-| A | attack move | Q | whole army |
-| G | guard | W | all aircraft |
-| S | stop | E | all of the same type |
-| H | hold position | Space | jump to the last alarm |
-| X | scatter | Home | jump to your base |
-| B | aircraft return | Tab | satellite view |
-| U | unload | P | pause |
-| R | turn a building before placing | Ctrl + 1-9, 1-9 | set and call a group |
+| Q | whole army | A | attack move |
+| W | all aircraft | G | guard |
+| E | all of the same type | S | stop |
+| Ctrl + 1-9, 1-9 | set and call a group | H | hold position |
+| Space | jump to the last alarm | X | scatter |
+| Home | jump to your base | B | aircraft return |
+| Tab | satellite view | U | unload |
+| F1-F5 | sections | F6 or T | research |
+| R | turn a building before placing | P | pause |
 
-Arrow keys or the screen edge scroll, dragging with the right button pans, dragging with the middle button turns the view, End turns it back.
+Arrow keys or the screen edge scroll, dragging with the right button moves the view, dragging with the middle button turns it, End turns it back.
 
 ## How to change things
 
-**In the finished game, without tools:** put a file with the same path into `build\custom\`. It wins over the original. Example: a new flag goes to `build\custom\flags\...` under the same file name as in `build\flags\`. Delete it and the original is back.
+**In the finished game, without tools:** put a file with the same path into `build\custom\`. It wins over the original. Example: another picture for the main tank goes to `build\custom\photos\tank_citadel.jpg`. Delete it and the original is back.
 
 **In the project:** everything that is not code is a separate file in `game\`:
 
 | Folder | Contents |
 |---|---|
 | `data\countries\<region>\<id>.json` | one file per country: name, leader, army, economy, intelligence |
-| `data\` (other folders) | weapons, units, buildings, strikes, operations, weather, difficulty, interviews, texts |
-| `models` `textures` `icons` `flags` `portraits` `sounds` `globe` | pictures, 3D models and sound |
+| `data\` (other folders) | weapons, units, buildings, strikes, operations, research, explosions, weather, difficulty, interviews, texts |
+| `photos` | the real photographs, one per unit; `<id>.east.jpg` is used for countries with eastern equipment |
+| `models` `textures` `icons` `flags` `portraits` `sounds` `globe` | 3D models, pictures and sound |
 
 The code is in `game\scripts\`: `sim` (rules, no graphics), `ai` (computer opponent), `view` (3D), `ui`, `audio`, `app`.
 
 The recipes that make the models, pictures and sounds are in `pipeline\`:
 
     python pipeline/make.py models tank_citadel     one model (no name = all)
-    python pipeline/make.py textures | icons | flags | globe | portraits | sounds | music
+    python pipeline/make.py photos                  the photographs named in pipeline/photos/choices.json
+    python pipeline/make.py textures | effects | icons | flags | globe | portraits | sounds | music
+    python pipeline/make.py check                   lists missing files
     python pipeline/make.py test                    checks all data and the three difficulty levels
     python pipeline/make.py export                  builds the finished game in build\
 
-After changing data, run `test`, then `export`. A misspelled field is reported, not ignored. `export` replaces the original files in `build\`, but not your own files in `build\custom\`.
+After changing data, run `check` and `test`, then `export`. A misspelled field is reported, not ignored. `export` replaces the original files in `build\`, but not your own files in `build\custom\`.
 
 All tests run through `pipeline/hidden_run.py`: invisible and silent.
+
+## Where the pictures come from
+
+All photographs are real and in the public domain or released under CC0; most were taken by photographers of the US government. Author, licence and original page of each one are in `game\photos\credits.json` and in the main menu under "Photos and sources". `make.py photos` reads the licence again before it uses a picture and refuses everything else. Models, textures, explosions, flags, faces, music and sounds are made by the recipes in this project.
+
+The game is made with the Godot Engine and .NET, both free under the MIT licence.
 
 ## Known gaps
 
 - No saving during a match.
-- Navy-focused armies (Sea Control, 8 countries) are too weak on maps with little water.
-- Never tested on a real weak PC; the sound has only been measured, not listened to.
+- Never tested on a real weak PC.
+- The sound has only been measured, not listened to.

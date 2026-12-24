@@ -55,21 +55,21 @@ public sealed class VisionSystem(World w)
     }
 
     /// <summary>
-    /// Radar never sees a stealth aircraft. Eyes and ears do, once it has flown close above enemy forces for some seconds:
+    /// Radar never sees a stealth aircraft. Eyes and ears do, once it has stayed close above enemy forces for a while:
     /// then it is noticed and can be attacked like any other aircraft for a while.
     /// </summary>
     private void Expose(Entity e)
     {
         var r = w.Data.Rules;
-        const float step = 0.25f;
+        float step = 0.25f * MathF.Max(30, e.Speed); // metres since the last look
         bool near = false;
         if (e.IsAirborne)
             foreach (var o in w.Grid.Near(e.Pos, r.StealthDistance + 12))
                 if (o.Alive && !o.Contained && o.Site == null && w.Hostile(e, o) && o.GapTo(e.Pos) < r.StealthDistance) { near = true; break; }
         bool noticed = w.Tick < e.RevealedUntil;
         e.Exposure = near ? e.Exposure + step : MathF.Max(0, e.Exposure - step * 0.6f);
-        if (e.Exposure < r.StealthSeconds) return;
-        e.Exposure = r.StealthSeconds * 0.7f;
+        if (e.Exposure < r.StealthMetres) return;
+        e.Exposure = r.StealthMetres * 0.7f;
         e.RevealedUntil = w.Tick + (int)(r.NoticedSeconds * World.TicksPerSecond);
         if (!noticed) w.Notice(e.Owner, "stealth_noticed", e.Pos, w.Players[e.Owner].NameOf(e.Def));
     }

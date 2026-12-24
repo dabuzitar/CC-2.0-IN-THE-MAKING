@@ -1,0 +1,9 @@
+{
+  "boat_cutter": ["USS Tornado (PC-14)", "USS Hurricane (PC-3)", "USS Squall (PC-7)", "USS Firebolt (PC-10)"],
+  "ship_destroyer": ["USS Mustin (DDG-89)", "USS Kidd (DDG-100)", "USS Momsen (DDG-92)", "USS Chung-Hoon (DDG-93)"],
+  "ship_frigate": ["USS Ingraham (FFG-61)", "USS Reuben James (FFG-57)", "USS Crommelin (FFG-37)", "USS Vandegrift (FFG-48)"],
+  "sub_deepwater": ["USS North Carolina (SSN-777)", "USS Hawaii (SSN-776)", "USS Seawolf (SSN-21)", "USS New Mexico (SSN-779)"],
+  "fire": ["Napalm", "Mark 77 bomb", "Wall of fire", "Incendiary bombs"],
+  "orbital_rods": ["Boeing X-37", "Launches of Delta IV Heavy", "Delta IV Heavy", "Boeing X-37B"],
+  "howitzer_wheeled": ["Nexter CAESAR", "Wheeled self-propelled howitzers", "CAESAR self-propelled howitzers", "Self-propelled howitzers"]
+}

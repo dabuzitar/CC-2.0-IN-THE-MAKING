@@ -23,7 +23,7 @@ def get(url, tries=6):
     return None
 
 
-def members(category, pages=3):
+def members(category, pages=1):
     q = dict(action="query", format="json", generator="categorymembers", gcmtitle="Category:" + category, gcmtype="file", gcmlimit=60,
              prop="imageinfo", iiprop="url|size|mime|sha1|extmetadata", iiurlwidth=500, iiextmetadatafilter="License|LicenseShortName|Artist|Credit|ImageDescription")
     cont = {}
@@ -41,7 +41,7 @@ def below(category):
     """Names of the categories inside this one."""
     raw = get(API + "?" + urllib.parse.urlencode(dict(action="query", format="json", list="categorymembers", cmtitle="Category:" + category, cmtype="subcat", cmlimit=40)))
     names = [m["title"][9:] for m in json.loads(raw).get("query", {}).get("categorymembers", [])] if raw else []
-    return [n for n in names if not any(w in n.lower() for w in ("museum", "drawing", "diagram", "model", "toy", "video", "insignia", "people", "crash", "destroyed", "map"))][:9]
+    return [n for n in names if not any(w in n.lower() for w in ("museum", "drawing", "diagram", "model", "toy", "video", "insignia", "people", "crash", "destroyed", "map"))][:5]
 
 
 def usable(p, seen):
@@ -72,7 +72,7 @@ def main():
                 for sub in below(name):
                     for p in members(sub, 1):
                         if i := usable(p, seen): seen.add(p["title"]); good.append((p, i))
-                    if len(good) >= share * 3: break
+                    if len(good) >= share * 2: break
             step = max(1, len(good) / share)
             for n in range(min(share, len(good))):
                 p, i = good[int(n * step)]; m = i["extmetadata"]

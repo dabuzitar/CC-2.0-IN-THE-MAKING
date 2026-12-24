@@ -304,7 +304,7 @@ public partial class BattleScene : Node3D
                 break;
             }
             case SimEventKind.WellFire: Explode("fire", e.From.To3(), 9); break;
-            case SimEventKind.Converted: Fx.Play("emp", e.From.To3() + Vector3.Up * 2, 0.35f); break;
+            case SimEventKind.Converted: Fx.Play("signal", e.From.To3() + Vector3.Up, 0.2f); break;
             case SimEventKind.Collapse when World.Get(e.Entity) is { Span: { } span }:
             {
                 Terrain.ShowBridge(span);
@@ -408,7 +408,32 @@ public partial class BattleScene : Node3D
                 foreach (var b in World.Of(e.Player)) if (b.Def.IsBuilding && CanSee(b.Pos)) Fx.Play("spark", b.Center.To3());
                 break;
             case OperationEffect.DisableArea when CanSee(at) || e.Player == Me: Fx.Play("emp", pos + Vector3.Up * 6, o.Radius / 28); Audio.Boom("emp", pos); break;
+            case OperationEffect.Storm: StormWall(pos, o); break;
+            case OperationEffect.Convert when CanSee(at) || e.Player == Me: Fx.Play("signal", pos + Vector3.Up * 1.5f, o.Radius / 32); Audio.Boom("emp", pos); break;
         }
+    }
+
+    /// <summary>
+    /// The storm machine: a wall of dark cloud turns around the target for as long as the lightning falls.
+    /// It stays low and leaves the middle open, so the player can always see what is being hit.
+    /// </summary>
+    private void StormWall(Vector3 pos, OperationDef o)
+    {
+        for (int i = 0; i < 420; i++)
+            Later(_rng.NextDouble() * (o.Seconds - 1), () =>
+            {
+                float a = _rng.NextSingle() * Mathf.Tau, up = _rng.NextSingle();
+                Vector3 side = new(MathF.Cos(a), 0, MathF.Sin(a)), at = pos + side * o.Radius * (1.12f + 0.3f * up + 0.12f * _rng.NextSingle());
+                at.Y = MathF.Max(0, World.Map.SurfaceAt(World.Map.Clamp(new V2(at.X, at.Z)))) + 3 + up * 30;
+                float shade = 0.75f + 0.5f * _rng.NextSingle();
+                Fx.Puff(at, new Vector3(-side.Z, 0.12f, side.X) * (9 + 5 * up), 24 + up * 16, 1.5f, 5.2f, new Color(0.20f, 0.22f, 0.27f) * shade, 0.85f, 0.05f);
+            });
+        for (int i = 0; i < 14; i++)
+            Later(0.6 + _rng.NextDouble() * o.Seconds, () =>
+            {
+                float a = _rng.NextSingle() * Mathf.Tau;
+                Fx.Play("storm_flash", pos + new Vector3(MathF.Cos(a) * o.Radius * 1.25f, 24, MathF.Sin(a) * o.Radius * 1.25f));
+            });
     }
 
     /// <summary>Aircraft from outside the map that only pass over.</summary>

@@ -308,7 +308,7 @@ public partial class SetupScreen : Node
                     bool off = _set.Disabled.Contains(e.Group);
                     var box = Look.Column(0);
                     var b = IconButton.Of(118, 78);
-                    b.Icon = Look.Icon(e.Id); b.Locked = off; b.Corner = off ? "OFF" : "$" + e.Cost; b.CornerColor = off ? Look.Bad : Look.Text;
+                    b.Icon = Look.Photo(e.Id, c); b.Locked = off; b.Corner = off ? "OFF" : "$" + e.Cost; b.CornerColor = off ? Look.Bad : Look.Text;
                     b.TooltipText = e.Description;
                     string title = c.Signature.Unit == e.Id ? c.Signature.Name : e.Name;
                     var l = Look.Label(title, 12, c.Signature.Unit == e.Id ? Look.Accent : off ? Look.Bad : Look.Text, false, HorizontalAlignment.Center);

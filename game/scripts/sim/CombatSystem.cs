@@ -183,7 +183,7 @@ public sealed class CombatSystem(World w)
             s.BurstTimer = s.Def.BurstDelay;
             if (s.Mount.Ammo > 0) s.Ammo--;
         }
-        if (e.Air != null) e.Exposure += e.Def.Stealth ? 1.2f : 0; // the bomb bay is open for a moment
+        if (e.Air != null) e.Exposure += e.Def.Stealth ? 45 : 0; // the bomb bay is open for a moment
         else if (e.Def.Stealth) e.RevealedUntil = w.Tick + 70;
         w.Shots.Fire(e, s.Def, t, aim, from, s.Mount.Turret ? e.Turret : e.Facing);
         return true;
