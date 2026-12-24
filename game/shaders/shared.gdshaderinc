@@ -10,12 +10,18 @@ uniform float night = 0.0;        // 0 day, 1 night: lamps and windows
 uniform float wet = 0.0;
 uniform float snow_cover = 0.0;
 
-// How bright a place is for the player: dark where never explored, dimmed where not in sight.
+// How bright a place is for the player: a dark map picture where never explored, dimmed where not in sight.
 float seen(vec2 p) {
 	float f = texture(fog_map, p / map_size).r;
-	float s = mix(0.0, 0.46, smoothstep(0.05, 0.45, f));
+	float s = mix(0.24, 0.50, smoothstep(0.05, 0.45, f));
 	s = mix(s, 1.0, smoothstep(0.55, 0.95, f));
 	return mix(1.0, mix(s, max(s, 0.62), satellite), fog_of_war);
+}
+
+// Places nobody has looked at yet have the cool colours of an old map picture. s = result of seen().
+vec3 veil(vec3 c, float s) {
+	float k = 1.0 - smoothstep(0.25, 0.44, s);
+	return mix(c, vec3(dot(c, vec3(0.32, 0.54, 0.14))) * vec3(0.72, 0.98, 1.34), k * 0.74);
 }
 
 float cloud(vec2 p, float time) {

@@ -45,6 +45,8 @@ public sealed class Pathfinder
     private readonly GameMap _map;
     private readonly float[] _cost;
     private readonly int[] _from, _stamp, _corridor;
+    /// <summary>For every water cell the distance to the shore in cells, up to 6. Large ships keep away from it where they can.</summary>
+    private readonly byte[] _shore;
     private readonly PriorityQueue<int, float> _open = new();
     private readonly Dictionary<(int, MoveClass), FlowField> _fields = [];
     private readonly Atlas _land, _sea;
@@ -64,8 +66,24 @@ public sealed class Pathfinder
         _from = new int[map.W * map.H];
         _stamp = new int[map.W * map.H];
         _corridor = new int[map.BlockStamp.Length];
+        _shore = Shore(map);
         _land = new Atlas(map, MoveClass.Tracked);
         _sea = new Atlas(map, MoveClass.Ship);
+    }
+
+    private static byte[] Shore(GameMap map)
+    {
+        var d = new byte[map.W * map.H];
+        if (!map.HasSea) return d;
+        for (int i = 0; i < d.Length; i++) d[i] = map.Passable(i, MoveClass.Ship) ? (byte)6 : (byte)0;
+        for (byte ring = 1; ring < 6; ring++)
+            for (int y = 1; y < map.H - 1; y++)
+                for (int x = 1; x < map.W - 1; x++)
+                {
+                    int i = y * map.W + x;
+                    if (d[i] == 6 && (d[i - 1] == ring - 1 || d[i + 1] == ring - 1 || d[i - map.W] == ring - 1 || d[i + map.W] == ring - 1)) d[i] = ring;
+                }
+        return d;
     }
 
     private Atlas For(MoveClass m)
@@ -81,6 +99,7 @@ public sealed class Pathfinder
         int i = _map.Index(x, y);
         float c = _map.CostOf(i, m);
         if (m == MoveClass.Foot) return c;
+        if (m == MoveClass.Ship) return c + (6 - _shore[i]) * 0.7f;
         if ((x > 0 && !_map.Passable(i - 1, m)) || (x < _map.W - 1 && !_map.Passable(i + 1, m)) ||
             (y > 0 && !_map.Passable(i - _map.W, m)) || (y < _map.H - 1 && !_map.Passable(i + _map.W, m))) c += 0.9f;
         return c;

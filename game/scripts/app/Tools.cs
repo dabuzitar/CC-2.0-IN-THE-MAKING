@@ -122,7 +122,7 @@ public static class Tools
             n++;
         }
         // weapons for the strike planner
-        foreach (string shot in new[] { "shot_bomb", "shot_missile", "shot_cruise", "shot_ballistic", "shot_icbm", "shot_rocket", "shot_torpedo" })
+        foreach (string shot in Directory.GetFiles(Path.Combine(Content.Home, "models"), "shot_*.glb").Select(f => Path.GetFileNameWithoutExtension(f)!).Order())
         {
             studio.Clear();
             studio.Place(shot, Vector3.Zero, 0);

@@ -1,0 +1,350 @@
+{
+ "attack_firefinch": {
+  "from": "air/attack_firefinch/02"
+ },
+ "bomber_bear": {
+  "from": "air/bomber_bear/13",
+  "crop": [
+   0.1,
+   0.0,
+   1.0,
+   0.68
+  ]
+ },
+ "bomber_cloudbreaker": {
+  "from": "air/bomber_cloudbreaker/01"
+ },
+ "bomber_manta": {
+  "from": "air/bomber_manta/10"
+ },
+ "drone_condor": {
+  "from": "air/drone_condor/04"
+ },
+ "heli_dragonfly": {
+  "from": "air/heli_dragonfly/02"
+ },
+ "heli_gadfly": {
+  "from": "air/heli_gadfly/04"
+ },
+ "heli_gryphon": {
+  "from": "air/heli_gryphon/01"
+ },
+ "heli_stork": {
+  "from": "air/heli_stork/04"
+ },
+ "heli_stork.east": {
+  "from": "air/heli_stork.east/00",
+  "crop": [
+   0.2,
+   0.2,
+   1.0,
+   1.0
+  ]
+ },
+ "jet_delta": {
+  "from": "air/jet_delta/09"
+ },
+ "jet_eagle": {
+  "from": "air/jet_eagle/13"
+ },
+ "jet_fulcrum": {
+  "from": "air/jet_fulcrum/01"
+ },
+ "jet_northwind": {
+  "from": "air/jet_northwind/02"
+ },
+ "jet_stormcrow": {
+  "from": "air/jet_stormcrow/02"
+ },
+ "jet_swiftlet": {
+  "from": "air/jet_swiftlet/00"
+ },
+ "stealth_heron": {
+  "from": "air/stealth_heron/06"
+ },
+ "stealth_nightglass": {
+  "from": "air/stealth_nightglass/10"
+ },
+ "stealth_paleowl": {
+  "from": "air/stealth_paleowl/06"
+ },
+ "tank_citadel": {
+  "from": "land/tank_citadel/08"
+ },
+ "tank_granit": {
+  "from": "land/tank_granit/01",
+  "crop": [
+   0.6,
+   0.4,
+   1.0,
+   0.8
+  ]
+ },
+ "tank_ironwood": {
+  "from": "land/tank_ironwood/06"
+ },
+ "tank_civet": {
+  "from": "land/tank_civet/03"
+ },
+ "tank_oldguard": {
+  "from": "land/tank_oldguard/11"
+ },
+ "tank_oldguard.east": {
+  "from": "land/tank_oldguard/07"
+ },
+ "aa_tracked": {
+  "from": "land/aa_tracked/02",
+  "crop": [
+   0.1,
+   0.18,
+   1,
+   1
+  ]
+ },
+ "aa_tracked.east": {
+  "from": "land/aa_tracked.east/03"
+ },
+ "aa_wheeled": {
+  "from": "land/aa_wheeled/10"
+ },
+ "apc": {
+  "from": "land/apc/08"
+ },
+ "apc.east": {
+  "from": "land/apc.east/06"
+ },
+ "ew_truck": {
+  "from": "land/ew_truck/00",
+  "crop": [
+   0.05,
+   0,
+   0.95,
+   0.92
+  ]
+ },
+ "gun_truck": {
+  "from": "land/gun_truck/02",
+  "crop": [
+   0.12,
+   0.12,
+   0.98,
+   1
+  ]
+ },
+ "heavy_basalt": {
+  "from": "land/heavy_basalt/06",
+  "crop": [
+   0.1,
+   0.28,
+   1,
+   1
+  ]
+ },
+ "heavy_monolith": {
+  "from": "land/heavy_monolith/05",
+  "crop": [
+   0.0,
+   0.22,
+   1,
+   0.95
+  ]
+ },
+ "heavy_rampart": {
+  "from": "land/heavy_rampart/01"
+ },
+ "howitzer_tracked": {
+  "from": "land/howitzer_tracked/11"
+ },
+ "howitzer_tracked.east": {
+  "from": "land/howitzer_tracked.east/06"
+ },
+ "ifv_tracked": {
+  "from": "land/ifv_tracked/00"
+ },
+ "ifv_tracked.east": {
+  "from": "land/ifv_tracked.east/05",
+  "crop": [
+   0,
+   0.22,
+   1,
+   1
+  ]
+ },
+ "ifv_wheeled": {
+  "from": "land/ifv_wheeled/05",
+  "crop": [
+   0.08,
+   0.12,
+   1,
+   1
+  ]
+ },
+ "ifv_wheeled.east": {
+  "from": "land/ifv_wheeled.east/07"
+ },
+ "launcher_ballistic": {
+  "from": "land/launcher_ballistic.east/02",
+  "crop": [
+   0,
+   0.3,
+   1,
+   1
+  ]
+ },
+ "launcher_cruise": {
+  "from": "land/launcher_cruise/01",
+  "crop": [
+   0.18,
+   0,
+   0.92,
+   0.72
+  ]
+ },
+ "mortar_carrier": {
+  "from": "land/mortar_carrier/00",
+  "crop": [
+   0.05,
+   0.1,
+   0.95,
+   1
+  ]
+ },
+ "rockets_guided": {
+  "from": "land/rockets_guided/02"
+ },
+ "rockets_heavy": {
+  "from": "land/rockets_heavy/09"
+ },
+ "rockets_light": {
+  "from": "land/rockets_light/04"
+ },
+ "sam_long": {
+  "from": "land/sam_long/05"
+ },
+ "sam_long.east": {
+  "from": "land/sam_long.east/02",
+  "crop": [
+   0,
+   0.15,
+   1,
+   1
+  ]
+ },
+ "sam_short": {
+  "from": "land/sam_short/06"
+ },
+ "scout_armoured": {
+  "from": "land/scout_armoured/02"
+ },
+ "scout_car": {
+  "from": "land/scout_car/01"
+ },
+ "siege_gun": {
+  "from": "land/siege_gun/01"
+ },
+ "ballistic": {
+  "from": "land/rockets_heavy/01"
+ },
+ "blackout": {
+  "from": "weapons/blackout/02",
+  "crop": [
+   0.04,
+   0.06,
+   0.96,
+   0.94
+  ]
+ },
+ "carpet": {
+  "from": "weapons/carpet/04",
+  "crop": [
+   0.12,
+   0.08,
+   1,
+   1
+  ]
+ },
+ "cruise": {
+  "from": "weapons/standoff/02",
+  "crop": [
+   0.05,
+   0.08,
+   1,
+   0.92
+  ]
+ },
+ "deep": {
+  "from": "weapons/deep/01"
+ },
+ "scatter": {
+  "from": "weapons/scatter/04",
+  "crop": [
+   0,
+   0.3,
+   0.64,
+   1
+  ]
+ },
+ "sea": {
+  "from": "weapons/sea/03",
+  "crop": [
+   0.28,
+   0.42,
+   1,
+   1
+  ]
+ },
+ "sea_cruise": {
+  "from": "land/launcher_cruise/05"
+ },
+ "precision": {
+  "from": "weapons/precision/01"
+ },
+ "radar_hunt": {
+  "from": "weapons/radar_hunt/04"
+ },
+ "standoff": {
+  "from": "weapons/standoff/08"
+ },
+ "salvo": {
+  "from": "weapons/salvo/02"
+ },
+ "nuclear": {
+  "from": "weapons/nuclear/00"
+ },
+ "hydrogen": {
+  "from": "weapons/hydrogen/08"
+ },
+ "tac_nuke": {
+  "from": "weapons/tac_nuke/04"
+ },
+ "hypersonic": {
+  "from": "weapons/hypersonic/07",
+  "crop": [
+   0,
+   0.1,
+   0.95,
+   1
+  ]
+ },
+ "visitor_craft": {
+  "from": "weapons/visitor_craft/06"
+ },
+ "storm_engine": {
+  "from": "weapons/storm_engine/00"
+ },
+ "ghost_signal": {
+  "from": "weapons/ghost_signal/03"
+ },
+ "laser_shield": {
+  "from": "weapons/laser_shield/01",
+  "crop": [
+   0,
+   0.05,
+   0.62,
+   0.95
+  ]
+ },
+ "hangar_nine": {
+  "from": "weapons/hangar_nine/02"
+ }
+}

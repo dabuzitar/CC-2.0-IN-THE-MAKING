@@ -33,6 +33,17 @@ public sealed record Quality(int Level, string Name, string Description)
     public static Quality Of(int level) => Levels[Math.Clamp(level, 1, 5) - 1];
 }
 
+/// <summary>What the mouse buttons do on the battlefield.</summary>
+public enum MouseScheme
+{
+    /// <summary>The left button decides what is attacked, the right button where everybody goes. Both select own units.</summary>
+    LeftAttacks,
+    /// <summary>The left button selects and gives every order, the right button lets go. As in the classics of the genre.</summary>
+    LeftOrders,
+    /// <summary>The left button selects, the right button gives every order.</summary>
+    RightOrders
+}
+
 /// <summary>Everything the player can change in the options, stored in settings.json in the user folder.</summary>
 public sealed class Settings
 {
@@ -62,8 +73,7 @@ public sealed class Settings
     // controls
     public bool EdgeScroll { get; set; } = true;
     public float ScrollSpeed { get; set; } = 1;
-    /// <summary>Left button gives orders, as in the classics of the genre. Otherwise the right button does.</summary>
-    public bool LeftClickOrders { get; set; }
+    public MouseScheme Mouse { get; set; }
     public bool Broadcasts { get; set; } = true;
     public bool Tips { get; set; } = true;
 

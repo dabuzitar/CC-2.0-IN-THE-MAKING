@@ -19,7 +19,7 @@ public sealed class AirSystem(World w)
         Vector2 f = b.Forward, s = new(-f.Y, f.X);
         return b.Def.IsBuilding
             ? new Frame(b.Pos, f, s, b.Def.SizeX * GameMap.Cell / 2 - 3, -b.Def.SizeY * GameMap.Cell * 0.3f, b.Def.SizeY * GameMap.Cell * 0.14f, b.Alt + 0.3f)
-            : new Frame(b.Pos, f, s, b.Def.Radius * 1.7f, -4.6f, 4f, b.Def.Height * 0.52f);
+            : new Frame(b.Pos, f, s, b.Def.Radius * 1.7f, b.Def.Radius * -0.375f, b.Def.Radius * 0.28f, b.Def.Height * 0.52f);
     }
 
     public static Vector2 SlotPos(Entity b, int slot)
@@ -32,18 +32,40 @@ public sealed class AirSystem(World w)
             : fr.Pos + fr.F * (-fr.Half * 0.86f + fr.Half * 1.72f * (slot + 0.5f) / n) + fr.S * fr.Stand;
     }
 
+    /// <summary>Middle of the stand, or of both stands, that this aircraft holds.</summary>
+    private static Vector2 StandOf(Entity jet, Entity b)
+    {
+        int slot = jet.Air!.Slot, last = b.Def.IsBuilding ? Math.Min(slot + jet.Def.Stands, b.Slots!.Length) - 1 : slot;
+        return (SlotPos(b, slot) + SlotPos(b, last)) / 2;
+    }
+
+    /// <summary>First free stand for this kind of aircraft or -1. Large ones start from the other end, so that pairs stay free, and never use a ship.</summary>
+    public static int FreeStand(Entity b, EntityDef? d)
+    {
+        int need = d?.Stands ?? 1;
+        if (need == 1) return Array.IndexOf(b.Slots!, 0);
+        if (!b.Def.IsBuilding) return -1;
+        for (int i = b.Slots!.Length - need; i >= 0; i--)
+        {
+            int k = 0;
+            while (k < need && b.Slots[i + k] == 0) k++;
+            if (k == need) return i;
+        }
+        return -1;
+    }
+
     private static Vector2 RunwayStart(Entity b) { var fr = FrameOf(b); return fr.Pos - fr.F * fr.Half + fr.S * fr.Runway; }
     private static Vector2 RunwayEnd(Entity b) { var fr = FrameOf(b); return fr.Pos + fr.F * fr.Half + fr.S * fr.Runway; }
 
-    public Entity? BaseWithRoom(int player, Vector2 near)
+    public Entity? BaseWithRoom(int player, Vector2 near, EntityDef? d = null)
     {
         Entity? best = null;
         float dist = float.MaxValue;
         foreach (var b in w.Of(player))
         {
-            if (b.Slots == null || b.Site != null || Array.IndexOf(b.Slots, 0) < 0) continue;
-            float d = Vector2.Distance(b.Pos, near);
-            if (d < dist) { dist = d; best = b; }
+            if (b.Slots == null || b.Site != null || FreeStand(b, d) < 0) continue;
+            float away = Vector2.Distance(b.Pos, near);
+            if (away < dist) { dist = away; best = b; }
         }
         return best;
     }
@@ -52,9 +74,9 @@ public sealed class AirSystem(World w)
 
     public bool Assign(Entity jet, Entity b)
     {
-        int i = Array.IndexOf(b.Slots!, 0);
+        int i = FreeStand(b, jet.Def);
         if (i < 0) return false;
-        b.Slots![i] = jet.Id;
+        for (int k = 0; k < jet.Def.Stands; k++) b.Slots![i + k] = jet.Id;
         jet.Air!.BaseId = b.Id;
         jet.Air.Slot = i;
         return true;
@@ -64,14 +86,15 @@ public sealed class AirSystem(World w)
     public void Park(Entity jet, Entity b)
     {
         if (!Assign(jet, b)) return;
-        jet.Pos = jet.PrevPos = SlotPos(b, jet.Air!.Slot);
+        jet.Pos = jet.PrevPos = StandOf(jet, b);
         jet.Facing = jet.PrevFacing = b.Facing - MathF.PI / 2;
         jet.Alt = jet.PrevAlt = FrameOf(b).Alt;
     }
 
     public void ReleaseSlot(Entity jet)
     {
-        if (jet.Air is { BaseId: not 0 } a && w.Get(a.BaseId) is { Slots: { } slots } && a.Slot >= 0 && slots[a.Slot] == jet.Id) slots[a.Slot] = 0;
+        if (jet.Air is not { BaseId: not 0 } a || w.Get(a.BaseId) is not { Slots: { } slots }) return;
+        for (int i = 0; i < slots.Length; i++) if (slots[i] == jet.Id) slots[i] = 0;
     }
 
     public void OnBaseLost(Entity b)
@@ -134,7 +157,7 @@ public sealed class AirSystem(World w)
     {
         if (b == null) { w.Kill(e, quiet: true); return; }
         var fr = FrameOf(b);
-        e.Pos = SlotPos(b, a.Slot);
+        e.Pos = StandOf(e, b);
         e.Facing = b.Facing - MathF.PI / 2;
         e.Alt = fr.Alt;
         e.Speed = 0;
@@ -195,13 +218,13 @@ public sealed class AirSystem(World w)
     {
         if (b == null && w.Tick % 20 == 0)
         {
-            if (BaseWithRoom(e.Owner, e.Pos) is { } other) Assign(e, other);
+            if (BaseWithRoom(e.Owner, e.Pos, e.Def) is { } other) Assign(e, other);
             else if ((e.Health -= e.MaxHealth * 0.025f) <= 0) { w.Kill(e, quiet: true); return; }
         }
         switch (e.Order.Kind)
         {
             case OrderKind.Attack:
-                if (w.Get(e.Order.Target) is { Contained: false } t && w.Vision.CanSee(e.Owner, t)) Pass(e, a, t, t.Pos);
+                if (w.Get(e.Order.Target) is { Contained: false } t && (t.Def.IsBuilding || w.Vision.CanSee(e.Owner, t))) Pass(e, a, t, t.Pos);
                 else if (e.Queue.Count > 0) w.Orders.Next(e);
                 else GoHome(e);
                 break;
@@ -362,7 +385,7 @@ public sealed class AirSystem(World w)
     {
         if (b == null) { w.Kill(e, quiet: true); return; }
         e.Alt = FrameOf(b).Alt;
-        if (!Roll(e, SlotPos(b, a.Slot), TaxiSpeed)) return;
+        if (!Roll(e, StandOf(e, b), TaxiSpeed)) return;
         a.Phase = AirPhase.Parked;
         bool used = a.StrikeWeapon != null || e.Weapons.Any(s => s.Ammo < s.Mount.Ammo);
         a.Rearm = used ? e.Def.RearmSeconds * w.Players[e.Owner].Bonus(e.Def, "rearm") : 0;

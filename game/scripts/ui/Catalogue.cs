@@ -21,6 +21,8 @@ public abstract class Item(string id, string name, string text, Section section,
     public virtual void RightClick() { }
     /// <summary>Short facts under the description.</summary>
     public virtual string Facts() => "";
+    /// <summary>What it is good against, in plain words.</summary>
+    public virtual string Good() => "";
 }
 
 /// <summary>Builds the list of items for the player's country, sorted into sections and pages.</summary>
@@ -32,7 +34,7 @@ public sealed class Catalogue
     private World W => _s.World;
     private Player P => _s.Player;
 
-    public static readonly string[] OffencePages = ["Bases", "Infantry", "Vehicles", "Aircraft", "Ships", "Strikes", "Operations", "Research"];
+    public static readonly string[] OffencePages = ["Bases", "Infantry", "Vehicles", "Aircraft", "Ships", "Strikes", "Operations"];
 
     public Catalogue(BattleScene scene, Commander commander)
     {
@@ -48,18 +50,17 @@ public sealed class Catalogue
         }
         foreach (var o in d.Operations.Values.Where(o => (!o.Special || P.Country.Special == o.Id) && W.Allowed(o.Group)).OrderBy(o => o.Special ? 0 : o.Rank))
             Items.Add(new OperationItem(this, o));
-        foreach (var s in d.Strikes.Values.Where(s => W.Allowed(s.Group) && P.Arsenal.Any(id => d.Entities[id].Strikes.Contains(s.Id) && W.Allowed(d.Entities[id].Group) && (!d.Entities[id].IsNaval || W.Map.HasSea) || d.Entities[id].Super?.Strike == s.Id)))
+        foreach (var s in d.Strikes.Values.Where(s => W.Allowed(s.Group) && P.Arsenal.Any(id => d.Entities[id].Strikes.Contains(s.Id) && W.Allowed(d.Entities[id].Group) && (!d.Entities[id].IsNaval || W.Map.HasSea) || d.Entities[id].Super is { } sup && sup.Fits(s.Id))))
             Items.Add(new StrikeItem(this, s));
-        foreach (var u in d.Upgrades.Values) if (u.Id != "ship_steel" || W.Map.HasSea) Items.Add(new UpgradeItem(this, u));
     }
 
     private static int Rank(EntityDef e) => (e.IsBuilding ? 0 : 1000) + Array.IndexOf(Enum.GetValues<Role>(), e.Role) * 10 + (e.Cost > 1500 ? 1 : 0);
 
-    public static string PageName(Item i) => i switch { OperationItem => "Operations", StrikeItem => "Strikes", UpgradeItem => "Research", _ => i.Page };
+    public static string PageName(Item i) => i switch { OperationItem => "Operations", StrikeItem => "Strikes", _ => i.Page };
 
     // ----- the kinds of item ---------------------------------------------------------
 
-    public sealed class EntityItem(Catalogue k, EntityDef def, string page) : Item(def.Id, k.P.NameOf(def), def.Description, def.Section, page, Look.Icon(def.Id))
+    public sealed class EntityItem(Catalogue k, EntityDef def, string page) : Item(def.Id, k.P.NameOf(def), def.Description, def.Section, page, Look.Photo(def.Id, k.P.Country))
     {
         public readonly EntityDef Def = def;
 
@@ -107,16 +108,25 @@ public sealed class Catalogue
         {
             var p = k.P;
             var f = new List<string> { $"{p.BuildTimeOf(Def):0} s to build" };
-            if (Def.Power > 0) f.Add($"+{Def.Power} power"); else if (Def.Power < 0) f.Add($"{Def.Power} power");
+            if (Explain.Electricity(Def) is { Length: > 0 } power) f.Add(power);
             if (Def.Health > 0) f.Add($"health {Def.Health * p.Bonus(Def, "health"):0}");
             if (Def.Speed > 0) f.Add($"speed {Def.Speed * p.Bonus(Def, "speed"):0}");
             foreach (var m in Def.Weapons.Take(2)) { var wd = k.W.Data.Weapons[m.Weapon]; f.Add($"{wd.Name}, range {wd.Range * p.Bonus(Def, "range"):0}"); }
             if (Def.AircraftSlots > 0) f.Add($"{Def.AircraftSlots} aircraft stands");
             return string.Join("   ·   ", f);
         }
+
+        public override string Good() => Explain.Strong(k.W.Data, Def);
     }
 
-    public sealed class OperationItem(Catalogue k, OperationDef def) : Item(def.Id, def.Name, def.Description, def.Section, "Operations", Look.Icon("glyph_" + System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(def.Effect.ToString())))
+    /// <summary>Its own photograph, or the one that all operations of this kind share.</summary>
+    public static Texture2D? PhotoOf(OperationDef o)
+    {
+        string kind = System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(o.Effect.ToString());
+        return App.Content.Photo(o.Id) ?? App.Content.Photo("op_" + kind) ?? Look.Icon("glyph_" + kind);
+    }
+
+    public sealed class OperationItem(Catalogue k, OperationDef def) : Item(def.Id, def.Name, def.Description, def.Section, "Operations", PhotoOf(def))
     {
         public readonly OperationDef Def = def;
 
@@ -138,38 +148,25 @@ public sealed class Catalogue
         public override string Facts() => $"Ready again after {k.W.Strategic.CooldownOf(k.P, Def):0} s" + (Def.Special ? "   ·   Special operation of your country" : "") + (Def.Rank > 1 ? $"   ·   Command rank {Def.Rank}" : "");
     }
 
-    public sealed class StrikeItem(Catalogue k, StrikeDef def) : Item(def.Id, def.Name, def.Description, Section.Offence, "Strikes", Look.Icon("glyph_" + def.Id))
+    public sealed class StrikeItem(Catalogue k, StrikeDef def) : Item(def.Id, def.Name, def.Description, Section.Offence, "Strikes", Look.Photo(def.Id))
     {
         public readonly StrikeDef Def = def;
 
         public override ItemState State()
         {
+            string why = k.W.Strategic.WhyNot(k.P, Def);
+            if (why.StartsWith("Needs")) return new ItemState(false, true, why, -1, 0, Def.Cost, false);
             int able = k.W.Strategic.Carriers(k.P, Def).Count();
-            bool owns = able > 0 || k.W.Of(k.P.Id).Any(e => e.Def.Strikes.Contains(Def.Id) || e.Def.Super?.Strike == Def.Id);
+            bool owns = able > 0 || k.W.Of(k.P.Id).Any(e => e.Def.Strikes.Contains(Def.Id) || e.Def.Super != null && e.Def.Super.Fits(Def.Id));
             float progress = -1;
-            if (Def.Method == StrikeMethod.Silo && able == 0) foreach (var e in k.W.Of(k.P.Id)) if (e.Super is { } sup && e.Def.Super!.Strike == Def.Id && e.Site == null) progress = MathF.Max(progress, sup.Charge);
-            string need = "Needs " + string.Join(" or ", k.P.Arsenal.Select(id => k.W.Data.Entities[id]).Where(e => e.Strikes.Contains(Def.Id) || e.Super?.Strike == Def.Id).Take(3).Select(k.P.NameOf));
-            return new ItemState(able > 0, !owns, able > 0 ? "" : owns ? "Nothing is ready yet" : need, progress, able, 0, k._c.Plan.Strike == Def);
+            int left = k.P.StrikeReadyAt.GetValueOrDefault(Def.Id) - k.W.Tick;
+            if (left > 0) progress = 1 - left / (Def.Cooldown * World.TicksPerSecond);
+            else if (Def.Method == StrikeMethod.Silo && able == 0) foreach (var e in k.W.Of(k.P.Id)) if (e.Super is { } sup && e.Def.Super!.Fits(Def.Id) && e.Site == null) progress = MathF.Max(progress, sup.Charge);
+            string need = "Needs " + string.Join(" or ", k.P.Arsenal.Select(id => k.W.Data.Entities[id]).Where(e => e.Strikes.Contains(Def.Id) || e.Super != null && e.Super.Fits(Def.Id)).Take(3).Select(k.P.NameOf));
+            return new ItemState(able > 0 && why == "", !owns, able == 0 ? owns ? "Nothing is ready yet" : need : why, progress, able, Def.Cost, k._c.Plan.Strike == Def);
         }
 
         public override void Click(bool many) => k._c.StartStrike(Def);
-        public override string Facts() => "Best against: " + Def.BestAgainst;
-    }
-
-    public sealed class UpgradeItem(Catalogue k, UpgradeDef def) : Item(def.Id, def.Name, def.Description, def.Section, "Research", Look.Icon("glyph_" + def.Id))
-    {
-        public readonly UpgradeDef Def = def;
-
-        public override ItemState State()
-        {
-            var p = k.P;
-            if (p.Has(Def.Id)) return new ItemState(false, false, "Finished", -1, 0, 0, true);
-            if (p.Researching == Def.Id) return new ItemState(true, false, "In progress", p.ResearchProgress, 0, Def.Cost, true);
-            string why = !k.W.Owns(p.Id, Role.Research) ? "Needs a Research Institute" : p.Researching != null ? "Another project is running" : p.Money < Def.Cost ? "Not enough money" : "";
-            return new ItemState(why == "", why.StartsWith("Needs"), why, -1, 0, Def.Cost, false);
-        }
-
-        public override void Click(bool many) => k._s.Order(new Command(CommandKind.Research, k.P.Id) { Id = Def.Id });
-        public override string Facts() => $"Takes {Def.Time:0} s in the Research Institute";
+        public override string Good() => "Best against: " + char.ToLowerInvariant(Def.BestAgainst[0]) + Def.BestAgainst[1..];
     }
 }

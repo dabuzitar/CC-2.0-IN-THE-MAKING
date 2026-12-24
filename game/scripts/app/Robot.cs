@@ -95,7 +95,7 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
                 for (int i = 0; i < (f.Length > 3 ? int.Parse(f[3]) : 1); i++)
                 {
                     var made = w.Create(d, Scene.Me, Place(b) + new V2(i % 4 * 6, i / 4 * 6), 0);
-                    if (d.NeedsAirbase && w.Air.BaseWithRoom(Scene.Me, made.Pos) is { } home) w.Air.Park(made, home);
+                    if (d.NeedsAirbase && w.Air.BaseWithRoom(Scene.Me, made.Pos, d) is { } home) w.Air.Park(made, home);
                 }
                 await Frame(2);
                 break;
@@ -103,6 +103,8 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
             case "foe": { var d = Scene!.World.Data.Entities[a]; int foe = Scene.World.Fighters.First(q => q.Id != Scene.Me).Id; for (int i = 0; i < (f.Length > 3 ? int.Parse(f[3]) : 1); i++) Scene.World.Create(d, foe, Place(b) + new V2(i % 4 * 6, i / 4 * 6), 0); await Frame(2); break; }
             case "see": Scene!.SetSeeAll(true); await Frame(2); break;
             case "fx": { V2 at = Place(b); Scene!.Fx.Play(a, at.To3(Scene.World.Map.SurfaceAt(at) + 1), f.Length > 3 ? F(f[3]) : 1); break; }
+            // fly:<weapon>:<from>:<to>[:height of the start] sends any weapon on its way
+            case "fly": { V2 at = Place(b), to = Place(f[3]); var wd = Scene!.World.Data.Weapons[a]; var map = Scene.World.Map; Scene.World.Shots.Launch(wd, Scene.Me, 0, new System.Numerics.Vector3(at.X, map.SurfaceAt(at) + (f.Length > 4 ? F(f[4]) : 3), at.Y), null, to, wd.Power); break; }
             case "nuke": { V2 at = Place(a); Scene!.World.Shots.Detonate(Scene.World.Data.Weapons["silo_nuclear"], at, Scene.World.Map.SurfaceAt(at), Scene.Me, 0, null, 400); break; }
             case "hurt": foreach (var e in Scene!.World.Entities.Where(e => e.Def.Id == a || a == "all")) e.Health = e.MaxHealth * F(b); await Frame(2); break;
             case "event": Scene!.World.Notice(Scene.Me, a, Scene.Player.Home, b); await Frame(2); break;

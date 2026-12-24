@@ -6,7 +6,7 @@ paint get their windows from the model shader, so they stay cheap and light up a
 import math, random
 import kit
 from kit import model, paint, PAINT
-from recipe_buildings import ac, dish, flagpole, lamp_post, parapet, windows, tank_v
+from recipe_buildings import ac, container, dish, flagpole, lamp_post, lattice, parapet, shed, windows, tank_v
 
 FACADE, GLASS = .25, .75
 STYLES = {
@@ -167,19 +167,58 @@ def landmark(m, n):
     flagpole(m, 7.0, 6.6, .1, 6)
 
 
-@model("route_strait", "route_canal", "route_port", "route_pass", "route_pipeline", "route_bridge", longest=4)
+@model("route_strait", "route_canal", "route_port", "route_pass", "route_pipeline", "route_bridge", longest=3)
 def route(m, n):
     """Set piece that shows what kind of trade route is being fought over."""
     kind = n[6:]
-    if kind in ("strait", "port"):
-        m.cyl(2.2, 1.4, (0, 0, .7), "concrete2", seg=20, bevel=.1); [m.cyl(1.7 - i * .14, 2.4, (0, 0, 2.6 + i * 2.4), "white" if i % 2 else "warhead", seg=20, r2=1.56 - i * .14) for i in range(5)]; m.cyl(1.5, .3, (0, 0, 13.5), "concrete", seg=20); m.cyl(.85, 1.5, (0, 0, 14.4), "lamp", seg=14); m.ball(1.1, (0, 0, 15.1), "warhead", seg=16, half=True); m.mark("beacon", (0, 0, 14.4)); m.mark("flag", (0, 0, 17)); m.cyl(.06, 1.6, (0, 0, 16.4), "chrome", seg=6)
-    elif kind == "canal":
-        for s in (-1, 1): m.box((2.0, 2.2, 7), (0, s * 3.4, 3.5), "concrete", bevel=.12); m.box((2.6, 2.8, .7), (0, s * 3.4, 7.2), "camo2", bevel=.06); m.box((.08, 1.6, .7), (1.04, s * 3.4, 5.8), "window", bevel=0)
-        m.box((.6, 4.8, 3.4), (0, 0, 3.0), "steel", bevel=.05); [m.box((.7, 4.8, .2), (0, 0, 1.6 + i * .8), "hazard", bevel=0) for i in range(4)]; m.box((1.0, 6.4, .5), (0, 0, 6.6), "yellow", bevel=.04); m.cyl(.08, 5, (0, 3.4, 10), "chrome", seg=7); m.mark("flag", (0, 3.4, 12.4)); m.mark("beacon", (0, -3.4, 8.2))
-    elif kind == "pipeline":
-        m.box((6, 6, .4), (0, 0, .2), "concrete2", bevel=.05); [m.cyl(.45, 8, (0, y, 1.5), "copper", "x", seg=14) for y in (-1.6, 0, 1.6)]; [m.cyl(.62, .3, (x, y, 1.5), "steel", "x", seg=14) for x in (-2, 0, 2) for y in (-1.6, 0, 1.6)]; [m.cyl(.45, .1, (0, y, 2.9), "warhead", seg=14) for y in (-1.6, 0, 1.6)]; [m.cyl(.07, 1.0, (0, y, 2.3), "steel", seg=6) for y in (-1.6, 0, 1.6)]; m.box((2.2, 2, 2.4), (-2.2, 4.2, 1.2), "camo", bevel=.06); m.cyl(.08, 8, (2.6, 3.4, 4), "chrome", seg=7); m.mark("flag", (2.6, 3.4, 7.9)); m.mark("beacon", (-2.2, 4.2, 2.8)); m.mark("smoke", (0, 0, 3))
+    if kind == "strait":  # lighthouse with its keeper's house and a traffic radar
+        m.plan([(4.6, 1.2), (3.4, 3.7), (.4, 4.5), (-3.2, 3.9), (-4.7, 1.0), (-4.2, -2.9), (-1.2, -4.5), (2.8, -4.0)], .7, (0, 0, -.1), "slab_dark", bevel=.12, top=.93); m.cyl(2.3, .9, (.9, 0, 1.0), "slab", seg=28, bevel=.06)
+        for i in range(8): z0 = 1.45 + i * 1.62; r = lambda z: 1.72 - (z - 1.45) * .052; m.cyl(r(z0), 1.62, (.9, 0, z0 + .81), "tank_white" if i % 4 != 2 else "band_red", seg=28, r2=r(z0 + 1.62))
+        for i, a in enumerate((10, 100, 190, 280, 10)): z = 3.2 + i * 2.3; c, q = math.cos(math.radians(a)), math.sin(math.radians(a)); m.box((.10, .46, .80), (.9 + c * (1.70 - (z - 1.45) * .052), q * (1.70 - (z - 1.45) * .052), z), "window", bevel=0, rot=(0, 0, a))
+        m.box((.12, .9, 1.9), (2.62, 0, 2.4), "sheet_dark", bevel=.02); m.cyl(1.75, .22, (.9, 0, 14.5), "slab", seg=28, bevel=.03)
+        for i in range(14): a = i * math.tau / 14; m.box((.05, .05, .85), (.9 + math.cos(a) * 1.66, math.sin(a) * 1.66, 15.0), "steel", bevel=0); [m.box((.75, .035, .035), (.9 + math.cos(a + .224) * 1.62, math.sin(a + .224) * 1.62, 15.0 + h), "steel", bevel=0, rot=(0, 0, math.degrees(a + .224) + 90)) for h in (0, .4)]
+        m.cyl(.92, .5, (.9, 0, 14.86), "band_red", seg=20); m.cyl(.82, 1.35, (.9, 0, 15.75), "glass", seg=16); m.cyl(.34, 1.0, (.9, 0, 15.75), "lamp", seg=12); [m.box((.05, .05, 1.4), (.9 + math.cos(i * math.tau / 8) * .84, math.sin(i * math.tau / 8) * .84, 15.75), "band_red", bevel=0) for i in range(8)]; m.cyl(1.02, .62, (.9, 0, 16.72), "band_red", seg=20, r2=.16); m.ball(.18, (.9, 0, 17.1), "band_red", seg=10); m.cyl(.03, 1.4, (.9, 0, 17.8), "chrome", seg=6)
+        with m.at(-2.4, -.4, .55, 90): shed(m, 4.6, 2.9, 2.2, 0, 0, 0, "tank_white", "brick_red", lights=0, vents=1)
+        lattice(m, -2.5, 3.0, .6, 5.6, 1.0, .6, "steel", 4, .07)
+        with m.part("spinner", (-2.5, 3.0, 6.4)): m.cyl(.12, .4, (-2.5, 3.0, 6.4), "steel", seg=8); m.box((.22, 2.3, .34), (-2.5, 3.0, 6.7), "tank_white", bevel=.04)
+        m.mark("beacon", (.9, 0, 15.8)); m.mark("flag", (.9, 0, 18.4))
+    elif kind == "port":  # container crane over a stack of boxes
+        m.box((9.2, 9.2, .4), (0, 0, .1), "apron", bevel=.05); [m.box((9.0, .14, .06), (0, y, .33), "steel", bevel=0) for y in (-3.4, 3.4)]
+        for x in (-2.3, 2.3):
+            for y in (-3.4, 3.4): m.box((.55, .55, 9.2), (x, y, 5.2), "band_red", bevel=.04); m.box((1.5, .5, .5), (x, y, .62), "steel", bevel=.05); [m.cyl(.24, .3, (x + q, y, .46), "dark", "y", seg=12) for q in (-.45, .45)]
+            m.box((.45, 7.3, .6), (x, 0, 9.7), "band_red", bevel=.04); m.box((.30, 7.6, .30), (x, 0, 5.0), "band_red", bevel=.03); m.box((.26, 5.0, .26), (x, 0, 7.4), "band_red", bevel=.03, rot=(40, 0, 0))
+        for y in (-3.4, 3.4): m.box((4.6, .45, .55), (0, y, 9.7), "band_red", bevel=.04); m.box((4.6, .3, .3), (0, y, 3.2), "band_red", bevel=.03)
+        for x in (-1.0, 1.0): m.box((.34, 17.5, .55), (x, 3.2, 10.4), "band_red", bevel=.03); [m.box((.10, 1.9, .10), (x, -4.6 + i * 1.75, 10.95), "steel", bevel=0, rot=(28 if i % 2 else -28, 0, 0)) for i in range(9)]
+        [m.box((2.1, .16, .16), (0, -5.0 + i * 2.4, 10.4), "band_red", bevel=0) for i in range(7)]; [m.box((.22, .22, 4.4), (x, 1.2, 12.6), "band_red", bevel=.02, rot=(0, -x * 13, 0)) for x in (-1.0, 1.0)]
+        for e, q in ((11.2, 1), (-5.0, -1)): L = math.hypot(e - 1.2, 4.0); [m.cyl(.055, L, (x, (e + 1.2) / 2, 12.6), "steel", seg=6, rot=(-math.degrees(math.atan2(e - 1.2, -4.0)), 0, 0)) for x in (-.8, .8)]
+        m.box((2.2, 2.6, 1.7), (0, -3.6, 11.4), "sheet_white", bevel=.05); m.box((1.3, 1.5, 1.2), (0, 6.2, 9.5), "sheet_white", bevel=.05); m.box((1.1, .05, .7), (0, 6.98, 9.5), "glass", bevel=0); m.box((1.9, 1.3, .3), (0, 4.4, 10.0), "hull_dark", bevel=.03); [m.cyl(.03, 4.6, (x, 4.4 + y, 7.6), "dark", seg=4) for x in (-.7, .7) for y in (-.3, .3)]; container(m, 0, 4.4, 2.9, "box_green", 0, 4.6)
+        for x, y, z, c in ((-.3, -1.6, .3, "box_red"), (.2, -1.6, 2.7, "box_grey"), (0, 1.1, .3, "box_orange")): container(m, x, y, z, c, 0, 4.4)
+        m.mark("beacon", (0, 1.2, 14.9)); m.mark("light", (0, 8.6, 10.0)); m.mark("light", (0, -5.2, 10.0)); flagpole(m, 4.2, -4.2, .3, 7)
+    elif kind == "canal":  # lock with two leaves, control tower and a walkway
+        for s in (-1, 1):
+            m.box((8.6, 1.9, 5.2), (0, s * 3.6, 1.0), "slab", bevel=.08); m.box((8.7, .5, .25), (0, s * 2.85, 3.68), "slab_light" if "slab_light" in PAINT else "slab", bevel=.03); [m.box((.16, .06, 4.2), (-3.4 + i * 1.7, s * 2.63, 1.3), "dark", bevel=0) for i in range(5)]; [m.box((.05, .05, .9), (-4.0 + i * 1.0, s * 2.75, 4.2), "band_yellow", bevel=0) for i in range(9)]; [m.box((8.0, .04, .04), (0, s * 2.75, 4.2 + h), "band_yellow", bevel=0) for h in (0, .42)]; [m.cyl(.20, .5, (x, s * 3.7, 3.85), "dark", seg=12, bevel=.03) for x in (-3.4, 3.2)]
+            with m.at(.5, s * 2.6, 0, -s * 72): m.box((3.0, .5, 4.4), (1.35, 0, 1.5), "gunmetal", bevel=.03); [m.box((3.0, .16, .22), (1.35, q * .30, -.2 + i * .95), "steel", bevel=.02) for i in range(5) for q in (-1, 1)]; m.box((3.0, .7, .08), (1.35, 0, 3.78), "steel", bevel=0); [m.box((.04, .04, .8), (.2 + i * .75, .3, 4.2), "band_yellow", bevel=0) for i in range(4)]; m.box((2.7, .04, .04), (1.35, .3, 4.6), "band_yellow", bevel=0)
+            m.box((1.6, .3, .3), (-.5, s * 3.3, 4.0), "band_yellow", bevel=.03, rot=(0, 0, s * 24)); m.box((.9, .9, .7), (-1.4, s * 3.7, 4.0), "hull_dark", bevel=.05)
+        m.box((2.3, 1.7, 3.6), (2.6, 3.7, 5.4), "tank_white", bevel=.05); m.box((2.9, 2.3, 1.5), (2.6, 3.7, 7.9), "glass", bevel=.03); m.box((3.2, 2.6, .28), (2.6, 3.7, 8.75), "slab", bevel=.04); m.box((3.0, 2.4, .20), (2.6, 3.7, 7.2), "slab", bevel=.03); [m.box((.08, .08, 1.5), (2.6 + a * 1.42, 3.7 + b * 1.12, 7.9), "tank_white", bevel=0) for a in (-1, 0, 1) for b in (-1, 1)]; m.box((.05, .7, 1.6), (1.43, 3.7, 4.5), "sheet_dark", bevel=0)
+        for s in (-1, 1): m.cyl(.09, 2.6, (-3.6, s * 3.0, 4.9), "steel", seg=8); m.box((.3, .4, 1.0), (-3.6, s * 3.0, 6.3), "dark", bevel=.04); m.cyl(.12, .05, (-3.77, s * 3.0, 6.55), "red_lamp" if "red_lamp" in PAINT else "lamp", "x", seg=10); m.cyl(.12, .05, (-3.77, s * 3.0, 6.12), "green_lamp", "x", seg=10)
+        flagpole(m, 2.6, 3.7, 8.8, 4); m.mark("beacon", (1.4, 3.0, 9.1)); m.mark("light", (-3.7, 3.0, 6.3)); m.mark("light", (-3.7, -3.0, 6.3))
+    elif kind == "pipeline":  # pumping station
+        m.box((9.4, 9.4, .24), (0, 0, .08), "gravel", bevel=.03); m.box((7.2, 5.0, .14), (0, -.6, .22), "slab", bevel=.03)
+        for y in (-2.2, -.7, .8):
+            m.cyl(.42, 9.8, (0, y, 1.25), "tank_white" if y < 0 else "band_yellow", "x", seg=18); [m.cyl(.58, .16, (x + q, y, 1.25), "steel", "x", seg=18) for x in (-2.6, 0, 2.6) for q in (-.12, .12)]; [m.box((.3, .9, .9), (x, y, .62), "slab", bevel=.03) for x in (-3.8, -1.3, 1.3, 3.8)]
+            for x in (-2.6, 2.6): m.box((.6, .6, .5), (x, y, 1.85), "hull_dark", bevel=.05); m.cyl(.09, .7, (x, y, 2.35), "steel", seg=8); m.cyl(.40, .07, (x, y, 2.72), "band_red", seg=18); m.cyl(.30, .075, (x, y, 2.72), "dark", seg=18)
+        [m.cyl(.30, 1.7, (0, y, 2.0), "tank_white", seg=14) for y in (-2.2, -.7, .8)]; m.cyl(.34, 3.9, (0, -.7, 2.85), "tank_white", "y", seg=14)
+        shed(m, 5.4, 2.6, 2.5, -1.2, 3.0, .2, "sheet_white", "sheet_dark", lights=2, vents=2); tank_v(m, 3.4, 3.0, .2, 1.05, 3.4); lattice(m, 3.7, -3.7, .2, 9.0, 1.1, .5, "steel", 6, .07); m.cyl(.12, 10.2, (3.7, -3.7, 5.3), "gunmetal", seg=10); m.cyl(.22, .7, (3.7, -3.7, 10.6), "burnt", seg=10); m.mark("flare", (3.7, -3.7, 10.95)); flagpole(m, -4.1, -4.0, .2, 6); m.mark("beacon", (3.4, 3.0, 4.4)); m.mark("light", (0, 4.4, 2.9))
+        for x, y, L, a in ((0, -4.6, 9.2, 0), (0, 4.6, 9.2, 0), (-4.6, 0, 9.2, 90), (4.6, 0, 9.2, 90)): m.box((L, .03, 1.5), (x, y, .95), "mesh" if "mesh" in PAINT else "steel", bevel=0, rot=(0, 0, a)) if "mesh" in PAINT else [m.box((L, .03, .03), (x, y, .5 + i * .45), "steel", bevel=0, rot=(0, 0, a)) for i in range(3)]; [m.box((.07, .07, 1.7), (x + (0 if a else -L / 2 + i * L / 5), y + (-L / 2 + i * L / 5 if a else 0), .9), "steel", bevel=0) for i in range(6)]
     else:
         # a gate over the road; its posts reach down to the bed of a river
-        y = 7.4
-        for s in (-1, 1): m.box((2.2, 2.0, 15), (0, s * y, -1.5), "concrete", bevel=.12); m.box((2.6, 2.4, .6), (0, s * y, 6.2), "camo2", bevel=.05); m.box((.08, 1.2, .6), (1.14, s * y, 4.6), "window", bevel=0)
-        m.box((1.2, 15, .9), (0, 0, 6.6), "concrete", bevel=.06); m.box((.1, 7.5, .6), (.64, 0, 6.6), "lamp", bevel=0); m.cyl(.08, 5, (0, y, 8.8), "chrome", seg=7); m.mark("flag", (0, y, 11.2)); m.mark("beacon", (0, -y, 7.0))
+        y = 7.4; steel = kind == "bridge"
+        for s in (-1, 1):
+            m.box((2.6, 2.2, 13.2), (0, s * y, -6.4), "slab", bevel=.10)
+            if steel: [m.box((.42, .42, 7.6), (q, s * y, 4.0), "gunmetal", bevel=.03) for q in (-.9, .9)]; [m.box((.16, .16, 2.4), (0, s * y, 1.2 + i * 1.7), "gunmetal", bevel=0, rot=(0, 50 if i % 2 else -50, 0)) for i in range(4)]; [m.box((2.0, .3, .16), (0, s * y, .5 + i * 1.7), "gunmetal", bevel=0) for i in range(5)]
+            else: m.box((2.2, 1.9, 6.6), (0, s * y, 3.5), "slab_tan", bevel=.06); m.box((2.6, 2.3, .3), (0, s * y, 6.9), "slab", bevel=.04); [m.box((.06, .9, .8), (q * 1.12, s * y, 4.9), "window", bevel=0) for q in (-1, 1)]; m.box((.07, .9, 1.9), (1.12, s * y, 1.25), "sheet_dark", bevel=0)
+            with m.at(2.6, s * (y - 1.0), .1, 0): m.box((1.5, 1.2, 2.2), (0, s * .8, 1.1), "sheet_white", bevel=.05); m.box((1.54, 1.24, .8), (0, s * .8, 1.55), "glass", bevel=0); m.box((1.8, 1.5, .12), (0, s * .8, 2.26), "hull_dark", bevel=.02)
+            m.box((.35, .35, 1.0), (4.2, s * (y - 1.4), .55), "band_yellow", bevel=.04); m.box((.09, 4.9, .14), (4.2, s * (y - 3.8), 1.02), "tank_white", bevel=0); [m.box((.10, .5, .15), (4.2, s * (y - 1.9 - i * 1.0), 1.02), "band_red", bevel=0) for i in range(5)]; [m.box((1.6, .55, .8), (-3.0, s * (y - .6 - 0 * i), .4), "slab", bevel=.10) for i in range(1)]
+        for q in (-.9, .9): [m.box((.26, 15.4, .26), (q, 0, h), "gunmetal", bevel=.02) for h in (6.9, 7.9)]; [m.box((.12, 1.75, .12), (q, -6.6 + i * 1.47, 7.4), "gunmetal", bevel=0, rot=(36 if i % 2 else -36, 0, 0)) for i in range(10)]
+        [m.box((1.9, .12, .12), (0, -7 + i * 2.0, 7.95), "gunmetal", bevel=0) for i in range(8)]; [m.box((.14, 3.2, 1.3), (1.08, q * 3.0, 7.4), "box_green" if steel else "hull_dark", bevel=.03) for q in (-1, 1)]; [m.box((.02, 2.2, .14), (1.16, q * 3.0, 7.6 - i * .4), "line", bevel=0) for q in (-1, 1) for i in range(2)]; [m.box((.3, .5, .16), (1.0, q * 1.5 - 4.5, 6.72), "lamp", bevel=0) for q in range(7)]
+        flagpole(m, 0, y, 8.0, 4); m.mark("beacon", (0, -y, 8.3)); m.mark("light", (1.2, 3.0, 6.6)); m.mark("light", (1.2, -3.0, 6.6))

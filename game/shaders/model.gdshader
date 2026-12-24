@@ -20,6 +20,15 @@ varying vec4 surf;
 varying flat vec4 inst;
 varying vec3 world;
 
+#ifndef SIMPLE
+// 1 inside a narrow gap around whole numbers. Fades away before it could flicker.
+float groove(float u, float half_width) {
+	float w = fwidth(u);
+	float d = abs(fract(u - 0.5) - 0.5);
+	return (1.0 - smoothstep(half_width, half_width + w * 1.2 + 1e-4, d)) * clamp(1.4 - w * 2.4, 0.0, 1.0);
+}
+#endif
+
 void vertex() {
 	opos = VERTEX;
 	onorm = NORMAL;
@@ -79,12 +88,44 @@ void fragment() {
 		base *= c * 1.25;
 	}
 
+	float relief = 0.0; // height of the drawn detail in metres
 #ifndef SIMPLE
+	// surfaces that the shader draws: ribbed metal, concrete, riveted panels
+	if (kind > 0.02 && kind < 0.055) {
+		float u = an.y > 0.35 ? (an.z > an.x ? opos.x : opos.z) : side.x;
+		float f = u * 2.7, fade = clamp(1.3 - fwidth(f) * 1.6, 0.0, 1.0);
+		float wave = smoothstep(0.28, 0.62, abs(fract(f) - 0.5) * 2.0);
+		relief = wave * 0.03 * fade;
+		base *= mix(0.90, 0.76 + 0.24 * wave, fade);
+		float sheet = hash12(vec2(floor(u / 1.1), floor((an.y > 0.35 ? (an.z > an.x ? opos.z : opos.x) : opos.y) / 5.0)) + floor(inst.w * 40.0));
+		base *= 0.93 + 0.12 * sheet;
+	} else if (kind > 0.055 && kind < 0.085) {
+		vec2 cell = an.y > 0.6 ? side / 4.0 : side / vec2(3.4, 2.2);
+		float line = max(groove(cell.x, 0.005), groove(cell.y, 0.007));
+		base *= (0.92 + 0.14 * hash12(floor(cell) + floor(inst.w * 50.0))) * (1.0 - 0.45 * line);
+		relief = -0.02 * line;
+	} else if (kind > 0.085 && kind < 0.12) {
+		float size = kind < 0.107 ? 0.95 : 2.8;
+		vec2 q = side / size;
+		float row = floor(q.y / 0.55 + 0.5), r = hash12(vec2(row, 3.7));
+		vec2 cell = vec2(q.x / (0.8 + 0.9 * hash12(vec2(row, 7.1))) + r * 7.0, q.y / 0.55 + 0.5);
+		float line = max(groove(cell.x, 0.010), groove(cell.y, 0.014));
+		base *= (0.975 + 0.05 * hash12(floor(cell) + 0.5)) * (1.0 - (kind < 0.107 ? 0.15 : 0.20) * line);
+		relief = -0.002 * size * line;
+	}
+#ifdef WALLS
+	// rain draws dark streaks down the walls
+	float drip = texture(noise_tex, vec2(side.x * 0.19 + inst.w, side.y * 0.013)).r * 0.7 + texture(noise_tex, vec2(side.x * 0.61, side.y * 0.04)).g * 0.3;
+	base *= 1.0 - 0.26 * smoothstep(0.45, 0.85, drip) * (1.0 - smoothstep(0.3, 0.6, an.y)) * step(glow, 0.1);
+#endif
 	// dust near the ground and general wear
 	float n = texture(noise_tex, side * 0.21 + inst.w * 3.0).g;
 	float n2 = texture(noise_tex, side * 0.9).b;
-	base *= 0.80 + 0.40 * n;
-	base = mix(base, INK(vec3(0.19, 0.155, 0.11)), (1.0 - smoothstep(0.1, 1.5, opos.y)) * n * 0.55 * step(0.1, kind + step(metal, 0.7)));
+	// large yards and runways are calmer, wet black surfaces are not spotted at all
+	base *= mix(1.0, 0.80 + 0.40 * n, rough < 0.13 ? 0.0 : an.y > 0.9 && opos.y < 0.5 ? 0.42 : 1.0);
+#ifndef AIRCRAFT
+	base = mix(base, INK(vec3(0.19, 0.155, 0.11)), (1.0 - smoothstep(0.1, 1.5, opos.y)) * n * (an.y > 0.9 && opos.y < 0.5 ? 0.12 : 0.55) * step(0.13, rough) * step(0.1, kind + step(metal, 0.7)));
+#endif
 	rough = clamp(rough + (n2 - 0.5) * 0.22, 0.05, 1.0);
 #else
 	float n = 0.5, n2 = 0.5;
@@ -110,6 +151,8 @@ void fragment() {
 #ifndef WALLS
 	snow *= 0.5;
 #endif
+	// lawns disappear below the snow like the land around them
+	snow = max(snow, snow_cover * step(kind, 0.03) * step(0.9, up.y) * step(opos.y, 0.6) * smoothstep(1.15, 1.45, COLOR.g / max(max(COLOR.r, COLOR.b), 0.001)) * (0.80 + 0.2 * n));
 	base = mix(base, OUTPUT_IS_SRGB ? vec3(0.66, 0.72, 0.80) : vec3(0.82, 0.87, 0.93), snow);
 	rough = mix(rough, rough * 0.45, wet);
 	base *= 1.0 - wet * 0.25;
@@ -118,7 +161,8 @@ void fragment() {
 		light = vec3(0.15, 0.5, 1.0) * step(0.93, hash12(floor(side * 5.0) + floor(TIME * 14.0))) * 2.0;
 		base *= 0.55;
 	} else if (state == 2) { // stealth: only the owner sees it like this
-		base = mix(base, INK(vec3(0.05, 0.16, 0.2)), 0.45); rough = 0.2;
+		base = mix(base, INK(vec3(0.05, 0.16, 0.2)), 0.12);
+		light += vec3(0.05, 0.42, 0.55) * pow(1.0 - abs(dot(NORMAL, VIEW)), 2.2) * 0.9;
 	} else if (state == 3) { // extra armour
 		light += vec3(0.15, 0.45, 0.9) * pow(1.0 - abs(dot(NORMAL, VIEW)), 3.0) * (0.6 + 0.3 * sin(TIME * 4.0 + opos.y));
 	} else if (state == 4) { // remembered or old satellite picture
@@ -127,7 +171,16 @@ void fragment() {
 #ifdef CLIP
 	light += vec3(1.0, 0.62, 0.22) * smoothstep(0.28, 0.0, inst.z - opos.y) * 1.4 * step(inst.z, 900.0) * step(0.45, opos.y);
 #endif
+#ifndef SIMPLE
+	// the drawn detail catches the light
+	{
+		vec3 px = dFdx(VERTEX), py = dFdy(VERTEX), a = cross(py, NORMAL), b = cross(NORMAL, px);
+		float det = dot(px, a);
+		NORMAL = normalize(abs(det) * NORMAL - sign(det) * (dFdx(relief) * a + dFdy(relief) * b));
+	}
+#endif
 	float s = seen(world.xz);
+	base = veil(base, s);
 	float shade = cloud(world.xz, TIME) * s;
 	ALBEDO = base * mix(0.5, 1.0, ao) * shade;
 	METALLIC = metal;

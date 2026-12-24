@@ -30,7 +30,8 @@ public sealed class ProductionSystem(World w)
         if (!d.IsBuilding)
         {
             if (!Makers(p, d).Any()) return "Needs " + (MakerName(p, d) ?? "another building");
-            if (d.NeedsAirbase && w.Air.FreeSlots(p.Id) - Queued(p, true) <= 0) return "No free aircraft stand";
+            if (d.NeedsAirbase && w.Air.FreeSlots(p.Id) - StandsQueued(p) < d.Stands) return d.Stands > 1 ? $"Needs {d.Stands} free aircraft stands" : "No free aircraft stand";
+            if (d.Stands > 1 && w.Air.BaseWithRoom(p.Id, default, d) == null) return $"Needs {d.Stands} free stands side by side on an air base";
             if (UnitsOf(p) >= UnitCap) return "Unit limit reached";
         }
         return p.Money < p.CostOf(d) ? "Not enough money" : "";
@@ -42,7 +43,7 @@ public sealed class ProductionSystem(World w)
     public IEnumerable<Entity> Makers(Player p, EntityDef d) =>
         w.Of(p.Id).Where(b => b.Factory != null && b.Site == null && b.Def.Produces.Contains(d.Role));
 
-    private int Queued(Player p, bool jets) => w.Of(p.Id).Where(b => b.Factory != null).Sum(b => b.Factory!.Queue.Count(q => q.Def.NeedsAirbase == jets && jets));
+    private int StandsQueued(Player p) => w.Of(p.Id).Where(b => b.Factory != null).Sum(b => b.Factory!.Queue.Sum(q => q.Def.NeedsAirbase ? q.Def.Stands : 0));
 
     public int UnitsOf(Player p) => _units[p.Id];
 
@@ -102,7 +103,7 @@ public sealed class ProductionSystem(World w)
         if (item.Progress < 1) item.Progress += World.Dt / MathF.Max(0.5f, p.BuildTimeOf(item.Def)) * speed;
         if (item.Progress < 1) return;
 
-        f.Blocked = UnitsOf(p) >= UnitCap || (item.Def.NeedsAirbase && w.Air.BaseWithRoom(p.Id, b.Pos) == null);
+        f.Blocked = UnitsOf(p) >= UnitCap || (item.Def.NeedsAirbase && w.Air.BaseWithRoom(p.Id, b.Pos, item.Def) == null);
         if (f.Blocked) return;
         f.Queue.RemoveAt(0);
         Deliver(b, item.Def, p);
@@ -119,7 +120,7 @@ public sealed class ProductionSystem(World w)
         p.Stats.UnitsBuilt++;
         if (d.NeedsAirbase)
         {
-            if (w.Air.BaseWithRoom(p.Id, b.Pos) is { } home) w.Air.Park(u, b.Slots != null && Array.IndexOf(b.Slots, 0) >= 0 ? b : home);
+            if (w.Air.BaseWithRoom(p.Id, b.Pos, d) is { } home) w.Air.Park(u, b.Slots != null && AirSystem.FreeStand(b, d) >= 0 ? b : home);
         }
         else if (u.Harvest != null) w.Commander.Give(u, new Order(OrderKind.Harvest), false);
         else

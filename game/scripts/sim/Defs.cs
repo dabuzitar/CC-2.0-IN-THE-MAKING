@@ -84,6 +84,8 @@ public sealed class WeaponDef
     public float Crater { get; set; }
     public string Effect { get; set; } = "";
     public string Sound { get; set; } = "";
+    /// <summary>Entry of data/flights that says how it looks in the air: model, flame, smoke. Empty = the usual one for its kind.</summary>
+    public string Flight { get; set; } = "";
 }
 
 public sealed class MountDef
@@ -159,6 +161,8 @@ public sealed class EntityDef
     public int Seats { get; set; }
     public bool SeatsShoot { get; set; }
     public bool Expendable { get; set; }
+    /// <summary>Stands an aircraft takes on an air base. Large bombers need two next to each other.</summary>
+    public int Stands { get; set; } = 1;
 
     // ---- buildings ----
     public int SizeX { get; set; }

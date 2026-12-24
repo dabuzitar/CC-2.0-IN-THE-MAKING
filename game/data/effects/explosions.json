@@ -1,103 +1,181 @@
 // Every explosion in the game is a stack of layers. Change numbers, add layers or add new effects here;
 // a weapon uses an effect by naming it in its "effect" field.
-//   image: fire, smoke, glow, flash, ring, dirt, spark, splash
+//   image: simulated films from textures/fx: blast (one of two big fireballs), air, dirt, carpet, burn, nuke
+//          small pictures: smoke, glow, flash, ring, dirt, spark, splash
+//          the size of a film is the width of the whole picture; the fireball itself fills about 40 % of it
 //   size/life/speed/rise/delay: a number between the two values is chosen for every piece
 //   grow: size at the end compared with the start      spread: start positions within this radius
 //   glow: brightness of the light it gives off          flat: lies on the ground
+//   color "soil" is the colour of the earth on this map
+// scorch: radius of the burnt mark, soil: share of it that is dug up, debris: pieces of wreckage,
+// streamers: burning pieces that fly off with a trail of smoke
 [
   { "id": "spark", "layers": [
     { "image": "flash", "count": 1, "size": [0.8, 1.2], "life": [0.05, 0.08], "color": "#ffdf9a", "glow": 3 },
     { "image": "spark", "count": 3, "size": [0.07, 0.12], "life": [0.12, 0.28], "speed": [6, 15], "rise": [2, 7], "gravity": 18, "stretch": 0.05, "color": "#ffcf70", "glow": 4 },
-    { "image": "smoke", "count": 1, "size": [0.6, 0.9], "life": [0.35, 0.6], "grow": 2.0, "rise": [0.6, 1.2], "alpha": 0.35, "color": "#8d8579" } ] },
+    { "image": "smoke", "count": 1, "size": [0.7, 1.0], "life": [0.5, 0.9], "grow": 2.0, "rise": [0.6, 1.2], "alpha": 0.4, "color": "soil" } ] },
+
   { "id": "spark_big", "layers": [
     { "image": "flash", "count": 1, "size": [1.6, 2.3], "life": [0.06, 0.1], "color": "#ffd27a", "glow": 4 },
     { "image": "spark", "count": 6, "size": [0.09, 0.16], "life": [0.15, 0.4], "speed": [8, 20], "rise": [3, 10], "gravity": 20, "stretch": 0.05, "color": "#ffc25a", "glow": 5 },
-    { "image": "smoke", "count": 2, "size": [0.9, 1.4], "life": [0.5, 0.9], "grow": 2.0, "rise": [0.8, 1.6], "alpha": 0.4, "color": "#7a7266" } ] },
-  { "id": "small", "light": { "color": "#ffb060", "power": 4, "range": 16, "seconds": 0.25 }, "shake": 0.12, "scorch": 1.8, "layers": [
-    { "image": "flash", "count": 1, "size": [6, 7.5], "life": [0.08, 0.12], "color": "#ffe2a8", "glow": 7 },
-    { "image": "fire", "count": 5, "size": [2.8, 4.4], "life": [0.8, 1.25], "grow": 1.6, "speed": [0.8, 3], "rise": [1.5, 4], "spread": 0.8, "glow": 4 },
-    { "image": "spark", "count": 9, "size": [0.1, 0.2], "life": [0.25, 0.6], "speed": [9, 24], "rise": [4, 14], "gravity": 22, "stretch": 0.05, "color": "#ffb84e", "glow": 6 },
-    { "image": "dirt", "count": 2, "size": [2.6, 3.8], "life": [0.4, 0.6], "grow": 1.3, "color": "#5b4a36", "alpha": 0.8 },
-    { "image": "smoke", "count": 3, "size": [1.6, 2.4], "life": [1.0, 1.9], "grow": 2.3, "speed": [0.3, 1.2], "rise": [1.2, 2.4], "spread": 0.8, "delay": [0.05, 0.2], "alpha": 0.55, "color": "#7d756a" } ] },
-  { "id": "medium", "light": { "color": "#ffa850", "power": 7, "range": 30, "seconds": 0.4 }, "shake": 0.3, "scorch": 3.6, "debris": 3, "layers": [
-    { "image": "flash", "count": 1, "size": [9, 11], "life": [0.08, 0.12], "color": "#ffe6b4", "glow": 7 },
-    { "image": "ring", "count": 1, "size": [3, 3.4], "life": [0.28, 0.34], "grow": 5, "flat": true, "color": "#e8dcc4", "alpha": 0.5 },
-    { "image": "fire", "count": 9, "size": [4.2, 6.6], "life": [1.0, 1.6], "grow": 1.7, "speed": [1, 5], "rise": [1.5, 5], "spread": 1.4, "drag": 2, "glow": 3.4 },
-    { "image": "spark", "count": 20, "size": [0.13, 0.26], "life": [0.35, 0.9], "speed": [12, 34], "rise": [6, 20], "gravity": 24, "stretch": 0.05, "color": "#ffae45", "glow": 7 },
-    { "image": "dirt", "count": 5, "size": [4.5, 7], "life": [0.55, 0.85], "grow": 1.35, "spread": 1.2, "color": "#574632", "alpha": 0.9 },
-    { "image": "smoke", "count": 6, "size": [2.6, 4.2], "life": [1.6, 3.0], "grow": 2.4, "speed": [0.5, 2.4], "rise": [1.5, 3.2], "spread": 1.8, "drag": 1, "delay": [0.05, 0.3], "alpha": 0.62, "color": "#746c61" } ] },
-  { "id": "large", "light": { "color": "#ff9c45", "power": 12, "range": 52, "seconds": 0.65 }, "shake": 0.75, "scorch": 6.8, "debris": 8, "layers": [
-    { "image": "flash", "count": 1, "size": [19, 23], "life": [0.09, 0.14], "color": "#ffeabf", "glow": 9 },
-    { "image": "ring", "count": 1, "size": [6, 7], "life": [0.4, 0.5], "grow": 5.5, "flat": true, "color": "#e9dcc2", "alpha": 0.6 },
-    { "image": "fire", "count": 15, "size": [6.5, 10.5], "life": [1.35, 2.3], "grow": 1.8, "speed": [2, 9], "rise": [2, 9], "spread": 2.6, "drag": 2.2, "glow": 3.8 },
-    { "image": "spark", "count": 40, "size": [0.17, 0.36], "life": [0.5, 1.4], "speed": [16, 48], "rise": [10, 30], "gravity": 26, "stretch": 0.05, "color": "#ffa53c", "glow": 8 },
-    { "image": "dirt", "count": 9, "size": [8, 13], "life": [0.7, 1.15], "grow": 1.4, "spread": 2.6, "color": "#54432f", "alpha": 0.95 },
-    { "image": "smoke", "count": 12, "size": [4.5, 7.5], "life": [2.4, 4.6], "grow": 2.4, "speed": [1, 4.5], "rise": [2, 5], "spread": 3.2, "drag": 1, "delay": [0.08, 0.5], "alpha": 0.68, "color": "#665e54" } ] },
-  { "id": "huge", "light": { "color": "#ff9238", "power": 20, "range": 90, "seconds": 1.0 }, "shake": 1.5, "scorch": 11, "debris": 16, "layers": [
-    { "image": "flash", "count": 1, "size": [36, 42], "life": [0.11, 0.17], "color": "#fff0cd", "glow": 11 },
-    { "image": "ring", "count": 2, "size": [9, 12], "life": [0.6, 0.8], "grow": 6, "flat": true, "color": "#eadfc8", "alpha": 0.65 },
-    { "image": "fire", "count": 26, "size": [10.5, 17], "life": [1.9, 3.3], "grow": 1.85, "speed": [3, 13], "rise": [4, 16], "spread": 4.5, "drag": 1.8, "glow": 4.2 },
-    { "image": "spark", "count": 80, "size": [0.22, 0.5], "life": [0.7, 2.0], "speed": [22, 66], "rise": [14, 44], "gravity": 26, "stretch": 0.05, "color": "#ff9c34", "glow": 9 },
-    { "image": "dirt", "count": 14, "size": [14, 22], "life": [0.9, 1.5], "grow": 1.45, "spread": 4.5, "color": "#4f3f2c", "alpha": 0.95 },
-    { "image": "smoke", "count": 22, "size": [8, 13], "life": [3.8, 7.5], "grow": 2.4, "speed": [2, 7], "rise": [3, 8], "spread": 5.5, "drag": 0.8, "delay": [0.1, 0.8], "alpha": 0.74, "color": "#5b534a" } ] },
-  { "id": "fire", "light": { "color": "#ff7a22", "power": 11, "range": 48, "seconds": 1.6 }, "shake": 0.5, "scorch": 8, "layers": [
-    { "image": "flash", "count": 1, "size": [15, 18], "life": [0.1, 0.16], "color": "#ffd08a", "glow": 7 },
-    { "image": "fire", "count": 26, "size": [5, 9.5], "life": [1.8, 3.8], "grow": 1.7, "speed": [4, 14], "rise": [1, 7], "spread": 6, "drag": 2.4, "delay": [0, 0.35], "glow": 4.6 },
-    { "image": "spark", "count": 30, "size": [0.15, 0.34], "life": [0.8, 2.0], "speed": [6, 22], "rise": [8, 24], "gravity": 12, "stretch": 0.05, "color": "#ff8a28", "glow": 7 },
-    { "image": "smoke", "count": 12, "size": [6, 10], "life": [3.5, 6.0], "grow": 2.2, "speed": [1, 4], "rise": [4, 8], "spread": 6, "drag": 0.8, "delay": [0.3, 1.2], "alpha": 0.72, "color": "#3a3530" } ] },
-  { "id": "scatter", "light": { "color": "#ffb060", "power": 7, "range": 48, "seconds": 0.6 }, "shake": 0.5, "scorch": 5, "layers": [
-    { "image": "flash", "count": 16, "size": [3.5, 6], "life": [0.07, 0.12], "spread": 16, "delay": [0, 0.55], "color": "#ffe2a8", "glow": 7 },
-    { "image": "fire", "count": 22, "size": [2.6, 4.2], "life": [0.6, 1.1], "grow": 1.6, "rise": [1, 4], "spread": 16, "delay": [0, 0.55], "glow": 3.4 },
-    { "image": "dirt", "count": 16, "size": [3.5, 6], "life": [0.5, 0.8], "grow": 1.3, "spread": 16, "delay": [0, 0.55], "color": "#574632", "alpha": 0.85 },
-    { "image": "spark", "count": 46, "size": [0.12, 0.24], "life": [0.4, 0.9], "speed": [10, 28], "rise": [6, 18], "gravity": 24, "stretch": 0.05, "spread": 14, "delay": [0, 0.5], "color": "#ffb24a", "glow": 6 },
-    { "image": "smoke", "count": 14, "size": [3, 5], "life": [1.6, 3.2], "grow": 2.2, "rise": [1.5, 3], "spread": 15, "delay": [0.2, 0.8], "alpha": 0.5, "color": "#4b453c" } ] },
-  { "id": "airburst", "light": { "color": "#ffc070", "power": 6, "range": 34, "seconds": 0.3 }, "shake": 0.1, "layers": [
-    { "image": "flash", "count": 1, "size": [7, 9], "life": [0.07, 0.11], "color": "#fff0c8", "glow": 7 },
-    { "image": "fire", "count": 5, "size": [3, 4.6], "life": [0.7, 1.1], "grow": 1.7, "speed": [1, 5], "rise": [-1, 2], "spread": 0.8, "drag": 2, "glow": 3.4 },
-    { "image": "spark", "count": 18, "size": [0.12, 0.24], "life": [0.3, 0.8], "speed": [14, 36], "rise": [-10, 14], "gravity": 14, "stretch": 0.05, "color": "#ffc05c", "glow": 7 },
-    { "image": "smoke", "count": 5, "size": [2, 3.2], "life": [1.4, 2.6], "grow": 2.4, "speed": [0.6, 2.4], "rise": [-0.4, 0.8], "spread": 1.2, "alpha": 0.55, "color": "#5a5650" } ] },
-  { "id": "emp", "light": { "color": "#5ab8ff", "power": 14, "range": 80, "seconds": 0.9 }, "shake": 0.25, "layers": [
-    { "image": "flash", "count": 1, "size": [26, 30], "life": [0.14, 0.2], "color": "#bfe6ff", "glow": 9 },
-    { "image": "ring", "count": 3, "size": [6, 9], "life": [0.6, 1.0], "grow": 8, "flat": true, "delay": [0, 0.25], "color": "#6cc4ff", "alpha": 0.9, "glow": 3 },
-    { "image": "glow", "count": 1, "size": [40, 46], "life": [0.6, 0.8], "color": "#3f9dff", "glow": 1.5 },
-    { "image": "spark", "count": 70, "size": [0.14, 0.3], "life": [0.4, 1.1], "speed": [22, 54], "rise": [2, 20], "gravity": 6, "stretch": 0.06, "color": "#8fd4ff", "glow": 9 } ] },
-  { "id": "water", "shake": 0.2, "layers": [
-    { "image": "splash", "count": 7, "size": [6, 11], "life": [0.7, 1.2], "grow": 1.35, "spread": 1.6, "color": "#e6f2f7", "alpha": 0.9 },
-    { "image": "ring", "count": 2, "size": [3, 4], "life": [0.8, 1.2], "grow": 4.5, "flat": true, "color": "#dff0f5", "alpha": 0.55 },
-    { "image": "smoke", "count": 5, "size": [3, 5], "life": [0.9, 1.6], "grow": 2, "rise": [1, 3], "spread": 2, "alpha": 0.4, "color": "#d5e3ea" } ] },
-  // the first instant of a nuclear blast; the mushroom cloud itself is built in Effects.cs
-  { "id": "nuke", "light": { "color": "#fff0d0", "power": 60, "range": 330, "seconds": 4.5 }, "shake": 2.6, "scorch": 46, "debris": 24, "layers": [
-    { "image": "flash", "count": 2, "size": [170, 210], "life": [0.5, 0.8], "color": "#fff6e0", "glow": 12 },
-    { "image": "glow", "count": 1, "size": [260, 280], "life": [2.6, 3.0], "color": "#ffb36a", "glow": 3 },
-    { "image": "ring", "count": 1, "size": [16, 18], "life": [1.9, 2.1], "grow": 13, "flat": true, "color": "#fff1dc", "alpha": 0.9, "glow": 1.5 },
-    { "image": "ring", "count": 2, "size": [12, 16], "life": [2.6, 3.4], "grow": 11, "flat": true, "delay": [0.2, 0.6], "color": "#d9c4a4", "alpha": 0.7 },
-    { "image": "spark", "count": 120, "size": [0.5, 1.1], "life": [1.2, 3.2], "speed": [40, 110], "rise": [20, 70], "gravity": 24, "stretch": 0.05, "color": "#ffb04a", "glow": 10 } ] },
+    { "image": "smoke", "count": 2, "size": [1.0, 1.7], "life": [0.8, 1.4], "grow": 2.0, "rise": [0.8, 1.6], "alpha": 0.45, "color": "soil" } ] },
 
-  // ---- things falling apart
-  { "id": "vehicle_death", "light": { "color": "#ffa850", "power": 8, "range": 32, "seconds": 0.5 }, "shake": 0.35, "scorch": 3.8, "debris": 7, "layers": [
-    { "image": "flash", "count": 1, "size": [10, 12], "life": [0.08, 0.12], "color": "#ffe6b4", "glow": 7 },
-    { "image": "fire", "count": 10, "size": [4, 6.6], "life": [1.1, 1.9], "grow": 1.7, "speed": [1, 5], "rise": [2, 7], "spread": 1.5, "drag": 1.8, "glow": 3.8 },
-    { "image": "spark", "count": 28, "size": [0.14, 0.28], "life": [0.4, 1.1], "speed": [10, 32], "rise": [8, 24], "gravity": 24, "stretch": 0.05, "color": "#ffa840", "glow": 7 },
-    { "image": "smoke", "count": 8, "size": [2.8, 4.6], "life": [2.0, 3.8], "grow": 2.4, "speed": [0.5, 2], "rise": [2.5, 5], "spread": 1.6, "drag": 0.8, "delay": [0.1, 0.6], "alpha": 0.75, "color": "#443f39" } ] },
-  { "id": "air_death", "light": { "color": "#ffa850", "power": 8, "range": 40, "seconds": 0.5 }, "shake": 0.2, "debris": 8, "layers": [
+  // tank shells, light rockets, small missiles
+  { "id": "small", "light": { "color": "#ffb060", "power": 5, "range": 18, "seconds": 1.0 }, "shake": 0.12, "scorch": 1.9, "soil": 0.35, "streamers": 1, "layers": [
+    { "image": "flash", "count": 1, "size": [5, 6.5], "life": [0.07, 0.11], "color": "#ffe2a8", "glow": 7 },
+    { "image": "dirt", "count": 1, "size": [9, 12], "life": [2.4, 3.4], "color": "soil", "alpha": 0.9 },
+    { "image": "blast", "count": 1, "size": [8.5, 11], "life": [2.1, 2.9], "color": "#4a443d", "glow": 4.5 },
+    { "image": "spark", "count": 8, "size": [0.1, 0.2], "life": [0.25, 0.7], "speed": [9, 24], "rise": [4, 14], "gravity": 22, "stretch": 0.05, "color": "#ffb84e", "glow": 6 } ] },
+
+  // howitzer shells, heavy missiles: much earth, little fire
+  { "id": "medium", "light": { "color": "#ffa850", "power": 8, "range": 34, "seconds": 1.7 }, "shake": 0.35, "scorch": 4.2, "soil": 0.8, "debris": 3, "streamers": 3, "layers": [
     { "image": "flash", "count": 1, "size": [9, 11], "life": [0.08, 0.12], "color": "#ffe6b4", "glow": 7 },
-    { "image": "fire", "count": 10, "size": [3.8, 6], "life": [1.0, 1.7], "grow": 1.7, "speed": [2, 8], "rise": [-2, 5], "spread": 1.4, "drag": 1.8, "glow": 3.8 },
-    { "image": "spark", "count": 26, "size": [0.14, 0.28], "life": [0.4, 1.1], "speed": [10, 32], "rise": [-8, 18], "gravity": 16, "stretch": 0.05, "color": "#ffa840", "glow": 7 },
-    { "image": "smoke", "count": 8, "size": [2.6, 4.2], "life": [1.8, 3.2], "grow": 2.4, "speed": [0.5, 3], "rise": [-1, 1.5], "spread": 1.6, "alpha": 0.7, "color": "#4a4540" } ] },
-  { "id": "collapse_small", "light": { "color": "#ff9c45", "power": 9, "range": 42, "seconds": 0.6 }, "shake": 0.7, "scorch": 5, "debris": 12, "layers": [
+    { "image": "ring", "count": 1, "size": [3, 3.4], "life": [0.35, 0.42], "grow": 5.5, "flat": true, "color": "#e8dcc4", "alpha": 0.45 },
+    { "image": "blast", "count": 1, "size": [15, 18], "life": [3.7, 4.8], "color": "#453f38", "glow": 4.5 },
+    { "image": "dirt", "count": 1, "size": [21, 25], "life": [4.2, 5.3], "color": "soil", "alpha": 0.95 },
+    { "image": "spark", "count": 18, "size": [0.13, 0.26], "life": [0.4, 1.1], "speed": [12, 34], "rise": [6, 20], "gravity": 24, "stretch": 0.05, "color": "#ffae45", "glow": 7 },
+    { "image": "smoke", "count": 3, "size": [5, 7], "life": [4.5, 7], "grow": 2.0, "speed": [0.2, 0.9], "rise": [0.6, 1.4], "spread": 2, "delay": [1.2, 2.5], "alpha": 0.32, "color": "#7a7063" } ] },
+
+  // half-ton bombs and cruise missiles: a rolling ball of fire
+  { "id": "large", "light": { "color": "#ff9c45", "power": 13, "range": 66, "seconds": 4.2 }, "shake": 0.85, "scorch": 7.6, "soil": 1, "debris": 9, "streamers": 8, "layers": [
+    { "image": "flash", "count": 1, "size": [21, 25], "life": [0.09, 0.14], "color": "#ffeabf", "glow": 9 },
+    { "image": "ring", "count": 1, "size": [6, 7], "life": [0.5, 0.62], "grow": 6, "flat": true, "color": "#e9dcc2", "alpha": 0.6 },
+    { "image": "dirt", "count": 1, "size": [36, 41], "life": [6.3, 7.7], "color": "soil", "alpha": 0.95 },
+    { "image": "blast", "count": 1, "size": [36, 41], "life": [8.8, 10.5], "color": "#3d3730", "glow": 5 },
+    { "image": "blast", "count": 1, "size": [21, 27], "life": [6.6, 8.4], "spread": 4, "delay": [0.05, 0.16], "color": "#3d3730", "glow": 5 },
+    { "image": "spark", "count": 36, "size": [0.17, 0.36], "life": [0.6, 1.7], "speed": [16, 48], "rise": [10, 30], "gravity": 26, "stretch": 0.05, "color": "#ffa53c", "glow": 8 },
+    { "image": "smoke", "count": 5, "size": [9, 13], "life": [7, 11], "grow": 2.0, "speed": [0.3, 1.2], "rise": [0.8, 1.9], "spread": 4, "delay": [3.1, 5.6], "alpha": 0.34, "color": "#5d554b" } ] },
+
+  // ballistic missiles
+  { "id": "huge", "light": { "color": "#ff9238", "power": 22, "range": 120, "seconds": 6.1 }, "shake": 1.7, "scorch": 13, "soil": 1, "debris": 18, "streamers": 15, "layers": [
+    { "image": "flash", "count": 1, "size": [40, 46], "life": [0.12, 0.18], "color": "#fff0cd", "glow": 11 },
+    { "image": "ring", "count": 2, "size": [9, 12], "life": [0.75, 1.0], "grow": 7, "flat": true, "color": "#eadfc8", "alpha": 0.65 },
+    { "image": "dirt", "count": 1, "size": [66, 74], "life": [8.8, 10.5], "color": "soil", "alpha": 0.95 },
+    { "image": "blast", "count": 1, "size": [66, 74], "life": [12.8, 15.0], "color": "#38322b", "glow": 5.5 },
+    { "image": "blast", "count": 2, "size": [34, 44], "life": [9.3, 11.9], "spread": 8, "delay": [0.05, 0.35], "color": "#38322b", "glow": 5.5 },
+    { "image": "spark", "count": 76, "size": [0.22, 0.5], "life": [0.9, 2.4], "speed": [22, 66], "rise": [14, 44], "gravity": 26, "stretch": 0.05, "color": "#ff9c34", "glow": 9 },
+    { "image": "smoke", "count": 9, "size": [15, 21], "life": [10, 16], "grow": 2.0, "speed": [0.5, 2], "rise": [1, 2.6], "spread": 8, "delay": [4.4, 7.8], "alpha": 0.36, "color": "#544c43" } ] },
+
+  // bunker buster: it digs itself in first, then the ground heaves up
+  { "id": "buster", "light": { "color": "#ff9238", "power": 14, "range": 70, "seconds": 3.3 }, "shake": 2.0, "scorch": 12, "soil": 1, "debris": 20, "streamers": 9, "layers": [
+    { "image": "dirt", "count": 1, "size": [15, 18], "life": [2.1, 2.5], "color": "soil", "alpha": 1 },
+    { "image": "flash", "count": 1, "size": [24, 28], "life": [0.12, 0.18], "delay": [0.42, 0.42], "color": "#ffeabf", "glow": 8 },
+    { "image": "ring", "count": 3, "size": [8, 11], "life": [0.9, 1.3], "grow": 6.5, "flat": true, "delay": [0.42, 0.62], "color": "soil", "alpha": 0.8 },
+    { "image": "blast", "count": 1, "size": [38, 44], "life": [7.5, 9.0], "delay": [0.5, 0.52], "color": "#3d3730", "glow": 5 },
+    { "image": "dirt", "count": 2, "size": [58, 70], "life": [8.1, 10.2], "spread": 2, "delay": [0.42, 0.56], "color": "soil", "alpha": 1 },
+    { "image": "spark", "count": 40, "size": [0.2, 0.4], "life": [0.8, 2.0], "speed": [10, 34], "rise": [18, 44], "delay": [0.42, 0.5], "gravity": 26, "stretch": 0.05, "color": "#ffa53c", "glow": 7 },
+    { "image": "smoke", "count": 12, "size": [10, 15], "life": [8, 14], "grow": 2.1, "speed": [1.5, 5], "rise": [0.3, 1.2], "drag": 0.6, "spread": 7, "delay": [1.0, 3.6], "alpha": 0.42, "color": "soil" } ] },
+
+  // fire bombs and thermobaric rockets: a boiling wave of burning fuel
+  { "id": "fire", "light": { "color": "#ff7a22", "power": 13, "range": 66, "seconds": 6.9 }, "shake": 0.6, "scorch": 11, "soil": 0, "streamers": 10, "layers": [
+    { "image": "flash", "count": 1, "size": [17, 21], "life": [0.1, 0.16], "color": "#ffd08a", "glow": 7 },
+    { "image": "carpet", "count": 1, "size": [42, 48], "life": [10.6, 12.5], "color": "#2e2924", "glow": 5.2 },
+    { "image": "carpet", "count": 1, "size": [26, 32], "life": [8.6, 10.6], "spread": 5, "delay": [0.1, 0.3], "color": "#2e2924", "glow": 5.2 },
+    { "image": "spark", "count": 30, "size": [0.15, 0.34], "life": [0.9, 2.6], "speed": [6, 22], "rise": [8, 24], "gravity": 12, "stretch": 0.05, "color": "#ff8a28", "glow": 7 },
+    { "image": "smoke", "count": 7, "size": [9, 14], "life": [8, 13], "grow": 2.2, "speed": [0.5, 2], "rise": [2, 4.2], "spread": 7, "delay": [4.0, 6.9], "alpha": 0.5, "color": "#2b2723" } ] },
+
+  // cluster bombs: a crackling carpet of small bursts
+  { "id": "scatter", "light": { "color": "#ffb060", "power": 7, "range": 52, "seconds": 1.7 }, "shake": 0.6, "scorch": 5, "soil": 0.4, "streamers": 5, "layers": [
+    { "image": "flash", "count": 18, "size": [3.5, 6], "life": [0.07, 0.12], "spread": 17, "delay": [0, 1.0], "color": "#ffe2a8", "glow": 7 },
+    { "image": "blast", "count": 11, "size": [6.5, 9.5], "life": [1.8, 2.8], "spread": 17, "delay": [0, 1.0], "color": "#4a443d", "glow": 4.5 },
+    { "image": "dirt", "count": 13, "size": [7, 11], "life": [2.2, 3.5], "spread": 17, "delay": [0, 1.0], "color": "soil", "alpha": 0.9 },
+    { "image": "spark", "count": 46, "size": [0.12, 0.24], "life": [0.4, 1.0], "speed": [10, 28], "rise": [6, 18], "gravity": 24, "stretch": 0.05, "spread": 15, "delay": [0, 1.0], "color": "#ffb24a", "glow": 6 },
+    { "image": "smoke", "count": 9, "size": [6, 9], "life": [5, 8], "grow": 2.0, "rise": [0.8, 1.8], "spread": 15, "delay": [1.1, 3.1], "alpha": 0.34, "color": "#6d6458" } ] },
+
+  // missiles that burst in the sky
+  { "id": "airburst", "light": { "color": "#ffc070", "power": 7, "range": 38, "seconds": 0.8 }, "shake": 0.1, "streamers": 3, "layers": [
+    { "image": "flash", "count": 1, "size": [8, 10], "life": [0.07, 0.11], "color": "#fff0c8", "glow": 7 },
+    { "image": "air", "count": 1, "size": [13, 16], "life": [3.2, 4.3], "color": "#4d4842", "glow": 4.5 },
+    { "image": "spark", "count": 16, "size": [0.12, 0.24], "life": [0.3, 0.9], "speed": [14, 36], "rise": [-10, 14], "gravity": 14, "stretch": 0.05, "color": "#ffc05c", "glow": 7 } ] },
+
+  { "id": "emp", "light": { "color": "#5ab8ff", "power": 14, "range": 80, "seconds": 1.4 }, "shake": 0.25, "layers": [
+    { "image": "flash", "count": 1, "size": [26, 30], "life": [0.14, 0.2], "color": "#bfe6ff", "glow": 9 },
+    { "image": "ring", "count": 3, "size": [6, 9], "life": [0.8, 1.4], "grow": 8, "flat": true, "delay": [0, 0.35], "color": "#6cc4ff", "alpha": 0.9, "glow": 3 },
+    { "image": "glow", "count": 1, "size": [40, 46], "life": [0.8, 1.1], "color": "#3f9dff", "glow": 1.5 },
+    { "image": "spark", "count": 70, "size": [0.14, 0.3], "life": [0.4, 1.3], "speed": [22, 54], "rise": [2, 20], "gravity": 6, "stretch": 0.06, "color": "#8fd4ff", "glow": 9 } ] },
+
+  { "id": "water", "shake": 0.2, "layers": [
+    { "image": "dirt", "count": 1, "size": [18, 23], "life": [2.8, 3.8], "color": "#dfeaef", "alpha": 0.95 },
+    { "image": "splash", "count": 5, "size": [6, 10], "life": [0.8, 1.3], "grow": 1.35, "spread": 1.6, "color": "#e6f2f7", "alpha": 0.8 },
+    { "image": "ring", "count": 2, "size": [3, 4], "life": [1.0, 1.6], "grow": 5, "flat": true, "color": "#dff0f5", "alpha": 0.55 },
+    { "image": "smoke", "count": 4, "size": [4, 7], "life": [1.6, 2.8], "grow": 2, "rise": [0.6, 2], "spread": 2.5, "delay": [0.3, 0.9], "alpha": 0.4, "color": "#d5e3ea" } ] },
+
+  // the mushroom cloud itself is the film "nuke", see Effects.Nuclear
+  { "id": "nuke", "light": { "color": "#fff0d0", "power": 60, "range": 330, "seconds": 7 }, "shake": 2.6, "scorch": 46, "soil": 0.6, "debris": 24, "streamers": 14, "layers": [
+    { "image": "flash", "count": 2, "size": [170, 210], "life": [0.6, 0.9], "color": "#fff6e0", "glow": 12 },
+    { "image": "glow", "count": 1, "size": [260, 280], "life": [3.4, 4.0], "color": "#ffb36a", "glow": 3 },
+    { "image": "ring", "count": 1, "size": [16, 18], "life": [2.2, 2.4], "grow": 13, "flat": true, "color": "#fff1dc", "alpha": 0.9, "glow": 1.5 },
+    { "image": "ring", "count": 2, "size": [12, 16], "life": [3.0, 4.0], "grow": 11, "flat": true, "delay": [0.2, 0.6], "color": "#d9c4a4", "alpha": 0.7 },
+    { "image": "spark", "count": 110, "size": [0.5, 1.1], "life": [1.4, 3.8], "speed": [40, 110], "rise": [20, 70], "gravity": 24, "stretch": 0.05, "color": "#ffb04a", "glow": 10 } ] },
+
+  // a tungsten rod from orbit: no fire at first, only pure force
+  { "id": "rod", "light": { "color": "#dff0ff", "power": 30, "range": 130, "seconds": 2.4 }, "shake": 2.2, "scorch": 13, "soil": 1, "debris": 20, "streamers": 16, "layers": [
+    { "image": "flash", "count": 2, "size": [44, 54], "life": [0.14, 0.24], "color": "#eef7ff", "glow": 13 },
+    { "image": "ring", "count": 3, "size": [9, 13], "life": [0.6, 1.0], "grow": 8, "flat": true, "delay": [0, 0.2], "color": "#f0ead9", "alpha": 0.85 },
+    { "image": "dirt", "count": 2, "size": [68, 82], "life": [8.1, 10.5], "spread": 1.5, "delay": [0, 0.08], "color": "soil", "alpha": 1 },
+    { "image": "blast", "count": 1, "size": [38, 44], "life": [6.9, 8.4], "delay": [0.06, 0.08], "color": "#443e37", "glow": 6 },
+    { "image": "spark", "count": 100, "size": [0.24, 0.5], "life": [0.6, 2.2], "speed": [30, 80], "rise": [20, 60], "gravity": 28, "stretch": 0.05, "color": "#ffd9a0", "glow": 10 },
+    { "image": "smoke", "count": 9, "size": [13, 19], "life": [9, 14], "grow": 2.0, "speed": [2, 6], "rise": [0.5, 1.6], "drag": 0.6, "spread": 8, "delay": [1.5, 4.5], "alpha": 0.4, "color": "soil" } ] },
+
+  // rockets and missiles leaving their launcher
+  { "id": "launch_small", "light": { "color": "#ffc27a", "power": 5, "range": 18, "seconds": 0.5 }, "layers": [
+    { "image": "flash", "count": 1, "size": [3.4, 4.4], "life": [0.12, 0.18], "color": "#ffdca2", "glow": 7 },
+    { "image": "smoke", "count": 6, "size": [1.4, 2.2], "life": [1.8, 3.0], "grow": 2.8, "speed": [2, 7], "rise": [0.3, 1.1], "drag": 2.0, "alpha": 0.55, "color": "#d9d6d0" } ] },
+  { "id": "launch_medium", "light": { "color": "#ffbe74", "power": 9, "range": 38, "seconds": 1.0 }, "shake": 0.2, "layers": [
+    { "image": "flash", "count": 1, "size": [7, 9], "life": [0.16, 0.24], "color": "#ffdca2", "glow": 8 },
+    { "image": "ring", "count": 1, "size": [3, 3.6], "life": [0.6, 0.8], "grow": 4.5, "flat": true, "color": "#e3dccf", "alpha": 0.5 },
+    { "image": "smoke", "count": 16, "size": [2.6, 3.8], "life": [3.4, 5.6], "grow": 3.0, "speed": [5, 14], "rise": [0.3, 1.3], "drag": 1.9, "spread": 1.2, "delay": [0, 0.35], "alpha": 0.62, "color": "#dedad3" } ] },
+  { "id": "launch_large", "light": { "color": "#ffb866", "power": 15, "range": 64, "seconds": 2.2 }, "shake": 0.6, "scorch": 4, "soil": 0, "layers": [
+    { "image": "flash", "count": 1, "size": [12, 15], "life": [0.25, 0.35], "color": "#ffdca2", "glow": 9 },
+    { "image": "dirt", "count": 1, "size": [17, 20], "life": [3.4, 4.2], "color": "#d9d2c5", "alpha": 0.85 },
+    { "image": "smoke", "count": 30, "size": [3.6, 5.4], "life": [5.5, 9], "grow": 3.1, "speed": [8, 22], "rise": [0.3, 1.8], "drag": 1.6, "spread": 2, "delay": [0, 0.9], "alpha": 0.66, "color": "#dcd6cb" } ] },
+  { "id": "launch_silo", "light": { "color": "#ffc27c", "power": 30, "range": 140, "seconds": 4.2 }, "shake": 1.3, "layers": [
+    { "image": "flash", "count": 2, "size": [20, 26], "life": [0.4, 0.6], "color": "#ffe2b0", "glow": 10 },
+    { "image": "dirt", "count": 2, "size": [36, 44], "life": [5.5, 7.0], "delay": [0, 0.4], "color": "#e0dacf", "alpha": 0.95 },
+    { "image": "ring", "count": 2, "size": [6, 8], "life": [1.2, 1.7], "grow": 6.5, "flat": true, "delay": [0, 0.4], "color": "#e8e1d3", "alpha": 0.7 },
+    { "image": "smoke", "count": 52, "size": [6, 9.5], "life": [9, 15], "grow": 3.2, "speed": [12, 34], "rise": [0.4, 3.2], "drag": 1.25, "spread": 3.5, "delay": [0, 1.8], "alpha": 0.72, "color": "#e2ddd3" } ] },
+
+  { "id": "lightning", "light": { "color": "#cfe2ff", "power": 26, "range": 110, "seconds": 0.7 }, "shake": 0.8, "scorch": 5, "soil": 0.2, "debris": 3, "streamers": 4, "layers": [
+    { "image": "flash", "count": 2, "size": [18, 26], "life": [0.12, 0.26], "color": "#dcebff", "glow": 12 },
+    { "image": "blast", "count": 1, "size": [17, 21], "life": [3.4, 4.2], "delay": [0.04, 0.06], "color": "#45413c", "glow": 4 },
+    { "image": "spark", "count": 46, "size": [0.12, 0.26], "life": [0.3, 1.0], "speed": [12, 40], "rise": [6, 26], "gravity": 22, "stretch": 0.05, "color": "#cfe4ff", "glow": 10 },
+    { "image": "smoke", "count": 4, "size": [4, 7], "life": [3, 5], "grow": 2.2, "rise": [1, 2.5], "spread": 2, "delay": [0.6, 1.4], "alpha": 0.5, "color": "#4a4641" } ] },
+
+  { "id": "beam", "light": { "color": "#7dffd2", "power": 14, "range": 46, "seconds": 0.6 }, "shake": 0.3, "scorch": 3.2, "streamers": 2, "layers": [
+    { "image": "flash", "count": 1, "size": [11, 14], "life": [0.12, 0.2], "color": "#b8ffe6", "glow": 10 },
+    { "image": "ring", "count": 1, "size": [3, 4], "life": [0.4, 0.5], "grow": 5, "flat": true, "color": "#8dffd8", "alpha": 0.9, "glow": 3 },
+    { "image": "spark", "count": 26, "size": [0.14, 0.26], "life": [0.3, 0.9], "speed": [10, 30], "rise": [4, 20], "gravity": 12, "stretch": 0.06, "color": "#9dffe0", "glow": 9 },
+    { "image": "air", "count": 1, "size": [9, 11], "life": [1.6, 2.2], "color": "#4b5450", "glow": 3 } ] },
+
+  { "id": "vehicle_death", "light": { "color": "#ffa850", "power": 9, "range": 36, "seconds": 2.5 }, "shake": 0.4, "scorch": 4, "debris": 7, "streamers": 5, "layers": [
+    { "image": "flash", "count": 1, "size": [10, 12], "life": [0.08, 0.12], "color": "#ffe6b4", "glow": 7 },
+    { "image": "blast", "count": 1, "size": [19, 23], "life": [4.9, 6.3], "color": "#312c27", "glow": 5 },
+    { "image": "spark", "count": 28, "size": [0.14, 0.28], "life": [0.4, 1.3], "speed": [10, 32], "rise": [8, 24], "gravity": 24, "stretch": 0.05, "color": "#ffa840", "glow": 7 },
+    { "image": "smoke", "count": 3, "size": [4, 6], "life": [4, 6.5], "grow": 2.3, "speed": [0.2, 0.8], "rise": [2, 3.6], "spread": 1.4, "delay": [1.6, 3.3], "alpha": 0.5, "color": "#2f2b27" } ] },
+
+  { "id": "air_death", "light": { "color": "#ffa850", "power": 9, "range": 46, "seconds": 1.8 }, "shake": 0.25, "debris": 8, "streamers": 6, "layers": [
+    { "image": "flash", "count": 1, "size": [11, 13], "life": [0.08, 0.12], "color": "#ffe6b4", "glow": 7 },
+    { "image": "air", "count": 1, "size": [21, 25], "life": [4.5, 5.7], "color": "#383430", "glow": 5 },
+    { "image": "spark", "count": 26, "size": [0.14, 0.28], "life": [0.4, 1.3], "speed": [10, 32], "rise": [-8, 18], "gravity": 16, "stretch": 0.05, "color": "#ffa840", "glow": 7 } ] },
+
+  { "id": "collapse_small", "light": { "color": "#ff9c45", "power": 9, "range": 44, "seconds": 2.4 }, "shake": 0.8, "scorch": 6, "soil": 0.2, "debris": 14, "streamers": 5, "layers": [
     { "image": "flash", "count": 1, "size": [13, 15], "life": [0.09, 0.14], "color": "#ffeabf", "glow": 7 },
-    { "image": "fire", "count": 10, "size": [4, 7], "life": [0.9, 1.6], "grow": 1.8, "speed": [1, 6], "rise": [2, 8], "spread": 3, "drag": 2, "delay": [0, 0.5], "glow": 3.6 },
-    { "image": "smoke", "count": 18, "size": [5, 8], "life": [2.2, 4.4], "grow": 2.1, "speed": [2, 6], "rise": [0.5, 3], "spread": 3.6, "drag": 1.5, "delay": [0, 0.7], "alpha": 0.7, "color": "#8b8072" },
-    { "image": "spark", "count": 26, "size": [0.16, 0.32], "life": [0.5, 1.3], "speed": [10, 30], "rise": [8, 26], "gravity": 24, "stretch": 0.05, "color": "#ffa840", "glow": 7 } ] },
-  { "id": "collapse_large", "light": { "color": "#ff9238", "power": 16, "range": 74, "seconds": 0.9 }, "shake": 1.4, "scorch": 10, "debris": 26, "layers": [
-    { "image": "flash", "count": 2, "size": [22, 28], "life": [0.1, 0.16], "spread": 5, "delay": [0, 0.35], "color": "#ffeabf", "glow": 8 },
-    { "image": "fire", "count": 26, "size": [7, 12.5], "life": [1.6, 2.9], "grow": 1.8, "speed": [2, 9], "rise": [3, 14], "spread": 7, "drag": 2, "delay": [0, 1.1], "glow": 3.9 },
-    { "image": "ring", "count": 1, "size": [9, 10], "life": [0.6, 0.7], "grow": 5, "flat": true, "color": "#d9cdb8", "alpha": 0.6 },
-    { "image": "smoke", "count": 38, "size": [8, 13], "life": [3.2, 6.8], "grow": 2.0, "speed": [3, 10], "rise": [0.5, 5], "spread": 8, "drag": 1.4, "delay": [0, 1.4], "alpha": 0.75, "color": "#857a6b" },
-    { "image": "spark", "count": 60, "size": [0.2, 0.45], "life": [0.6, 1.8], "speed": [14, 44], "rise": [10, 38], "gravity": 25, "stretch": 0.05, "color": "#ffa03a", "glow": 8 } ] },
-  { "id": "ship_death", "light": { "color": "#ff9c45", "power": 12, "range": 60, "seconds": 0.8 }, "shake": 0.8, "debris": 12, "layers": [
+    { "image": "blast", "count": 2, "size": [16, 23], "life": [4.5, 6.3], "spread": 3, "delay": [0, 0.6], "color": "#3f3932", "glow": 4.6 },
+    { "image": "dirt", "count": 2, "size": [20, 27], "life": [5.4, 7.5], "spread": 3, "delay": [0.1, 1.0], "color": "#8b8072", "alpha": 0.95 },
+    { "image": "smoke", "count": 12, "size": [6, 9], "life": [5, 9], "grow": 2.1, "speed": [2, 6], "rise": [0.4, 2], "spread": 4, "drag": 1.2, "delay": [0.3, 2.4], "alpha": 0.55, "color": "#8b8072" },
+    { "image": "spark", "count": 24, "size": [0.16, 0.32], "life": [0.5, 1.5], "speed": [10, 30], "rise": [8, 26], "gravity": 24, "stretch": 0.05, "color": "#ffa840", "glow": 7 } ] },
+
+  { "id": "collapse_large", "light": { "color": "#ff9238", "power": 17, "range": 84, "seconds": 4.5 }, "shake": 1.6, "scorch": 12, "soil": 0.2, "debris": 28, "streamers": 12, "layers": [
+    { "image": "flash", "count": 2, "size": [22, 28], "life": [0.1, 0.16], "spread": 5, "delay": [0, 0.6], "color": "#ffeabf", "glow": 8 },
+    { "image": "blast", "count": 3, "size": [30, 44], "life": [7.7, 10.9], "spread": 7, "delay": [0, 1.4], "color": "#38322c", "glow": 5 },
+    { "image": "dirt", "count": 3, "size": [36, 50], "life": [8.0, 11.8], "spread": 6, "delay": [0.2, 2.0], "color": "#857a6b", "alpha": 0.95 },
+    { "image": "ring", "count": 1, "size": [9, 10], "life": [0.8, 0.9], "grow": 5.5, "flat": true, "color": "#d9cdb8", "alpha": 0.6 },
+    { "image": "smoke", "count": 24, "size": [10, 15], "life": [8, 14], "grow": 2.0, "speed": [3, 10], "rise": [0.4, 2.6], "spread": 8, "drag": 1.0, "delay": [0.5, 4.8], "alpha": 0.55, "color": "#857a6b" },
+    { "image": "spark", "count": 56, "size": [0.2, 0.45], "life": [0.7, 2.2], "speed": [14, 44], "rise": [10, 38], "gravity": 25, "stretch": 0.05, "color": "#ffa03a", "glow": 8 } ] },
+
+  { "id": "ship_death", "light": { "color": "#ff9c45", "power": 13, "range": 66, "seconds": 3.5 }, "shake": 0.9, "debris": 12, "streamers": 8, "layers": [
     { "image": "flash", "count": 1, "size": [17, 20], "life": [0.09, 0.14], "color": "#ffeabf", "glow": 8 },
-    { "image": "fire", "count": 16, "size": [5, 8.5], "life": [1.0, 1.8], "grow": 1.8, "speed": [1, 6], "rise": [2, 10], "spread": 5, "drag": 1.8, "delay": [0, 0.9], "glow": 3.8 },
-    { "image": "splash", "count": 8, "size": [6, 11], "life": [0.8, 1.3], "grow": 1.3, "spread": 5, "delay": [0, 0.6], "color": "#e6f2f7", "alpha": 0.8 },
-    { "image": "smoke", "count": 16, "size": [5, 8], "life": [3, 6], "grow": 2.3, "rise": [3, 6], "spread": 4, "delay": [0.1, 1.2], "alpha": 0.75, "color": "#403b36" } ] }
+    { "image": "blast", "count": 3, "size": [22, 34], "life": [6.1, 8.6], "spread": 6, "delay": [0, 1.3], "color": "#2f2b27", "glow": 5 },
+    { "image": "splash", "count": 8, "size": [6, 11], "life": [0.9, 1.5], "grow": 1.3, "spread": 6, "delay": [0, 1.0], "color": "#e6f2f7", "alpha": 0.8 },
+    { "image": "smoke", "count": 10, "size": [7, 11], "life": [6, 10], "grow": 2.3, "rise": [2, 4.4], "spread": 5, "delay": [1.0, 3.8], "alpha": 0.6, "color": "#2f2b27" } ] }
 ]

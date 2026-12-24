@@ -112,7 +112,7 @@ public sealed class ProjectileSystem(World w)
                 case ProjectileKind.Shell: Along(p, 0.02f); break;
                 case ProjectileKind.Artillery: Along(p, 0.3f); break;
                 case ProjectileKind.Rocket: Along(p, 0.2f); break;
-                case ProjectileKind.Ballistic: Along(p, 0.2f, 70); break;
+                case ProjectileKind.Ballistic: Along(p, 0.2f, 70, 1.4f); break;
                 case ProjectileKind.Glider: Glide(p); break;
                 case ProjectileKind.Rod: Along(p, 0); break;
                 case ProjectileKind.Bomb: Drop(p); break;
@@ -123,12 +123,13 @@ public sealed class ProjectileSystem(World w)
         StepHazards();
     }
 
-    private void Along(Projectile p, float arc, float extra = 0)
+    /// <param name="climb">Above 1 it rises straight up first and tips over later, like a missile out of a silo.</param>
+    private void Along(Projectile p, float arc, float extra = 0, float climb = 1)
     {
-        float t = p.Travel;
+        float t = p.Travel, share = climb > 1 ? MathF.Pow(t, climb) : t;
         var end = new Vector3(p.Aim.X, p.AimHeight, p.Aim.Y);
         float height = Vector2.Distance(Flat(p.Start), p.Aim) * arc + extra;
-        p.Pos = Vector3.Lerp(p.Start, end, t) + new Vector3(0, height * 4 * t * (1 - t), 0);
+        p.Pos = Vector3.Lerp(p.Start, end, share) + new Vector3(0, height * 4 * t * (1 - t), 0);
         if (t >= 1) Impact(p);
     }
 

@@ -656,7 +656,8 @@ public sealed class MapGenerator
 
     private void Scatter()
     {
-        int tries = (int)(_n * _n * 0.3f);
+        Avenues();
+        int tries = (int)(_n * _n * 0.42f);
         for (int i = 0; i < tries; i++)
         {
             var p = new Vector2(_rng.Range(4f, Size - 4), _rng.Range(4f, Size - 4));
@@ -665,12 +666,38 @@ public sealed class MapGenerator
             float home = _map.Starts.Min(s => Vector2.Distance(s, p));
             if (home < BaseRadius - 8 || _map.Fields.Any(f => Vector2.Distance(f.Pos, p) < 16) || _map.OilWells.Any(o => Vector2.Distance(o, p) < 13)) continue;
             if (_map.Zones.Any(z => z.IsRoute && Vector2.Distance(z.Pos, p) < 16) || NearRoad(p)) continue;
-            // woods with clearings; high up they thin out
-            float forest = Fractal(p, 150, 6, 4) * 1.5f + 0.34f, high = Math.Clamp((_map.HeightAt(p) - 26) / 16, 0, 1);
+            // dense woods with clear edges, single trees in between; high up they thin out
+            float wood = Math.Clamp(Fractal(p, 150, 6, 4) * 3.4f + 0.42f, 0, 1), high = Math.Clamp((_map.HeightAt(p) - 26) / 16, 0, 1);
+            float forest = 0.10f + wood * wood * (3 - 2 * wood) * 0.95f;
             if (g == Ground.Land && _rng.Next() < forest * _biome.Trees * (1 - high))
                 _map.Props.Add(new Prop((byte)(_rng.Chance(0.22f) ? PropKind.Bush : PropKind.Tree), p, _rng.Range(0f, 6.28f), _rng.Range(0.75f, 1.35f)));
             else if (_rng.Chance(_biome.Rocks * (g == Ground.Cliff ? 0.4f : 0.05f + high * 0.2f)))
                 _map.Props.Add(new Prop((byte)PropKind.Rock, p, _rng.Range(0f, 6.28f), _rng.Range(0.6f, 2.1f)));
+        }
+    }
+
+    /// <summary>Rows of trees along parts of the country roads.</summary>
+    private void Avenues()
+    {
+        if (_biome.Trees < 0.15f) return;
+        foreach (var (a, b, width) in _map.Roads)
+        {
+            float len = Vector2.Distance(a, b);
+            if (len < 8) continue;
+            Vector2 dir = (b - a) / len, side = new(-dir.Y, dir.X);
+            for (float t = 4; t < len; t += 8.5f)
+            {
+                Vector2 at = a + dir * t;
+                if (Fractal(at, 90, 7, 2) < 0.05f) continue;
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Vector2 p = at + side * s * (width / 2 + 4.6f);
+                    if (!_map.Inside(p) || _map.Kind[_map.IndexOf(p)] != Ground.Land || _map.Starts.Any(o => Vector2.Distance(o, p) < BaseRadius - 8)) continue;
+                    if (_map.Zones.Any(z => Vector2.Distance(z.Pos, p) < 18) || _map.Fields.Any(f => Vector2.Distance(f.Pos, p) < 16) || _map.OilWells.Any(o => Vector2.Distance(o, p) < 13)) continue;
+                    if (_map.Roads.Any(o => Geo.SegmentDistance(p, o.A, o.B) < o.Width / 2 + 3.4f)) continue;
+                    _map.Props.Add(new Prop((byte)PropKind.Tree, p, _rng.Range(0f, 6.28f), _rng.Range(0.95f, 1.2f)));
+                }
+            }
         }
     }
 

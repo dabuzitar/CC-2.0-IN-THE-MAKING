@@ -34,7 +34,9 @@ void fragment() {
 	foam = clamp(foam, 0.0, 1.0);
 	col = mix(col, INK(vec3(0.78, 0.84, 0.86)), foam * 0.8);
 	vec2 over = max(max(-p, p - map_size), vec2(0.0));
-	float s = seen(p) * (1.0 - smoothstep(4.0, 70.0, max(over.x, over.y)));
+	float s = seen(p);
+	col = veil(col, s);
+	s *= 1.0 - smoothstep(4.0, 70.0, max(over.x, over.y));
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	ALBEDO = col * s * cloud(p, TIME);
 	ROUGHNESS = mix(0.07, 0.6, foam);

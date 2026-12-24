@@ -6,7 +6,7 @@
     "kind": "jet", "role": "fighter", "section": "offence", "cost": 1300, "buildTime": 13, "health": 420, "armor": "air",
     "speed": 98, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "evasion": 0.3, "rearmSeconds": 9,
-    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 4}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}],
+    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 4}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}, {"weapon": "jet_bomb", "turret": false, "ammo": 2}],
     "strikes": ["precision", "sea", "radar_hunt", "tac_nuke"]
   },
   {
@@ -15,7 +15,7 @@
     "kind": "jet", "role": "fighter", "section": "offence", "cost": 1500, "buildTime": 13.5, "health": 470, "armor": "air",
     "speed": 95, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "evasion": 0.27, "rearmSeconds": 10,
-    "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 5}],
+    "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 5}, {"weapon": "jet_bomb", "turret": false, "ammo": 2}],
     "strikes": ["precision", "sea", "tac_nuke"]
   },
   {
@@ -24,7 +24,7 @@
     "kind": "jet", "role": "fighter", "section": "offence", "cost": 980, "buildTime": 9, "health": 300, "armor": "air",
     "speed": 92, "move": "jet", "radius": 3.4, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "evasion": 0.33, "rearmSeconds": 6,
-    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 2}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}],
+    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 2}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}, {"weapon": "jet_bomb", "turret": false, "ammo": 2}],
     "strikes": ["precision"]
   },
   {
@@ -42,7 +42,7 @@
     "kind": "jet", "role": "stealthFighter", "section": "offence", "cost": 1950, "buildTime": 17, "health": 410,
     "armor": "air", "speed": 100, "move": "jet", "radius": 4.2, "height": 2.6, "altitude": 44, "turnRate": 105, "vision": 95,
     "acceleration": 30, "group": "aircraft", "stealth": true, "evasion": 0.36, "rearmSeconds": 11, "requires": ["research"],
-    "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}],
+    "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}, {"weapon": "jet_bomb", "turret": false, "ammo": 1}],
     "strikes": ["precision", "sea", "radar_hunt", "tac_nuke"]
   },
   {
@@ -73,7 +73,7 @@
     "strikes": ["fire", "precision"]
   },
   {
-    "id": "bomber_cloudbreaker", "name": "Cloudbreaker Bomber",
+    "id": "bomber_cloudbreaker", "stands": 2, "name": "Cloudbreaker Bomber",
     "description": "Eight engines and a huge load: long rows of bombs, or cruise missiles from far away. Must be researched.",
     "kind": "jet", "role": "bomber", "section": "offence", "cost": 2500, "buildTime": 24, "health": 980, "armor": "air",
     "speed": 72, "move": "jet", "radius": 7, "height": 4, "altitude": 56, "turnRate": 62, "vision": 95, "acceleration": 30,
@@ -82,7 +82,7 @@
     "strikes": ["carpet", "standoff", "fire", "tac_nuke"]
   },
   {
-    "id": "bomber_manta", "name": "Manta Wing Stealth Bomber",
+    "id": "bomber_manta", "stands": 2, "name": "Manta Wing Stealth Bomber",
     "description": "Flying wing that radar cannot see. Drops heavy bombs and nuclear bombs, then slips away. Must be researched.",
     "kind": "jet", "role": "bomber", "section": "offence", "cost": 3100, "buildTime": 29, "health": 620, "armor": "air",
     "speed": 74, "move": "jet", "radius": 7, "height": 2.6, "altitude": 56, "turnRate": 66, "vision": 95, "acceleration": 30,
@@ -96,7 +96,7 @@
     "kind": "jet", "role": "fighter", "section": "offence", "cost": 1700, "buildTime": 15, "health": 520, "armor": "air",
     "speed": 104, "move": "jet", "radius": 4.8, "height": 2.8, "altitude": 46, "turnRate": 104, "vision": 100,
     "acceleration": 30, "group": "aircraft", "evasion": 0.3, "rearmSeconds": 10,
-    "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 6}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}],
+    "weapons": [{"weapon": "air_missile_long", "turret": false, "ammo": 6}, {"weapon": "jet_cannon", "turret": false, "ammo": 6}, {"weapon": "jet_bomb", "turret": false, "ammo": 2}],
     "strikes": ["precision", "sea", "radar_hunt", "tac_nuke"]
   },
   {
@@ -105,7 +105,7 @@
     "kind": "jet", "role": "fighter", "section": "offence", "cost": 1250, "buildTime": 11.5, "health": 420, "armor": "air",
     "speed": 96, "move": "jet", "radius": 4.2, "height": 2.7, "altitude": 44, "turnRate": 116, "vision": 92,
     "acceleration": 30, "group": "aircraft", "evasion": 0.3, "rearmSeconds": 9,
-    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 5}],
+    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 5}, {"weapon": "jet_cannon", "turret": false, "ammo": 5}, {"weapon": "jet_bomb", "turret": false, "ammo": 2}],
     "strikes": ["precision", "fire"]
   },
   {
@@ -114,11 +114,11 @@
     "kind": "jet", "role": "fighter", "section": "offence", "cost": 1500, "buildTime": 13, "health": 440, "armor": "air",
     "speed": 100, "move": "jet", "radius": 4.4, "height": 2.7, "altitude": 44, "turnRate": 118, "vision": 96,
     "acceleration": 32, "group": "aircraft", "evasion": 0.36, "rearmSeconds": 8,
-    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 6}, {"weapon": "jet_cannon", "turret": false, "ammo": 5}],
+    "weapons": [{"weapon": "air_missile", "turret": false, "ammo": 6}, {"weapon": "jet_cannon", "turret": false, "ammo": 5}, {"weapon": "jet_bomb", "turret": false, "ammo": 2}],
     "strikes": ["precision", "sea", "tac_nuke"]
   },
   {
-    "id": "bomber_bear", "name": "Old Bear Bomber",
+    "id": "bomber_bear", "stands": 2, "name": "Old Bear Bomber",
     "description": "Giant propeller bomber. Slow, but carries six cruise missiles or a long row of bombs. Must be researched.",
     "kind": "jet", "role": "bomber", "section": "offence", "cost": 2300, "buildTime": 22, "health": 1000, "armor": "air",
     "speed": 66, "move": "jet", "radius": 7, "height": 4, "altitude": 56, "turnRate": 60, "vision": 95,

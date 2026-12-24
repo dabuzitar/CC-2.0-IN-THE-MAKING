@@ -11,6 +11,12 @@ namespace Meridian.Ui;
 
 public enum Tool { None, AttackMove, Guard, Rally, Place, Operation, Strike, Sell, Repair }
 
+/// <summary>What a click means.</summary>
+public enum Deed { None, Select, Clear, Move, Advance, Attack, Bombard, Capture, Repair, Board, Land, Build, Harvest, Rally }
+
+/// <summary>A click translated into an action: what, where and on what. The mouse pointer, the hint and the order all follow from it.</summary>
+public readonly record struct Intent(Deed Deed, V2 Pos, Entity? At = null);
+
 /// <summary>
 /// Mouse and keyboard on the battlefield: selecting, giving orders, placing buildings and pointing at targets.
 /// Everything it decides is sent as a <see cref="Command"/>, exactly like the decisions of the computer players.
@@ -30,6 +36,9 @@ public partial class Commander : Control
     public string PlaceProblem { get; private set; } = "";
     public Rect2? Box { get; private set; }
     public V2? LineStart { get; private set; }
+    /// <summary>What the left and the right button would do at the mouse.</summary>
+    public Intent Left { get; private set; }
+    public Intent Right { get; private set; }
 
     public event Action? Changed;
     public event Action<V2, Color>? Ordered;
@@ -37,13 +46,13 @@ public partial class Commander : Control
     public event Action<Audio.Radio.Mood>? Spoken;
     public event Action<string>? Refused;
     public event Action? MenuWanted;
-    /// <summary>F1 to F5 open the five sections.</summary>
+    /// <summary>F1 to F5 open the five sections, F6 the research tree.</summary>
     public event Action<Section>? SectionWanted;
+    public event Action? ResearchWanted;
 
     private readonly int[][] _groups = new int[10][];
     private Vector2 _press, _mouse;
     private bool _left, _right, _middle, _dragged;
-    private ulong _lastClick;
     private int _lastGroup = -1;
     private ulong _lastGroupTime;
     private float _angle;
@@ -80,8 +89,8 @@ public partial class Commander : Control
 
     public void ClearSelection() { Selected.Clear(); Changed?.Invoke(); }
 
-    /// <summary>Whatever is under the mouse, units before buildings.</summary>
-    private Entity? Under(Vector2 mouse, Func<Entity, bool>? filter = null)
+    /// <summary>Whatever is under the mouse, units before buildings. With a reach in pixels, things close to the mouse count as well.</summary>
+    private Entity? Under(Vector2 mouse, Func<Entity, bool>? filter = null, float reach = 0)
     {
         var pro = new Projector(_s.Rig.Camera);
         var spot = _s.Rig.Pick(mouse);
@@ -89,27 +98,28 @@ public partial class Commander : Control
         float score = 1;
         foreach (var e in _w.Entities)
         {
-            if (!e.Alive || e.Contained || filter != null && !filter(e) || !_s.Units.Shown(e)) continue;
+            if (!e.Alive || e.Contained || filter != null && !filter(e) || !pro.To(e.Center.To3(), out var c, out float k) || !_s.Units.Shown(e)) continue;
             float s;
             if (e.Def.IsBuilding)
             {
                 if (spot is not { } g) continue;
                 var (fw, fh) = World.Footprint(e.Def, e.Facing);
-                V2 d = V2.Abs(g - e.Pos);
-                bool inside = d.X < fw * GameMap.Cell / 2f + 0.5f && d.Y < fh * GameMap.Cell / 2f + 0.5f;
-                bool tall = pro.To(e.Center.To3(), out var c, out float k0) && c.DistanceTo(mouse) < e.Def.Radius * 0.8f * k0;
-                if (!inside && !tall) continue;
-                s = 0.9f;
+                V2 d = V2.Max(V2.Zero, V2.Abs(g - e.Pos) - new V2(fw, fh) * GameMap.Cell / 2);
+                float gap = c.DistanceTo(mouse) < e.Def.Radius * 0.8f * k ? 0 : d.Length() * k;
+                if (gap > 2 + reach) continue;
+                s = 0.88f + 0.1f * gap / (2 + reach);
             }
-            else
-            {
-                if (!pro.To(e.Center.To3(), out var c, out float k)) continue;
-                s = c.DistanceTo(mouse) / MathF.Max(17, e.Def.Radius * k * 1.15f) * 0.85f;
-            }
+            else s = c.DistanceTo(mouse) / MathF.Max(17 + reach, e.Def.Radius * k * 1.15f + reach) * 0.85f;
             if (s < score) { score = s; best = e; }
         }
         return best;
     }
+
+    private bool Foe(Entity e) => _w.Hostile(_s.Me, e.Owner);
+    private bool Foreign(Entity e) => e.Owner != _s.Me && _w.Players[e.Owner].Team != Me.Team;
+
+    /// <summary>The thing the player means to hit: exactly under the mouse, or an enemy close by.</summary>
+    private Entity? Aimed(Vector2 mouse, float reach) => Under(mouse, Foe) ?? Under(mouse, Foe, reach) ?? Under(mouse, Foreign);
 
     private void SelectAt(Vector2 mouse, bool add, bool same)
     {
@@ -124,6 +134,8 @@ public partial class Commander : Control
         if (add && Selected.Contains(e.Id)) { Selected.Remove(e.Id); Changed?.Invoke(); return; }
         // own units and foreign things do not mix
         Select([e.Id], add && e.Owner == _s.Me && !e.Def.IsBuilding && Units.All(o => o.Owner == _s.Me && !o.Def.IsBuilding));
+        // a silo that is ready wants a target at once
+        if (!add && e.Owner == _s.Me && e.Super is { Ready: true } && e.Site == null) AimWith(e);
     }
 
     private void SelectBox(Rect2 box, bool add)
@@ -157,7 +169,7 @@ public partial class Commander : Control
         Changed?.Invoke();
     }
 
-    public void Use(Tool tool) { Cancel(); Tool = tool; MouseDefaultCursorShape = CursorShape.Cross; }
+    public void Use(Tool tool) { Cancel(); Tool = tool; }
 
     public void StartPlacing(EntityDef def)
     {
@@ -183,21 +195,57 @@ public partial class Commander : Control
         Operation = o;
     }
 
-    public void StartStrike(StrikeDef s)
+    public void StartStrike(StrikeDef s, int only = 0)
     {
         if (Tool != Tool.Strike) Use(Tool.Strike);
-        Plan.Open(s);
+        Plan.Open(s, only);
         LineStart = null;
+        _warned = -99;
         Changed?.Invoke();
     }
 
-    public void LaunchStrike()
+    /// <summary>Points a silo, missile complex or launcher at the enemy. With a working satellite the camera shows their base from above.</summary>
+    public void AimWith(Entity e, string warhead = "")
+    {
+        if (e.Def.Super == null) return;
+        var choices = e.Def.Super.Also.Prepend(e.Def.Super.Strike).Where(id => Me.Knows(_w.Data, id)).ToList();
+        if (warhead == "" || !choices.Contains(warhead)) warhead = choices.Contains(_lastWarhead) ? _lastWarhead : choices.FirstOrDefault() ?? e.Def.Super.Strike;
+        _lastWarhead = warhead;
+        bool fresh = Tool != Tool.Strike;
+        StartStrike(_w.Data.Strikes[warhead], e.Id);
+        if (fresh) LookAtEnemy();
+    }
+
+    private string _lastWarhead = "";
+
+    /// <summary>Shows the best known target, from orbit when our satellites work.</summary>
+    public void LookAtEnemy()
+    {
+        var known = Targets.Known(_s);
+        if (known.Count == 0) return;
+        if (_w.Owns(_s.Me, Role.SatelliteUplink) && !Me.Blackout && _w.Tick >= Me.SatelliteJamUntil && !_s.SatelliteView) _s.SetSatellite(true);
+        _s.Rig.JumpTo(known[0].Pos, false);
+    }
+
+    private double _warned = -99;
+
+    /// <summary>Launches the planned strike. Own troops inside the blast need a second click.</summary>
+    public void LaunchStrike() => LaunchStrike(false);
+
+    private void LaunchStrike(bool more)
     {
         string why = Plan.WhyNot();
         if (why != "") { Refuse(why); return; }
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (now - _warned > 4 && Plan.OwnInside() is var own and > 0)
+        {
+            _warned = now;
+            Refuse(own == 1 ? "One of our own is inside the circle. Click again to launch anyway." : $"{own} of our own are inside the circle. Click again to launch anyway.");
+            return;
+        }
         _s.Order(Plan.ToCommand());
         Sound("launch_order");
-        Cancel();
+        if (more) Plan.Reset(); else Cancel();
     }
 
     private void Refuse(string why) { Refused?.Invoke(why); Sound("refuse"); }
@@ -232,24 +280,116 @@ public partial class Commander : Control
                 _right = false;
                 if (_dragged) break;
                 if (Tool != Tool.None) { Cancel(); break; }
-                if (Settings.Now.LeftClickOrders) ClearSelection(); else OrderAt(m.Position, m.ShiftPressed, m.CtrlPressed);
+                Do(Meaning(m.Position, false, m.CtrlPressed), m.Position, m.ShiftPressed, Twice(1));
                 break;
         }
     }
+
+    private readonly ulong[] _clicked = new ulong[2];
+    private bool Twice(int button) { ulong now = Time.GetTicksMsec(); bool twice = now - _clicked[button] < 320; _clicked[button] = now; return twice; }
 
     private void LeftReleased(InputEventMouseButton m)
     {
         if (Box is { } box) { Box = null; SelectBox(box, m.ShiftPressed); return; }
         if (Tool != Tool.None) { UseToolAt(m.Position, m.ShiftPressed); return; }
-        ulong now = Time.GetTicksMsec();
-        bool twice = now - _lastClick < 320;
-        _lastClick = now;
-        if (Settings.Now.LeftClickOrders && Mine && !twice && Units.Any(e => !e.Def.IsBuilding))
+        bool twice = Twice(0);
+        var intent = Meaning(m.Position, true, m.CtrlPressed);
+        // the second click of a double click on an own unit gathers all of its kind
+        if (twice && Under(m.Position) is { } e && e.Owner == _s.Me && !m.CtrlPressed) intent = new Intent(Deed.Select, e.Pos, e);
+        Do(intent, m.Position, m.ShiftPressed, twice);
+    }
+
+    // ----- what a click means ---------------------------------------------------------
+
+    /// <summary>Translates a click into an action. The three mouse schemes of the options differ only here.</summary>
+    private Intent Meaning(Vector2 mouse, bool left, bool force)
+    {
+        if (_s.Rig.Pick(mouse) is not { } g) return default;
+        var own = Units.Where(e => e.Owner == _s.Me).ToList();
+        var scheme = Settings.Now.Mouse;
+        if (scheme == MouseScheme.LeftOrders && !left) return new(Deed.Clear, g);
+        var e = Under(mouse);
+        var info = e != null ? new Intent(Deed.Select, e.Pos, e) : new Intent(left ? Deed.Clear : Deed.None, g);
+        if (own.Count == 0 || scheme == MouseScheme.RightOrders && left) return info;
+
+        bool armed = own.Any(u => u.Armed && (!u.Def.IsBuilding || u.Super == null)), mobile = own.Any(u => !u.Def.IsBuilding), engineers = mobile && own.All(u => u.Def.CanCapture);
+        // close counts: a click beside an enemy is meant for the enemy
+        if (armed && (e == null || Foreign(e) && !Foe(e))) e = Under(mouse, Foe, 30) ?? e;
+        if (force && armed) return e != null ? new(Deed.Attack, e.Pos, e) : new(Deed.Bombard, g);
+        bool attacks = scheme != MouseScheme.LeftAttacks || left;
+
+        if (e != null && !Foreign(e))
         {
-            var e = Under(m.Position);
-            if (e == null || e.Owner != _s.Me || m.CtrlPressed) { OrderAt(m.Position, m.ShiftPressed, m.CtrlPressed); return; }
+            if (e.Owner != _s.Me) return new(Deed.Select, e.Pos, e);
+            // in the first scheme the right button always selects, so that helping hands use the left one
+            var help = attacks ? Help(own, e) : Deed.None;
+            if (help != Deed.None) return new(help, e.Pos, e);
+            return scheme == MouseScheme.RightOrders && mobile ? new(Deed.Move, g) : new(Deed.Select, e.Pos, e);
         }
-        SelectAt(m.Position, m.ShiftPressed, twice);
+        if (e != null)
+        {
+            if (engineers && e.Def.IsBuilding && e.Def.Kind != EntityKind.Defence && e.Span == null && e.Def.Role != Role.Monument) return new(Deed.Capture, e.Pos, e);
+            if (armed && (Foe(e) || attacks && (scheme == MouseScheme.LeftAttacks || own.All(u => u.Def.IsAir)))) return new(Deed.Attack, e.Pos, e);
+            if (!mobile || left && scheme == MouseScheme.LeftAttacks) return new(Deed.Select, e.Pos, e);
+        }
+        if (!mobile) return own.Any(u => u.Factory != null) && !(left && scheme == MouseScheme.LeftAttacks) ? new(Deed.Rally, g) : info;
+        if (own.Any(u => u.Harvest != null) && FieldAt(g) != null) return new(Deed.Harvest, g);
+        return new(left && scheme == MouseScheme.LeftAttacks && armed ? Deed.Advance : Deed.Move, g);
+    }
+
+    /// <summary>What the chosen units can do for one of our own things.</summary>
+    private Deed Help(List<Entity> own, Entity e)
+    {
+        if (e.Site != null && own.Any(u => u.Def.CanBuild)) return Deed.Build;
+        if (e.HealthShare < 0.999f && own.Any(u => u.Def.CanRepair && u != e)) return Deed.Repair;
+        if (e.Def.Seats > 0 && own.Any(u => u.Def.Kind == EntityKind.Infantry) && !Selected.Contains(e.Id)) return Deed.Board;
+        return e.Def.AircraftSlots > 0 && own.Any(u => u.Air != null) ? Deed.Land : Deed.None;
+    }
+
+    private ResourceField? FieldAt(V2 g) => _w.Map.Fields.Where(f => f.Amount > 0 && V2.Distance(f.Pos, g) < 12).OrderBy(f => V2.Distance(f.Pos, g)).FirstOrDefault();
+
+    private void Do(Intent i, Vector2 mouse, bool more, bool twice)
+    {
+        switch (i.Deed)
+        {
+            case Deed.Select: if (i.At != null) SelectAt(mouse, more, twice); break;
+            case Deed.Clear: if (!more) ClearSelection(); break;
+            case Deed.Move: Send(CommandKind.Move, i.Pos, 0, Look.Good, more); break;
+            case Deed.Attack: Send(CommandKind.Attack, i.At!.Pos, i.At.Id, Look.Bad, more); break;
+            case Deed.Bombard: Send(CommandKind.AttackGround, i.Pos, 0, Look.Bad, more); break;
+            case Deed.Advance: Advance(i.Pos, more); break;
+            case Deed.Capture: Part(CommandKind.Capture, u => u.Def.CanCapture, i, Look.Warn, more); break;
+            case Deed.Repair: Part(CommandKind.Repair, u => u.Def.CanRepair, i, Look.Good, more); break;
+            case Deed.Build: Part(CommandKind.AssistBuild, u => u.Def.CanBuild, i, Look.Good, more); break;
+            case Deed.Board: Part(CommandKind.Enter, u => u.Def.Kind == EntityKind.Infantry, i, Look.Good, more); break;
+            case Deed.Land: Part(CommandKind.ReturnToBase, u => u.Air != null, i, Look.Good, more); break;
+            case Deed.Rally: _s.Order(new Command(CommandKind.Rally, _s.Me) { Units = OwnIds(u => u.Factory != null), Pos = i.Pos }); Ordered?.Invoke(i.Pos, Look.Good); Sound("order"); break;
+            case Deed.Harvest:
+                _s.Order(new Command(CommandKind.Harvest, _s.Me) { Units = OwnIds(u => u.Harvest != null), Target = FieldAt(i.Pos)!.Id });
+                if (Units.Any(u => u.Harvest == null)) Part(CommandKind.Move, u => u.Harvest == null, i, Look.Good, more); else { Ordered?.Invoke(i.Pos, Look.Warn); Sound("order"); }
+                break;
+        }
+    }
+
+    /// <summary>Gives the order to those of the chosen units that can carry it out.</summary>
+    private void Part(CommandKind kind, Func<Entity, bool> who, Intent i, Color color, bool queue)
+    {
+        _s.Order(new Command(kind, _s.Me) { Units = OwnIds(who), Pos = i.Pos, Target = i.At?.Id ?? 0, Queue = queue });
+        Ordered?.Invoke(i.Pos, color);
+        Sound("order");
+        Spoken?.Invoke(kind is CommandKind.Capture ? Audio.Radio.Mood.Attack : Audio.Radio.Mood.Move);
+    }
+
+    /// <summary>An attack on a place: ground troops fight their way there, jets drop their load on it.</summary>
+    private void Advance(V2 g, bool queue)
+    {
+        bool Drops(Entity u) => u.Def.NeedsAirbase && u.Weapons.Any(x => x.Def.HitsGround);
+        int[] jets = OwnIds(u => Drops(u)), rest = OwnIds(u => !Drops(u) && !u.Def.IsBuilding);
+        if (jets.Length > 0) _s.Order(new Command(CommandKind.AttackGround, _s.Me) { Units = jets, Pos = g, Queue = queue });
+        if (rest.Length > 0) _s.Order(new Command(CommandKind.AttackMove, _s.Me) { Units = rest, Pos = g, Queue = queue });
+        Ordered?.Invoke(g, Look.Bad);
+        Sound("order_attack");
+        Spoken?.Invoke(Audio.Radio.Mood.Attack);
     }
 
     private void UseToolAt(Vector2 mouse, bool more)
@@ -264,7 +404,7 @@ public partial class Commander : Control
                 if (!more) Cancel();
                 break;
             case Tool.AttackMove:
-                if (Under(mouse, e => _w.Hostile(_s.Me, e.Owner)) is { } foe) Send(CommandKind.Attack, foe.Pos, foe.Id, Look.Bad, more); else Send(CommandKind.AttackMove, g, 0, Look.Bad, more);
+                if (Aimed(mouse, 34) is { } foe) Send(CommandKind.Attack, foe.Pos, foe.Id, Look.Bad, more); else Advance(g, more);
                 if (!more) Cancel();
                 break;
             case Tool.Guard: Send(CommandKind.Guard, g, Under(mouse, e => e.Owner == _s.Me)?.Id ?? 0, Look.Good, more); if (!more) Cancel(); break;
@@ -284,11 +424,12 @@ public partial class Commander : Control
             case Tool.Strike:
                 if (Plan.Strike!.Pattern == StrikePattern.Line)
                 {
-                    if (LineStart == null) { LineStart = g; Plan.Aim(g, null, 0); }
-                    else { Plan.Aim(LineStart.Value, g, 0); LineStart = null; }
+                    if (LineStart == null) { LineStart = g; Plan.Aim(g, null, 0); Sound("select"); break; }
+                    Plan.Aim(LineStart.Value, g, 0);
+                    LineStart = null;
                 }
-                else Plan.Aim(g, null, Under(mouse, e => e.Owner != _s.Me)?.Id ?? 0);
-                Sound("select");
+                else { var t = Aimed(mouse, 40); Plan.Aim(t?.Pos ?? g, null, t?.Id ?? 0); }
+                LaunchStrike(more);
                 break;
         }
     }
@@ -304,52 +445,12 @@ public partial class Commander : Control
         Spoken?.Invoke(fight ? Audio.Radio.Mood.Attack : Audio.Radio.Mood.Move);
     }
 
-    /// <summary>The usual order for a click on this spot: move, attack, capture, repair, board, harvest ...</summary>
-    public void OrderAt(Vector2 mouse, bool queue, bool force)
+    /// <summary>An order for a place on the radar.</summary>
+    public void OrderTo(V2 g, bool attack, bool queue)
     {
-        if (_s.Rig.Pick(mouse) is not { } g || !Mine) return;
-        OrderTo(g, Under(mouse), queue, force);
-    }
-
-    public void OrderTo(V2 g, Entity? t, bool queue, bool force)
-    {
-        var units = Units.Where(e => e.Owner == _s.Me).ToList();
-        if (units.Count == 0) return;
-        if (units.All(e => e.Def.IsBuilding))
-        {
-            if (units.Any(e => e.Factory != null) && (t == null || !_w.Hostile(_s.Me, t.Owner))) { _s.Order(new Command(CommandKind.Rally, _s.Me) { Units = OwnIds(), Pos = g }); Ordered?.Invoke(g, Look.Good); Sound("order"); }
-            else if (t != null) Send(CommandKind.Attack, t.Pos, t.Id, Look.Bad, queue);
-            return;
-        }
-        if (force) { if (t != null) Send(CommandKind.Attack, t.Pos, t.Id, Look.Bad, queue); else Send(CommandKind.AttackGround, g, 0, Look.Bad, queue); return; }
-        void Group(CommandKind kind, Func<Entity, bool> who, int target, Color color)
-        {
-            _s.Order(new Command(kind, _s.Me) { Units = OwnIds(who), Pos = t?.Pos ?? g, Target = target, Queue = queue });
-            Ordered?.Invoke(t?.Pos ?? g, color);
-            Sound("order");
-            Spoken?.Invoke(kind is CommandKind.Capture or CommandKind.Harvest ? Audio.Radio.Mood.Attack : Audio.Radio.Mood.Move);
-        }
-        if (t != null)
-        {
-            bool hostile = _w.Hostile(_s.Me, t.Owner), engineers = units.All(e => e.Def.CanCapture);
-            if (engineers && t.Def.IsBuilding && t.Owner != _s.Me && t.Def.Kind != EntityKind.Defence) { Group(CommandKind.Capture, e => e.Def.CanCapture, t.Id, Look.Warn); return; }
-            if (hostile) { Send(CommandKind.Attack, t.Pos, t.Id, Look.Bad, queue); return; }
-            if (t.Owner == _s.Me)
-            {
-                if (t.Site != null && units.Any(e => e.Def.CanBuild)) { Group(CommandKind.AssistBuild, e => e.Def.CanBuild, t.Id, Look.Good); return; }
-                if (t.HealthShare < 0.999f && units.Any(e => e.Def.CanRepair)) { Group(CommandKind.Repair, e => e.Def.CanRepair, t.Id, Look.Good); return; }
-                if (t.Def.Seats > 0 && units.Any(e => e.Def.Kind == EntityKind.Infantry) && !Selected.Contains(t.Id)) { Group(CommandKind.Enter, e => e.Def.Kind == EntityKind.Infantry, t.Id, Look.Good); return; }
-                if (t.Def.AircraftSlots > 0 && units.Any(e => e.Air != null)) { Group(CommandKind.ReturnToBase, e => e.Air != null, t.Id, Look.Good); return; }
-            }
-        }
-        var field = _w.Map.Fields.Where(f => f.Amount > 0 && V2.Distance(f.Pos, g) < 11).OrderBy(f => V2.Distance(f.Pos, g)).FirstOrDefault();
-        if (field != null && units.Any(e => e.Harvest != null))
-        {
-            _s.Order(new Command(CommandKind.Harvest, _s.Me) { Units = OwnIds(e => e.Harvest != null), Target = field.Id });
-            if (units.Any(e => e.Harvest == null)) Group(CommandKind.Move, e => e.Harvest == null, 0, Look.Good); else { Ordered?.Invoke(field.Pos, Look.Warn); Sound("order"); }
-            return;
-        }
-        Send(CommandKind.Move, g, 0, Look.Good, queue);
+        if (!Mine) return;
+        if (Units.All(e => e.Def.IsBuilding)) { if (Units.Any(e => e.Factory != null)) Do(new Intent(Deed.Rally, g), default, queue, false); return; }
+        Do(new Intent(attack && Units.Any(e => e.Armed) ? Deed.Advance : Deed.Move, g), default, queue, false);
     }
 
     // ----- keyboard ----------------------------------------------------------------
@@ -364,6 +465,7 @@ public partial class Commander : Control
         {
             case >= Key.Key1 and <= Key.Key9: Group((int)(key - Key.Key0), k.CtrlPressed, k.ShiftPressed); break;
             case >= Key.F1 and <= Key.F5: SectionWanted?.Invoke(new[] { Section.Offence, Section.Defence, Section.Economy, Section.Intelligence, Section.Satellite }[key - Key.F1]); break;
+            case Key.F6 or Key.T: ResearchWanted?.Invoke(); break;
             case Key.Escape: if (Tool != Tool.None) Cancel(); else if (Selected.Count > 0) ClearSelection(); else MenuWanted?.Invoke(); break;
             case Key.A when Mine: Use(Tool.AttackMove); break;
             case Key.G when Mine: Use(Tool.Guard); break;
@@ -419,8 +521,28 @@ public partial class Commander : Control
         if (Selected.Count != before) Changed?.Invoke();
         Steer(dt);
         if (_s.Rig.Pick(_mouse) is { } g) Ground = g;
-        Hovered = GetViewport().GuiGetHoveredControl() == this ? Under(_mouse)?.Id ?? 0 : 0;
+        bool here = GetViewport().GuiGetHoveredControl() == this;
+        Left = here && Tool == Tool.None ? Meaning(_mouse, true, Input.IsKeyPressed(Key.Ctrl)) : default;
+        Right = here && Tool == Tool.None ? Meaning(_mouse, false, false) : default;
+        Hovered = !here ? 0 : Tool switch { Tool.None => (Left.At ?? Right.At ?? Under(_mouse))?.Id ?? 0, Tool.Strike or Tool.AttackMove => Aimed(_mouse, Tool == Tool.Strike ? 40 : 34)?.Id ?? 0, _ => Under(_mouse)?.Id ?? 0 };
+        Pointer();
         Marks(dt);
+    }
+
+    /// <summary>The mouse pointer shows what a click would do.</summary>
+    private void Pointer()
+    {
+        var shape = Tool switch
+        {
+            Tool.None => Settings.Now.Mouse == MouseScheme.RightOrders && Mine ? Shape(Right.Deed) : Shape(Left.Deed),
+            Tool.AttackMove => CursorShape.Cross, Tool.Operation or Tool.Strike => CursorShape.Help, Tool.Place => PlaceProblem == "" ? CursorShape.Arrow : CursorShape.Forbidden, _ => CursorShape.CanDrop
+        };
+        if (MouseDefaultCursorShape != shape) MouseDefaultCursorShape = shape;
+        static CursorShape Shape(Deed d) => d switch
+        {
+            Deed.Attack or Deed.Bombard or Deed.Advance => CursorShape.Cross, Deed.Select => CursorShape.PointingHand, Deed.Move or Deed.Rally => CursorShape.Move,
+            Deed.None or Deed.Clear => CursorShape.Arrow, _ => CursorShape.CanDrop
+        };
     }
 
     private void Steer(float dt)
@@ -467,7 +589,7 @@ public partial class Commander : Control
                     else if (Plan.HasTarget && Plan.End is { } end) _s.Terrain.SetStrip(Plan.Pos, end, 9, color);
                 }
                 else if (Plan.HasTarget) marks.Add(new(Plan.Pos, Plan.Reach, color, 0.9f));
-                if (LineStart == null) marks.Add(new(Ground, Plan.Reach, color with { A = Plan.HasTarget ? 0.35f : 0.9f }));
+                if (LineStart == null) marks.Add(new(_w.Get(Hovered)?.Pos ?? Ground, Plan.Reach, color with { A = Plan.HasTarget ? 0.35f : 0.9f }));
                 break;
             }
             case Tool.None:
@@ -511,13 +633,24 @@ public sealed class StrikePlan(BattleScene s)
     public float Reach => Strike is { } d ? MathF.Max(d.Radius, s.World.Data.Weapons[d.Weapon].Splash) : 10;
     public List<Entity> Able => Strike == null ? [] : [.. s.World.Strategic.Carriers(s.Player, Strike)];
 
-    public void Open(StrikeDef d)
+    /// <param name="only">The silo that has to carry it out, 0 for a free choice.</param>
+    public void Open(StrikeDef d, int only = 0)
     {
         Strike = d;
+        Only = only;
         _touched = false;
         if (d.Pattern == StrikePattern.Line) End = null;
         Suggest();
     }
+
+    /// <summary>The silo chosen with a click, or 0.</summary>
+    public int Only { get; private set; }
+
+    /// <summary>Ready for the next target after a launch.</summary>
+    public void Reset() { HasTarget = false; End = null; Target = 0; Suggest(); }
+
+    /// <summary>How many of our own would be hit.</summary>
+    public int OwnInside() => Strike == null || End != null ? 0 : s.World.Of(s.Me).Count(e => e.Convoy == null && !e.Contained && e.Alt < 30 && V2.Distance(e.Pos, Pos) < Reach * 0.9f && !(e.Air is { Phase: not AirPhase.Parked }));
 
     private bool _touched;
 
@@ -526,10 +659,11 @@ public sealed class StrikePlan(BattleScene s)
     {
         var d = Strike!;
         Chosen.Clear();
+        if (Only != 0) { if (Able.Any(e => e.Id == Only)) Chosen.Add(Only); return; }
         Chosen.AddRange(Able.OrderBy(e => V2.Distance(e.Pos, HasTarget ? Pos : s.Player.Home)).Take(d.Method == StrikeMethod.Aircraft ? 2 : 1).Select(e => e.Id));
     }
 
-    public void Close() { Strike = null; HasTarget = false; End = null; Target = 0; Chosen.Clear(); }
+    public void Close() { Strike = null; Only = 0; HasTarget = false; End = null; Target = 0; Chosen.Clear(); }
 
     public V2 LineEnd(V2 from, V2 to)
     {
@@ -557,6 +691,8 @@ public sealed class StrikePlan(BattleScene s)
     public string WhyNot()
     {
         if (Strike == null) return "Choose a strike first";
+        string no = s.World.Strategic.WhyNot(s.Player, Strike);
+        if (no != "") return no;
         var able = Able.Select(e => e.Id).ToHashSet();
         Chosen.RemoveAll(id => !able.Contains(id));
         if (Chosen.Count == 0 && !_touched) Suggest();

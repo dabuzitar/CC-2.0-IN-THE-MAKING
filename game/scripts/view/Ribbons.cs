@@ -13,7 +13,7 @@ public partial class Ribbons : MeshInstance3D
     public sealed class Ribbon
     {
         internal readonly List<Knot> Knots = [];
-        internal float Width, Life, Alpha, Seed;
+        internal float Width, Life, Alpha, Seed, Heat;
         internal Vector3 Color;
         internal bool Broken;
         /// <summary>Ends this piece; the next point starts a new one.</summary>
@@ -40,9 +40,10 @@ public partial class Ribbons : MeshInstance3D
         _arrays.Resize((int)Mesh.ArrayType.Max);
     }
 
-    public Ribbon Start(float width, float life, Color color, float alpha)
+    /// <param name="heat">1 = the engine lights up the fresh smoke behind it.</param>
+    public Ribbon Start(float width, float life, Color color, float alpha, float heat = 0)
     {
-        var r = new Ribbon { Width = width, Life = life, Alpha = alpha, Seed = _rng.NextSingle(), Color = new Vector3(MathF.Pow(color.R, 2.2f), MathF.Pow(color.G, 2.2f), MathF.Pow(color.B, 2.2f)) };
+        var r = new Ribbon { Width = width, Life = life, Alpha = alpha, Heat = heat, Seed = _rng.Next(48), Color = new Vector3(MathF.Pow(color.R, 2.2f), MathF.Pow(color.G, 2.2f), MathF.Pow(color.B, 2.2f)) };
         _all.Add(r);
         return r;
     }
@@ -52,7 +53,9 @@ public partial class Ribbons : MeshInstance3D
     {
         int n = r.Knots.Count;
         float along = n == 0 ? 0 : r.Knots[n - 1].Along + r.Knots[n - 1].Pos.DistanceTo(pos);
-        var knot = new Knot { Pos = pos, Along = along, Drift = new Vector3(_rng.NextSingle() - 0.5f, _rng.NextSingle() * 0.5f + 0.1f, _rng.NextSingle() - 0.5f) * r.Width * 0.7f };
+        // the air moves neighbouring points almost alike, so that the trail bends softly instead of breaking into a zigzag
+        float a = along / (r.Width * 7 + 9) + r.Seed;
+        var knot = new Knot { Pos = pos, Along = along, Drift = new Vector3(MathF.Sin(a) + 0.4f * MathF.Sin(a * 2.7f), 0.35f + 0.25f * MathF.Sin(a * 1.3f + 2), MathF.Cos(a * 0.8f) + 0.4f * MathF.Sin(a * 2.3f + 1)) * MathF.Min(0.9f, r.Width * 0.30f) };
         // the last point travels with the missile until it is far enough from the one before
         if (n >= 2 && !r.Broken && r.Knots[n - 2].Pos.DistanceSquaredTo(pos) < every * every) { r.Knots[n - 1] = knot with { Along = r.Knots[n - 2].Along + r.Knots[n - 2].Pos.DistanceTo(pos) }; return; }
         r.Broken = false;
@@ -82,14 +85,15 @@ public partial class Ribbons : MeshInstance3D
                 ref readonly var p = ref list[j];
                 Vector3 dir = list[Math.Min(j + 1, list.Length - 1)].Pos - list[Math.Max(j - 1, 0)].Pos, side = dir.Cross(eye - p.Pos);
                 side = side.LengthSquared() > 1e-6f ? side.Normalized() : Vector3.Up;
-                float t = MathF.Min(p.Age, 1), wide = r.Width * (0.35f + 2.1f * MathF.Sqrt(t)) * 0.5f;
+                float t = MathF.Min(p.Age, 0.999f), wide = r.Width * (0.35f + 2.1f * MathF.Sqrt(t)) * 0.5f;
                 float fade = r.Alpha * MathF.Pow(1 - t, 1.25f) * MathF.Min(1, 0.25f + t * 14) * (j == 0 ? 0 : 1);
                 for (int s = 0; s < 2; s++)
                 {
                     _pos[v + s] = p.Pos + side * (s == 0 ? -wide : wide);
                     _color[v + s] = new Color(r.Color.X, r.Color.Y, r.Color.Z, fade);
-                    _uv[v + s] = new Vector2(s, p.Along);
-                    _age[v + s] = new Vector2(t, r.Seed);
+                    _uv[v + s] = new Vector2(s, p.Along / r.Width);
+                    // whole part: random number of the ribbon, rest: how strongly the engine still lights the smoke
+                    _age[v + s] = new Vector2(t, r.Seed * 2 + 0.25f + r.Heat * MathF.Max(0, 1 - t * r.Life * 3.2f));
                 }
                 if (j > 0) { _index[k++] = v - 2; _index[k++] = v - 1; _index[k++] = v; _index[k++] = v; _index[k++] = v - 1; _index[k++] = v + 1; }
                 v += 2;

@@ -159,40 +159,7 @@ def material(m, n):
     else: [m.cyl(.34, 1.0, (x, y, .5), c, seg=12, bevel=.04) for x, y, c in ((0, 0, "navy2"), (.75, .1, "rust"), (.35, .7, "yellow"))]; m.box((1.6, .3, .3), (-.8, -.5, .2), "rust", bevel=.03, rot=(0, 0, 30)); m.box((1.4, .12, .7), (-.7, .5, .35), "steel", bevel=.02, rot=(20, 0, -20))
 
 
-# ---------------------------------------------------------------- projectiles, all pointing to +X
-def fins(m, x, r, size, n=4, color="dark"):
-    for i in range(n): a = math.tau * (i + .5) / n; m.box((size, size * .9, .03), (x, math.cos(a) * (r + size * .4), math.sin(a) * (r + size * .4)), color, bevel=0, rot=(math.degrees(a), 0, 0))
-
-
-def body(m, L, r, color="missile", nose="warhead", nl=None):
-    nl = nl or r * 4; m.cyl(r, L - nl, (-nl / 2, 0, 0), color, "x", seg=12); m.cyl(r, nl, (L / 2 - nl / 2, 0, 0), nose, "x", r2=r * .08, seg=12); m.cyl(r * .75, .06, (-L / 2 - .02, 0, 0), "engine", "x", seg=10); m.mark("tail", (-L / 2, 0, 0))
-
-
-@model("shot_shell")
-def shot_shell(m, n): body(m, .9, .1, "gold", "dark"); m.cyl(.11, .1, (-.3, 0, 0), "engine", "x", seg=10)
-@model("shot_rocket")
-def shot_rocket(m, n): body(m, 1.8, .13, "tarp", "yellow"); fins(m, -.75, .13, .24)
-@model("shot_missile")
-def shot_missile(m, n): body(m, 2.0, .11); fins(m, -.8, .11, .26); fins(m, .1, .11, .16)
-@model("shot_sam", "shot_interceptor")
-def shot_sam(m, n): body(m, 3.2, .16, "missile", "team2"); fins(m, -1.3, .16, .36); fins(m, .1, .16, .22)
-@model("shot_bomb")
-def shot_bomb(m, n): m.loft([(1.0, .03, .03, 0), (.7, .17, .17, 0), (.1, .23, .23, 0), (-.6, .15, .15, 0), (-.95, .06, .06, 0)], "tarp", seg=12); m.cyl(.235, .08, (.35, 0, 0), "yellow", "x", seg=12); fins(m, -.8, .06, .32)
-@model("shot_cruise")
-def shot_cruise(m, n): body(m, 4.4, .24, "grey", "navy2", 1.0); m.wing((.5, 0, .2, 0), (.2, -.2, 1.6, 0), "grey", .06); fins(m, -1.9, .24, .42); m.box((.9, .3, .2), (-.6, 0, -.3), "dark", bevel=.04)
-@model("shot_torpedo")
-def shot_torpedo(m, n): m.loft([(1.6, .1, .1, 0), (1.3, .22, .22, 0), (-1.2, .22, .22, 0), (-1.6, .08, .08, 0)], "gun", seg=12); fins(m, -1.4, .1, .3)
-
-
-@model("shot_ballistic")
-def shot_ballistic(m, n): body(m, 7.6, .48, "tarp", "warhead", 2.0); fins(m, -3.3, .48, .8); [m.cyl(.495, .1, (x, 0, 0), "white", "x", seg=14) for x in (-1.6, .8)]
-
-
-@model("shot_icbm")
-def shot_icbm(m, n):
-    m.cyl(.85, 5.2, (-3.0, 0, 0), "white", "x", seg=20); m.cyl(.86, .5, (-.5, 0, 0), "dark", "x", seg=20); m.cyl(.72, 3.2, (1.2, 0, 0), "white", "x", seg=20); m.cyl(.73, .3, (2.8, 0, 0), "hazard", "x", seg=20); m.cyl(.72, 2.4, (4.1, 0, 0), "warhead", "x", r2=.12, seg=20); m.cyl(.66, .5, (-5.7, 0, 0), "dark", "x", r2=.8, seg=16); m.cyl(.5, .06, (-5.95, 0, 0), "engine", "x", seg=14); m.box((2.4, .03, .5), (-2.6, .84, 0), "team", bevel=0, mirror=True); fins(m, -5.0, .85, .7); m.mark("tail", (-6.0, 0, 0))
-
-
+# ---------------------------------------------------------------- wreckage and parachutes
 @model("debris_a", "debris_b", "debris_c")
 def debris(m, n):
     k = "abc".index(n[-1])

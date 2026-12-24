@@ -40,6 +40,7 @@ void fragment() {
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	c = mix(c, INK(vec3(0.80, 0.85, 0.92)), snow_cover * smoothstep(0.1, 0.7, up.y) * 0.85);
 	float s = seen(world.xz);
+	c = veil(c, s);
 	ALBEDO = c * mix(0.35, 1.0, fx.y) * s * cloud(world.xz, TIME) * (1.0 - wet * 0.2);
 	ROUGHNESS = 0.72 - wet * 0.25;
 	SPECULAR = 0.25 * s;

@@ -60,6 +60,9 @@ def ramp(t, stops):
 
 def finish(name, color, height, rough, strength=2.0):
     h = np.clip(height, 0, 1); k = strength * N / 256
+    # large light and dark patches would show the repetition from high up: the shader paints its own, which never repeat
+    if name not in ("asphalt", "paving"):
+        light = color.mean(-1); low = blur(light, N / 14); color = color * ((light.mean() / np.maximum(low, .02)) ** .85)[..., None]
     dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k; dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k
     nz = 1 / np.sqrt(dx * dx + dy * dy + 1); ao = np.clip(1 - (blur(h, 9) - h) * 2.2, .35, 1)
     save("ground/" + name, np.dstack([np.clip(color, 0, 1), h])); save("ground/" + name + "_n", np.dstack([-dx * nz * .5 + .5, -dy * nz * .5 + .5, np.clip(rough, .05, 1) * np.ones_like(h), ao]))

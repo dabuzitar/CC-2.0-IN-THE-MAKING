@@ -71,7 +71,7 @@ public partial class SkyView : Node3D
             TonemapMode = Godot.Environment.ToneMapper.Aces, TonemapExposure = 1.05f, TonemapWhite = 5.5f,
             AdjustmentEnabled = true, AdjustmentContrast = 1.04f, AdjustmentSaturation = _saturation = _weather.Id is "sandstorm" or "fog" or "blizzard" ? 1.08f : 1.14f,
             FogEnabled = true, FogLightColor = horizon.Lerp(haze, gloom), FogLightEnergy = 0.9f, FogSunScatter = 0.08f, FogAerialPerspective = 0.3f,
-            FogDensity = _weather.Id switch { "fog" => 0.0045f, "blizzard" => 0.0036f, "sandstorm" => 0.0034f, "storm" => 0.0018f, "snow" => 0.0018f, "rain" => 0.0020f, "heat" => 0.0011f, _ => 0.0006f },
+            FogDensity = _weather.Id switch { "fog" => 0.0040f, "blizzard" => 0.0032f, "sandstorm" => 0.0030f, "storm" => 0.0013f, "snow" => 0.0012f, "rain" => 0.0013f, "heat" => 0.0006f, _ => 0.00022f },
             GlowEnabled = q.Glow, GlowIntensity = 0.75f, GlowStrength = 1.0f, GlowBloom = 0.02f, GlowHdrThreshold = 1.15f, GlowBlendMode = Godot.Environment.GlowBlendModeEnum.Softlight,
             SsaoEnabled = q.Ssao, SsaoRadius = 2.2f, SsaoIntensity = 2.4f, SsaoPower = 1.4f, SsilEnabled = q.Ssil, SsilRadius = 6, SsilIntensity = 0.8f
         };

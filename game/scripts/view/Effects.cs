@@ -45,15 +45,34 @@ public sealed class EffectDef
     public EffectLight? Light { get; set; }
     public float Shake { get; set; }
     public float Scorch { get; set; }
+    /// <summary>Share of the mark that is freshly dug earth.</summary>
+    public float Soil { get; set; }
     public int Debris { get; set; }
+    /// <summary>Burning pieces that fly off and draw smoke behind them.</summary>
+    public int Streamers { get; set; }
     public EffectLayer[] Layers { get; set; } = [];
 }
 
-/// <summary>All smoke, fire, sparks, flashes and lights. Thousands of pieces are drawn in a single call.</summary>
+/// <summary>How the 64 pictures of a simulated explosion are shown. Mirrors game/textures/fx/sheets.json.</summary>
+public sealed class SheetDef
+{
+    /// <summary>Height of the ground point in the picture, from the lower edge.</summary>
+    public float Foot { get; set; } = 0.5f;
+    /// <summary>Above 1 the start has more pictures than the end.</summary>
+    public float Pace { get; set; } = 1;
+    public bool Loop { get; set; }
+    public float Flow { get; set; }
+}
+
+/// <summary>
+/// All smoke, fire, sparks, flashes and lights. Thousands of pieces are drawn in a single call.
+/// Fireballs are sheets of 64 pictures that were computed with real fluid dynamics (pipeline/effects).
+/// </summary>
 public partial class Effects : Node3D
 {
-    public const byte Fire = 0, Smoke = 1, Glow = 10, Flash = 11, Muzzle = 12, Ring = 13, Dirt = 14, Spark = 15, Splash = 16, Tongue = 20;
-    private enum Motion : byte { Free, Cap, Stem, Surge }
+    public const byte Smoke = 0, Glow = 20, Flash = 21, Muzzle = 22, Ring = 23, Dirt = 24, Spark = 25, Splash = 26, Sheet = 40;
+    private const int Clouds = 16, MostSheets = 12;
+    private enum Motion : byte { Free, Surge }
 
     private struct Piece
     {
@@ -65,6 +84,12 @@ public partial class Effects : Node3D
     }
 
     private struct Lamp { public OmniLight3D Node; public float Age, Life, Power; }
+    private struct Streamer { public Vector3 Pos, Vel; public float Age, Life, Size; public Ribbons.Ribbon Smoke; }
+
+    private readonly Dictionary<string, (byte Image, SheetDef Def)> _sheets = [];
+    private SheetDef[] _sheet = [];
+    private readonly List<Streamer> _streamers = [];
+    private float _clock;
 
     private readonly Dictionary<string, EffectDef> _defs = [];
     private Piece[] _pieces = new Piece[7000];
@@ -77,18 +102,21 @@ public partial class Effects : Node3D
     private ShaderMaterial _mat = null!;
     private readonly Random _rng = new(5);
     private float _amount = 1;
+    private Vector3 _toSun = Vector3.Up;
     private Quality _q = null!;
     // sprites that live for one frame only
     private readonly List<Piece> _once = [];
 
     public event Action<float, Vector3>? Shaken;
-    public event Action<Vector3, float>? Scorched;
+    public event Action<Vector3, float, float>? Scorched;
     public event Action<Vector3, int, float>? Debris;
     public float NukeFlash { get; private set; }
     public int Pieces => _count;
     public Ribbons Ribbons { get; } = new() { Name = "Ribbons" };
     /// <summary>Slow drift of smoke, in metres per second.</summary>
     public Vector3 Wind { get; set; } = new(0.7f, 0, 0.35f);
+    /// <summary>Colour of the earth that shells throw up here; effects use it as the colour "soil".</summary>
+    public Color Soil { get; set; } = new("#6b5640");
 
     private float R(float a, float b) => a + (b - a) * _rng.NextSingle();
     private float R(float[] r) => r.Length > 1 ? R(r[0], r[1]) : r[0];
@@ -103,9 +131,9 @@ public partial class Effects : Node3D
                     try { foreach (var d in JsonSerializer.Deserialize<EffectDef[]>(File.ReadAllText(file), GameData.Json) ?? []) _defs[d.Id] = d; }
                     catch (Exception e) { GD.PushError($"{file}: {e.Message}"); }
 
-        _mat = new ShaderMaterial { Shader = new Shader { Code = GD.Load<Shader>("res://shaders/fx.gdshader").Code.Replace("//DEFINES", q.SoftParticles ? "#define SOFT\n" : "") }, RenderPriority = 10 };
-        _mat.SetShaderParameter("fire_tex", Content.Texture("textures/fx_fire")!);
-        _mat.SetShaderParameter("smoke_tex", Content.Texture("textures/fx_smoke")!);
+        _mat = new ShaderMaterial { Shader = new Shader { Code = GD.Load<Shader>("res://shaders/fx.gdshader").Code.Replace("//DEFINES", (q.SoftParticles ? "#define SOFT\n" : "") + (q.Level >= 2 ? "#define FLOW\n" : "")) }, RenderPriority = 10 };
+        LoadSheets(q);
+        _mat.SetShaderParameter("smoke_tex", Content.Texture("textures/fx/puffs")!);
         _mat.SetShaderParameter("small_tex", Content.Texture("textures/fx_small")!);
         AddChild(Ribbons);
         SetLight(sky);
@@ -114,6 +142,39 @@ public partial class Effects : Node3D
         AddChild(_node);
         _lamps = new Lamp[q.Lights];
         for (int i = 0; i < _lamps.Length; i++) { _lamps[i].Node = new OmniLight3D { Visible = false, ShadowEnabled = false, OmniAttenuation = 1.3f, LightSpecular = 0.3f }; AddChild(_lamps[i].Node); }
+    }
+
+    /// <summary>Loads the simulated explosions. Weak computers get smaller pictures of the same films.</summary>
+    private void LoadSheets(Quality q)
+    {
+        string? list = Content.Find("textures/fx/sheets.json");
+        if (list == null) return;
+        var defs = (JsonSerializer.Deserialize<Dictionary<string, SheetDef>>(File.ReadAllText(list), GameData.Json) ?? []).Where(d => d.Key != "puffs" && Content.FindAny("textures/fx/" + d.Key, ".webp", ".png") != null).Take(MostSheets).ToArray();
+        if (defs.Length == 0) return;
+        int edge = q.Level switch { 5 => 3072, 4 => 2304, 3 => 1536, 2 => 1024, _ => 768 };
+        var films = new Image[defs.Length];
+        var flows = new Image[defs.Length];
+        System.Threading.Tasks.Parallel.For(0, defs.Length, i =>
+        {
+            var film = Content.LoadImage("textures/fx/" + defs[i].Key)!;
+            film.Convert(Image.Format.Rgba8);
+            if (film.GetWidth() != edge) film.Resize(edge, edge, Image.Interpolation.Bilinear);
+            film.GenerateMipmaps();
+            films[i] = film;
+            var flow = Content.LoadImage("textures/fx/" + defs[i].Key + "_flow");
+            if (flow == null) { flow = Image.CreateEmpty(512, 512, false, Image.Format.Rgb8); flow.Fill(new Color(0.5f, 0.5f, 0)); }
+            flow.Convert(Image.Format.Rgb8);
+            if (flow.GetWidth() != 512) flow.Resize(512, 512, Image.Interpolation.Bilinear);
+            flows[i] = flow;
+        });
+        var film3 = new Texture2DArray(); film3.CreateFromImages([.. films]);
+        var flow3 = new Texture2DArray(); flow3.CreateFromImages([.. flows]);
+        foreach (var img in films) img.Dispose();
+        _mat.SetShaderParameter("sheet_tex", film3);
+        _mat.SetShaderParameter("flow_tex", flow3);
+        _sheet = [.. defs.Select(d => d.Value)];
+        for (int i = 0; i < defs.Length; i++) _sheets[defs[i].Key] = ((byte)(Sheet + i), defs[i].Value);
+        _mat.SetShaderParameter("sheet_info", Enumerable.Range(0, MostSheets).Select(i => i < _sheet.Length ? new Vector3(_sheet[i].Foot, _sheet[i].Flow, _sheet[i].Loop ? 1 : 0) : Vector3.Zero).ToArray());
     }
 
     public void SetLight(SkyView sky)
@@ -126,14 +187,18 @@ public partial class Effects : Node3D
             m.SetShaderParameter("sky_color", new Vector3(top.R, top.G, top.B));
         }
         _mat.SetShaderParameter("sun_height", Math.Clamp(-MathF.Sin(sky.Sun.Rotation.X) * 1.3f, 0.2f, 1));
+        _toSun = sky.Sun.GlobalBasis.Z;
     }
 
     // ----- adding -----------------------------------------------------------
 
-    private static byte ImageOf(string name) => name switch
+    /// <summary>Turns the name in the data file into a picture. "blast" picks one of the two big fireballs.</summary>
+    private byte ImageOf(string name)
     {
-        "fire" => Fire, "smoke" => Smoke, "glow" => Glow, "flash" => Flash, "muzzle" => Muzzle, "ring" => Ring, "dirt" => Dirt, "spark" => Spark, "splash" => Splash, _ => Smoke
-    };
+        if (name == "blast") name = _rng.Next(2) == 0 ? "blast_a" : "blast_b";
+        if (_sheets.TryGetValue(name, out var s)) return s.Image;
+        return name switch { "glow" => Glow, "flash" => Flash, "muzzle" => Muzzle, "ring" => Ring, "dirt" => Dirt, "spark" => Spark, "splash" => Splash, _ => (byte)(Smoke + _rng.Next(Clouds)) };
+    }
 
     private void Add(in Piece p)
     {
@@ -151,27 +216,32 @@ public partial class Effects : Node3D
         foreach (var l in d.Layers)
         {
             int n = l.Count <= 2 ? l.Count : Math.Max(1, (int)MathF.Round(l.Count * _amount));
-            byte image = ImageOf(l.Image);
-            Vector3 color = Rgb(Color.FromHtml(l.Color));
+            Vector3 color = Rgb(l.Color == "soil" ? Soil : Color.FromHtml(l.Color));
             for (int i = 0; i < n; i++)
             {
                 float a = R(0, Mathf.Tau), r = MathF.Sqrt(_rng.NextSingle()) * l.Spread * scale, dir = l.Spread > 0 ? a + R(-0.5f, 0.5f) : a, speed = R(l.Speed);
                 float size = R(l.Size) * scale;
+                byte image = ImageOf(l.Image);
                 var p = new Piece
                 {
                     Pos = pos + new Vector3(MathF.Cos(a) * r, l.Flat ? 0.4f : 0, MathF.Sin(a) * r), Vel = new Vector3(MathF.Cos(dir) * speed, R(l.Rise), MathF.Sin(dir) * speed) * MathF.Sqrt(scale),
                     Age = -R(l.Delay), Life = R(l.Life) * (0.7f + 0.3f * scale), Size = size, Grow = l.Grow, Rot = R(0, Mathf.Tau), Spin = R(-0.35f, 0.35f), Drag = l.Drag, Gravity = l.Gravity,
-                    Alpha = l.Alpha, Glow = l.Glow, Stretch = l.Stretch, Color = color, Image = image == Smoke ? (byte)(Smoke + _rng.Next(4)) : image, Flat = l.Flat
+                    Alpha = l.Alpha, Glow = l.Glow, Stretch = l.Stretch, Color = color, Image = image, Flat = l.Flat
                 };
-                if (image == Fire) p.Color = new Vector3(0.36f, 0.33f, 0.30f);
-                if (image is Fire or Smoke) { p.Rot = R(-0.7f, 0.7f); p.Spin = R(-0.15f, 0.15f); } // the painted light comes from above
+                if (image < Clouds) { p.Rot = R(-0.7f, 0.7f); p.Spin = R(-0.15f, 0.15f); } // the painted light comes from above
+                if (image >= Sheet) { p.Rot = R(-0.12f, 0.12f); p.Spin = 0; }
                 if (image is Dirt or Splash) { p.Rot = R(-0.35f, 0.35f); p.Spin = 0; p.Pos.Y += size * 0.42f; }
                 Add(p);
             }
         }
         if (d.Light is { } light) Light(pos + Vector3.Up * 2, Color.FromHtml(light.Color), light.Power, light.Range * MathF.Sqrt(scale), light.Seconds);
         if (d.Shake > 0) Shaken?.Invoke(d.Shake * scale, pos);
-        if (d.Scorch > 0) Scorched?.Invoke(pos, d.Scorch * scale);
+        if (d.Scorch > 0) Scorched?.Invoke(pos, d.Scorch * scale, d.Soil);
+        for (int i = (int)(d.Streamers * _amount + 0.5f); i > 0; i--)
+        {
+            float a = R(0, Mathf.Tau), up = R(0.45f, 1.1f), speed = R(11, 25) * MathF.Sqrt(scale), size = R(0.5f, 1.1f) * MathF.Sqrt(scale);
+            _streamers.Add(new Streamer { Pos = pos + Vector3.Up, Vel = new Vector3(MathF.Cos(a), up, MathF.Sin(a)) * speed, Life = R(1.3f, 2.6f), Size = size, Smoke = Ribbons.Start(size * 0.75f, R(1.3f, 2.4f), new Color(0.36f, 0.34f, 0.32f), 0.62f) });
+        }
         if (d.Debris > 0) Debris?.Invoke(pos, Math.Max(1, (int)(d.Debris * _amount)), scale);
     }
 
@@ -195,16 +265,15 @@ public partial class Effects : Node3D
     public void Puff(Vector3 pos, Vector3 vel, float size, float grow, float life, Color color, float alpha, float drag = 0.6f)
     {
         if (_amount < 0.5f && _rng.NextSingle() > _amount * 1.6f) return;
-        Add(new Piece { Pos = pos, Vel = vel, Size = size, Grow = grow, Life = life, Color = Rgb(color), Alpha = alpha, Rot = R(-0.7f, 0.7f), Spin = R(-0.12f, 0.12f), Drag = drag, Image = (byte)(Smoke + _rng.Next(4)) });
+        Add(new Piece { Pos = pos, Vel = vel, Size = size, Grow = grow, Life = life, Color = Rgb(color), Alpha = alpha, Rot = R(-0.7f, 0.7f), Spin = R(-0.12f, 0.12f), Drag = drag, Image = (byte)(Smoke + _rng.Next(Clouds)) });
     }
 
-    /// <summary>One tongue of fire; call it again and again for something that burns.</summary>
-    public void Flame(Vector3 pos, float size, float glow = 3.4f)
+    /// <summary>Fire that burns on. Call it every frame; the seed keeps different fires from moving in step.</summary>
+    public void Flame(Vector3 pos, float size, float seed, float strength = 1)
     {
-        float tall = size * R(1.5f, 2.3f), rise = R(0.8f, 1.6f);
-        Vector3 up = new Vector3(R(-0.22f, 0.22f), 1, R(-0.22f, 0.22f)).Normalized() * rise;
-        Add(new Piece { Pos = pos + new Vector3(R(-0.35f, 0.35f) * size, tall * 0.42f, R(-0.35f, 0.35f) * size), Vel = up, Stretch = tall / rise, Size = size * 1.25f, Grow = 1.15f, Life = R(0.45f, 0.85f), Color = new Vector3(_rng.NextSingle(), 0, 0), Alpha = 1, Glow = glow, Image = Tongue });
-        if (_rng.Next(6) == 0) Add(new Piece { Pos = pos + Vector3.Up * size * 0.5f, Size = size * 3.2f, Grow = 1, Life = 0.35f, Color = new Vector3(1, 0.5f, 0.2f), Alpha = 0.35f, Glow = 0.8f, Image = Glow });
+        if (strength <= 0.02f || !_sheets.TryGetValue("burn", out var s)) return;
+        _once.Add(new Piece { Pos = pos, Size = size * 3.1f, Age = (_clock * 0.30f / MathF.Pow(MathF.Max(0.6f, size), 0.35f) + seed * 7.31f) % 1, Life = 1, Color = new Vector3(0.09f, 0.085f, 0.08f), Alpha = strength, Glow = 3.4f, Image = s.Image });
+        _once.Add(new Piece { Pos = pos + Vector3.Up * size * 0.7f, Size = size * (3.4f + 0.5f * MathF.Sin(_clock * 11 + seed * 40)), Color = new Vector3(1, 0.5f, 0.2f), Alpha = 0.30f * strength, Glow = 0.75f, Image = Glow, Life = 1 });
     }
 
     /// <summary>Glowing bullet that flies from a to b.</summary>
@@ -215,6 +284,39 @@ public partial class Effects : Node3D
         if (len < 1) return;
         const float speed = 300;
         Add(new Piece { Pos = a, Vel = d / len * speed, Life = MathF.Max(0.02f, (len - 3) / speed), Size = width, Grow = 1, Alpha = 1, Glow = 7, Stretch = 0.020f, Color = Rgb(color), Image = Spark });
+    }
+
+    /// <summary>A bright line that stands for a moment: energy beams and pieces of lightning.</summary>
+    public void Beam(Vector3 a, Vector3 b, Color color, float width, float seconds, float glow = 9)
+    {
+        Vector3 d = b - a;
+        if (d.LengthSquared() < 0.01f) return;
+        // the length hides in "stretch", because the piece itself must not move
+        Vector3 still = d.Normalized() * 0.001f;
+        Add(new Piece { Pos = (a + b) / 2, Vel = still, Stretch = d.Length() * 1150, Size = width, Grow = 0.4f, Life = seconds, Color = Rgb(color), Alpha = 1, Glow = glow, Image = Spark });
+        Add(new Piece { Pos = (a + b) / 2, Vel = still, Stretch = d.Length() * 1200, Size = width * 4, Grow = 1, Life = seconds, Color = Rgb(color), Alpha = 0.4f, Glow = glow * 0.25f, Image = Spark });
+    }
+
+    /// <summary>A jagged flash of lightning from the clouds down to this point.</summary>
+    public void Lightning(Vector3 ground)
+    {
+        Vector3 from = ground + new Vector3(R(-30, 30), 190, R(-30, 30));
+        const int steps = 13;
+        var last = from;
+        for (int i = 1; i <= steps; i++)
+        {
+            float t = i / (float)steps;
+            Vector3 next = from.Lerp(ground, t) + new Vector3(R(-7, 7), R(-4, 4), R(-7, 7)) * (i == steps ? 0 : 1);
+            Beam(last, next, new Color(0.80f, 0.89f, 1), 1.5f, R(0.24f, 0.42f), 14);
+            if (_rng.Next(3) == 0)
+            {
+                Vector3 a = next, b = next + new Vector3(R(-18, 18), R(-24, -8), R(-18, 18));
+                Beam(a, b, new Color(0.75f, 0.86f, 1), 0.8f, R(0.14f, 0.26f), 9);
+                Beam(b, b + new Vector3(R(-10, 10), R(-16, -5), R(-10, 10)), new Color(0.75f, 0.86f, 1), 0.5f, R(0.10f, 0.2f), 7);
+            }
+            last = next;
+        }
+        Light(ground + Vector3.Up * 40, new Color(0.8f, 0.9f, 1), 24, 190, 0.35f);
     }
 
     /// <summary>Flash and smoke at the end of a barrel.</summary>
@@ -233,52 +335,31 @@ public partial class Effects : Node3D
 
     // ----- nuclear explosion --------------------------------------------------
 
-    /// <summary>Builds the mushroom cloud: a rolling cap, a rising stem and a wave of dust along the ground.</summary>
+    /// <summary>The simulated mushroom cloud, and a wall of dust that races along the ground.</summary>
     public void Nuclear(Vector3 pos, float radius)
     {
-        Play("nuke", pos);
-        NukeFlash = 1;
         float k = radius / 52;
-        int cap = (int)(150 * MathF.Max(0.5f, _amount)), stem = (int)(76 * MathF.Max(0.5f, _amount)), surge = (int)(110 * MathF.Max(0.4f, _amount));
-        for (int i = 0; i < cap; i++)
-            Add(new Piece { Home = pos, Vel = new Vector3(R(0, Mathf.Tau), R(0, Mathf.Tau), MathF.Sqrt(_rng.NextSingle())), Life = R(17, 25), Size = R(13, 20) * k, Grow = 1.9f, Color = new Vector3(0.66f, 0.58f, 0.50f), Alpha = 0.95f, Glow = 6.5f, Rot = R(0, Mathf.Tau), Spin = R(-0.12f, 0.12f), Image = i % 7 < 5 ? Fire : (byte)(Smoke + _rng.Next(4)), Move = Motion.Cap, Gravity = k, Age = -R(0, 0.35f) });
-        for (int i = 0; i < stem; i++)
-            Add(new Piece { Home = pos, Vel = new Vector3(R(0, Mathf.Tau), _rng.NextSingle(), MathF.Sqrt(_rng.NextSingle())), Life = R(14, 22), Size = R(8, 13) * k, Grow = 1.8f, Color = new Vector3(0.60f, 0.52f, 0.44f), Alpha = 0.9f, Glow = 5.5f, Rot = R(0, Mathf.Tau), Spin = R(-0.15f, 0.15f), Image = i % 2 == 0 ? Fire : (byte)(Smoke + _rng.Next(4)), Move = Motion.Stem, Gravity = k, Age = -R(0.1f, 1.4f) });
+        Play("nuke", pos, MathF.Max(0.45f, k));
+        NukeFlash = Math.Clamp(0.55f + k * 0.45f, 0, 1);
+        if (_sheets.TryGetValue("nuke", out var s)) Add(new Piece { Pos = pos, Size = radius * 3.3f, Grow = 1.06f, Life = 17 + 8 * MathF.Sqrt(k), Color = new Vector3(0.52f, 0.46f, 0.40f), Alpha = 1, Glow = 6.5f, Image = s.Image });
+        int surge = (int)(90 * MathF.Max(0.4f, _amount) * MathF.Min(1.3f, k));
         for (int i = 0; i < surge; i++)
-            Add(new Piece { Home = pos, Vel = new Vector3(R(0, Mathf.Tau), R(0.72f, 1.06f), _rng.NextSingle()), Life = R(6, 12), Size = R(8, 13) * k, Grow = 2.3f, Color = new Vector3(0.58f, 0.50f, 0.41f), Alpha = 0.8f, Rot = R(0, Mathf.Tau), Spin = R(-0.2f, 0.2f), Image = (byte)(Smoke + _rng.Next(4)), Move = Motion.Surge, Gravity = k, Age = -R(0.1f, 0.5f) });
+            Add(new Piece { Home = pos, Vel = new Vector3(R(0, Mathf.Tau), R(0.72f, 1.06f), _rng.NextSingle()), Life = R(7, 14), Size = R(9, 15) * k, Grow = 2.3f, Color = Rgb(Soil.Lerp(new Color(0.6f, 0.55f, 0.48f), 0.5f)), Alpha = 0.7f, Rot = R(-0.6f, 0.6f), Spin = R(-0.1f, 0.1f), Image = (byte)(Smoke + _rng.Next(Clouds)), Move = Motion.Surge, Gravity = k, Age = -R(0.1f, 0.5f) });
     }
 
-    private static Vector3 Mushroom(in Piece p, float t)
+    private static Vector3 Surge(in Piece p, float t)
     {
-        float k = p.Gravity, rise = 1 - MathF.Exp(-t * 0.36f);
-        float cx = MathF.Cos(p.Vel.X), cz = MathF.Sin(p.Vel.X);
-        switch (p.Move)
-        {
-            case Motion.Cap:
-            {
-                float ring = (5 + 17 * (1 - MathF.Exp(-t * 0.30f))) * k, tube = (9 + 7 * rise) * k * (0.35f + 0.65f * p.Vel.Z), roll = p.Vel.Y - 3.4f * (1 - MathF.Exp(-t * 0.42f)) * 2;
-                float r = MathF.Max(0, ring + MathF.Cos(roll) * tube);
-                return p.Home + new Vector3(cx * r, (5 + 86 * rise) * k + MathF.Sin(roll) * tube * 0.8f, cz * r);
-            }
-            case Motion.Stem:
-            {
-                float h = p.Vel.Y * MathF.Min(1, 0.15f + t * 0.5f), r = (4.5f + 9 * MathF.Pow(1 - h, 4) + 5 * h * h * h) * p.Vel.Z * k;
-                float turn = p.Vel.X + t * 0.22f;
-                return p.Home + new Vector3(MathF.Cos(turn) * r, h * (3 + 82 * rise) * k, MathF.Sin(turn) * r);
-            }
-            default:
-            {
-                float r = 62 * k * p.Vel.Y * (1 - MathF.Exp(-t * 0.9f)) + 4;
-                return p.Home + new Vector3(cx * r, (2.5f + p.Vel.Z * 6 * MathF.Min(1, t)) * k, cz * r);
-            }
-        }
+        float k = p.Gravity, r = 62 * k * p.Vel.Y * (1 - MathF.Exp(-t * 0.7f)) + 4;
+        return p.Home + new Vector3(MathF.Cos(p.Vel.X) * r, (2.5f + p.Vel.Z * 6 * MathF.Min(1, t)) * k, MathF.Sin(p.Vel.X) * r);
     }
 
     // ----- every frame --------------------------------------------------------
 
     public void Update(float dt, Camera3D cam)
     {
+        _clock += dt;
         NukeFlash = MathF.Max(0, NukeFlash - dt * 0.42f);
+        _mat.SetShaderParameter("mirrored", _toSun.Dot(cam.GlobalBasis.X) > 0 ? 1f : 0f); // the films are lit from the left
         for (int i = 0; i < _lamps.Length; i++)
         {
             ref var l = ref _lamps[i];
@@ -296,13 +377,26 @@ public partial class Effects : Node3D
             if (p.Age >= p.Life) { _pieces[i--] = _pieces[--_count]; continue; }
             if (p.Age < 0) continue;
             p.Rot += p.Spin * dt;
-            if (p.Move != Motion.Free) { p.Pos = Mushroom(p, p.Age); continue; }
+            if (p.Move == Motion.Surge) { p.Pos = Surge(p, p.Age); continue; }
             if (p.Drag > 0) p.Vel *= MathF.Exp(-p.Drag * dt);
             p.Vel.Y -= p.Gravity * dt;
             p.Pos += p.Vel * dt;
+            if (p.Image is < Clouds or >= Sheet && !p.Flat) p.Pos += Wind * (dt * MathF.Min(1, p.Age * 0.5f)); // smoke drifts, the older the more
             if (p.Gravity > 8 && p.Pos.Y < -0.5f) p.Age = p.Life;
         }
 
+        for (int i = _streamers.Count - 1; i >= 0; i--)
+        {
+            var f = _streamers[i];
+            f.Age += dt;
+            f.Vel = f.Vel * MathF.Exp(-0.35f * dt) + Vector3.Down * (17 * dt);
+            f.Pos += f.Vel * dt;
+            if (f.Age >= f.Life || f.Pos.Y < -0.5f) { _streamers.RemoveAt(i); continue; }
+            _streamers[i] = f;
+            float left = 1 - f.Age / f.Life;
+            Ribbons.Extend(f.Smoke, f.Pos, 1.6f / MathF.Max(0.4f, _amount));
+            _once.Add(new Piece { Pos = f.Pos, Size = f.Size * (0.5f + left), Color = new Vector3(1, 0.55f, 0.2f), Glow = 4.5f * left, Alpha = 1, Image = Glow, Life = 1 });
+        }
         Ribbons.Draw(dt, cam.GlobalPosition, Wind);
 
         // far pieces first, so that smoke covers what lies behind it
@@ -329,27 +423,28 @@ public partial class Effects : Node3D
 
     private void Write(int o, in Piece p, bool once)
     {
-        float t = once ? 0 : p.Age / p.Life, size = p.Size * (1 + (p.Grow - 1) * MathF.Sqrt(t)), alpha = p.Alpha;
-        bool puff = p.Image is >= Smoke and <= Smoke + 3;
-        if (!once)
+        float t = once ? 0 : p.Age / p.Life, size = p.Size * (1 + (p.Grow - 1) * MathF.Sqrt(t)), alpha = p.Alpha, frame = t;
+        if (p.Image >= Sheet)
         {
-            if (puff) alpha *= MathF.Min(1, t * 9) * (1 - t) * (1.35f - 0.35f * t);
-            else if (p.Image is Ring or Dirt or Splash) alpha *= 1 - t * t;
-            else if (p.Image == Tongue) { }
-            else if (p.Image != Fire && p.Stretch < 0.03f || p.Image is Flash or Glow) alpha *= p.Image == Spark && p.Vel.LengthSquared() > 40000 ? 1 : 1 - t;
-            else if (p.Image == Fire && p.Move != Motion.Free) alpha *= MathF.Min(1, p.Age * 2.5f) * MathF.Min(1, (1 - t) * 2.6f);
+            var film = _sheet[p.Image - Sheet];
+            frame = once ? p.Age : film.Loop ? (p.Age * 0.3f + p.Rot * 5 + 5) % 1 : MathF.Pow(t, 1 / film.Pace);
+            if (!once) alpha *= MathF.Min(1, (1 - t) * (film.Loop ? 5 : 2.6f)); // the last third fades into the air
         }
-        Vector3 axis = once ? p.Vel : p.Stretch > 0 ? p.Vel * p.Stretch : default;
-        float age = p.Move != Motion.Free ? MathF.Min(1, 0.06f + 0.86f * MathF.Pow(MathF.Min(1, p.Age / 17f), 0.92f) * (p.Move == Motion.Stem ? 1.15f : 1)) : p.Image == Fire ? MathF.Pow(t, 1.3f) : t;
-        float extra = p.Image switch { Tongue => 0.8f, Glow or Flash or Muzzle or Spark => 1, Ring => p.Glow > 0 ? 1 : 0.35f, _ => 0 };
-        float glow = p.Glow;
+        else if (!once)
+        {
+            if (p.Image < Clouds) alpha *= MathF.Min(1, t * 9) * (1 - t) * (1.35f - 0.35f * t);
+            else if (p.Image is Ring or Dirt or Splash) alpha *= 1 - t * t;
+            else if (p.Stretch < 0.03f || p.Image is Flash or Glow) alpha *= p.Image == Spark && p.Vel.LengthSquared() > 40000 ? 1 : 1 - t;
+        }
+        Vector3 axis = p.Image >= Sheet ? default : once ? p.Vel : p.Stretch > 0 ? p.Vel * p.Stretch : default;
+        float extra = p.Image switch { Glow or Flash or Muzzle or Spark => 1, Ring => p.Glow > 0 ? 1 : 0.35f, _ => 0 };
         var b = _buffer;
         // columns of the matrix are spread over the three rows
         b[o] = axis.X; b[o + 1] = size; b[o + 2] = p.Color.X; b[o + 3] = p.Pos.X;
         b[o + 4] = axis.Y; b[o + 5] = p.Flat ? 1000 + p.Rot % Mathf.Tau : p.Rot; b[o + 6] = p.Color.Y; b[o + 7] = p.Pos.Y;
         b[o + 8] = axis.Z; b[o + 9] = p.Image; b[o + 10] = p.Color.Z; b[o + 11] = p.Pos.Z;
-        Copies.Numbers(b, o, alpha, glow, extra, Math.Clamp(age, 0, 0.999f));
+        Copies.Numbers(b, o, alpha, p.Glow, extra, Math.Clamp(frame, 0, 0.9999f));
     }
 
-    public void Clear() { _count = 0; NukeFlash = 0; Ribbons.Clear(); }
+    public void Clear() { _count = 0; NukeFlash = 0; _streamers.Clear(); Ribbons.Clear(); }
 }

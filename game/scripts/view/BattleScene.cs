@@ -85,15 +85,16 @@ public partial class BattleScene : Node3D
         Night = world.Settings.Time switch { "night" => 1, "dusk" => 0.6f, "dawn" => 0.35f, _ => 0 };
         bool wet = world.Weather.Id is "rain" or "storm" or "fog";
         DustAmount = wet ? 0 : world.Weather.Id is "snow" or "blizzard" ? 0.6f : world.Location.Biome is "desert" or "savanna" or "steppe" ? 1 : 0.5f;
-        DustColor = world.Weather.Id is "snow" or "blizzard" ? new Color(0.9f, 0.93f, 0.97f) : Color.FromHtml(biome.MapColor).Lerp(new Color(0.72f, 0.62f, 0.48f), 0.7f);
+        DustColor = world.Weather.Id is "snow" or "blizzard" ? new Color(0.9f, 0.93f, 0.97f) : Earth(biome.Ground[1]).Lerp(new Color(0.80f, 0.72f, 0.60f), 0.5f);
 
         Fx.Shaken += Rig.Shake;
         Fx.Debris += Units.Throw;
-        Fx.Scorched += (p, r) =>
+        Fx.Soil = world.Weather.Id is "snow" or "blizzard" ? new Color(0.50f, 0.47f, 0.44f) : Earth(biome.Ground[1]);
+        Fx.Scorched += (p, r, soil) =>
         {
             var at = World.Map.Clamp(p.ToSim());
             float ground = World.Map.HeightAt(at);
-            if (ground > -0.2f && p.Y - ground < 5 && World.Map.Kind[World.Map.IndexOf(at)] != Ground.Bridge) { Terrain.Scorch(at, r); Scenery.Mow(at, r, s => V2.Distance(s, at) < r * 0.8f); }
+            if (ground > -0.2f && p.Y - ground < 5 && World.Map.Kind[World.Map.IndexOf(at)] != Ground.Bridge) { Terrain.Scorch(at, r, 0.9f, soil); Scenery.Mow(at, r, s => V2.Distance(s, at) < r * 0.8f); }
         };
         Sky.Thunder += () => Later(0.4 + _rng.NextDouble() * 1.6, () => Audio.At("thunder", Rig.Focus + new Vector3(80, 60, -90), 4, 0.15f));
 
@@ -113,6 +114,17 @@ public partial class BattleScene : Node3D
     }
 
     /// <summary>National colour, lifted a little so that it stays visible on the battlefield.</summary>
+    /// <summary>The colour of bare earth in this landscape, taken from its picture.</summary>
+    private static Color Earth(string ground)
+    {
+        if (App.Content.LoadImage("textures/ground/" + ground) is not { } img) return new Color(0.42f, 0.33f, 0.23f);
+        img.Convert(Image.Format.Rgba8);
+        img.Resize(8, 8, Image.Interpolation.Trilinear);
+        Color sum = new(0, 0, 0);
+        for (int i = 0; i < 64; i++) sum += img.GetPixel(i % 8, i / 8) / 64;
+        return new Color(sum.R, sum.G, sum.B);
+    }
+
     public Color TeamColor(int player)
     {
         var p = World.Players[Math.Clamp(player, 0, World.Players.Count - 1)];
@@ -274,10 +286,7 @@ public partial class BattleScene : Node3D
             {
                 Vector3 at = e.From.To3();
                 Units.Muzzle(e.Entity, 1, out _, out _);
-                for (int i = 0; i < 26; i++) Fx.Puff(at + new Vector3(_rng.NextSingle() * 6 - 3, 0.5f, _rng.NextSingle() * 6 - 3), new Vector3(_rng.NextSingle() * 16 - 8, 1.5f, _rng.NextSingle() * 16 - 8), 3.4f, 2.8f, 4.5f, new Color(0.8f, 0.79f, 0.77f), 0.75f, 1.1f);
-                Fx.Light(at + Vector3.Up * 4, new Color(1, 0.75f, 0.45f), 16, 60, 2.2f);
-                Audio.At("launch", at, 8);
-                Rig.Shake(0.8f, at);
+                Audio.At("launch", at, 8); // the blast itself belongs to the flight, see data/flights
                 break;
             }
             case SimEventKind.Intercept:
@@ -345,6 +354,13 @@ public partial class BattleScene : Node3D
         if (bullet)
         {
             bool heavy = size > 1;
+            if (d.Effect == "beam")
+            {
+                Fx.Beam(from, to, new Color(0.45f, 1, 0.82f), 1.1f, 0.45f, 11);
+                Fx.Play("beam", to);
+                Audio.Shot(d, from);
+                return;
+            }
             if (heavy || _rng.Next(2) == 0) Fx.Tracer(from, to, e.Player % 2 == 0 ? new Color(1, 0.82f, 0.45f) : new Color(1, 0.55f, 0.32f), heavy ? 0.30f : 0.16f);
             if (e.Size > 0 && CanSee(to.ToSim())) { Fx.Play(d.Effect, to + new Vector3((_rng.NextSingle() - 0.5f) * 2, 0, (_rng.NextSingle() - 0.5f) * 2)); if (heavy) Audio.Boom("spark_big", to); }
         }
@@ -356,9 +372,10 @@ public partial class BattleScene : Node3D
     {
         V2 at = World.Map.Clamp(pos.ToSim(), 0);
         if (!CanSee(at) && splash < 11) return;
-        float ground = World.Map.HeightAt(at), usual = effect switch { "small" => 2.2f, "medium" => 5, "large" => 8.5f, "huge" => 12, "fire" => 9.5f, _ => splash };
+        float ground = World.Map.HeightAt(at), usual = effect switch { "small" => 2.2f, "medium" => 5, "large" => 8.5f, "huge" => 13, "buster" => 7, "fire" => 9.5f, "rod" => 14, _ => splash };
+        if (effect == "lightning") Fx.Lightning(at.To3(MathF.Max(0, ground)));
         float scale = usual <= 0 ? 1 : Math.Clamp(splash / usual, 0.8f, 1.35f);
-        if (ground < -0.4f && pos.Y < 2 && effect is "small" or "medium" or "large" or "huge" or "fire" && World.Map.Kind[World.Map.IndexOf(at)] != Ground.Bridge)
+        if (ground < -0.4f && pos.Y < 2 && effect is "small" or "medium" or "large" or "huge" or "buster" or "fire" or "rod" && World.Map.Kind[World.Map.IndexOf(at)] != Ground.Bridge)
         {
             Fx.Play("water", pos with { Y = 0 }, Math.Clamp(splash / 5, 0.6f, 2));
             Audio.Boom("water", pos);
@@ -436,14 +453,21 @@ public partial class BattleScene : Node3D
         {
             if (!CanSee(h.Pos)) continue;
             float fade = Math.Clamp(h.Remaining / MathF.Max(1, h.Total) * 2, 0.2f, 1);
-            int n = (int)(dt * h.Radius * (h.Type == DamageType.Radiation ? 0.5f : 2.6f) * fade * Quality.Particles + _rng.NextSingle());
+            if (h.Type != DamageType.Radiation)
+                for (int i = Math.Min(14, 2 + (int)(h.Radius * 0.9f)); i > 0; i--)
+                {
+                    float a = i * 2.4f + h.Pos.X, r = h.Radius * MathF.Sqrt((i * 0.618f + h.Pos.Y * 0.1f) % 1);
+                    V2 q = World.Map.Clamp(h.Pos + new V2(MathF.Cos(a), MathF.Sin(a)) * r, 0);
+                    Fx.Flame(q.To3(MathF.Max(0, World.Map.SurfaceAt(q))), 1.5f + (i * 0.37f) % 1.4f, i * 0.31f, fade);
+                }
+            int n = (int)(dt * h.Radius * 0.5f * fade * Quality.Particles + _rng.NextSingle());
             for (int i = 0; i < n; i++)
             {
                 float a = _rng.NextSingle() * Mathf.Tau, r = MathF.Sqrt(_rng.NextSingle()) * h.Radius;
                 V2 p = World.Map.Clamp(h.Pos + new V2(MathF.Cos(a), MathF.Sin(a)) * r, 0);
                 Vector3 at = p.To3(MathF.Max(0, World.Map.SurfaceAt(p)));
                 if (h.Type == DamageType.Radiation) Fx.Puff(at + Vector3.Up, new Vector3(0.5f, 0.6f, 0.2f), 8, 1.8f, 6.5f, new Color(0.60f, 0.68f, 0.34f), 0.11f);
-                else { Fx.Flame(at + Vector3.Up * 0.8f, 1.7f + _rng.NextSingle() * 1.4f); if (_rng.Next(4) == 0) Fx.Puff(at + Vector3.Up * 2, new Vector3(0.7f, 3.4f, 0.2f), 2.4f, 3, 3, new Color(0.08f, 0.08f, 0.08f), 0.6f, 0.2f); }
+                else Fx.Puff(at + Vector3.Up * 2, new Vector3(0.7f, 3.4f, 0.2f), 2.8f, 3.4f, 5, new Color(0.08f, 0.08f, 0.08f), 0.6f, 0.2f);
             }
         }
     }

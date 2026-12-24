@@ -1,13 +1,16 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace Meridian.Ui;
 
-/// <summary>Picture button of the command bar with price, queue counter and the clock-like progress shade.</summary>
+/// <summary>Picture button of the command bar with name, price, queue counter and the clock-like progress shade.</summary>
 public partial class IconButton : Control
 {
     public Texture2D? Icon;
-    /// <summary>Small text bottom right (price), and in a circle top left (number in the queue).</summary>
+    /// <summary>Name on the lower edge.</summary>
+    public string Title = "";
+    /// <summary>Small text in the upper right corner (price), and in a circle top left (number in the queue).</summary>
     public string Corner = "", Badge = "", Key = "";
     public Color Tint = Look.Accent, CornerColor = Look.Text;
     /// <summary>0..1 while something is running, otherwise negative.</summary>
@@ -33,7 +36,7 @@ public partial class IconButton : Control
     public void Refresh()
     {
         var h = new HashCode();
-        h.Add(Icon); h.Add(Corner); h.Add(Badge); h.Add(Enabled); h.Add(Active); h.Add(Locked); h.Add((int)(Progress * 200)); h.Add(CornerColor);
+        h.Add(Icon); h.Add(Corner); h.Add(Badge); h.Add(Enabled); h.Add(Active); h.Add(Locked); h.Add((int)(Progress * 200)); h.Add(CornerColor); h.Add(Title);
         int now = h.ToHashCode();
         if (now == _seen) return;
         _seen = now;
@@ -58,25 +61,43 @@ public partial class IconButton : Control
     {
         Vector2 s = Size;
         var all = new Rect2(Vector2.Zero, s);
+        bool photo = Icon != null && Icon.GetWidth() > Icon.GetHeight() * 1.4f;
         DrawRect(all, _over ? new Color(0.15f, 0.21f, 0.26f) : new Color(0.075f, 0.108f, 0.138f));
-        // light falls on the upper half
-        DrawRect(new Rect2(0, 0, s.X, s.Y * 0.45f), new Color(1, 1, 1, 0.035f));
-        if (Active) DrawRect(all, new Color(Tint, 0.22f));
-        float push = _down ? 1.5f : 0;
         if (Icon != null)
         {
             Vector2 t = Icon.GetSize();
-            float k = MathF.Min((s.X - 8) / t.X, (s.Y - 6) / t.Y);
-            var at = new Rect2((s - t * k) / 2 + new Vector2(0, push), t * k);
-            DrawTextureRect(Icon, at, false, Locked ? new Color(0.36f, 0.42f, 0.48f, 0.55f) : Enabled ? Colors.White : new Color(0.55f, 0.6f, 0.65f, 0.8f));
+            float light = Locked ? 0.56f : Enabled ? 1 : 0.74f;
+            if (_over) light = MathF.Min(1.12f, light * 1.2f);
+            var tint = new Color(light, light, light * (Locked ? 1.12f : 1));
+            if (photo)
+            {
+                // a photograph fills the whole button; what sticks out is cut off
+                float k = MathF.Max(s.X / t.X, s.Y / t.Y) * (_down ? 1.03f : 1);
+                Vector2 part = s / k;
+                DrawTextureRectRegion(Icon, all, new Rect2((t - part) / 2, part), tint);
+            }
+            else
+            {
+                float k = MathF.Min((s.X - 8) / t.X, (s.Y - (Title != "" ? 22 : 6)) / t.Y);
+                DrawTextureRect(Icon, new Rect2((s - new Vector2(0, Title != "" ? 16 : 0) - t * k) / 2 + new Vector2(0, _down ? 1.5f : 0), t * k), false, Locked ? new Color(0.36f, 0.42f, 0.48f, 0.55f) : Enabled ? Colors.White : new Color(0.55f, 0.6f, 0.65f, 0.8f));
+            }
         }
+        if (Active) DrawRect(all, new Color(Tint, 0.20f));
         if (Progress is >= 0 and < 1) Shade(Progress);
         if (_flash > 0) DrawRect(all, new Color(1, 1, 1, 0.25f * _flash));
+        if (Title != "")
+        {
+            DrawPolygon([new Vector2(0, s.Y - 30), new Vector2(s.X, s.Y - 30), s, new Vector2(0, s.Y)], [new Color(0, 0, 0, 0), new Color(0, 0, 0, 0), new Color(0, 0, 0, 0.92f), new Color(0, 0, 0, 0.92f)]);
+            int size = 13;
+            while (size > 9 && Look.Bold.GetStringSize(Title, HorizontalAlignment.Left, -1, size).X > s.X - 8) size--;
+            DrawString(Look.Bold, new Vector2(4, s.Y - 5), Title, HorizontalAlignment.Center, s.X - 8, size, Locked ? Look.Dim : Colors.White);
+        }
+        if (Locked && Look.Icon("glyph_lock") is { } closed) { DrawRect(new Rect2(0, 0, 25, 20), new Color(0, 0, 0, 0.62f)); DrawTextureRect(closed, new Rect2(2, 1.5f, 21, 17), false, new Color(1, 1, 1, 0.85f)); }
         if (Corner != "")
         {
-            float w = Look.Bold.GetStringSize(Corner, HorizontalAlignment.Left, -1, 13).X;
-            DrawRect(new Rect2(s.X - w - 8, s.Y - 17, w + 8, 17), new Color(0, 0, 0, 0.62f));
-            DrawString(Look.Bold, new Vector2(s.X - w - 4, s.Y - 4), Corner, HorizontalAlignment.Left, -1, 13, Locked ? Look.Dim : CornerColor);
+            float w = Look.Bold.GetStringSize(Corner, HorizontalAlignment.Left, -1, 13).X, y = Title != "" ? 0 : s.Y - 17;
+            DrawRect(new Rect2(s.X - w - 8, y, w + 8, 17), new Color(0, 0, 0, 0.68f));
+            DrawString(Look.Bold, new Vector2(s.X - w - 4, y + 13), Corner, HorizontalAlignment.Left, -1, 13, Locked ? Look.Dim : CornerColor);
         }
         if (Badge != "")
         {
@@ -86,7 +107,11 @@ public partial class IconButton : Control
             DrawString(Look.Bold, new Vector2(13 - w / 2, 18), Badge, HorizontalAlignment.Left, -1, 14, Colors.White);
         }
         if (Key != "") DrawString(Look.Font, new Vector2(s.X - 13, 13), Key, HorizontalAlignment.Left, -1, 11, new Color(1, 1, 1, 0.45f));
-        DrawRect(all.Grow(-0.5f), _over && !Locked ? Tint : Active ? Tint.Darkened(0.15f) : new Color(0.17f, 0.25f, 0.31f), false, _over || Active ? 2 : 1);
+        // steel edge: light above, dark below, and the colour of the section when it matters
+        DrawRect(all.Grow(-0.5f), new Color(0, 0, 0, 0.85f), false, 1);
+        DrawLine(new Vector2(1, 1.5f), new Vector2(s.X - 1, 1.5f), new Color(1, 1, 1, 0.20f), 1);
+        DrawLine(new Vector2(1.5f, 1), new Vector2(1.5f, s.Y - 1), new Color(1, 1, 1, 0.09f), 1);
+        if (_over && !Locked || Active) DrawRect(all.Grow(-1), _over && !Locked ? Tint : Tint.Darkened(0.15f), false, 2);
     }
 
     /// <summary>Darkens the part that is still to do, running clockwise from the top.</summary>
@@ -94,7 +119,7 @@ public partial class IconButton : Control
     {
         Vector2 c = Size / 2;
         float from = done * Mathf.Tau;
-        var points = new System.Collections.Generic.List<Vector2> { c, Edge(from) };
+        var points = new List<Vector2> { c, Edge(from) };
         foreach (float corner in new[] { MathF.Atan2(c.X, c.Y), Mathf.Pi - MathF.Atan2(c.X, c.Y), Mathf.Pi + MathF.Atan2(c.X, c.Y), Mathf.Tau - MathF.Atan2(c.X, c.Y) }) if (corner > from + 0.001f) points.Add(Edge(corner));
         points.Add(Edge(Mathf.Tau - 0.0001f));
         DrawColoredPolygon([.. points], new Color(0, 0, 0, 0.62f));

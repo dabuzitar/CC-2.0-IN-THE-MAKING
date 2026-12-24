@@ -51,6 +51,20 @@ public static class Content
         return Textures[relative] = img == null ? null : ImageTexture.CreateFromImage(img);
     }
 
+    /// <summary>A photograph of the interface. Weak computers get it at half the size.</summary>
+    public static ImageTexture? Photo(string name)
+    {
+        string relative = "photos/" + name;
+        if (Textures.TryGetValue(relative, out var known)) return known;
+        var img = LoadImage(relative);
+        if (img != null)
+        {
+            if (Settings.Now.Quality.Light) img.Resize(img.GetWidth() / 2, img.GetHeight() / 2, Image.Interpolation.Lanczos);
+            img.GenerateMipmaps();
+        }
+        return Textures[relative] = img == null ? null : ImageTexture.CreateFromImage(img);
+    }
+
     public static AudioStream? Sound(string name)
     {
         if (Sounds.TryGetValue(name, out var known)) return known;

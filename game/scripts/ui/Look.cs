@@ -25,6 +25,26 @@ public static class Look
     public static Texture2D? Icon(string name) => Content.Texture("icons/" + name);
     public static Texture2D? Flag(string country) => Content.Texture("flags/" + country);
 
+    /// <summary>
+    /// The real photograph of a unit, building, weapon or project from the folder "photos". Countries with eastern equipment
+    /// use "name.east.jpg" where it exists. Without a photograph the drawn picture is shown.
+    /// </summary>
+    public static Texture2D? Photo(string id, CountryDef? country = null) =>
+        (country?.Style is "eastern" or "oriental" ? Content.Photo(id + ".east") : null) ?? Content.Photo(id) ?? Icon(id) ?? Icon("glyph_" + id);
+
+    /// <summary>A photograph in a thin frame.</summary>
+    public static PanelContainer Framed(Texture2D? photo, float w, float h, Color edge)
+    {
+        var box = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin, SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        var style = new StyleBoxFlat { BgColor = new Color(0.02f, 0.03f, 0.04f), BorderColor = edge, ContentMarginLeft = 2, ContentMarginRight = 2, ContentMarginTop = 2, ContentMarginBottom = 2 };
+        style.SetBorderWidthAll(2);
+        box.AddThemeStyleboxOverride("panel", style);
+        var picture = Picture(photo, w, h, true);
+        picture.ClipContents = true;
+        box.AddChild(picture);
+        return box;
+    }
+
     public static StyleBoxFlat Box(Color fill, Color? edge = null, int width = 1, int radius = 3, int pad = 8)
     {
         var b = new StyleBoxFlat { BgColor = fill, BorderColor = edge ?? Edge, ContentMarginLeft = pad, ContentMarginRight = pad, ContentMarginTop = pad * 0.6f, ContentMarginBottom = pad * 0.6f };

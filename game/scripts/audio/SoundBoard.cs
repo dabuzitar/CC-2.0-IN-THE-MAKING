@@ -96,8 +96,8 @@ public partial class SoundBoard : Node3D
     {
         string? name = effect switch
         {
-            "spark" => null, "spark_big" => "hit", "small" or "airburst" => "boom_small", "medium" or "vehicle_death" or "air_death" or "scatter" => "boom_medium", "large" or "fire" or "collapse_small" or "ship_death" => "boom_large",
-            "huge" or "collapse_large" => "boom_huge", "emp" => "emp", "water" => "splash", "nuke" => "nuke", _ => "boom_small"
+            "spark" => null, "spark_big" => "hit", "small" or "airburst" => "boom_small", "medium" or "vehicle_death" or "air_death" or "scatter" => "boom_medium", "large" or "fire" or "collapse_small" or "ship_death" or "lightning" => "boom_large",
+            "huge" or "collapse_large" or "buster" or "rod" => "boom_huge", "emp" => "emp", "water" => "splash", "nuke" => "nuke", _ => "boom_small"
         };
         if (name == null) return;
         At(name, pos, name switch { "hit" => -12, "boom_small" => -3, "boom_medium" => 1, "boom_large" => 5, "boom_huge" => 9, "nuke" => 16, _ => 0 }, 0.1f, name == "hit" ? 0.09f : 0.04f);

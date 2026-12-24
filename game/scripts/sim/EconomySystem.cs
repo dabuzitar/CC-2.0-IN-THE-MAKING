@@ -299,6 +299,24 @@ public sealed class EconomySystem(World w)
         return Potential(p) * Mood(p) * (1 - depends + depends * state);
     }
 
+    // ----- what something would earn, in money per minute -------------------
+
+    /// <summary>What holding the trade route is worth compared with leaving it alone or to the enemy.</summary>
+    public float RouteGain(Player p)
+    {
+        if (Route is not { } route) return 0;
+        var r = w.Data.Rules;
+        float depends = p.Economy.RouteDependence;
+        float Share(float state) => 1 - depends + depends * state;
+        float held = Share(r.RouteHeld), other = route.Owner == p.Id || route.Owner < 0 ? Share(r.RouteNeutral) : w.Tick < p.DealUntil ? Share(r.RouteDeal) : Share(r.RouteBlocked);
+        return MathF.Max(0, Potential(p) * Mood(p) * (held - other) * 60);
+    }
+
+    public float CityGain(Player p, Zone z) =>
+        z.Population / 1000f * w.Data.Rules.CityTaxPerThousand * (z.Ruined ? 0.6f : 1) * p.Bonus("economy.cityTax") * p.Morale * (p.Difficulty?.IncomeBonus ?? 1) * 60;
+
+    public float OilGain(Player p) => (w.FindDef(p, Role.Derrick)?.Income ?? 0) * p.Bonus("economy.oil") * (p.Difficulty?.IncomeBonus ?? 1) * 60;
+
     /// <summary>Tells the player in plain words what holds the economy back and how to fix it.</summary>
     private void Explain(Player p, IncomeReport i, Zone? route, float mood)
     {

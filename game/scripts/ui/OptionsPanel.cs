@@ -48,7 +48,13 @@ public partial class OptionsPanel : ColorRect
         Slide(other, "Everything", s.Master, 0, 1, v => s.Master = v); Slide(other, "Effects", s.Effects, 0, 1, v => s.Effects = v); Slide(other, "Music", s.Music, 0, 1, v => s.Music = v); Slide(other, "Voices", s.Voice, 0, 1, v => s.Voice = v);
         other.AddChild(Look.Label("CONTROLS", 15, Look.Accent, true));
         Check(other, "Scroll at the edge of the screen", s.EdgeScroll, v => s.EdgeScroll = v);
-        Check(other, "Classic: orders with the left button", s.LeftClickOrders, v => s.LeftClickOrders = v);
+        var mouse = new OptionButton { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(360, 0) };
+        mouse.AddItem("Mouse: left attacks, right moves and selects");
+        mouse.AddItem("Mouse: left does everything, right lets go");
+        mouse.AddItem("Mouse: left selects, right gives orders");
+        mouse.Selected = (int)s.Mouse;
+        mouse.ItemSelected += i => { s.Mouse = (MouseScheme)(int)i; Changed(); };
+        other.AddChild(mouse);
         Check(other, "Television interviews", s.Broadcasts, v => s.Broadcasts = v);
         Check(other, "Show tips", s.Tips, v => s.Tips = v);
         Slide(other, "Scroll speed", s.ScrollSpeed, 0.4f, 2, v => s.ScrollSpeed = v);

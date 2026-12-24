@@ -1,0 +1,263 @@
+{
+ "aa_tracked": {
+  "title": "M163 Vulcan anti-aircraft gun system vehicle.jpg",
+  "author": "Unknown author Unknown author",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:M163_Vulcan_anti-aircraft_gun_system_vehicle.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"crop\": [0.1, 0.18, 1, 1], \"from\": \"land/aa_tracked/02\"}"
+ },
+ "attack_firefinch": {
+  "title": "A U.S. Marine Corps AV-8B Harrier aircraft assigned to Marine Attack Squadron (VMA) 311 flies over Helmand province, Afghanistan, June 10, 2013 130610-M-SA716-070.jpg",
+  "author": "Sgt Gabriela Garcia",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:A_U.S._Marine_Corps_AV-8B_Harrier_aircraft_assigned_to_Marine_Attack_Squadron_(VMA)_311_flies_over_Helmand_province,_Afghanistan,_June_10,_2013_130610-M-SA716-070.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"air/attack_firefinch/02\"}"
+ },
+ "bomber_bear": {
+  "title": "Grumman F-14A Tomcat of VF-51 escorts Soviet Tupolev Tu-95RTs over the Pacific Ocean on 21 November 1984 (330-CFD-DN-SC-85-10065).jpg",
+  "author": "U.S. Navy photo 330-CFD-DN-SC-85-10065",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Grumman_F-14A_Tomcat_of_VF-51_escorts_Soviet_Tupolev_Tu-95RTs_over_the_Pacific_Ocean_on_21_November_1984_(330-CFD-DN-SC-85-10065).jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"crop\": [0.1, 0.0, 1.0, 0.68], \"from\": \"air/bomber_bear/13\"}"
+ },
+ "bomber_cloudbreaker": {
+  "title": "96th Bomb Squadron B-52 flies over Dubai Airshow 2025.jpg",
+  "author": "Staff Sgt. Tylin Rust",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:96th_Bomb_Squadron_B-52_flies_over_Dubai_Airshow_2025.jpg",
+  "tags": [
+   "PD US Air Force",
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"air/bomber_cloudbreaker/01\"}"
+ },
+ "bomber_manta": {
+  "title": "B-2 Spirit.jpg",
+  "author": "Staff Sgt. Bennie J. Davis III",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:B-2_Spirit.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"air/bomber_manta/10\"}"
+ },
+ "drone_condor": {
+  "title": "The Airman behind the aircraft 151013-F-SD165-008.jpg",
+  "author": "Airman 1st Class Emily Kenney",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Airman_behind_the_aircraft_151013-F-SD165-008.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"air/drone_condor/04\"}"
+ },
+ "heli_dragonfly": {
+  "title": "A US Army (USA) AH-64D Apache Longbow helicopter, armed with AGM-114 Hellfire air-to-ground missiles and 2.75-inch rocket pods in flight during a test conducted at the Boeing-McDonn - DPLA - 6f7f7964fad60140fa276733138106b9.jpeg",
+  "author": "Department of Defense. American Forces Information Service. Defense Visual Information Center. 1994",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:A_US_Army_(USA)_AH-64D_Apache_Longbow_helicopter,_armed_with_AGM-114_Hellfire_air-to-ground_missiles_and_2.75-inch_rocket_pods_in_flight_during_a_test_conducted_at_the_Boeing-McDonn_-_DPLA_-_6f7f7964fad60140fa276733138106b9.jpeg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"air/heli_dragonfly/02\"}"
+ },
+ "heli_gadfly": {
+  "title": "OH-6 Right side.jpg",
+  "author": "unknown",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:OH-6_Right_side.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"air/heli_gadfly/04\"}"
+ },
+ "heli_gryphon": {
+  "title": "Afghan Air Corps Mi-35, 2009.jpg",
+  "author": "Photographer's Name: SSgt. Angelita Lawrence",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Afghan_Air_Corps_Mi-35,_2009.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"air/heli_gryphon/01\"}"
+ },
+ "heli_stork": {
+  "title": "Chinook Crew Accelerates Critical Logistics Support at DCTC (9020584).jpg",
+  "author": "U.S. Army 1ABCT-1AD by Spc. Owen Hayenga",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Chinook_Crew_Accelerates_Critical_Logistics_Support_at_DCTC_(9020584).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"air/heli_stork/04\"}"
+ },
+ "heli_stork.east": {
+  "title": "Shanti Prayas IV - PKO Demonstration Event (8266659).jpg",
+  "author": "U.S. Marine Corps photo by Lance Cpl. John Hall",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Shanti_Prayas_IV_-_PKO_Demonstration_Event_(8266659).jpg",
+  "tags": [
+   "PD US Marines"
+  ],
+  "from": "{\"crop\": [0.2, 0.2, 1.0, 1.0], \"from\": \"air/heli_stork.east/00\"}"
+ },
+ "jet_delta": {
+  "title": "070723-N-6524M-004.jpg",
+  "author": "DoD photo by: Mass Communication Specialist Seaman Brandon Morris",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:070723-N-6524M-004.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"air/jet_delta/09\"}"
+ },
+ "jet_eagle": {
+  "title": "An F-15E Strike Eagle assigned to Mountain Home Air Force Base, Idaho, flies during a Red Flag 15-3 sortie at Nellis AFB, Nev., July 13, 2015.jpg",
+  "author": "US Air Force from USA",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:An_F-15E_Strike_Eagle_assigned_to_Mountain_Home_Air_Force_Base,_Idaho,_flies_during_a_Red_Flag_15-3_sortie_at_Nellis_AFB,_Nev.,_July_13,_2015.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"air/jet_eagle/13\"}"
+ },
+ "jet_fulcrum": {
+  "title": "NASA at EAA AirVenture Oshkosh (NHQ20260724 admin 0025).jpg",
+  "author": "NASA Kennedy Space Center / NASA/John Kraus",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:NASA_at_EAA_AirVenture_Oshkosh_(NHQ20260724_admin_0025).jpg",
+  "tags": [
+   "PD NASA"
+  ],
+  "from": "{\"from\": \"air/jet_fulcrum/01\"}"
+ },
+ "jet_northwind": {
+  "title": "Aero-Sukhoi1.JPG",
+  "author": "The original uploader was Grubb at English Wikipedia .",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Aero-Sukhoi1.JPG",
+  "tags": [
+   "PD-user"
+  ],
+  "from": "{\"from\": \"air/jet_northwind/02\"}"
+ },
+ "jet_stormcrow": {
+  "title": "169th Fighter Wing - F-16 in flight.jpg",
+  "author": "United States Air Force",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:169th_Fighter_Wing_-_F-16_in_flight.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"air/jet_stormcrow/02\"}"
+ },
+ "jet_swiftlet": {
+  "title": "230712-N-HT995-2494 The \"River Rattlers\" of Fighter Squadron Composite (VFC) 204 Conduct Flight Operations (cropped).jpg",
+  "author": "U.S. Navy photo by Mass Communication Specialist 2nd Class Omar N. Rubi",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:230712-N-HT995-2494_The_%22River_Rattlers%22_of_Fighter_Squadron_Composite_(VFC)_204_Conduct_Flight_Operations_(cropped).jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"air/jet_swiftlet/00\"}"
+ },
+ "stealth_heron": {
+  "title": "US Air Force F-117 Nighthawk.jpg",
+  "author": "U.S. Air Force photo by Staff Sgt. DERRICK C. GOODE",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:US_Air_Force_F-117_Nighthawk.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"air/stealth_heron/06\"}"
+ },
+ "stealth_nightglass": {
+  "title": "A U.S. Air Force pilot navigates an F-35A Lightning II aircraft assigned to the 58th Fighter Squadron, 33rd Fighter Wing into position to refuel with a KC-135 Stratotanker assigned to the 336th Air Refueling 130516-F-XL333-367.jpg",
+  "author": "MSgt John Nimmo Sr.",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:A_U.S._Air_Force_pilot_navigates_an_F-35A_Lightning_II_aircraft_assigned_to_the_58th_Fighter_Squadron,_33rd_Fighter_Wing_into_position_to_refuel_with_a_KC-135_Stratotanker_assigned_to_the_336th_Air_Refueling_130516-F-XL333-367.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"air/stealth_nightglass/10\"}"
+ },
+ "stealth_paleowl": {
+  "title": "YF-23 front right view.jpg",
+  "author": "U.S. Air Force",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:YF-23_front_right_view.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"air/stealth_paleowl/06\"}"
+ },
+ "tank_citadel": {
+  "title": "140821-A-SF231-268 (14885345147).jpg",
+  "author": "U.S. Department of Defense Current Photos",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:140821-A-SF231-268_(14885345147).jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"land/tank_citadel/08\"}"
+ },
+ "tank_civet": {
+  "title": "M10 Booker.jpg",
+  "author": "United States Army",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:M10_Booker.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/tank_civet/03\"}"
+ },
+ "tank_granit": {
+  "title": "KICTC Rotation Builds Lethal, Ready Raider Teams (9373231).jpg",
+  "author": "U.S. Army 1BCT-4ID by 1st Lt. Destinee Fleming",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:KICTC_Rotation_Builds_Lethal,_Ready_Raider_Teams_(9373231).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"crop\": [0.6, 0.4, 1.0, 0.8], \"from\": \"land/tank_granit/01\"}"
+ },
+ "tank_ironwood": {
+  "title": "Austrian Leopard 2A4 170508-A-DN311-162 (34438972361).jpg",
+  "author": "Spc. Nathanael Mercado, U.S. Army",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Austrian_Leopard_2A4_170508-A-DN311-162_(34438972361).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/tank_ironwood/06\"}"
+ },
+ "tank_oldguard": {
+  "title": "M60A3 2.jpg",
+  "author": "SRA D. Myles Cullen, USAF",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:M60A3_2.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"land/tank_oldguard/11\"}"
+ },
+ "tank_oldguard.east": {
+  "title": "HVO Army T-55 Glamoc firing MG.jpg",
+  "author": "SSG KIM PRICE",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:HVO_Army_T-55_Glamoc_firing_MG.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"land/tank_oldguard/07\"}"
+ }
+}

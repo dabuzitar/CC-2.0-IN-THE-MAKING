@@ -1,0 +1,16 @@
+{
+  "boat_cutter": ["Cyclone class patrol ships", "Island class patrol boats", "Marine Protector class coastal patrol boats", "Sentinel class cutters"],
+  "boat_raider": ["Combatant Craft Assault", "Mark V Special Operations Craft", "Special Operations Craft-Riverine", "SOC-R", "Rigid-hulled inflatable boats of the United States Navy"],
+  "ship_corvette": ["USS Independence (LCS-2)", "Independence class littoral combat ships", "Freedom class littoral combat ships", "USS Freedom (LCS-1)"],
+  "ship_corvette.east": ["Tarantul class missile boats", "Tarantul class corvettes", "Nanuchka class corvettes", "Grisha class corvettes"],
+  "ship_frigate": ["Oliver Hazard Perry class frigates", "USS Rodney M. Davis (FFG-60)", "USS Gary (FFG-51)", "USS Ingraham (FFG-61)"],
+  "ship_frigate.east": ["Krivak class frigates", "Neustrashimy class frigates", "Neustrashimyy (ship, 1988)", "Yaroslav Mudryy (ship, 2009)"],
+  "ship_destroyer": ["Arleigh Burke class destroyers", "USS Arleigh Burke (DDG-51)", "USS Winston S. Churchill (DDG-81)", "USS Dewey (DDG-105)"],
+  "ship_destroyer.east": ["Udaloy class destroyers", "Sovremenny class destroyers", "Sovremennyy (ship, 1978)", "Admiral Panteleyev (ship, 1990)", "Slava class cruisers"],
+  "sub_deepwater": ["Virginia class submarines", "Los Angeles class submarines", "USS Virginia (SSN-774)", "USS Texas (SSN-775)"],
+  "sub_deepwater.east": ["Typhoon class submarines", "Akula class submarines", "Victor class submarines", "Oscar class submarines"],
+  "sub_stillwater": ["Kilo class submarines", "Gotland class submarines", "HSwMS Gotland", "Type 212 submarines", "Ohio class submarines"],
+  "carrier_sovereign": ["Nimitz class aircraft carriers", "USS Gerald R. Ford (CVN-78)", "USS Nimitz (CVN-68)", "USS Ronald Reagan (CVN-76)"],
+  "carrier_sovereign.east": ["Admiral Kuznetsov (ship, 1985)", "Kiev class aircraft carriers", "Admiral Kuznetsov class aircraft carriers"],
+  "carrier_seabridge": ["Wasp class amphibious assault ships", "USS Makin Island (LHD-8)", "USS America (LHA-6)", "USS Wasp (LHD-1)"]
+}

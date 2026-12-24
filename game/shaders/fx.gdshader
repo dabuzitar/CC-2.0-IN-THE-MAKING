@@ -5,18 +5,22 @@ render_mode unshaded, blend_premul_alpha, depth_draw_never, cull_disabled, shado
 //   column 0 = direction it is stretched along (0 = faces the camera)
 //   column 1 = size, rotation (1000 = lies flat), image number
 //   column 2 = colour
-//   custom   = opacity, glow, additive share, age 0..1
+//   custom   = opacity, glow, additive share, age or moment of the film 0..1
+// Image numbers: 0-15 single clouds, 20-27 small shapes, from 40 films of simulated explosions.
 #include "res://shaders/colour.gdshaderinc"
 //DEFINES
-uniform sampler2D fire_tex : filter_linear_mipmap, repeat_disable;   // 6 x 6 frames: light from above, heat, light from the side, opacity
-uniform sampler2D smoke_tex : filter_linear_mipmap, repeat_disable;  // 2 x 2 puffs, same channels
-uniform sampler2D small_tex : filter_linear_mipmap, repeat_disable;  // 4 x 2 small shapes
+uniform sampler2DArray sheet_tex : filter_linear_mipmap, repeat_disable; // 8 x 8 pictures: light from above, heat, light from the left, opacity
+uniform sampler2DArray flow_tex : filter_linear, repeat_disable;         // movement of every spot until the next picture
+uniform vec3 sheet_info[12];                                             // foot point, strength of the movement, repeats
+uniform sampler2D smoke_tex : filter_linear_mipmap, repeat_disable;      // 4 x 4 clouds, same channels
+uniform sampler2D small_tex : filter_linear_mipmap, repeat_disable;      // 4 x 2 small shapes
 #ifdef SOFT
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 #endif
 uniform vec3 sun_color = vec3(1.0);
 uniform vec3 sky_color = vec3(0.4, 0.5, 0.6);
 uniform float sun_height = 0.8;
+uniform float mirrored = 0.0;
 
 varying flat vec4 look;    // image, glow, additive, age
 varying flat vec4 color;
@@ -29,7 +33,7 @@ void vertex() {
 	vec2 q = UV - 0.5;
 	uv2 = vec2(UV.x, 1.0 - UV.y);
 	vec3 world;
-	float len = length(axis);
+	float len = length(axis), pull = 0.0;
 	if (len > 0.0001) {
 		vec3 dir = axis / len;
 		vec3 side = normalize(cross(dir, normalize(CAMERA_POSITION_WORLD - pos)));
@@ -39,22 +43,37 @@ void vertex() {
 		vec2 t = vec2(q.x * cos(r) - q.y * sin(r), q.x * sin(r) + q.y * cos(r)) * set.x;
 		world = pos + vec3(t.x, 0.0, t.y);
 	} else {
+		if (set.z > 39.0) {
+			// a film stands with its foot on the ground; seen from straight above its middle lies there
+			q.y += (0.5 - sheet_info[int(set.z + 0.5) - 40].x) * clamp(INV_VIEW_MATRIX[1].y * 1.35, 0.0, 1.1);
+			pull = set.x * 0.36;
+		}
+		if (set.z < 16.0 || set.z > 39.0) uv2.x = mix(uv2.x, 1.0 - uv2.x, mirrored);
 		vec2 t = vec2(q.x * cos(set.y) - q.y * sin(set.y), q.x * sin(set.y) + q.y * cos(set.y)) * set.x;
 		world = pos + INV_VIEW_MATRIX[0].xyz * t.x + INV_VIEW_MATRIX[1].xyz * t.y;
 	}
 	VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
-}
-
-float blob(vec2 p) {
-	vec2 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	vec4 h = fract(sin(vec4(dot(i, vec2(41.3, 289.1)), dot(i + vec2(1.0, 0.0), vec2(41.3, 289.1)), dot(i + vec2(0.0, 1.0), vec2(41.3, 289.1)), dot(i + 1.0, vec2(41.3, 289.1)))) * 43758.5);
-	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+	// films come a little towards the camera, so that their lower half is not hidden by the ground they stand on
+	VERTEX *= 1.0 - min(pull / max(length(VERTEX), 0.1), 0.5);
 }
 
 vec4 tile(sampler2D tex, vec2 uv, float n, vec2 grid) {
 	vec2 c = vec2(mod(n, grid.x), floor(n / grid.x));
 	return texture(tex, (c + clamp(uv, 0.004, 0.996)) / grid);
+}
+
+vec4 film(vec2 uv, float layer, float moment) {
+	vec3 info = sheet_info[int(layer + 0.5)];
+	float f = moment * (info.z > 0.5 ? 64.0 : 63.0), i = floor(f), t = f - i, j = info.z > 0.5 ? mod(i + 1.0, 64.0) : min(i + 1.0, 63.0);
+	vec2 a = vec2(mod(i, 8.0), floor(i / 8.0)), b = vec2(mod(j, 8.0), floor(j / 8.0));
+	uv = clamp(uv, 0.003, 0.997);
+#ifdef FLOW
+	// both pictures are bent towards the moment between them, so that slow motion does not flicker
+	vec2 v = (textureLod(flow_tex, vec3((a + clamp(uv, 0.01, 0.99)) / 8.0, layer), 0.0).rg - 0.5) * 2.0 * info.y;
+	return mix(texture(sheet_tex, vec3((a + clamp(uv - v * t, 0.003, 0.997)) / 8.0, layer)), texture(sheet_tex, vec3((b + clamp(uv + v * (1.0 - t), 0.003, 0.997)) / 8.0, layer)), t);
+#else
+	return mix(texture(sheet_tex, vec3((a + uv) / 8.0, layer)), texture(sheet_tex, vec3((b + uv) / 8.0, layer)), t);
+#endif
 }
 
 void fragment() {
@@ -66,43 +85,26 @@ void fragment() {
 #endif
 	vec3 c;
 	float alpha;
-	if (look.x > 19.5) {
-		// a tongue of fire, drawn without a picture: uv2.x runs from the foot to the tip
-		float y = uv2.x, x = (uv2.y - 0.5) * 2.0, t = look.w, seed = color.r * 40.0;
-		x += (blob(vec2(y * 2.6 - t * 3.2, seed)) - 0.5) * 0.95 * y;
-		float lick = blob(vec2(y * 5.0 - t * 7.0, seed + x * 2.8)) * 0.6 + blob(vec2(y * 11.0 - t * 13.0, seed * 1.7 + x * 6.5)) * 0.4;
-		float w = 0.7 * pow(max(1.0 - y, 0.0), 0.65) * smoothstep(-0.03, 0.2, y);
-		float heat = clamp(1.0 - abs(x) / max(w, 0.02), 0.0, 1.0);
-		heat = clamp(heat * 1.35 - lick * (0.4 + 0.95 * y), 0.0, 1.0); // torn into licks towards the tip
-		float power = sin(3.14159 * clamp(t * 0.96 + 0.02, 0.0, 1.0));
-		alpha = smoothstep(0.0, 0.3, heat) * power * a;
-		c = mix(vec3(0.85, 0.13, 0.015), vec3(1.0, 0.66, 0.22), smoothstep(0.08, 0.7, heat) * (1.0 - 0.55 * y)) * look.y * alpha;
-	} else if (look.x < 5.0) {
-		vec4 t;
-		if (look.x < 0.5) {
-			float f = look.w * 35.0;
-			t = mix(tile(fire_tex, uv2, floor(f), vec2(6.0)), tile(fire_tex, uv2, min(35.0, floor(f) + 1.0), vec2(6.0)), fract(f));
-			t.a *= 1.0 - smoothstep(0.30, 0.49, length(uv2 - 0.5)); // old puffs fill the tile: let them end softly
-		} else {
-			t = tile(smoke_tex, uv2, look.x - 1.0, vec2(2.0));
-			t.a *= 1.0 - smoothstep(0.32, 0.5, length(uv2 - 0.5)); // no square corners
-		}
+	if (look.x < 16.0 || look.x > 39.0) {
+		vec4 t = look.x > 39.0 ? film(uv2, look.x - 40.0, look.w) : tile(smoke_tex, uv2, look.x, vec2(4.0));
 		alpha = t.a * a;
-		float lit = mix(0.35, 1.0, mix(t.b, t.r, sun_height));
-		c = color.rgb * (sky_color * (0.45 + 0.55 * t.r) + sun_color * lit) * alpha;
-		float h = look.x < 0.5 ? t.g : 0.0;
+		float above = t.r * t.r, lit = mix(t.b * t.b, above, sun_height), h = t.g;
+		c = color.rgb * (sky_color * (0.30 + 0.70 * above) + sun_color * (0.05 + 1.15 * lit)) * alpha;
 		if (OUTPUT_IS_SRGB) {
 			// without the glow around bright things fire would only look white, so it is painted in its colours
 			c = SHINE(c / max(alpha, 0.001)) * alpha;
-			vec3 hot = mix(vec3(0.88, 0.26, 0.04), mix(vec3(1.0, 0.58, 0.12), vec3(1.0, 0.90, 0.55), smoothstep(0.7, 1.05, h)), smoothstep(0.15, 0.75, h));
-			c = mix(c, hot * alpha, smoothstep(0.03, 0.25, h) * min(look.y, 1.0));
-		} else c += (vec3(1.0, 0.30, 0.045) * pow(h, 1.4) + vec3(0.9, 0.62, 0.28) * pow(h, 4.0)) * look.y * alpha;
+			vec3 hot = mix(vec3(0.80, 0.20, 0.03), mix(vec3(1.0, 0.55, 0.12), vec3(1.0, 0.90, 0.55), smoothstep(0.65, 1.0, h)), smoothstep(0.15, 0.7, h));
+			c = mix(c, hot * alpha, smoothstep(0.04, 0.35, h) * min(look.y, 1.0));
+		} else {
+			// cooling gas glows dark red, then orange; only the hottest folds are nearly white
+			c += (vec3(0.95, 0.12, 0.012) * h * h * 0.55 + vec3(1.0, 0.36, 0.05) * pow(h, 3.5) + vec3(0.9, 0.66, 0.30) * pow(h, 9.0) * 1.5) * look.y * alpha;
+		}
 	} else {
-		vec4 t = tile(small_tex, uv2, look.x - 10.0, vec2(4.0, 2.0));
+		vec4 t = tile(small_tex, uv2, look.x - 20.0, vec2(4.0, 2.0));
 		alpha = t.a * a;
 		c = color.rgb * t.rgb * alpha * (look.y > 0.0 ? vec3(look.y) : sky_color * 0.8 + sun_color * 0.8);
+		if (OUTPUT_IS_SRGB) c = SHINE(c / max(alpha, 0.001)) * alpha;
 	}
-	if (OUTPUT_IS_SRGB && look.x > 4.5) c = SHINE(c / max(alpha, 0.001)) * alpha;
 	ALBEDO = c;
 	ALPHA = alpha * (1.0 - look.z);
 }

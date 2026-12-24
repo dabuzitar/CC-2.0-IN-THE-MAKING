@@ -37,6 +37,18 @@ def members(category, pages=3):
         time.sleep(0.3)
 
 
+def below(category):
+    """Names of the categories inside this one."""
+    raw = get(API + "?" + urllib.parse.urlencode(dict(action="query", format="json", list="categorymembers", cmtitle="Category:" + category, cmtype="subcat", cmlimit=40)))
+    names = [m["title"][9:] for m in json.loads(raw).get("query", {}).get("categorymembers", [])] if raw else []
+    return [n for n in names if not any(w in n.lower() for w in ("museum", "drawing", "diagram", "model", "toy", "video", "insignia", "people", "crash", "destroyed", "map"))][:9]
+
+
+def usable(p, seen):
+    i = (p.get("imageinfo") or [None])[0]
+    return i if i and p["title"] not in seen and i["mime"] in ("image/jpeg", "image/png") and i["width"] >= 1000 and 1.05 <= i["width"] / i["height"] <= 2.3 and free(i) else None
+
+
 def free(info):
     m = info.get("extmetadata", {})
     v = lambda k: str(m.get(k, {}).get("value", "")).strip().lower()
@@ -55,10 +67,12 @@ def main():
         for name in names:
             good = []
             for p in members(name):
-                if "imageinfo" not in p: continue
-                i = p["imageinfo"][0]
-                if p["title"] in seen or i["mime"] not in ("image/jpeg", "image/png") or i["width"] < 1000 or not 1.05 <= i["width"] / i["height"] <= 2.3 or not free(i): continue
-                seen.add(p["title"]); good.append((p, i))
+                if i := usable(p, seen): seen.add(p["title"]); good.append((p, i))
+            if len(good) < share:  # often the pictures lie one level deeper
+                for sub in below(name):
+                    for p in members(sub, 1):
+                        if i := usable(p, seen): seen.add(p["title"]); good.append((p, i))
+                    if len(good) >= share * 3: break
             step = max(1, len(good) / share)
             for n in range(min(share, len(good))):
                 p, i = good[int(n * step)]; m = i["extmetadata"]
@@ -69,6 +83,7 @@ def main():
             raw = get(f["thumb"])
             if raw: open(os.path.join(d, "thumb.jpg"), "wb").write(raw)
             time.sleep(0.1)
+        if not found: print(key, 0, flush=True); continue
         os.makedirs(home, exist_ok=True)
         json.dump(found, open(listing, "w", encoding="utf-8"), indent=1)
         print(key, len(found), flush=True)

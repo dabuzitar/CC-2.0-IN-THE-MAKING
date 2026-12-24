@@ -216,12 +216,13 @@ public sealed class MovementSystem(World w)
     private void KeepApart(Entity e)
     {
         bool air = e.Def.Move == MoveClass.Hover;
-        foreach (var o in w.Grid.Near(e.Pos, e.Def.Radius + 6))
+        foreach (var o in w.Grid.Near(e.Pos, e.Def.Radius * 1.4f + (e.Def.IsNaval ? 24 : 7)))
         {
             if (o.Id <= e.Id || !o.Alive || o.Def.IsBuilding || o.Contained || o.Air != null || (o.Def.Move == MoveClass.Hover) != air) continue;
             Vector2 gap = o.Pos - e.Pos;
-            float min = (e.Def.Radius + o.Def.Radius) * 0.92f, dist = gap.Length();
-            if (dist >= min) continue;
+            float dist = gap.Length();
+            if (dist >= (e.Def.Radius + o.Def.Radius) * 1.45f || dist >= (Reach(e, gap, dist) + Reach(o, gap, dist)) * 0.94f) continue;
+            float min = (Reach(e, gap, dist) + Reach(o, gap, dist)) * 0.94f;
             if (!air && TryCrush(e, o, dist)) continue;
             if (!e.Alive) return;
             Vector2 push = (dist > 0.01f ? gap / dist : Geo.Dir(e.Id)) * (min - dist);
@@ -229,6 +230,16 @@ public sealed class MovementSystem(World w)
             Nudge(e, -push * (weightO / sum) * 0.55f);
             Nudge(o, push * (weightE / sum) * 0.55f);
         }
+    }
+
+    /// <summary>How far a unit reaches in this direction: vehicles and ships are longer than wide.</summary>
+    private static float Reach(Entity e, Vector2 gap, float dist)
+    {
+        float r = e.Def.Radius;
+        if (e.Def.Kind == EntityKind.Infantry || e.Def.Move == MoveClass.Hover || dist < 0.01f) return r;
+        float along = MathF.Abs(Vector2.Dot(gap / dist, Geo.Dir(e.Facing))), across = MathF.Sqrt(MathF.Max(0, 1 - along * along));
+        var (a, b) = e.Def.IsNaval ? (1.5f, 0.5f) : (1.24f, 0.74f);
+        return r * MathF.Sqrt(a * a * along * along + b * b * across * across);
     }
 
     /// <summary>Heavier units are harder to push, and parked ones make way for moving ones.</summary>

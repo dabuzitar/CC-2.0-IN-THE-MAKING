@@ -25,6 +25,19 @@ uniform vec4 grid;           // xy = centre, z = radius, w = strength
 varying vec3 world;
 varying vec3 wnormal;
 
+// a picture that never seems to repeat: two shifted copies, exchanged for others from place to place
+vec4 scattered(sampler2DArray t, vec2 uv, float layer, float place) {
+#ifdef SIMPLE
+	return texture(t, vec3(uv, layer));
+#else
+	float l = place * 9.0, i = floor(l), f = fract(l);
+	vec2 dx = dFdx(uv), dy = dFdy(uv);
+	vec4 one = textureGrad(t, vec3(uv + sin(vec2(3.0, 7.0) * i), layer), dx, dy);
+	vec4 two = textureGrad(t, vec3(uv + sin(vec2(3.0, 7.0) * (i + 1.0)), layer), dx, dy);
+	return mix(one, two, smoothstep(0.25, 0.75, f - 0.25 * (one.a - two.a)));
+#endif
+}
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnormal = NORMAL;
@@ -41,6 +54,9 @@ void fragment() {
 	vec2 wall = (an.x > an.z ? world.zy : world.xy) * 0.09;
 	float steep = smoothstep(0.42, 0.68, 1.0 - an.y);
 
+	// ragged edges instead of round patches
+	float rag = (n2 - 0.5) * 0.55 + (texture(cloud_map, p * 0.11).b - 0.5) * 0.35;
+	s.r = smoothstep(0.30, 0.62, s.r + rag * smoothstep(0.02, 0.3, s.r) * (1.0 - smoothstep(0.8, 1.0, s.r)));
 	vec4 w = vec4(max(0.0, 1.0 - s.r - s.g - s.b), s.r, max(s.g, steep), s.b);
 	vec4 a = texture(ground_tex, vec3(uv, 0.0));
 	vec4 far = texture(ground_tex, vec3(uv.yx * 0.23 + 0.37, 0.0));
@@ -48,10 +64,11 @@ void fragment() {
 	float high = smoothstep(70.0, 230.0, length(VERTEX));
 	vec4 wide = texture(ground_tex, vec3(vec2(uv.x + uv.y, uv.y - uv.x) * 0.075 + 0.11, 0.0));
 	a = mix(a, mix(far, wide, 0.25 + 0.45 * high), 0.25 + 0.35 * n1 + 0.36 * high);
-	vec4 b = texture(ground_tex, vec3(uv * 0.83 + 0.21, 1.0));
+	float spot = mix(n1, n2, 0.22);
+	vec4 b = mix(scattered(ground_tex, uv * 0.83 + 0.21, 1.0, spot), texture(ground_tex, vec3(uv.yx * 0.21 + 0.63, 1.0)), 0.18 + 0.42 * high);
 	vec2 cu = mix(uv * 0.62, wall, step(0.3, steep));
 	vec4 c = mix(texture(ground_tex, vec3(cu, 2.0)), texture(ground_tex, vec3(cu.yx * 0.27 + 0.4, 2.0)), 0.3 + 0.35 * n1);
-	vec4 d = texture(ground_tex, vec3(uv * 0.9 + 0.55, 3.0));
+	vec4 d = scattered(ground_tex, uv * 0.9 + 0.55, 3.0, spot);
 	vec4 h = w * (0.25 + vec4(a.a, b.a, c.a, d.a)) ;
 	h = max(h - (max(max(h.x, h.y), max(h.z, h.w)) - 0.16), 0.0) * step(0.004, w);
 	h /= dot(h, vec4(1.0)) + 1e-5;
@@ -64,7 +81,7 @@ void fragment() {
 	rough = na.z;
 	color *= mix(0.72, 1.0, na.a);
 #endif
-	color *= tint * (0.80 + 0.42 * n1) * (0.9 + 0.2 * n2);
+	color *= tint * (0.80 + 0.42 * n1) * (0.86 + 0.28 * n2) * (0.88 + 0.24 * texture(cloud_map, p.yx * 0.0137).g);
 
 	// pavements and roads
 	float pave = smoothstep(0.42, 0.58, s.a + (n2 - 0.5) * 0.12);
@@ -113,6 +130,7 @@ void fragment() {
 	rough = mix(rough, 1.0, scorch);
 
 	float vis = seen(p);
+	color = veil(color, vis);
 	vec2 over = max(max(-p, p - map_size), vec2(0.0));
 	vis *= 1.0 - smoothstep(4.0, 70.0, max(over.x, over.y));
 	color *= cloud(p, TIME) * vis;

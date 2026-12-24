@@ -9,7 +9,7 @@ using V2 = System.Numerics.Vector2;
 namespace Meridian.View;
 
 /// <summary>Draws every unit, building, wreck and citizen, and moves their turrets, legs, wheels and rotors.</summary>
-public sealed class UnitRenderer
+public sealed partial class UnitRenderer
 {
     private enum Motion : byte { Fixed, Turret, Gun, Spin, Rotor, RotorDisc, TailRotor, Propeller, Gear, LegLeft, LegRight, Arm, Cargo, Crane, Pump, DoorLeft, DoorRight, Missile }
 
@@ -77,13 +77,17 @@ public sealed class UnitRenderer
     private Motion[] MotionsOf(Model m)
     {
         if (_motions.TryGetValue(m, out var known)) return known;
-        return _motions[m] = [.. m.Parts.Select(p => p.Name switch
+        // a second rotor or propeller is called rotor_2, rotor_2_blur, propeller_3 and so on
+        return _motions[m] = [.. m.Parts.Select(p => Numbers().Replace(p.Name, "") switch
         {
             "gun" or "turret_gun" => Motion.Gun, "spinner" or "dish" or "dish2" => Motion.Spin, "rotor" => Motion.Rotor, "rotor_blur" => Motion.RotorDisc, "tail_rotor" => Motion.TailRotor, "propeller" => Motion.Propeller,
             "gear" => Motion.Gear, "leg_l" => Motion.LegLeft, "leg_r" => Motion.LegRight, "arm" => Motion.Arm, "cargo" => Motion.Cargo, "crane" => Motion.Crane, "pump" => Motion.Pump,
             "door_l" => Motion.DoorLeft, "door_r" => Motion.DoorRight, "missile" => Motion.Missile, _ => p.Name.EndsWith("_gun") ? Motion.Gun : p.Name.StartsWith("turret") ? Motion.Turret : Motion.Fixed
         })];
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"_\d+(?=_|$)")]
+    private static partial System.Text.RegularExpressions.Regex Numbers();
 
     /// <summary>City buildings exist in five regional styles.</summary>
     private string ModelOf(EntityDef d) => ModelLibrary.Exists(d.Model) ? d.Model : d.Model + "_" + _w.Location.Style;
@@ -110,7 +114,8 @@ public sealed class UnitRenderer
     {
         if (_s.SeeAll || e.Owner == _s.Me) return true;
         var me = _s.Player;
-        if (e.Owner == _w.NeutralId) return me.Fog[_w.Map.IndexOf(e.Pos)] >= 1;
+        // cities and landmarks are on every map, so everybody knows where they are
+        if (e.Owner == _w.NeutralId) return e.Def.IsBuilding || me.Fog[_w.Map.IndexOf(e.Pos)] >= 1;
         if ((e.SeenBy & (1u << _s.Me)) != 0) return true;
         return _s.SatelliteView && _w.Vision.SatelliteDetail(_s.Me, e) >= (e.Def.IsBuilding ? 2 : 3);
     }
@@ -217,7 +222,7 @@ public sealed class UnitRenderer
         float hurt = def.Kind == EntityKind.Infantry ? 0 : Math.Clamp(1 - e.HealthShare, 0, 1);
         if (e.Site != null) hurt = e.Ruined ? 1 : 0;
         int owner = OwnerOf(e);
-        int state = off ? 1 : _w.Tick < e.FortifiedUntil ? 3 : e.Owner == _s.Me && def.Stealth && _w.Tick >= e.RevealedUntil && e.IsAirborne ? 2 : 0;
+        int state = off ? 1 : _w.Tick < e.FortifiedUntil ? 3 : e.Owner == _s.Me && def.Stealth && _w.Tick >= e.RevealedUntil && e.Air is not { Phase: AirPhase.Parked or AirPhase.Taxi or AirPhase.TaxiIn } ? 2 : 0;
         if (_s.SatelliteView && e.Owner != _s.Me && e.Owner != _w.NeutralId && (e.SeenBy & (1u << _s.Me)) == 0) state = _w.Vision.SatelliteDetail(_s.Me, e) >= 4 ? 0 : 4;
         if (def.Kind == EntityKind.Infantry) { DrawSquad(e, l, moved, state); return; }
 
@@ -363,12 +368,14 @@ public sealed class UnitRenderer
         var def = e.Def;
         float night = _s.Night;
         bool flying = e.IsAirborne;
+        float health = e.HealthShare;
         // engines and lamps
         foreach (var m in l.Model.Marks)
         {
             Vector3 at() => (m.Part >= 0 ? l.Global[m.Part] : l.Root) * m.Pos;
             switch (m.Name)
             {
+                case "jet" when e.Air is { Phase: AirPhase.Parked or AirPhase.Taxi or AirPhase.TaxiIn }: break;
                 case "jet" when flying || e.Air is { Phase: AirPhase.TakeOff }:
                 {
                     Vector3 back = -l.Root.Basis.X.Normalized();
@@ -383,6 +390,12 @@ public sealed class UnitRenderer
                 case "smoke" when def.IsBuilding && e.Site == null && _rng.NextSingle() < dt * 2.4f:
                     fx.Puff(at(), new Vector3(0.9f, 1.9f, 0.4f), 1.1f, 3.4f, 4.2f, new Color(0.62f, 0.62f, 0.63f), 0.30f, 0.1f);
                     break;
+                // white clouds over cooling towers, only while the station runs
+                case "steam" when def.IsBuilding && e.Site == null && health > 0.3f && _rng.NextSingle() < dt * 3.2f:
+                    fx.Puff(at() + new Vector3(_rng.NextSingle() - 0.5f, 0, _rng.NextSingle() - 0.5f) * 2.4f, new Vector3(1.3f, 3.1f, 0.5f), 4.6f, 7.5f, 6.5f, new Color(0.93f, 0.94f, 0.95f), 0.42f, 0.05f);
+                    break;
+                // burning gas at an oil field
+                case "flare" when def.IsBuilding && e.Site == null: fx.Flame(at() + Vector3.Up * 0.5f, 0.62f, l.Seed, 1); break;
                 case "flag" when def.IsBuilding && e.Site == null && OwnerOf(e) is var holder && holder != _w.NeutralId: _s.FlagAt(e.Id, holder, at(), def.Role is Role.Headquarters or Role.Monument ? 3.2f : 2.2f); break;
                 case "light" when night > 0.4f: fx.Now(at(), 1.5f, new Color(1, 0.88f, 0.62f, 0.55f * night), 1.7f); break;
                 case "beacon" when night > 0.2f && ((float)_s.Clock * 0.8f + l.Seed) % 1 < 0.5f: fx.Now(at(), 1.6f, new Color(1, 0.16f, 0.1f, 0.8f), 2.4f); break;
@@ -390,14 +403,22 @@ public sealed class UnitRenderer
         }
         if (_w.Tick < e.BurningUntil) Blaze(l, dt);
         // a damaged machine smokes, a dying one burns
-        float health = e.HealthShare;
         if (health < 0.5f && e.Site == null && (l.Smoke -= dt) <= 0)
         {
             l.Smoke = 0.08f + health * 0.3f;
             float spread = def.IsBuilding ? def.Radius * 0.6f : def.Radius * 0.25f;
             Vector3 p = l.Root.Origin + new Vector3((_rng.NextSingle() - 0.5f) * 2 * spread, def.Height * (def.IsBuilding ? 0.75f : 0.8f), (_rng.NextSingle() - 0.5f) * 2 * spread);
-            fx.Puff(p + Vector3.Up * def.Radius * 0.1f, new Vector3(0.7f, 2.9f, 0.35f), 1.3f + def.Radius * 0.2f, 3.1f, 3.1f, new Color(0.25f, 0.24f, 0.23f), 0.55f, 0.18f);
-            if (health < 0.3f) for (int i = def.IsBuilding ? 4 : 2; i > 0; i--) fx.Flame(p + new Vector3(_rng.NextSingle() - 0.5f, 0, _rng.NextSingle() - 0.5f) * def.Radius * 0.42f, 1.1f + def.Radius * 0.15f);
+            fx.Puff(p + Vector3.Up * def.Radius * 0.1f, new Vector3(0.7f, 2.9f, 0.35f), 1.3f + def.Radius * 0.2f, 3.1f, 3.8f, new Color(0.22f, 0.21f, 0.20f), 0.55f, 0.18f);
+        }
+        if (health < 0.36f && e.Site == null)
+        {
+            // fires break out one after the other and grow while the damage gets worse
+            int fires = def.IsBuilding ? 5 : 2;
+            for (int i = 0; i < fires; i++)
+            {
+                float a = (l.Seed + i * 0.618f) * Mathf.Tau, r = def.Radius * (def.IsBuilding ? 0.15f + 0.42f * ((l.Seed * 7 + i * 0.37f) % 1) : 0.12f * i);
+                fx.Flame(l.Root * new Vector3(MathF.Cos(a) * r, def.Height * (def.IsBuilding ? 0.62f : 0.6f), MathF.Sin(a) * r), 0.8f + def.Radius * 0.13f, l.Seed + i * 0.29f, Math.Clamp((0.36f - health) * 9 - i * 0.5f, 0, 1));
+            }
         }
         if (def.Kind != EntityKind.Vehicle || moved < 2) return;
         // dust behind wheels and tracks
@@ -423,8 +444,7 @@ public sealed class UnitRenderer
         var fx = _s.Fx;
         Vector3 p = l.Root.Origin + Vector3.Up * 1.2f;
         l.Smoke -= dt;
-        for (int i = 0; i < 3; i++)
-            if (_rng.NextSingle() < dt * 16) { float up = _rng.NextSingle(); fx.Flame(p + new Vector3((_rng.NextSingle() - 0.5f) * (0.8f + up * 2), up * 9, (_rng.NextSingle() - 0.5f) * (0.8f + up * 2)), 2.2f + up * 2.6f); }
+        for (int i = 0; i < 4; i++) fx.Flame(p + Vector3.Up * (i * 2.6f), 3.2f + i * 0.9f, l.Seed + i * 0.23f, 1 - i * 0.12f);
         fx.Now(p + Vector3.Up * 4, 9, new Color(1, 0.55f, 0.2f, 0.35f), 2.2f);
         if (l.Smoke > 0) return;
         l.Smoke = 0.14f;
@@ -595,7 +615,8 @@ public sealed class UnitRenderer
                     w.Root.Origin += w.Vel * dt;
                     root.Origin = w.Root.Origin;
                     root.Basis = (def.Kind == EntityKind.Helicopter ? new Basis(Vector3.Up, w.Turn) : new Basis(w.Vel.Normalized(), w.Turn)) * root.Basis;
-                    if ((w.Smoke -= dt) <= 0) { w.Smoke = 0.03f; _s.Fx.Puff(root.Origin, Vector3.Up, 1.7f, 2.8f, 2.2f, new Color(0.1f, 0.1f, 0.1f), 0.75f); _s.Fx.Flame(root.Origin, 1.8f); }
+                    if ((w.Smoke -= dt) <= 0) { w.Smoke = 0.03f; _s.Fx.Puff(root.Origin, Vector3.Up, 1.7f, 2.8f, 3.4f, new Color(0.1f, 0.1f, 0.1f), 0.75f); }
+                    _s.Fx.Flame(root.Origin, 1.9f, w.Turn);
                     float ground = _w.Map.SurfaceAt(_w.Map.Clamp(root.Origin.ToSim(), 0));
                     if (root.Origin.Y <= MathF.Max(0, ground))
                     {
@@ -609,7 +630,9 @@ public sealed class UnitRenderer
             else
             {
                 root.Origin.Y -= MathF.Max(0, w.Age - w.Life + 3) * 0.7f;
-                if (w.Age < 9 && (w.Smoke -= dt) <= 0) { w.Smoke = 0.16f + w.Age * 0.03f; _s.Fx.Puff(root.Origin + Vector3.Up * 1.6f, new Vector3(0.6f, 2.8f, 0.3f), 1.5f, 3, 2.8f, new Color(0.08f, 0.08f, 0.08f), 0.6f, 0.2f); if (w.Age < 5) _s.Fx.Flame(root.Origin + Vector3.Up * 1.3f, 1.5f); }
+                if (w.Age < w.Life - 6 && (w.Smoke -= dt) <= 0) { w.Smoke = 0.16f + w.Age * 0.02f; _s.Fx.Puff(root.Origin + Vector3.Up * 1.8f, new Vector3(0.6f, 2.8f, 0.3f), 1.6f, 3.2f, 4.5f, new Color(0.08f, 0.08f, 0.08f), 0.6f, 0.2f); }
+                float burning = Math.Clamp((w.Life - 7 - w.Age) * 0.25f, 0, 1);
+                _s.Fx.Flame(root.Origin + Vector3.Up * 0.9f, 1.1f + def.Radius * 0.22f, w.Axis.X + w.Axis.Z, burning);
                 if (w.Popped)
                 {
                     if (w.TurretPos.Y > w.Ground + 0.4f || w.TurretVel.Y > 0) { w.TurretVel += Vector3.Down * 26 * dt; w.TurretPos += w.TurretVel * dt; w.Turn += dt * 6; }
