@@ -412,6 +412,11 @@
  "inf_aa": {
   "from": "land/inf_aa/06"
  },
+ "inf_aa.east": {
+  "from": "east/inf_aa.east/01",
+  "light": 0.8,
+  "whole": true
+ },
  "inf_commando": {
   "from": "land/inf_commando/00"
  },
@@ -429,6 +434,19 @@
  },
  "inf_guided": {
   "from": "land/inf_guided/10"
+ },
+ "inf_guided.east": {
+  "from": "sides/inf_guided.east/02",
+  "crop": [
+   0.36,
+   0.4,
+   0.74,
+   0.88
+  ],
+  "center": [
+   0.5,
+   0.35
+  ]
  },
  "inf_marine": {
   "from": "land/inf_marine/04"
@@ -486,6 +504,15 @@
    0.92
   ],
   "light": 1.15
+ },
+ "interceptor_site.east": {
+  "from": "sides/interceptor_site.east/03",
+  "crop": [
+   0.07,
+   0,
+   0.8,
+   0.75
+  ]
  },
  "jet_delta": {
   "from": "air/jet_delta/09"
@@ -554,6 +581,24 @@
    0.92,
    0.72
   ]
+ },
+ "launcher_cruise.east": {
+  "from": "sides/launcher_cruise.east/03",
+  "crop": [
+   0.335,
+   0.0,
+   0.905,
+   0.66
+  ],
+  "blur": [
+   [
+    0.728,
+    -0.06,
+    0.772,
+    0.075
+   ]
+  ],
+  "light": 1.12
  },
  "live_feed": {
   "from": "places/radar/03"
@@ -784,6 +829,19 @@
  "rockets_guided": {
   "from": "land/rockets_guided/02"
  },
+ "rockets_guided.east": {
+  "from": "sides/rockets_guided.east/01",
+  "crop": [
+   0,
+   0.152,
+   0.627,
+   0.8
+  ],
+  "center": [
+   0.5,
+   0.0
+  ]
+ },
  "rockets_heavy": {
   "from": "land/rockets_heavy/09"
  },
@@ -810,6 +868,23 @@
  },
  "sam_short": {
   "from": "land/sam_short/06"
+ },
+ "sam_short.east": {
+  "from": "sides/sam_short.east/05",
+  "crop": [
+   0,
+   0.12,
+   1,
+   1
+  ],
+  "blur": [
+   [
+    0.425,
+    0.605,
+    0.465,
+    0.66
+   ]
+  ]
  },
  "sam_site": {
   "from": "places/sam_site/05"
@@ -842,6 +917,15 @@
   ]
  },
  "scout_armoured": {
+  "from": "sides/scout_armoured/00",
+  "crop": [
+   0.16,
+   0.3,
+   0.82,
+   0.98
+  ]
+ },
+ "scout_armoured.east": {
   "from": "land/scout_armoured/02"
  },
  "scout_car": {

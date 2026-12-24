@@ -3,7 +3,9 @@
     python -I pipeline/photos/make_photos.py <choices.json> <folder with candidates> <folder for originals> <game/photos> [ids ...]
 
 choices.json says for every game id which candidate is used and, if needed, which part of it (left, top, right, bottom
-as shares of the picture). "blur" names areas in the same way that become unreadable, for example company signs. Before a picture is used, its page is read once more: only public domain and CC0 pass.
+as shares of the picture). "blur" names areas in the same way that become unreadable, for example company signs. "whole" shows an object on a
+plain background from end to end instead of cutting its ends off. Before a picture is used, its page is read once more:
+only public domain and CC0 pass.
 """
 
 import html, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
@@ -115,7 +117,10 @@ def main():
             img = img.crop(part(c["crop"]))
         if c.get("mirror"):
             img = ImageOps.mirror(img)
-        img = ImageOps.fit(img, SIZE, Image.LANCZOS, centering=tuple(c.get("center", (0.5, 0.5))))
+        if c.get("whole"):
+            img = ImageOps.pad(img, SIZE, Image.LANCZOS, color=img.getpixel((2, 2)))
+        else:
+            img = ImageOps.fit(img, SIZE, Image.LANCZOS, centering=tuple(c.get("center", (0.5, 0.5))))
         # one look for all: full contrast, slightly calmer colours, a little sharper
         img = ImageOps.autocontrast(img, cutoff=(0.4, 0.4), preserve_tone=True)
         img = ImageEnhance.Color(img).enhance(c.get("colour", 0.92))

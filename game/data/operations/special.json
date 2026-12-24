@@ -74,8 +74,8 @@
   },
   {
     "id": "sp_resistance", "name": "People's Resistance",
-    "description": "Twelve teams of volunteers defend the capital.",
-    "section": "defence", "effect": "conscript", "target": "none", "cost": 600, "cooldown": 170, "amount": 12,
+    "description": "Nine teams of volunteers defend the capital.",
+    "section": "defence", "effect": "conscript", "target": "none", "cost": 800, "cooldown": 180, "amount": 9,
     "special": true
   },
   {
@@ -98,8 +98,8 @@
   },
   {
     "id": "sp_eye_in_the_sky", "name": "Eye in the Sky",
-    "description": "Live satellite picture for 80 seconds and a jump in intelligence.",
-    "section": "satellite", "effect": "liveFeed", "target": "none", "cost": 500, "cooldown": 170, "seconds": 80,
+    "description": "Live satellite picture for 90 seconds and a jump in intelligence.",
+    "section": "satellite", "effect": "liveFeed", "target": "none", "cost": 350, "cooldown": 160, "seconds": 90,
     "amount": 30, "special": true
   }
 ]

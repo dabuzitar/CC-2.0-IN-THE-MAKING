@@ -1,0 +1,9 @@
+{
+ "scout_armoured": ["File:LAV-25", "File:A LAV-25", "File:Light Armored Reconnaissance", "File:Light Armored Vehicle", "File:USMC LAV", "File:M1117"],
+ "sam_short.east": ["File:9K33", "File:SA-8", "File:SA-6", "File:2K12", "File:Tor-M1", "File:9K37", "File:Buk-M1", "File:9K35", "File:SA-13"],
+ "ew_truck.east": ["File:P-18", "File:P-40", "File:P-37", "File:1L22", "File:Krasukha", "File:Kasta", "File:P-19 radar", "File:SNR-75"],
+ "launcher_cruise.east": ["File:Bastion", "File:K-300P", "File:SSC-1", "File:Iskander", "File:4K51", "File:Rubezh"],
+ "inf_guided.east": ["File:Konkurs", "File:9K111", "File:AT-4 Spigot", "File:Fagot", "File:Metis", "File:Kornet", "File:9M133"],
+ "rockets_guided.east": ["File:BM-27", "File:Uragan", "File:9P140", "File:TOS-1", "File:BM-21", "File:Tornado-G"],
+ "interceptor_site.east": ["File:S-300", "File:S-400", "File:SA-10", "File:S-75", "File:SA-2"]
+}

@@ -852,6 +852,16 @@
   ],
   "from": "{\"from\": \"land/inf_aa/06\"}"
  },
+ "inf_aa.east": {
+  "title": "SA-7a Strela.jpg",
+  "author": "United States Air Force, Office of Air Force Intelligence",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:SA-7a_Strela.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"east/inf_aa.east/01\", \"light\": 0.8, \"whole\": true}"
+ },
  "inf_commando": {
   "title": "060518 N 3093M-007 (19029234149).jpg",
   "author": "National Museum of the U.S. Navy",
@@ -891,6 +901,16 @@
    "PD US Army"
   ],
   "from": "{\"from\": \"land/inf_guided/10\"}"
+ },
+ "inf_guided.east": {
+  "title": "9K111 FAGOT 120mm of the 34th Hungarian Special Forces Battalion.jpg",
+  "author": "Isaac A. Graham",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:9K111_FAGOT_120mm_of_the_34th_Hungarian_Special_Forces_Battalion.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"center\": [0.5, 0.35], \"crop\": [0.36, 0.4, 0.74, 0.88], \"from\": \"sides/inf_guided.east/02\"}"
  },
  "inf_marine": {
   "title": "'Lava Dogs' Landing (9707578771).jpg",
@@ -982,6 +1002,16 @@
    "PD US Space Force"
   ],
   "from": "{\"crop\": [0.27, 0.12, 0.77, 0.92], \"from\": \"places/interceptor_site/04\", \"light\": 1.15}"
+ },
+ "interceptor_site.east": {
+  "title": "S-75-JH01.jpg",
+  "author": "Jan Hrdonka",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:S-75-JH01.jpg",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"crop\": [0.07, 0, 0.8, 0.75], \"from\": \"sides/interceptor_site.east/03\"}"
  },
  "jet_delta": {
   "title": "070723-N-6524M-004.jpg",
@@ -1084,6 +1114,16 @@
    "PD US Air Force"
   ],
   "from": "{\"crop\": [0.18, 0, 0.92, 0.72], \"from\": \"land/launcher_cruise/01\"}"
+ },
+ "launcher_cruise.east": {
+  "title": "Rubezh-ME - Army 2024-08-14 35.jpg",
+  "author": "Nickel nitride",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rubezh-ME_-_Army_2024-08-14_35.jpg",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"blur\": [[0.728, -0.06, 0.772, 0.075]], \"crop\": [0.335, 0.0, 0.905, 0.66], \"from\": \"sides/launcher_cruise.east/03\", \"light\": 1.12}"
  },
  "live_feed": {
   "title": "Northern Strike 15 150729-Z-FN720-029.jpg",
@@ -1495,6 +1535,16 @@
   ],
   "from": "{\"from\": \"land/rockets_guided/02\"}"
  },
+ "rockets_guided.east": {
+  "title": "9P140 Uragan.jpg",
+  "author": "One half 3544",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:9P140_Uragan.jpg",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"center\": [0.5, 0.0], \"crop\": [0, 0.152, 0.627, 0.8], \"from\": \"sides/rockets_guided.east/01\"}"
+ },
  "rockets_heavy": {
   "title": "Azeri \"Smerch\", parade in Baku, 2013.JPG",
   "author": "Rorsah-photo",
@@ -1565,6 +1615,16 @@
   ],
   "from": "{\"from\": \"land/sam_short/06\"}"
  },
+ "sam_short.east": {
+  "title": "9K37 Buk M1 SA-11 Gadfly.JPG",
+  "author": "unknown",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:9K37_Buk_M1_SA-11_Gadfly.JPG",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"blur\": [[0.425, 0.605, 0.465, 0.66]], \"crop\": [0, 0.12, 1, 1], \"from\": \"sides/sam_short.east/05\"}"
+ },
  "sam_site": {
   "title": "Hawk Missile.jpg",
   "author": "Department of Defense",
@@ -1626,6 +1686,16 @@
   "from": "{\"crop\": [0, 0.3, 0.64, 1], \"from\": \"weapons/scatter/04\"}"
  },
  "scout_armoured": {
+  "title": "LAV-25, 1st Light Armored Reconnaissance Battalion, April 2000.jpg",
+  "author": "R. D. Ward",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:LAV-25,_1st_Light_Armored_Reconnaissance_Battalion,_April_2000.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"crop\": [0.16, 0.3, 0.82, 0.98], \"from\": \"sides/scout_armoured/00\"}"
+ },
+ "scout_armoured.east": {
   "title": "BRDM-2 (1964) owned by James Stewart pic5A.JPG",
   "author": "AlfvanBeem",
   "licence": "CC0",

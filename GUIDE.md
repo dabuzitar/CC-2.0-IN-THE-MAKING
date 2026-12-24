@@ -86,7 +86,7 @@ After changing data, run `check` and `test`, then `export`. A misspelled field i
 
 All tests run through `pipeline/hidden_run.py`: invisible and silent.
 
-**Another photograph:** add or change a line in `pipeline\photos\choices.json`: which picture from `tools\photos`, which part of it (`crop`), and signs or lettering that should become unreadable (`blur`). Then run `make.py photos`. New candidates are collected by `pipeline\photos\from_categories.py` from the lists in `pipeline\photos\lists`; each list has the name of its folder in `tools\photos`.
+**Another photograph:** add or change a line in `pipeline\photos\choices.json`: which picture from `tools\photos`, which part of it (`crop`), signs or lettering that should become unreadable (`blur`), and `whole` for an object on a plain background that must not be cut off. A name ending in `.east` is the picture for countries with eastern equipment. Then run `make.py photos`. New candidates are collected by `pipeline\photos\from_categories.py` from the lists in `pipeline\photos\lists`; each list has the name of its folder in `tools\photos`.
 
 ## Where the pictures come from
 
