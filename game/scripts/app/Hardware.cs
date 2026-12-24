@@ -25,11 +25,20 @@ public static class Hardware
 
     public static int Guess(RenderingDevice.DeviceType kind, int threads, float memory, bool noVulkan)
     {
-        int level = kind switch { RenderingDevice.DeviceType.DiscreteGpu => 4, RenderingDevice.DeviceType.IntegratedGpu => 2, _ => 1 };
-        if (noVulkan) level = Math.Min(level, 2);
-        if (memory < 7) level = Math.Min(level, 2);
-        if (memory < 3.6f || threads <= 2) level = 1;
-        if (threads <= 4) level = Math.Min(level, 3);
+        int level = kind switch
+        {
+            RenderingDevice.DeviceType.DiscreteGpu => 4,
+            RenderingDevice.DeviceType.IntegratedGpu => 2,
+            _ => 1,
+        };
+        if (noVulkan)
+            level = Math.Min(level, 2);
+        if (memory < 7)
+            level = Math.Min(level, 2);
+        if (memory < 3.6f || threads <= 2)
+            level = 1;
+        if (threads <= 4)
+            level = Math.Min(level, 3);
         return level;
     }
 
@@ -40,19 +49,33 @@ public static class Hardware
     public static async Task<(int Level, float Milliseconds)> Measure(Node host, GameData data, Vector2I screen)
     {
         // "pretend=1" on the command line plays through the first start of another computer
-        if (Boot.Args.TryGetValue("pretend", out string? level)) return (int.Parse(level), 0);
+        if (Boot.Args.TryGetValue("pretend", out string? level))
+            return (int.Parse(level), 0);
         int guess = Guess();
-        if (guess <= 1) return (1, 0);
+        if (guess <= 1)
+            return (1, 0);
         int test = Math.Max(3, guess);
-        if (Launcher.LightRunning) test = 2;
+        if (Launcher.LightRunning)
+            test = 2;
         var q = Quality.Of(test);
         // half the size in each direction; the result is scaled up again below
         var size = new Vector2I(Math.Max(640, screen.X / 2), Math.Max(360, screen.Y / 2));
-        var view = new SubViewport { Size = size, OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        var view = new SubViewport
+        {
+            Size = size,
+            OwnWorld3D = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always,
+        };
         host.AddChild(view);
         Launcher.Apply(q, view);
-        var set = new MatchSettings { Location = data.Countries.Keys.First(), MapSize = "small", Seed = 4 };
-        foreach (string id in data.Countries.Values.OrderByDescending(c => c.Power).Take(2).Select(c => c.Id)) set.Players.Add(new PlayerSetup { Country = id });
+        var set = new MatchSettings
+        {
+            Location = data.Countries.Keys.First(),
+            MapSize = "small",
+            Seed = 4,
+        };
+        foreach (string id in data.Countries.Values.OrderByDescending(c => c.Power).Take(2).Select(c => c.Id))
+            set.Players.Add(new PlayerSetup { Country = id });
         set.Location = set.Players[0].Country;
         var world = await Task.Run(() => Ai.Match.Create(data, set));
         var scene = new BattleScene();
@@ -70,27 +93,44 @@ public static class Hardware
         RenderingServer.ViewportSetMeasureRenderTime(picture, true);
         // The first moments load textures and build shaders. After that, the best quarter of a second counts,
         // because other programs or a card that is still waking up can only make the result worse than it is.
-        var gpu = new List<double>(); var frames = new List<double>(); var rounds = new List<float>();
-        double start = Time.GetTicksUsec() / 1000.0, last = start, round = start + 900;
+        var gpu = new List<double>();
+        var frames = new List<double>();
+        var rounds = new List<float>();
+        double start = Time.GetTicksUsec() / 1000.0,
+            last = start,
+            round = start + 900;
         while (last - start < 4600)
         {
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
             double now = Time.GetTicksUsec() / 1000.0;
-            if (now > round) { gpu.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(picture)); frames.Add(now - last); }
+            if (now > round)
+            {
+                gpu.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(picture));
+                frames.Add(now - last);
+            }
             last = now;
-            if (now < round + 250 || gpu.Count < 4) continue;
+            if (now < round + 250 || gpu.Count < 4)
+                continue;
             float middle = (float)Middle(gpu);
             rounds.Add(middle > 0.01f ? middle : (float)Middle(frames));
-            gpu.Clear(); frames.Clear();
+            gpu.Clear();
+            frames.Clear();
             round = now;
             // steady and clearly fast enough: no need to wait any longer
-            if (rounds.Count >= 6 && rounds.Min() < 1.5f) break;
+            if (rounds.Count >= 6 && rounds.Min() < 1.5f)
+                break;
         }
         DisplayServer.WindowSetVsyncMode(sync);
         Engine.MaxFps = limit;
         scene.Audio.StopAll();
         view.QueueFree();
-        static double Middle(List<double> l) { if (l.Count == 0) return 0; l.Sort(); return l[l.Count / 2]; }
+        static double Middle(List<double> l)
+        {
+            if (l.Count == 0)
+                return 0;
+            l.Sort();
+            return l[l.Count / 2];
+        }
         float ms = rounds.Count > 0 ? rounds.Min() : 1000;
         // about 70 % of the work grows with the number of points on the screen
         float points = screen.X * (float)screen.Y / (size.X * (float)size.Y);
@@ -107,12 +147,17 @@ public static class Hardware
     {
         float unit = milliseconds / Cost[tested - 1];
         int best = 1;
-        for (int level = 1; level <= 5; level++) if (unit * Cost[level - 1] < 11) best = level;
-        if (Launcher.LightRunning) best = Math.Min(best, 2);
+        for (int level = 1; level <= 5; level++)
+            if (unit * Cost[level - 1] < 11)
+                best = level;
+        if (Launcher.LightRunning)
+            best = Math.Min(best, 2);
         // built-in graphics share memory with the processor, so a short test flatters them
-        if (Kind == RenderingDevice.DeviceType.IntegratedGpu) best = Math.Min(best, 3);
+        if (Kind == RenderingDevice.DeviceType.IntegratedGpu)
+            best = Math.Min(best, 3);
         // a real graphics card manages "Medium" in any case; if a battle gets slow, the game lowers details by itself
-        if (Kind == RenderingDevice.DeviceType.DiscreteGpu && !Launcher.LightRunning && guess >= 3) best = Math.Max(best, 3);
+        if (Kind == RenderingDevice.DeviceType.DiscreteGpu && !Launcher.LightRunning && guess >= 3)
+            best = Math.Max(best, 3);
         return guess <= 2 ? Math.Min(best, 3) : best;
     }
 }

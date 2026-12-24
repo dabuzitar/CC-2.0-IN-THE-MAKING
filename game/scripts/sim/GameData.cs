@@ -28,10 +28,12 @@ public sealed class GameData
     public Dictionary<string, BiomeDef> Biomes { get; } = [];
     public Dictionary<string, DifficultyDef> Difficulties { get; } = [];
     public List<BroadcastDef> Broadcasts { get; } = [];
+
     /// <summary>For every locked unit, building, strike or operation the research project that opens it.</summary>
     public Dictionary<string, UpgradeDef> LockedBy { get; } = [];
     public List<string> Problems { get; } = [];
     public string Root { get; private set; } = "";
+
     /// <summary>Second folder whose entries replace those with the same id.</summary>
     public string Custom { get; private set; } = "";
 
@@ -42,7 +44,7 @@ public sealed class GameData
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, // catches typing mistakes in data files
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
     };
 
     public static GameData Load(string root, string custom = "")
@@ -62,10 +64,15 @@ public sealed class GameData
         d.LoadInto("weather", d.Weathers, x => x.Id);
         d.LoadInto("biomes", d.Biomes, x => x.Id);
         d.LoadInto("difficulty", d.Difficulties, x => x.Id);
-        foreach (var b in d.ReadAll<BroadcastDef>(root, "broadcasts").Concat(d.ReadAll<BroadcastDef>(custom, "broadcasts"))) d.Broadcasts.Add(b);
-        foreach (var r in d.ReadAll<RulesDef>(root, "rules").Concat(d.ReadAll<RulesDef>(custom, "rules"))) d.Rules = r;
-        foreach (var e in d.Entities.Values.Where(e => e.Model == "")) e.Model = e.Id;
-        foreach (var u in d.Upgrades.Values) foreach (string id in u.Unlocks) d.LockedBy[id] = u;
+        foreach (var b in d.ReadAll<BroadcastDef>(root, "broadcasts").Concat(d.ReadAll<BroadcastDef>(custom, "broadcasts")))
+            d.Broadcasts.Add(b);
+        foreach (var r in d.ReadAll<RulesDef>(root, "rules").Concat(d.ReadAll<RulesDef>(custom, "rules")))
+            d.Rules = r;
+        foreach (var e in d.Entities.Values.Where(e => e.Model == ""))
+            e.Model = e.Id;
+        foreach (var u in d.Upgrades.Values)
+        foreach (string id in u.Unlocks)
+            d.LockedBy[id] = u;
         d.Validate();
         return d;
     }
@@ -74,57 +81,85 @@ public sealed class GameData
     {
         foreach (var item in ReadAll<T>(Root, folder))
         {
-            if (id(item) == "") Problems.Add($"{folder}: an entry has no id");
-            else if (!target.TryAdd(id(item), item)) Problems.Add($"{folder}: '{id(item)}' is defined twice");
+            if (id(item) == "")
+                Problems.Add($"{folder}: an entry has no id");
+            else if (!target.TryAdd(id(item), item))
+                Problems.Add($"{folder}: '{id(item)}' is defined twice");
         }
-        foreach (var item in ReadAll<T>(Custom, folder)) if (id(item) != "") target[id(item)] = item;
+        foreach (var item in ReadAll<T>(Custom, folder))
+            if (id(item) != "")
+                target[id(item)] = item;
     }
 
     private IEnumerable<T> ReadAll<T>(string root, string folder)
     {
-        if (root == "") yield break;
+        if (root == "")
+            yield break;
         string dir = Path.Combine(root, folder);
-        if (!Directory.Exists(dir)) { if (root == Root) Problems.Add($"missing folder data/{folder}"); yield break; }
+        if (!Directory.Exists(dir))
+        {
+            if (root == Root)
+                Problems.Add($"missing folder data/{folder}");
+            yield break;
+        }
         foreach (string file in Directory.EnumerateFiles(dir, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             List<T> items = [];
             try
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(file), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
-                if (doc.RootElement.ValueKind == JsonValueKind.Array) items = doc.RootElement.Deserialize<List<T>>(Json) ?? [];
-                else if (doc.RootElement.Deserialize<T>(Json) is { } one) items.Add(one);
+                using var doc = JsonDocument.Parse(
+                    File.ReadAllText(file),
+                    new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true }
+                );
+                if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                    items = doc.RootElement.Deserialize<List<T>>(Json) ?? [];
+                else if (doc.RootElement.Deserialize<T>(Json) is { } one)
+                    items.Add(one);
             }
             catch (JsonException e)
             {
                 Problems.Add($"{Path.GetRelativePath(root, file)}: {e.Message}");
             }
-            foreach (var item in items) yield return item;
+            foreach (var item in items)
+                yield return item;
         }
     }
 
     /// <summary>Reports references to things that do not exist, with the name of the file entry.</summary>
     private void Validate()
     {
-        void Check(bool ok, string message) { if (!ok) Problems.Add(message); }
+        void Check(bool ok, string message)
+        {
+            if (!ok)
+                Problems.Add(message);
+        }
 
         foreach (var e in Entities.Values)
         {
-            foreach (var m in e.Weapons) Check(Weapons.ContainsKey(m.Weapon), $"{e.Id}: unknown weapon '{m.Weapon}'");
-            foreach (var s in e.Strikes) Check(Strikes.ContainsKey(s), $"{e.Id}: unknown strike '{s}'");
-            if (e.Super != null) foreach (string s in e.Super.Also.Append(e.Super.Strike)) Check(Strikes.ContainsKey(s), $"{e.Id}: unknown strike '{s}'");
+            foreach (var m in e.Weapons)
+                Check(Weapons.ContainsKey(m.Weapon), $"{e.Id}: unknown weapon '{m.Weapon}'");
+            foreach (var s in e.Strikes)
+                Check(Strikes.ContainsKey(s), $"{e.Id}: unknown strike '{s}'");
+            if (e.Super != null)
+                foreach (string s in e.Super.Also.Append(e.Super.Strike))
+                    Check(Strikes.ContainsKey(s), $"{e.Id}: unknown strike '{s}'");
             Check(e.Health > 0, $"{e.Id}: health must be above 0");
             Check(!e.IsBuilding || (e.SizeX > 0 && e.SizeY > 0), $"{e.Id}: buildings need sizeX and sizeY");
         }
         foreach (var u in Upgrades.Values)
         {
-            foreach (string n in u.Needs) Check(Upgrades.ContainsKey(n), $"upgrade {u.Id}: unknown project '{n}'");
-            foreach (string x in u.Unlocks) Check(Entities.ContainsKey(x) || Strikes.ContainsKey(x) || Operations.ContainsKey(x), $"upgrade {u.Id}: unlocks unknown '{x}'");
+            foreach (string n in u.Needs)
+                Check(Upgrades.ContainsKey(n), $"upgrade {u.Id}: unknown project '{n}'");
+            foreach (string x in u.Unlocks)
+                Check(Entities.ContainsKey(x) || Strikes.ContainsKey(x) || Operations.ContainsKey(x), $"upgrade {u.Id}: unlocks unknown '{x}'");
         }
-        foreach (var s in Strikes.Values) Check(Weapons.ContainsKey(s.Weapon), $"strike {s.Id}: unknown weapon '{s.Weapon}'");
+        foreach (var s in Strikes.Values)
+            Check(Weapons.ContainsKey(s.Weapon), $"strike {s.Id}: unknown weapon '{s.Weapon}'");
         foreach (var o in Operations.Values.Where(o => o.Payload != ""))
             Check(Weapons.ContainsKey(o.Payload) || Entities.ContainsKey(o.Payload), $"operation {o.Id}: unknown payload '{o.Payload}'");
         foreach (var i in IntelSystems.Values)
-            foreach (var f in i.Favoured) Check(Operations.ContainsKey(f), $"intelligence {i.Id}: unknown operation '{f}'");
+        foreach (var f in i.Favoured)
+            Check(Operations.ContainsKey(f), $"intelligence {i.Id}: unknown operation '{f}'");
         foreach (var c in Countries.Values)
         {
             Check(Doctrines.ContainsKey(c.Doctrine), $"{c.Id}: unknown doctrine '{c.Doctrine}'");
@@ -133,7 +168,8 @@ public sealed class GameData
             Check(Economies.ContainsKey(c.Economy), $"{c.Id}: unknown economy '{c.Economy}'");
             Check(Biomes.ContainsKey(c.Biome), $"{c.Id}: unknown biome '{c.Biome}'");
             Check(Operations.ContainsKey(c.Special), $"{c.Id}: unknown special operation '{c.Special}'");
-            foreach (var a in c.Arsenal) Check(Entities.ContainsKey(a), $"{c.Id}: unknown unit '{a}'");
+            foreach (var a in c.Arsenal)
+                Check(Entities.ContainsKey(a), $"{c.Id}: unknown unit '{a}'");
         }
     }
 }

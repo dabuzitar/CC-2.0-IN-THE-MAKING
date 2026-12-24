@@ -15,7 +15,7 @@ public partial class LoadingScreen : Control
         "Civilians live in the cities. Harming them costs world opinion, and low opinion costs trade.",
         "Infantry takes cities and routes. Tanks can hold them, but keep a few soldiers close.",
         "Power plants are the heart of a base. Without electricity radar and missiles fall silent.",
-        "Bad weather blinds satellites and shortens the view. A good moment for a ground attack."
+        "Bad weather blinds satellites and shortens the view. A good moment for a ground attack.",
     ];
 
     public void Setup(GameData data, MatchSettings set)
@@ -30,13 +30,22 @@ public partial class LoadingScreen : Control
         var all = Look.Column(30);
         center.AddChild(all);
         var place = data.Countries[set.Location];
-        all.AddChild(Look.Label($"{place.Name.ToUpperInvariant()}  ·  {data.Weathers[set.Weather].Name.ToUpperInvariant()}  ·  {set.Time.ToUpperInvariant()}", 24, Look.Accent, true, HorizontalAlignment.Center));
+        all.AddChild(
+            Look.Label(
+                $"{place.Name.ToUpperInvariant()}  ·  {data.Weathers[set.Weather].Name.ToUpperInvariant()}  ·  {set.Time.ToUpperInvariant()}",
+                24,
+                Look.Accent,
+                true,
+                HorizontalAlignment.Center
+            )
+        );
         var row = Look.Row(60);
         all.AddChild(row);
         for (int i = 0; i < set.Players.Count; i++)
         {
             var c = data.Countries[set.Players[i].Country];
-            if (i > 0) row.AddChild(Look.Label("VS", 60, Look.Dim, true));
+            if (i > 0)
+                row.AddChild(Look.Label("VS", 60, Look.Dim, true));
             var side = Look.Column(10);
             var top = Look.Row(0);
             top.AddChild(Look.Picture(Look.Flag(c.Id), 330, 220));
@@ -44,7 +53,15 @@ public partial class LoadingScreen : Control
             side.AddChild(top);
             side.AddChild(Look.Label(c.Name, 46, i == 0 ? new Color("#63b1ff") : new Color("#ff7a66"), true, HorizontalAlignment.Center));
             side.AddChild(Look.Label($"{c.Leader.Title} {c.Leader.Name}", 18, Look.Dim, false, HorizontalAlignment.Center));
-            side.AddChild(Look.Label(set.Players[i].Computer ? "Computer, " + data.Difficulties[set.Players[i].Difficulty].Name.ToLowerInvariant() : "You", 18, null, true, HorizontalAlignment.Center));
+            side.AddChild(
+                Look.Label(
+                    set.Players[i].Computer ? "Computer, " + data.Difficulties[set.Players[i].Difficulty].Name.ToLowerInvariant() : "You",
+                    18,
+                    null,
+                    true,
+                    HorizontalAlignment.Center
+                )
+            );
             row.AddChild(side);
         }
         var tip = Look.Label(Tips[(int)(GD.Randi() % Tips.Length)], 18, Look.Text, false, HorizontalAlignment.Center);

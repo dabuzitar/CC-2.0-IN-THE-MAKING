@@ -16,7 +16,12 @@ public partial class Still : Node3D
 
     public static Still Create(Node3D parent, Materials paint, string id, Vector3 pos, float angle, float scale = 1)
     {
-        var s = new Still { Transform = new Transform3D(Convert.Facing(angle).Scaled(Vector3.One * scale), pos), _paint = paint, Model = ModelLibrary.Get(id) };
+        var s = new Still
+        {
+            Transform = new Transform3D(Convert.Facing(angle).Scaled(Vector3.One * scale), pos),
+            _paint = paint,
+            Model = ModelLibrary.Get(id),
+        };
         parent.AddChild(s);
         var nodes = new Node3D[s.Model.Parts.Length];
         s._parts = new MultiMesh[nodes.Length];
@@ -25,14 +30,23 @@ public partial class Still : Node3D
             var part = s.Model.Parts[i];
             s._parts[i] = Copies.Of(part.Mesh, 1);
             s._parts[i].SetInstanceTransform(0, Transform3D.Identity);
-            nodes[i] = new MultiMeshInstance3D { Multimesh = s._parts[i], MaterialOverride = part.Own ?? paint.Model, Transform = part.Rest };
+            nodes[i] = new MultiMeshInstance3D
+            {
+                Multimesh = s._parts[i],
+                MaterialOverride = part.Own ?? paint.Model,
+                Transform = part.Rest,
+            };
             (part.Parent >= 0 ? nodes[part.Parent] : s).AddChild(nodes[i]);
         }
         s.SetOwner(9);
         return s;
     }
 
-    public void SetOwner(int player, float damage = 0) { foreach (var m in _parts) m.SetInstanceCustomData(0, new Color(player, damage, 1000, 0.4f)); }
+    public void SetOwner(int player, float damage = 0)
+    {
+        foreach (var m in _parts)
+            m.SetInstanceCustomData(0, new Color(player, damage, 1000, 0.4f));
+    }
 
     /// <summary>Raises a flag at the mark called "flag", or lowers it when the country is empty.</summary>
     public void Raise(string country, float size = 2.6f)
@@ -47,12 +61,26 @@ public partial class Still : Node3D
         }
         var tex = country == "" ? null : Content.Texture("flags/" + country);
         _flag.Visible = tex != null;
-        if (tex != null) _cloth!.SetShaderParameter("flag_tex", tex);
+        if (tex != null)
+            _cloth!.SetShaderParameter("flag_tex", tex);
     }
 
     public static (MeshInstance3D, ShaderMaterial) Cloth(Materials paint, float size)
     {
         var mat = paint.Make("flag");
-        return (new MeshInstance3D { Mesh = new QuadMesh { Size = new Vector2(size * 1.5f, size), SubdivideWidth = 14, SubdivideDepth = 4 }, MaterialOverride = mat, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }, mat);
+        return (
+            new MeshInstance3D
+            {
+                Mesh = new QuadMesh
+                {
+                    Size = new Vector2(size * 1.5f, size),
+                    SubdivideWidth = 14,
+                    SubdivideDepth = 4,
+                },
+                MaterialOverride = mat,
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            },
+            mat
+        );
     }
 }

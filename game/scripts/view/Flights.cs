@@ -25,18 +25,22 @@ public sealed class FlightDef
     public string Id { get; set; } = "";
     public string Model { get; set; } = "";
     public float Size { get; set; } = 1.5f;
+
     /// <summary>Length of the engine flame in metres.</summary>
     public float Flame { get; set; }
     public string Color { get; set; } = "#ffc07a";
+
     /// <summary>Seconds until the engine stops; 0 = never.</summary>
     public float Burn { get; set; }
+
     /// <summary>Share of the way without engine, in the middle of the flight of a ballistic missile.</summary>
     public float Coast { get; set; }
     public string Start { get; set; } = "";
     public bool Tumble { get; set; }
     public FlightSmoke? Smoke { get; set; }
 
-    internal Color Fire, Trail;
+    internal Color Fire,
+        Trail;
 }
 
 /// <summary>Finds the look of every weapon in flight.</summary>
@@ -48,12 +52,14 @@ public static class Flights
     {
         get
         {
-            if (_all != null) return _all;
+            if (_all != null)
+                return _all;
             _all = [];
             foreach (var f in Content.Entries<FlightDef>("flights"))
             {
                 f.Fire = new Color(f.Color);
-                if (f.Smoke != null) f.Trail = new Color(f.Smoke.Color);
+                if (f.Smoke != null)
+                    f.Trail = new Color(f.Smoke.Color);
                 _all[f.Id] = f;
             }
             return _all;
@@ -63,11 +69,21 @@ public static class Flights
     /// <summary>The flight named by the weapon, or the usual one for this kind of projectile.</summary>
     public static FlightDef? Of(WeaponDef d)
     {
-        if (All.TryGetValue(d.Flight, out var f)) return f;
+        if (All.TryGetValue(d.Flight, out var f))
+            return f;
         string usual = d.Projectile switch
         {
-            ProjectileKind.Artillery => "shell", ProjectileKind.Rocket => "rocket", ProjectileKind.Bomb => "bomb", ProjectileKind.Cruise => "cruise", ProjectileKind.Torpedo => "torpedo", ProjectileKind.Ballistic => "ballistic",
-            ProjectileKind.Interceptor => "interceptor", ProjectileKind.Glider => "glider", ProjectileKind.Rod => "rod", ProjectileKind.Missile => d.HitsAir && !d.HitsGround ? "sam_short" : "laser_missile", _ => ""
+            ProjectileKind.Artillery => "shell",
+            ProjectileKind.Rocket => "rocket",
+            ProjectileKind.Bomb => "bomb",
+            ProjectileKind.Cruise => "cruise",
+            ProjectileKind.Torpedo => "torpedo",
+            ProjectileKind.Ballistic => "ballistic",
+            ProjectileKind.Interceptor => "interceptor",
+            ProjectileKind.Glider => "glider",
+            ProjectileKind.Rod => "rod",
+            ProjectileKind.Missile => d.HitsAir && !d.HitsGround ? "sam_short" : "laser_missile",
+            _ => "",
         };
         return All.GetValueOrDefault(usual);
     }

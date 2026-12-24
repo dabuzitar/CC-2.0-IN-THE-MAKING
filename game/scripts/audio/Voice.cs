@@ -36,30 +36,52 @@ public static class Voice
     /// <summary>Says a short line after the ones already waiting.</summary>
     public static void Say(string text) => Make(text, false, Enqueue);
 
-    private static void Enqueue(AudioStream s) { if (Waiting.Count < 3) Waiting.Enqueue(s); }
+    private static void Enqueue(AudioStream s)
+    {
+        if (Waiting.Count < 3)
+            Waiting.Enqueue(s);
+    }
 
     /// <summary>Creates speech and hands it over when it is ready.</summary>
     /// <param name="second">Another voice, for conversations.</param>
     public static void Make(string text, bool second, Action<AudioStream> done)
     {
-        if (Settings.Now.Voice <= 0 || text == "") return;
-        if (Known.TryGetValue((second ? "2" : "1") + text, out var ready)) { done(ready); return; }
-        if (Content.Sound(FileName(text)) is { } file) { Known[(second ? "2" : "1") + text] = file; done(file); return; }
-        if (Settings.Hidden || !OperatingSystem.IsWindows()) return; // tests stay silent
+        if (Settings.Now.Voice <= 0 || text == "")
+            return;
+        if (Known.TryGetValue((second ? "2" : "1") + text, out var ready))
+        {
+            done(ready);
+            return;
+        }
+        if (Content.Sound(FileName(text)) is { } file)
+        {
+            Known[(second ? "2" : "1") + text] = file;
+            done(file);
+            return;
+        }
+        if (Settings.Hidden || !OperatingSystem.IsWindows())
+            return; // tests stay silent
         if (_thread == null)
         {
             _thread = new Thread(Work) { IsBackground = true, Name = "Voice" };
-            if (OperatingSystem.IsWindows()) _thread.SetApartmentState(ApartmentState.STA);
+            if (OperatingSystem.IsWindows())
+                _thread.SetApartmentState(ApartmentState.STA);
             _thread.Start();
         }
-        Jobs.Add(new Job(text, second, s => { Known[(second ? "2" : "1") + text] = s; done(s); }));
+        Jobs.Add(new Job(text, second, s =>
+            {
+                Known[(second ? "2" : "1") + text] = s;
+                done(s);
+            }));
     }
 
     /// <summary>Called every frame by the running scene.</summary>
     public static void Update()
     {
-        while (Finished.TryDequeue(out var f)) f.Done?.Invoke(f.Stream);
-        if (_player == null || !GodotObject.IsInstanceValid(_player) || _player.Playing || Waiting.Count == 0) return;
+        while (Finished.TryDequeue(out var f))
+            f.Done?.Invoke(f.Stream);
+        if (_player == null || !GodotObject.IsInstanceValid(_player) || _player.Playing || Waiting.Count == 0)
+            return;
         _player.Stream = Waiting.Dequeue();
         _player.Play();
     }
@@ -72,27 +94,50 @@ public static class Voice
         try
         {
             var type = OperatingSystem.IsWindows() ? Type.GetTypeFromProgID("SAPI.SpVoice") : null;
-            if (type != null) speaker = Activator.CreateInstance(type);
+            if (type != null)
+                speaker = Activator.CreateInstance(type);
         }
-        catch (Exception) { /* no voices installed: the game simply stays quiet */ }
+        catch (Exception)
+        { /* no voices installed: the game simply stays quiet */
+        }
         foreach (var job in Jobs.GetConsumingEnumerable())
         {
-            if (speaker == null || !OperatingSystem.IsWindows()) continue;
+            if (speaker == null || !OperatingSystem.IsWindows())
+                continue;
             try
             {
                 dynamic voices = speaker.GetVoices("Language=409", "");
                 int count = voices.Count;
-                if (count == 0) { voices = speaker.GetVoices("", ""); count = voices.Count; }
-                if (count > 0) speaker.Voice = voices.Item(job.Second && count > 1 ? 1 : 0);
+                if (count == 0)
+                {
+                    voices = speaker.GetVoices("", "");
+                    count = voices.Count;
+                }
+                if (count > 0)
+                    speaker.Voice = voices.Item(job.Second && count > 1 ? 1 : 0);
                 dynamic memory = Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpMemoryStream")!)!;
                 memory.Format.Type = 22; // 22 kHz, 16 bit, one channel
                 speaker.AudioOutputStream = memory;
                 speaker.Rate = 1;
                 speaker.Speak(job.Text, 0);
                 byte[] pcm = (byte[])memory.GetData();
-                if (pcm.Length > 200) Finished.Enqueue((new AudioStreamWav { Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = Rate, Data = pcm }, job.Done));
+                if (pcm.Length > 200)
+                    Finished.Enqueue(
+                        (
+                            new AudioStreamWav
+                            {
+                                Format = AudioStreamWav.FormatEnum.Format16Bits,
+                                MixRate = Rate,
+                                Data = pcm,
+                            },
+                            job.Done
+                        )
+                    );
             }
-            catch (Exception e) { GD.PushWarning("Voice: " + e.Message); }
+            catch (Exception e)
+            {
+                GD.PushWarning("Voice: " + e.Message);
+            }
         }
     }
 }

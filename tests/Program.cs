@@ -23,42 +23,75 @@ Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.BelowNormal;
 var parallel = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(2, Environment.ProcessorCount / 2) };
 
 string root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../game/data"));
-if (!Directory.Exists(root)) root = Path.GetFullPath("game/data");
+if (!Directory.Exists(root))
+    root = Path.GetFullPath("game/data");
 var data = GameData.Load(root);
-foreach (var p in data.Problems) Console.WriteLine("DATA PROBLEM  " + p);
+foreach (var p in data.Problems)
+    Console.WriteLine("DATA PROBLEM  " + p);
 Console.WriteLine($"{data.Countries.Count} countries, {data.Entities.Count} units and buildings, {data.Weapons.Count} weapons, {data.Problems.Count} problems");
 
 string Arg(int i, string other) => args.Length > i ? args[i] : other;
 switch (Arg(0, "check"))
 {
-    case "check": return data.Problems.Count == 0 && data.Countries.Count > 0 ? 0 : 1;
-    case "match": Single(); return 0;
-    case "maps": Maps(); return 0;
-    case "ladder": return Ladder(int.Parse(Arg(1, "24")));
-    case "countries": return Countries(int.Parse(Arg(1, "1")));
-    case "arena": return Arena(Arg(1, ""));
-    case "sides": return Sides(int.Parse(Arg(1, "240")), int.Parse(Arg(2, "9000")));
-    case "sky": return Sky(int.Parse(Arg(1, "8")));
-    case "idle": return Idle(int.Parse(Arg(1, "6")));
-    case "launches": return Launches(int.Parse(Arg(1, "8")));
-    case "strikes": return Strikes();
-    case "operations": return Operations();
-    case "mirror": return Mirror(Arg(1, "doctrine"), int.Parse(Arg(2, "5")));
-    default: Console.WriteLine("unknown test"); return 2;
+    case "check":
+        return data.Problems.Count == 0 && data.Countries.Count > 0 ? 0 : 1;
+    case "match":
+        Single();
+        return 0;
+    case "maps":
+        Maps();
+        return 0;
+    case "ladder":
+        return Ladder(int.Parse(Arg(1, "24")));
+    case "countries":
+        return Countries(int.Parse(Arg(1, "1")));
+    case "arena":
+        return Arena(Arg(1, ""));
+    case "sides":
+        return Sides(int.Parse(Arg(1, "240")), int.Parse(Arg(2, "9000")));
+    case "sky":
+        return Sky(int.Parse(Arg(1, "8")));
+    case "idle":
+        return Idle(int.Parse(Arg(1, "6")));
+    case "launches":
+        return Launches(int.Parse(Arg(1, "8")));
+    case "strikes":
+        return Strikes();
+    case "operations":
+        return Operations();
+    case "mirror":
+        return Mirror(Arg(1, "doctrine"), int.Parse(Arg(2, "5")));
+    default:
+        Console.WriteLine("unknown test");
+        return 2;
 }
 
-MatchSettings Settings(string a, string b, string da, string db, string size, int seed, string? place = null, string weather = "clear") => new()
-{
-    Location = place ?? a, MapSize = size, Seed = seed, Weather = weather,
-    Players = [new PlayerSetup { Country = a, Difficulty = da }, new PlayerSetup { Country = b, Difficulty = db }]
-};
+MatchSettings Settings(string a, string b, string da, string db, string size, int seed, string? place = null, string weather = "clear") =>
+    new()
+    {
+        Location = place ?? a,
+        MapSize = size,
+        Seed = seed,
+        Weather = weather,
+        Players = [new PlayerSetup { Country = a, Difficulty = da }, new PlayerSetup { Country = b, Difficulty = db }],
+    };
 
 void Single()
 {
-    var s = Settings(Arg(1, "averica"), Arg(2, "rusovia"), Arg(3, "medium"), Arg(4, "medium"), Arg(5, "medium"), int.Parse(Arg(6, "1")), args.Length > 7 ? args[7] : null);
+    var s = Settings(
+        Arg(1, "averica"),
+        Arg(2, "rusovia"),
+        Arg(3, "medium"),
+        Arg(4, "medium"),
+        Arg(5, "medium"),
+        int.Parse(Arg(6, "1")),
+        args.Length > 7 ? args[7] : null
+    );
     var clock = Stopwatch.StartNew();
     var w = Match.Create(data, s);
-    Console.WriteLine($"map {w.Map.Layout} {w.Map.W}x{w.Map.H}, {w.Map.Fields.Count} fields, {w.Map.OilWells.Count} wells, {w.Map.Zones.Count} zones, {w.Map.CityBuildings.Count} city buildings, {w.City.People.Length} people, made in {clock.ElapsedMilliseconds} ms");
+    Console.WriteLine(
+        $"map {w.Map.Layout} {w.Map.W}x{w.Map.H}, {w.Map.Fields.Count} fields, {w.Map.OilWells.Count} wells, {w.Map.Zones.Count} zones, {w.Map.CityBuildings.Count} city buildings, {w.City.People.Length} people, made in {clock.ElapsedMilliseconds} ms"
+    );
     clock.Restart();
     int maxTick = 20 * 60 * 40;
     double worst = 0;
@@ -66,31 +99,53 @@ void Single()
     var notices = new Dictionary<string, int>();
     var firsts = new List<string>[] { [], [] };
     var known = new HashSet<string>();
-    void First(int player, string what) { if (known.Add(player + what)) firsts[player].Add($"{w.Time / 60:0.0} {what}"); }
+    void First(int player, string what)
+    {
+        if (known.Add(player + what))
+            firsts[player].Add($"{w.Time / 60:0.0} {what}");
+    }
     while (!w.Over && w.Tick < maxTick)
     {
         if (w.Tick % 40 == 0)
             foreach (var p in w.Players.Take(2))
             {
-                if (p.Rank > 1) First(p.Id, "RANK " + p.Rank);
-                foreach (string u in p.Upgrades) First(p.Id, "(" + u + ")");
-                foreach (var e in w.Of(p.Id)) if (e.Site == null && (e.Def.Role is Role.Airbase or Role.MissileComplex or Role.NuclearSilo or Role.SatelliteUplink or Role.Research || e.Def.IsAir)) First(p.Id, e.Def.Id);
+                if (p.Rank > 1)
+                    First(p.Id, "RANK " + p.Rank);
+                foreach (string u in p.Upgrades)
+                    First(p.Id, "(" + u + ")");
+                foreach (var e in w.Of(p.Id))
+                    if (
+                        e.Site == null
+                        && (e.Def.Role is Role.Airbase or Role.MissileComplex or Role.NuclearSilo or Role.SatelliteUplink or Role.Research || e.Def.IsAir)
+                    )
+                        First(p.Id, e.Def.Id);
             }
         step.Restart();
         w.Step();
         worst = Math.Max(worst, step.Elapsed.TotalMilliseconds);
-        foreach (var e in w.Events) if (e.Kind == SimEventKind.Notice) { string k = e.Id is "cannot_build" or "not_available" ? e.Id + "[" + e.Text + "]" : e.Id; notices[k] = notices.GetValueOrDefault(k) + 1; }
+        foreach (var e in w.Events)
+            if (e.Kind == SimEventKind.Notice)
+            {
+                string k = e.Id is "cannot_build" or "not_available" ? e.Id + "[" + e.Text + "]" : e.Id;
+                notices[k] = notices.GetValueOrDefault(k) + 1;
+            }
         w.Events.Clear();
-        if (w.Tick % 6000 == 0) Report(w);
+        if (w.Tick % 6000 == 0)
+            Report(w);
     }
     Report(w);
-    for (int i = 0; i < 2; i++) Console.WriteLine($"{w.Players[i].Country.Name} first: " + string.Join(", ", firsts[i]));
-    Console.WriteLine($"winner team {w.WinnerTeam} after {w.Time / 60:0.0} min; {clock.Elapsed.TotalSeconds:0.0} s real time, {w.Tick / clock.Elapsed.TotalSeconds:0} steps/s, slowest step {worst:0.0} ms");
+    for (int i = 0; i < 2; i++)
+        Console.WriteLine($"{w.Players[i].Country.Name} first: " + string.Join(", ", firsts[i]));
+    Console.WriteLine(
+        $"winner team {w.WinnerTeam} after {w.Time / 60:0.0} min; {clock.Elapsed.TotalSeconds:0.0} s real time, {w.Tick / clock.Elapsed.TotalSeconds:0} steps/s, slowest step {worst:0.0} ms"
+    );
     Console.WriteLine("notices: " + string.Join(", ", notices.OrderByDescending(n => n.Value).Select(n => n.Key + " " + n.Value)));
     foreach (var p in w.Fighters)
     {
         var t = p.Stats;
-        Console.WriteLine($"{p.Name}: built {t.UnitsBuilt} units {t.BuildingsBuilt} buildings, lost {t.UnitsLost}/{t.BuildingsLost}, killed {t.UnitsKilled}/{t.BuildingsKilled}, strikes {t.StrikesFlown}, missiles {t.MissilesLaunched}, stopped {t.MissilesStopped}, civilians {t.CiviliansHarmed}, earned {t.MoneyEarned:0}, opinion {p.Opinion:0}, rank {p.Rank}, upgrades {p.Upgrades.Count}");
+        Console.WriteLine(
+            $"{p.Name}: built {t.UnitsBuilt} units {t.BuildingsBuilt} buildings, lost {t.UnitsLost}/{t.BuildingsLost}, killed {t.UnitsKilled}/{t.BuildingsKilled}, strikes {t.StrikesFlown}, missiles {t.MissilesLaunched}, stopped {t.MissilesStopped}, civilians {t.CiviliansHarmed}, earned {t.MoneyEarned:0}, opinion {p.Opinion:0}, rank {p.Rank}, upgrades {p.Upgrades.Count}"
+        );
     }
 }
 
@@ -104,9 +159,12 @@ void Maps()
     {
         var clock = Stopwatch.StartNew();
         var m = MapGenerator.Create(data.Countries[j.p], data.Biomes[data.Countries[j.p].Biome], j.s, 2, 77);
-        lines.Add($"{j.p,-13} {j.s,-7} {m.Layout,-8} {m.W}x{m.H}, bases {Vector2.Distance(m.Starts[0], m.Starts[1]):0} m apart, trees {m.Props.Count(p => p.Kind == 0)}, bushes {m.Props.Count(p => p.Kind == 1)}, rocks {m.Props.Count(p => p.Kind == 2)}, houses {m.CityBuildings.Count}, zones {m.Zones.Count} ({string.Join(" ", m.Zones.Select(z => $"{z.Extent:0}"))}), roads {m.Roads.Count}, bridges {m.Bridges.Count}, heights {m.Heights.Min():0} to {m.Heights.Max():0} m, {clock.ElapsedMilliseconds} ms");
+        lines.Add(
+            $"{j.p, -13} {j.s, -7} {m.Layout, -8} {m.W}x{m.H}, bases {Vector2.Distance(m.Starts[0], m.Starts[1]):0} m apart, trees {m.Props.Count(p => p.Kind == 0)}, bushes {m.Props.Count(p => p.Kind == 1)}, rocks {m.Props.Count(p => p.Kind == 2)}, houses {m.CityBuildings.Count}, zones {m.Zones.Count} ({string.Join(" ", m.Zones.Select(z => $"{z.Extent:0}"))}), roads {m.Roads.Count}, bridges {m.Bridges.Count}, heights {m.Heights.Min():0} to {m.Heights.Max():0} m, {clock.ElapsedMilliseconds} ms"
+        );
     });
-    foreach (string l in lines.OrderBy(l => l)) Console.WriteLine(l);
+    foreach (string l in lines.OrderBy(l => l))
+        Console.WriteLine(l);
 }
 
 void Report(World w)
@@ -115,8 +173,10 @@ void Report(World w)
     {
         var mine = w.Of(p.Id).ToList();
         var i = p.Income;
-        Console.WriteLine($"{w.Time / 60,5:0.0} {p.Name,-9} ${p.Money,-6:0} +{i.Total,-5:0}/min (mat {i.Materials:0} oil {i.Oil:0} city {i.Cities:0} trade {i.Trade:0}) pow {p.PowerMade}/{p.PowerUsed} op {p.Opinion:0} int {string.Join("/", p.Intel.Select(x => x.ToString("0")))} | "
-            + string.Join(" ", mine.GroupBy(e => e.Def.Role).OrderBy(g => g.Key).Select(g => $"{g.Key}{(g.Count() > 1 ? "x" + g.Count() : "")}")));
+        Console.WriteLine(
+            $"{w.Time / 60, 5:0.0} {p.Name, -9} ${p.Money, -6:0} +{i.Total, -5:0}/min (mat {i.Materials:0} oil {i.Oil:0} city {i.Cities:0} trade {i.Trade:0}) pow {p.PowerMade}/{p.PowerUsed} op {p.Opinion:0} int {string.Join("/", p.Intel.Select(x => x.ToString("0")))} | "
+                + string.Join(" ", mine.GroupBy(e => e.Def.Role).OrderBy(g => g.Key).Select(g => $"{g.Key}{(g.Count() > 1 ? "x" + g.Count() : "")}"))
+        );
     }
 }
 
@@ -126,13 +186,30 @@ void Report(World w)
     {
         var w = Match.Create(data, s);
         int max = (int)(20 * 60 * limitMinutes);
-        while (!w.Over && w.Tick < max) { w.Step(); w.Events.Clear(); }
+        while (!w.Over && w.Tick < max)
+        {
+            w.Step();
+            w.Events.Clear();
+        }
         float Strength(int id) => w.Of(id).Sum(e => e.Def.Cost * e.HealthShare) + w.Players[id].Money * 0.5f;
-        float a = Strength(0), b = Strength(1);
-        int winner = w.Over ? (w.WinnerTeam == 1 ? 0 : w.WinnerTeam == 2 ? 1 : -1) : a > b * 1.6f ? 0 : b > a * 1.6f ? 1 : -1;
+        float a = Strength(0),
+            b = Strength(1);
+        int winner =
+            w.Over
+                ? (
+                    w.WinnerTeam == 1 ? 0
+                    : w.WinnerTeam == 2 ? 1
+                    : -1
+                )
+            : a > b * 1.6f ? 0
+            : b > a * 1.6f ? 1
+            : -1;
         return (winner, w.Time / 60, "", a / MathF.Max(1, a + b));
     }
-    catch (Exception e) { return (-1, 0, e.GetType().Name + ": " + e.Message + " " + e.StackTrace?.Split('\n').FirstOrDefault()?.Trim(), 0.5f); }
+    catch (Exception e)
+    {
+        return (-1, 0, e.GetType().Name + ": " + e.Message + " " + e.StackTrace?.Split('\n').FirstOrDefault()?.Trim(), 0.5f);
+    }
 }
 
 int Ladder(int n)
@@ -143,18 +220,32 @@ int Ladder(int n)
     foreach (var (strong, weak) in new[] { ("medium", "easy"), ("hard", "medium"), ("hard", "easy") })
     {
         var results = new ConcurrentBag<(int Winner, float Minutes, string Error, float Score)>();
-        int wins = 0, losses = 0;
+        int wins = 0,
+            losses = 0;
         Parallel.For(0, n, parallel, i =>
         {
             bool swap = i % 2 == 1;
             string c = names[i / 2 % names.Length];
             var r = Play(Settings(c, c, swap ? weak : strong, swap ? strong : weak, i % 3 == 0 ? "small" : "medium", 100 + i), 45);
             results.Add(r);
-            if (r.Winner >= 0) { if (r.Winner == 0 != swap) Interlocked.Increment(ref wins); else Interlocked.Increment(ref losses); }
+            if (r.Winner >= 0)
+            {
+                if (r.Winner == 0 != swap)
+                    Interlocked.Increment(ref wins);
+                else
+                    Interlocked.Increment(ref losses);
+            }
         });
-        foreach (var e in results.Where(r => r.Error != "").Select(r => r.Error).Distinct()) { Console.WriteLine("ERROR " + e); failed++; }
-        Console.WriteLine($"{strong} against {weak}: {wins} won, {losses} lost, {n - wins - losses} undecided, average length {results.Average(r => r.Minutes):0.0} min");
-        if (wins < n * 0.75) failed++;
+        foreach (var e in results.Where(r => r.Error != "").Select(r => r.Error).Distinct())
+        {
+            Console.WriteLine("ERROR " + e);
+            failed++;
+        }
+        Console.WriteLine(
+            $"{strong} against {weak}: {wins} won, {losses} lost, {n - wins - losses} undecided, average length {results.Average(r => r.Minutes):0.0} min"
+        );
+        if (wins < n * 0.75)
+            failed++;
     }
     return failed == 0 ? 0 : 1;
 }
@@ -167,7 +258,9 @@ int Countries(int rounds)
     var score = new ConcurrentDictionary<string, List<float>>();
     var errors = new ConcurrentBag<string>();
     var minutes = new ConcurrentBag<float>();
-    int undecided = 0, firstSide = 0, secondSide = 0;
+    int undecided = 0,
+        firstSide = 0,
+        secondSide = 0;
     var jobs = ids.SelectMany(id => Enumerable.Range(0, rounds * 2).Select(k => (id, k))).ToList();
     Parallel.ForEach(jobs, parallel, job =>
     {
@@ -175,21 +268,51 @@ int Countries(int rounds)
         bool swap = job.k % 2 == 1;
         var s = Settings(swap ? rival : job.id, swap ? job.id : rival, "medium", "medium", "small", 500 + job.k * 7 + job.id.Length, job.id);
         var r = Play(s, 40);
-        if (r.Error != "") errors.Add(job.id + ": " + r.Error);
+        if (r.Error != "")
+            errors.Add(job.id + ": " + r.Error);
         minutes.Add(r.Minutes);
-        if (r.Winner < 0) Interlocked.Increment(ref undecided); else if (r.Winner == 0) Interlocked.Increment(ref firstSide); else Interlocked.Increment(ref secondSide);
-        float v = r.Winner < 0 ? 0.5f : r.Winner == (swap ? 1 : 0) ? 1 : 0;
-        lock (score) { if (!score.TryGetValue(job.id, out var l)) score[job.id] = l = []; l.Add(v); }
+        if (r.Winner < 0)
+            Interlocked.Increment(ref undecided);
+        else if (r.Winner == 0)
+            Interlocked.Increment(ref firstSide);
+        else
+            Interlocked.Increment(ref secondSide);
+        float v =
+            r.Winner < 0 ? 0.5f
+            : r.Winner == (swap ? 1 : 0) ? 1
+            : 0;
+        lock (score)
+        {
+            if (!score.TryGetValue(job.id, out var l))
+                score[job.id] = l = [];
+            l.Add(v);
+        }
     });
-    foreach (var e in errors.Distinct()) Console.WriteLine("ERROR " + e);
+    foreach (var e in errors.Distinct())
+        Console.WriteLine("ERROR " + e);
     foreach (var g in ids.GroupBy(id => data.Countries[id].Power).OrderBy(g => g.Key))
         Console.WriteLine($"power {g.Key}: {g.Count()} countries, win share {g.Average(id => score[id].Average()):0.00}");
     void By(string what, Func<CountryDef, string> key)
     {
-        Console.WriteLine(what + ": " + string.Join(", ", ids.GroupBy(id => key(data.Countries[id])).OrderByDescending(g => g.Average(id => score[id].Average())).Select(g => $"{g.Key} {g.Average(id => score[id].Average()):0.00} ({g.Count()})")));
+        Console.WriteLine(
+            what
+                + ": "
+                + string.Join(
+                    ", ",
+                    ids.GroupBy(id => key(data.Countries[id]))
+                        .OrderByDescending(g => g.Average(id => score[id].Average()))
+                        .Select(g => $"{g.Key} {g.Average(id => score[id].Average()):0.00} ({g.Count()})")
+                )
+        );
     }
-    By("doctrine", c => c.Doctrine); By("artillery", c => c.Artillery); By("economy", c => c.Economy); By("intelligence", c => c.Intelligence); By("special", c => c.Special);
-    Console.WriteLine($"{jobs.Count} matches, {errors.Count} errors, {undecided} undecided, first side won {firstSide}, second side {secondSide}, average {minutes.Average():0.0} min, longest {minutes.Max():0.0} min");
+    By("doctrine", c => c.Doctrine);
+    By("artillery", c => c.Artillery);
+    By("economy", c => c.Economy);
+    By("intelligence", c => c.Intelligence);
+    By("special", c => c.Special);
+    Console.WriteLine(
+        $"{jobs.Count} matches, {errors.Count} errors, {undecided} undecided, first side won {firstSide}, second side {secondSide}, average {minutes.Average():0.0} min, longest {minutes.Max():0.0} min"
+    );
     return errors.IsEmpty ? 0 : 1;
 }
 
@@ -197,47 +320,80 @@ int Countries(int rounds)
 int Idle(int matches)
 {
     foreach (string level in new[] { "easy", "medium", "hard" })
-        foreach (string size in new[] { "small", "medium", "large" })
+    foreach (string size in new[] { "small", "medium", "large" })
+    {
+        var hits = new ConcurrentBag<float>();
+        var ends = new ConcurrentBag<float>();
+        Parallel.For(0, matches, parallel, i =>
         {
-            var hits = new ConcurrentBag<float>(); var ends = new ConcurrentBag<float>();
-            Parallel.For(0, matches, parallel, i =>
+            string[] foes = ["rusovia", "sinovia", "averica", "polavia", "brazura", "turkara"];
+            var s = Settings("averica", foes[i % foes.Length], "medium", level, size, 300 + i, i % 2 == 0 ? "averica" : foes[i % foes.Length]);
+            s.Players[0].Computer = false;
+            var w = Match.Create(data, s);
+            float first = 0;
+            while (!w.Over && w.Tick < 20 * 60 * 40)
             {
-                string[] foes = ["rusovia", "sinovia", "averica", "polavia", "brazura", "turkara"];
-                var s = Settings("averica", foes[i % foes.Length], "medium", level, size, 300 + i, i % 2 == 0 ? "averica" : foes[i % foes.Length]);
-                s.Players[0].Computer = false;
-                var w = Match.Create(data, s);
-                float first = 0;
-                while (!w.Over && w.Tick < 20 * 60 * 40)
-                {
-                    w.Step(); w.Events.Clear();
-                    if (first == 0 && w.Entities.Any(e => e.Owner == 0 && e.Health < e.MaxHealth * 0.97f)) first = w.Time / 60;
-                }
-                hits.Add(first == 0 ? 40 : first); ends.Add(w.Time / 60);
-            });
-            Console.WriteLine($"{level,-7} {size,-7} first shots after {hits.Min():0.0} to {hits.Max():0.0} min (usually {hits.OrderBy(x => x).ElementAt(hits.Count / 2):0.0}), defeated after {ends.Min():0.0} to {ends.Max():0.0} min");
-        }
+                w.Step();
+                w.Events.Clear();
+                if (first == 0 && w.Entities.Any(e => e.Owner == 0 && e.Health < e.MaxHealth * 0.97f))
+                    first = w.Time / 60;
+            }
+            hits.Add(first == 0 ? 40 : first);
+            ends.Add(w.Time / 60);
+        });
+        Console.WriteLine(
+            $"{level, -7} {size, -7} first shots after {hits.Min():0.0} to {hits.Max():0.0} min (usually {hits.OrderBy(x => x).ElementAt(hits.Count / 2):0.0}), defeated after {ends.Min():0.0} to {ends.Max():0.0} min"
+        );
+    }
     return 0;
 }
 
 /// Every strike with every carrier against the same small base without air defence: it must fly, arrive and do harm.
 int Strikes()
 {
-    var jobs = data.Strikes.Values.SelectMany(s => data.Entities.Values.Where(d => s.Method == StrikeMethod.Silo ? d.Super?.Fits(s.Id) == true : d.Strikes.Contains(s.Id)).Select(d => (Strike: s, Carrier: d))).ToList();
+    var jobs = data
+        .Strikes.Values.SelectMany(s =>
+            data.Entities.Values.Where(d => s.Method == StrikeMethod.Silo ? d.Super?.Fits(s.Id) == true : d.Strikes.Contains(s.Id))
+                .Select(d => (Strike: s, Carrier: d))
+        )
+        .ToList();
     var lines = new ConcurrentDictionary<string, string>();
     int useless = 0;
     Parallel.ForEach(jobs, parallel, job =>
     {
         var (s, d) = job;
         var settings = Settings("averica", "rusovia", "medium", "medium", "small", 5, "averica");
-        foreach (var p in settings.Players) p.Computer = false;
+        foreach (var p in settings.Players)
+            p.Computer = false;
         var w = Match.Create(data, settings);
-        foreach (var p in w.Players.Take(2)) { p.Money = 90000; foreach (string u in data.Upgrades.Keys) p.Upgrades.Add(u); }
+        foreach (var p in w.Players.Take(2))
+        {
+            p.Money = 90000;
+            foreach (string u in data.Upgrades.Keys)
+                p.Upgrades.Add(u);
+        }
         Vector2 home = w.Players[1].Home + (w.Players[0].Home - w.Players[1].Home) * 0.16f;
         var foes = new List<Entity>();
-        foreach (var (id, x, y) in new[] { ("factory", 0, 0), ("power", 30, 4), ("barracks", -28, 6), ("radar", 4, 30), ("sam_site", 24, 28), ("tank_granit", 14, -20), ("tank_granit", 22, -20), ("inf_rifle", -14, -20), ("inf_rifle", -20, -22), ("gun_truck", -8, -24) })
+        foreach (
+            var (id, x, y) in new[]
+            {
+                ("factory", 0, 0),
+                ("power", 30, 4),
+                ("barracks", -28, 6),
+                ("radar", 4, 30),
+                ("sam_site", 24, 28),
+                ("tank_granit", 14, -20),
+                ("tank_granit", 22, -20),
+                ("inf_rifle", -14, -20),
+                ("inf_rifle", -20, -22),
+                ("gun_truck", -8, -24),
+            }
+        )
             foes.Add(w.Create(data.Entities[id], 1, home + new Vector2(x, y), 0));
-        foreach (var f in foes.Where(f => f.Def.Id == "sam_site")) f.DisabledUntil = int.MaxValue;
-        if (s.Id == "sea") foes.Add(w.Create(data.Entities["ship_corvette"], 1, home + new Vector2(-6, 0), 0));
+        foreach (var f in foes.Where(f => f.Def.Id == "sam_site"))
+            f.DisabledUntil = int.MaxValue;
+        if (s.Id == "sea")
+            foes.Add(w.Create(data.Entities["ship_corvette"], 1, home + new Vector2(-6, 0), 0));
         var mine = new List<Entity>();
         Vector2 start = w.Players[0].Home;
         if (d.NeedsAirbase)
@@ -246,31 +402,59 @@ int Strikes()
             for (int i = 0; i < 3 && w.Air.BaseWithRoom(0, field.Pos, d) is { } b; i++)
             {
                 var jet = w.Create(d, 0, b.Pos, b.Facing);
-                w.Air.Assign(jet, b); jet.Air!.Phase = AirPhase.Parked; jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
+                w.Air.Assign(jet, b);
+                jet.Air!.Phase = AirPhase.Parked;
+                jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
                 mine.Add(jet);
             }
         }
-        else mine.Add(w.Create(d, 0, start + new Vector2(50, 50), 0));
-        if (mine[0].Super != null) mine[0].Super!.Charge = 1;
+        else
+            mine.Add(w.Create(d, 0, start + new Vector2(50, 50), 0));
+        if (mine[0].Super != null)
+            mine[0].Super!.Charge = 1;
         w.Step();
-        float before = foes.Sum(f => f.Health); float arrives = 0;
+        float before = foes.Sum(f => f.Health);
+        float arrives = 0;
         // the player points at one thing; strikes on an area or along a line take the middle of the base
-        var aim = foes.First(f => f.Def.Id == s.Id switch { "sea" => "ship_corvette", "radar_hunt" => "radar", _ => "factory" });
-        w.Commands.Enqueue(new Command(CommandKind.Strike, 0) { Id = s.Id, Units = [.. mine.Select(m => m.Id)], Pos = aim.Pos, Pos2 = aim.Pos + new Vector2(40, 0), Target = s.Pattern == StrikePattern.Point ? aim.Id : 0 });
-        float least = before, left = 1;
+        var aim = foes.First(f =>
+            f.Def.Id
+            == s.Id switch
+            {
+                "sea" => "ship_corvette",
+                "radar_hunt" => "radar",
+                _ => "factory",
+            }
+        );
+        w.Commands.Enqueue(
+            new Command(CommandKind.Strike, 0)
+            {
+                Id = s.Id,
+                Units = [.. mine.Select(m => m.Id)],
+                Pos = aim.Pos,
+                Pos2 = aim.Pos + new Vector2(40, 0),
+                Target = s.Pattern == StrikePattern.Point ? aim.Id : 0,
+            }
+        );
+        float least = before,
+            left = 1;
         for (int t = 0; t < 20 * 110; t++)
         {
-            w.Step(); w.Events.Clear();
+            w.Step();
+            w.Events.Clear();
             float now = foes.Sum(f => f.Alive ? f.Health : 0);
-            if (now < before - 1 && arrives == 0) arrives = w.Time;
+            if (now < before - 1 && arrives == 0)
+                arrives = w.Time;
             least = MathF.Min(least, now);
             left = MathF.Min(left, aim.Alive ? aim.HealthShare : 0);
         }
         float share = 100 * (before - least) / before;
-        if (share < 3) Interlocked.Increment(ref useless);
-        lines[s.Id + d.Id] = $"{(share < 3 ? "!! " : "   ")}{s.Id,-11} {d.Id,-20} x{mine.Count}  hits after {arrives,4:0} s, target down to {left * 100,3:0}%, {share,3:0}% of the base, destroyed: {string.Join(" ", foes.Where(f => !f.Alive).Select(f => f.Def.Id).GroupBy(x => x).Select(g => g.Count() > 1 ? g.Count() + "x" + g.Key : g.Key))}";
+        if (share < 3)
+            Interlocked.Increment(ref useless);
+        lines[s.Id + d.Id] =
+            $"{(share < 3 ? "!! " : "   ")}{s.Id, -11} {d.Id, -20} x{mine.Count}  hits after {arrives, 4:0} s, target down to {left * 100, 3:0}%, {share, 3:0}% of the base, destroyed: {string.Join(" ", foes.Where(f => !f.Alive).Select(f => f.Def.Id).GroupBy(x => x).Select(g => g.Count() > 1 ? g.Count() + "x" + g.Key : g.Key))}";
     });
-    foreach (var l in lines.OrderBy(l => l.Key)) Console.WriteLine(l.Value);
+    foreach (var l in lines.OrderBy(l => l.Key))
+        Console.WriteLine(l.Value);
     Console.WriteLine($"{jobs.Count} combinations, {useless} without effect");
     return useless == 0 ? 0 : 1;
 }
@@ -284,46 +468,89 @@ int Operations()
     {
         string army = o.Special ? data.Countries.Values.First(c => c.Special == o.Id).Id : "averica";
         var (with, without) = (Quiet(army, o, true), Quiet(army, o, false));
-        var changes = with.Keys.Where(k => MathF.Abs(with[k] - without[k]) > MathF.Max(0.4f, MathF.Abs(without[k]) * 0.002f)).Select(k => $"{k} {without[k]:0} -> {with[k]:0}").ToList();
+        var changes = with
+            .Keys.Where(k => MathF.Abs(with[k] - without[k]) > MathF.Max(0.4f, MathF.Abs(without[k]) * 0.002f))
+            .Select(k => $"{k} {without[k]:0} -> {with[k]:0}")
+            .ToList();
         // the price alone is no effect
         bool works = changes.Any(c => !c.StartsWith("own money")) || with["own money"] > without["own money"];
-        if (!works) Interlocked.Increment(ref useless);
-        lines[o.Id] = $"{(works ? "   " : "!! ")}{o.Id,-22} {string.Join(", ", changes)}";
+        if (!works)
+            Interlocked.Increment(ref useless);
+        lines[o.Id] = $"{(works ? "   " : "!! ")}{o.Id, -22} {string.Join(", ", changes)}";
     });
-    foreach (var l in lines.OrderBy(l => l.Key)) Console.WriteLine(l.Value);
+    foreach (var l in lines.OrderBy(l => l.Key))
+        Console.WriteLine(l.Value);
     Console.WriteLine($"{data.Operations.Count} operations, {useless} without effect");
     return useless == 0 ? 0 : 1;
 
     Dictionary<string, float> Quiet(string army, OperationDef o, bool run)
     {
         var settings = Settings(army, "polavia", "medium", "medium", "small", 5, "averica");
-        foreach (var p in settings.Players) p.Computer = false;
+        foreach (var p in settings.Players)
+            p.Computer = false;
         var w = Match.Create(data, settings);
         var (me, foe) = (w.Players[0], w.Players[1]);
-        foreach (var p in w.Players.Take(2)) { p.Money = 20000; foreach (string u in data.Upgrades.Keys) p.Upgrades.Add(u); }
-        me.Rank = data.Rules.RankNames.Length;
-        string[] town = ["power", "power", "power", "logistics", "barracks", "factory", "radar", "intel_centre", "satellite_uplink", "trade", "research", "airbase", "gun_post", "interceptor_site"];
         foreach (var p in w.Players.Take(2))
-            for (int i = 0; i < town.Length; i++) w.Create(data.Entities[town[i]], p.Id, p.Home + Geo.Dir(i * MathF.Tau / town.Length) * (town[i] == "airbase" ? 105 : 62), 0);
-        Vector2 there = foe.Home + Geo.Normalize(me.Home - foe.Home) * 34, here = me.Home + Geo.Normalize(foe.Home - me.Home) * 34;
+        {
+            p.Money = 20000;
+            foreach (string u in data.Upgrades.Keys)
+                p.Upgrades.Add(u);
+        }
+        me.Rank = data.Rules.RankNames.Length;
+        string[] town =
+        [
+            "power",
+            "power",
+            "power",
+            "logistics",
+            "barracks",
+            "factory",
+            "radar",
+            "intel_centre",
+            "satellite_uplink",
+            "trade",
+            "research",
+            "airbase",
+            "gun_post",
+            "interceptor_site",
+        ];
+        foreach (var p in w.Players.Take(2))
+            for (int i = 0; i < town.Length; i++)
+                w.Create(data.Entities[town[i]], p.Id, p.Home + Geo.Dir(i * MathF.Tau / town.Length) * (town[i] == "airbase" ? 105 : 62), 0);
+        Vector2 there = foe.Home + Geo.Normalize(me.Home - foe.Home) * 34,
+            here = me.Home + Geo.Normalize(foe.Home - me.Home) * 34;
         for (int i = 0; i < 6; i++)
         {
             w.Create(data.Entities[i < 3 ? "tank_granit" : "gun_truck"], 1, there + Geo.Dir(i) * 12, 0);
             w.Create(data.Entities["tank_granit"], 0, here + Geo.Dir(i) * 12, 0);
         }
         w.Step();
-        foreach (var e in w.Of(0)) e.Health *= 0.5f;
+        foreach (var e in w.Of(0))
+            e.Health *= 0.5f;
         foe.Intel[0] = 60;
         me.Intel[1] = 20;
         bool own = o.Effect is OperationEffect.Smoke or OperationEffect.RepairAll;
-        Vector2 at = own ? here : o.Effect == OperationEffect.Sabotage ? w.Of(1).First(e => e.Def.Role == Role.Factory).Pos : there;
-        if (run) w.Commands.Enqueue(new Command(CommandKind.Operation, 0) { Id = o.Id, Pos = at, Pos2 = there + new Vector2(50, 0) });
+        Vector2 at =
+            own ? here
+            : o.Effect == OperationEffect.Sabotage ? w.Of(1).First(e => e.Def.Role == Role.Factory).Pos
+            : there;
+        if (run)
+            w.Commands.Enqueue(
+                new Command(CommandKind.Operation, 0)
+                {
+                    Id = o.Id,
+                    Pos = at,
+                    Pos2 = there + new Vector2(50, 0),
+                }
+            );
         var sums = new Dictionary<string, float>();
         void Most(string key, float value) => sums[key] = MathF.Max(sums.GetValueOrDefault(key), value);
         for (int t = 0; t < 20 * 60; t++)
         {
-            w.Step(); w.Events.Clear();
-            if (t % 10 != 0) continue;
+            w.Step();
+            w.Events.Clear();
+            if (t % 10 != 0)
+                continue;
             Most("enemies seen", w.Of(1).Count(e => w.Vision.CanSee(0, e)));
             Most("enemy machines switched off", w.Of(1).Count(e => e.DisabledUntil > w.Tick));
             Most("enemy radar jammed", foe.RadarJammedUntil > w.Tick ? 1 : 0);
@@ -358,19 +585,41 @@ int Launches(int matches)
         Parallel.For(0, matches, parallel, i =>
         {
             string[] foes = ["rusovia", "sinovia", "polavia", "britavia", "indara", "turkara"];
-            var w = Match.Create(data, Settings("averica", foes[i % foes.Length], level, level, i % 2 == 0 ? "medium" : "large", 700 + i, i % 3 == 0 ? "averica" : foes[i % foes.Length]));
-            float built = 0, fired = 0;
+            var w = Match.Create(
+                data,
+                Settings(
+                    "averica",
+                    foes[i % foes.Length],
+                    level,
+                    level,
+                    i % 2 == 0 ? "medium" : "large",
+                    700 + i,
+                    i % 3 == 0 ? "averica" : foes[i % foes.Length]
+                )
+            );
+            float built = 0,
+                fired = 0;
             while (!w.Over && w.Tick < 20 * 60 * 40)
             {
-                w.Step(); w.Events.Clear();
-                if (w.Tick % 20 != 0) continue;
-                if (built == 0 && w.Entities.Any(e => e.Def.Super != null && e.Site == null)) built = w.Time / 60;
-                if (fired == 0 && w.Projectiles.Any(p => p.Def.Id.StartsWith("silo_"))) fired = w.Time / 60;
+                w.Step();
+                w.Events.Clear();
+                if (w.Tick % 20 != 0)
+                    continue;
+                if (built == 0 && w.Entities.Any(e => e.Def.Super != null && e.Site == null))
+                    built = w.Time / 60;
+                if (fired == 0 && w.Projectiles.Any(p => p.Def.Id.StartsWith("silo_")))
+                    fired = w.Time / 60;
             }
             lines.Add((built, fired, w.Time / 60, w.Players.Take(2).Sum(p => p.Stats.MissilesLaunched), w.Players.Take(2).Sum(p => p.Stats.MissilesStopped)));
         });
-        string Middle(IEnumerable<float> all) { var known = all.Where(x => x > 0).OrderBy(x => x).ToList(); return known.Count == 0 ? "never" : $"{known[0]:0.0}..{known[^1]:0.0} (usually {known[known.Count / 2]:0.0}) in {known.Count} of {matches}"; }
-        Console.WriteLine($"{level,-7} first silo {Middle(lines.Select(l => l.Built))}; first launch {Middle(lines.Select(l => l.Fired))}; end {lines.Average(l => l.End):0.0} min; {lines.Average(l => l.Count):0.0} missiles a match, {lines.Average(l => l.Stopped):0.0} stopped");
+        string Middle(IEnumerable<float> all)
+        {
+            var known = all.Where(x => x > 0).OrderBy(x => x).ToList();
+            return known.Count == 0 ? "never" : $"{known[0]:0.0}..{known[^1]:0.0} (usually {known[known.Count / 2]:0.0}) in {known.Count} of {matches}";
+        }
+        Console.WriteLine(
+            $"{level, -7} first silo {Middle(lines.Select(l => l.Built))}; first launch {Middle(lines.Select(l => l.Fired))}; end {lines.Average(l => l.End):0.0} min; {lines.Average(l => l.Count):0.0} missiles a match, {lines.Average(l => l.Stopped):0.0} stopped"
+        );
     }
     return 0;
 }
@@ -382,14 +631,19 @@ int Sides(int matches, int seed)
     var wins = new ConcurrentDictionary<string, int[]>();
     Parallel.For(0, matches, parallel, i =>
     {
-        string army = ids[i * 37 % ids.Count], place = ids[(i * 53 + 11) % ids.Count];
+        string army = ids[i * 37 % ids.Count],
+            place = ids[(i * 53 + 11) % ids.Count];
         var s = Settings(army, army, "medium", "medium", "small", seed + i, place);
         var r = Play(s, 40);
-        var count = wins.GetOrAdd(MapGenerator.Create(data.Countries[place], data.Biomes[data.Countries[place].Biome], "small", 2, seed + i).Layout, _ => new int[3]);
+        var count = wins.GetOrAdd(MapGenerator.Create(data.Countries[place], data.Biomes[data.Countries[place].Biome], "small", 2, seed + i).Layout, _ =>
+            new int[3]
+        );
         Interlocked.Increment(ref count[r.Winner < 0 ? 2 : r.Winner]);
     });
-    foreach (var (layout, c) in wins.OrderBy(k => k.Key)) Console.WriteLine($"{layout,-8} first {c[0],3}, second {c[1],3}, undecided {c[2]}");
-    int one = wins.Values.Sum(c => c[0]), two = wins.Values.Sum(c => c[1]);
+    foreach (var (layout, c) in wins.OrderBy(k => k.Key))
+        Console.WriteLine($"{layout, -8} first {c[0], 3}, second {c[1], 3}, undecided {c[2]}");
+    int one = wins.Values.Sum(c => c[0]),
+        two = wins.Values.Sum(c => c[1]);
     double sigma = Math.Abs(one - two) / Math.Sqrt(Math.Max(1, one + two));
     Console.WriteLine($"together first {one}, second {two}: {(sigma < 2.5 ? "fair" : "NOT FAIR")} ({sigma:0.0} times the usual chance difference)");
     return sigma < 2.5 ? 0 : 1;
@@ -398,7 +652,8 @@ int Sides(int matches, int seed)
 /// Both sides are the same middle power and only one system differs, so the result shows how strong that system is by itself.
 int Mirror(string what, int pairs)
 {
-    string[] bases = ["polavia", "chilena_alta", "thaimara", "hellenor", "irakesh"], places = ["polavia", "chilena_alta", "danmere", "thaimara", "hellenor", "irakesh", "kenyora", "japora"];
+    string[] bases = ["polavia", "chilena_alta", "thaimara", "hellenor", "irakesh"],
+        places = ["polavia", "chilena_alta", "danmere", "thaimara", "hellenor", "irakesh", "kenyora", "japora"];
     bases = [.. bases.Where(data.Countries.ContainsKey)];
     places = [.. places.Where(data.Countries.ContainsKey)];
     var (all, usual) = what switch
@@ -408,38 +663,75 @@ int Mirror(string what, int pairs)
         "economy" => (data.Economies.Keys.ToList(), "farm_belt"),
         "intelligence" => (data.IntelSystems.Keys.ToList(), "allied_sharing"),
         "special" => (data.Countries.Values.Select(c => c.Special).Distinct().ToList(), "sp_airlift"),
-        _ => (data.Countries.Values.Where(c => c.Power >= 4).OrderByDescending(c => c.Power).ThenBy(c => c.Id).Select(c => c.Id).ToList(), "polavia")
+        _ => (data.Countries.Values.Where(c => c.Power >= 4).OrderByDescending(c => c.Power).ThenBy(c => c.Id).Select(c => c.Id).ToList(), "polavia"),
     };
     CountryDef Copy(string from, string system, string name)
     {
-        var c = System.Text.Json.JsonSerializer.Deserialize<CountryDef>(System.Text.Json.JsonSerializer.Serialize(data.Countries[from], GameData.Json), GameData.Json)!;
+        var c = System.Text.Json.JsonSerializer.Deserialize<CountryDef>(
+            System.Text.Json.JsonSerializer.Serialize(data.Countries[from], GameData.Json),
+            GameData.Json
+        )!;
         c.Id = name;
         switch (what)
         {
-            case "doctrine": c.Doctrine = system; break;
-            case "artillery": c.Artillery = system; break;
-            case "economy": c.Economy = system; break;
-            case "intelligence": c.Intelligence = system; break;
-            case "special": c.Special = system; break;
-            default: c.Arsenal = data.Countries[system].Arsenal; c.Signature = data.Countries[system].Signature; break;
+            case "doctrine":
+                c.Doctrine = system;
+                break;
+            case "artillery":
+                c.Artillery = system;
+                break;
+            case "economy":
+                c.Economy = system;
+                break;
+            case "intelligence":
+                c.Intelligence = system;
+                break;
+            case "special":
+                c.Special = system;
+                break;
+            default:
+                c.Arsenal = data.Countries[system].Arsenal;
+                c.Signature = data.Countries[system].Signature;
+                break;
         }
         return data.Countries[name] = c;
     }
-    foreach (string b in bases) { Copy(b, usual, "0" + b); foreach (string x in all) Copy(b, x, x + "/" + b); }
+    foreach (string b in bases)
+    {
+        Copy(b, usual, "0" + b);
+        foreach (string x in all)
+            Copy(b, x, x + "/" + b);
+    }
     var jobs = all.SelectMany(x => Enumerable.Range(0, pairs * 2).Select(k => (x, k))).ToList();
     var wins = new ConcurrentDictionary<string, List<(float Win, float Share)>>();
     var errors = new ConcurrentBag<string>();
     Parallel.ForEach(jobs, parallel, job =>
     {
-        string b = bases[job.k / 2 % bases.Length], mine = job.x + "/" + b, other = "0" + b;
+        string b = bases[job.k / 2 % bases.Length],
+            mine = job.x + "/" + b,
+            other = "0" + b;
         bool swap = job.k % 2 == 1;
         var r = Play(Settings(swap ? other : mine, swap ? mine : other, "medium", "medium", "small", 900 + job.k / 2, places[job.k / 2 % places.Length]), 40);
-        if (r.Error != "") errors.Add(job.x + ": " + r.Error);
-        float v = r.Winner < 0 ? 0.5f : r.Winner == (swap ? 1 : 0) ? 1 : 0;
-        lock (wins) { if (!wins.TryGetValue(job.x, out var l)) wins[job.x] = l = []; l.Add((v, swap ? 1 - r.Score : r.Score)); }
+        if (r.Error != "")
+            errors.Add(job.x + ": " + r.Error);
+        float v =
+            r.Winner < 0 ? 0.5f
+            : r.Winner == (swap ? 1 : 0) ? 1
+            : 0;
+        lock (wins)
+        {
+            if (!wins.TryGetValue(job.x, out var l))
+                wins[job.x] = l = [];
+            l.Add((v, swap ? 1 - r.Score : r.Score));
+        }
     });
-    foreach (var e in errors.Distinct()) Console.WriteLine("ERROR " + e);
-    Console.WriteLine($"{what} against {usual}: " + string.Join(", ", wins.OrderByDescending(w => w.Value.Average(v => v.Win)).Select(w => $"{w.Key} {w.Value.Average(v => v.Win):0.00}")) + $"  ({pairs * 2} matches each)");
+    foreach (var e in errors.Distinct())
+        Console.WriteLine("ERROR " + e);
+    Console.WriteLine(
+        $"{what} against {usual}: "
+            + string.Join(", ", wins.OrderByDescending(w => w.Value.Average(v => v.Win)).Select(w => $"{w.Key} {w.Value.Average(v => v.Win):0.00}"))
+            + $"  ({pairs * 2} matches each)"
+    );
     return errors.IsEmpty ? 0 : 1;
 }
 
@@ -447,39 +739,95 @@ int Mirror(string what, int pairs)
 /// 0.50 means a fair price, more means the unit is a bargain.
 int Arena(string only)
 {
-    string[] mix = ["inf_rifle", "tank_ironwood", "inf_rocket", "inf_rifle", "ifv_wheeled", "inf_rocket", "inf_rifle", "howitzer_wheeled", "tank_ironwood", "inf_rifle", "inf_rocket", "aa_wheeled", "inf_aa"];
+    string[] mix =
+    [
+        "inf_rifle",
+        "tank_ironwood",
+        "inf_rocket",
+        "inf_rifle",
+        "ifv_wheeled",
+        "inf_rocket",
+        "inf_rifle",
+        "howitzer_wheeled",
+        "tank_ironwood",
+        "inf_rifle",
+        "inf_rocket",
+        "aa_wheeled",
+        "inf_aa",
+    ];
     var seeds = Enumerable.Range(1, 60).Where(i => Match.Create(data, Fight(i)).Map.Layout == "plain").Take(8).ToArray();
-    MatchSettings Fight(int seed) => new() { Location = "polavia", MapSize = "small", Seed = seed, Players = [new PlayerSetup { Country = "polavia", Computer = false }, new PlayerSetup { Country = "polavia", Computer = false }] };
-    var units = data.Entities.Values.Where(d => !d.IsBuilding && !d.IsNaval && d.Weapons.Length > 0 && !d.Expendable && d.Id != "launcher_ballistic" && d.Id != "launcher_cruise" && (only == "" || d.Id == only)).OrderBy(d => d.Role).ThenBy(d => d.Id).ToList();
+    MatchSettings Fight(int seed) =>
+        new()
+        {
+            Location = "polavia",
+            MapSize = "small",
+            Seed = seed,
+            Players = [new PlayerSetup { Country = "polavia", Computer = false }, new PlayerSetup { Country = "polavia", Computer = false }],
+        };
+    var units = data
+        .Entities.Values.Where(d =>
+            !d.IsBuilding
+            && !d.IsNaval
+            && d.Weapons.Length > 0
+            && !d.Expendable
+            && d.Id != "launcher_ballistic"
+            && d.Id != "launcher_cruise"
+            && (only == "" || d.Id == only)
+        )
+        .OrderBy(d => d.Role)
+        .ThenBy(d => d.Id)
+        .ToList();
     var jobs = units.SelectMany(u => Enumerable.Range(0, seeds.Length * 2).Select(k => (u, k))).ToList();
     var result = new ConcurrentDictionary<string, List<float>>();
     Parallel.ForEach(jobs, parallel, job =>
     {
         int side = job.k % 2;
         var w = Match.Create(data, Fight(seeds[job.k / 2]));
-        Vector2 middle = new(w.Map.SizeX / 2, w.Map.SizeY / 2), across = Vector2.Normalize(w.Players[1].Home - w.Players[0].Home);
+        Vector2 middle = new(w.Map.SizeX / 2, w.Map.SizeY / 2),
+            across = Vector2.Normalize(w.Players[1].Home - w.Players[0].Home);
         var armies = new List<Entity>[] { [], [] };
         var rng = new Random(job.k);
         void Join(int p, string id)
         {
             var d = data.Entities[id];
-            float back = d.Role is Role.Artillery or Role.RocketArtillery or Role.Sam or Role.AntiAir ? 72 : d.IsAir ? 80 : 45;
-            Vector2 at = middle - across * (p == 0 ? 1 : -1) * (back + rng.NextSingle() * 14) + new Vector2(-across.Y, across.X) * (rng.NextSingle() - 0.5f) * 60;
+            float back =
+                d.Role is Role.Artillery or Role.RocketArtillery or Role.Sam or Role.AntiAir ? 72
+                : d.IsAir ? 80
+                : 45;
+            Vector2 at =
+                middle - across * (p == 0 ? 1 : -1) * (back + rng.NextSingle() * 14) + new Vector2(-across.Y, across.X) * (rng.NextSingle() - 0.5f) * 60;
             if (d.NeedsAirbase)
             {
                 var b = w.Air.BaseWithRoom(p, at) ?? Base(p);
                 var jet = w.Create(d, p, b.Pos, b.Facing);
-                w.Air.Assign(jet, b); jet.Air!.Phase = AirPhase.Parked; jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
+                w.Air.Assign(jet, b);
+                jet.Air!.Phase = AirPhase.Parked;
+                jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
                 armies[p].Add(jet);
                 return;
             }
             armies[p].Add(w.Create(d, p, w.Map.Center(w.Map.NearestPassable(at, d.Move, 40)), 0));
         }
-        Entity Base(int p) => w.Create(data.Entities["airbase"], p, middle - across * (p == 0 ? 1 : -1) * 190 + new Vector2(rng.Next(-40, 40), rng.Next(-40, 40)), 0);
-        for (int p = 0; p < 2; p++) { Base(p); foreach (string id in mix) Join(p, id); }
-        int n = Math.Max(1, (int)MathF.Round(4200f / job.u.Cost)), paid = 0;
-        for (int i = 0; i < n; i++) Join(side, job.u.Id);
-        for (int i = 0; paid < n * job.u.Cost; i++) { var d = data.Entities[mix[i % mix.Length]]; if (d.Role == Role.AntiAirInfantry || d.Role == Role.AntiAir) continue; Join(1 - side, d.Id); paid += d.Cost; }
+        Entity Base(int p) =>
+            w.Create(data.Entities["airbase"], p, middle - across * (p == 0 ? 1 : -1) * 190 + new Vector2(rng.Next(-40, 40), rng.Next(-40, 40)), 0);
+        for (int p = 0; p < 2; p++)
+        {
+            Base(p);
+            foreach (string id in mix)
+                Join(p, id);
+        }
+        int n = Math.Max(1, (int)MathF.Round(4200f / job.u.Cost)),
+            paid = 0;
+        for (int i = 0; i < n; i++)
+            Join(side, job.u.Id);
+        for (int i = 0; paid < n * job.u.Cost; i++)
+        {
+            var d = data.Entities[mix[i % mix.Length]];
+            if (d.Role == Role.AntiAirInfantry || d.Role == Role.AntiAir)
+                continue;
+            Join(1 - side, d.Id);
+            paid += d.Cost;
+        }
         w.Step();
         for (int t = 0; t < 20 * 100; t++)
         {
@@ -487,24 +835,36 @@ int Arena(string only)
                 for (int p = 0; p < 2; p++)
                 {
                     var foes = armies[1 - p].Where(e => e.Alive && !e.IsAirborne).ToList();
-                    if (foes.Count == 0) continue;
+                    if (foes.Count == 0)
+                        continue;
                     var idle = armies[p].Where(e => e.Alive && e.Order.Kind == OrderKind.Idle && (e.Air == null || AirSystem.Ready(e))).ToList();
                     foreach (var e in idle)
                     {
                         var prey = foes[rng.Next(foes.Count)];
-                        if (e.Air != null) w.Commands.Enqueue(new Command(CommandKind.Attack, p) { Units = [e.Id], Target = prey.Id });
-                        else w.Commands.Enqueue(new Command(CommandKind.AttackMove, p) { Units = [e.Id], Pos = prey.Pos });
+                        if (e.Air != null)
+                            w.Commands.Enqueue(new Command(CommandKind.Attack, p) { Units = [e.Id], Target = prey.Id });
+                        else
+                            w.Commands.Enqueue(new Command(CommandKind.AttackMove, p) { Units = [e.Id], Pos = prey.Pos });
                     }
                 }
-            w.Step(); w.Events.Clear();
-            if (armies.Any(a => a.All(e => !e.Alive || e.Def.IsAir))) break;
+            w.Step();
+            w.Events.Clear();
+            if (armies.Any(a => a.All(e => !e.Alive || e.Def.IsAir)))
+                break;
         }
         // how much of the other side was destroyed for every loss of our own
         float Lost(int p) => armies[p].Sum(e => e.Def.Cost * (e.Alive ? 0.65f * (1 - e.HealthShare) : 1)) + 300;
-        float a = Lost(1 - side), b2 = Lost(side);
-        lock (result) { if (!result.TryGetValue(job.u.Id, out var l)) result[job.u.Id] = l = []; l.Add(a / MathF.Max(1, a + b2)); }
+        float a = Lost(1 - side),
+            b2 = Lost(side);
+        lock (result)
+        {
+            if (!result.TryGetValue(job.u.Id, out var l))
+                result[job.u.Id] = l = [];
+            l.Add(a / MathF.Max(1, a + b2));
+        }
     });
-    foreach (var g in units.GroupBy(u => u.Role)) Console.WriteLine($"{g.Key,-18} " + string.Join("   ", g.Select(u => $"{u.Id} {result[u.Id].Average():0.00}")));
+    foreach (var g in units.GroupBy(u => u.Role))
+        Console.WriteLine($"{g.Key, -18} " + string.Join("   ", g.Select(u => $"{u.Id} {result[u.Id].Average():0.00}")));
     return 0;
 }
 
@@ -514,20 +874,42 @@ int Sky(int rounds)
     // a base with radar, three missile sites, an interceptor site, guns and a mobile battery; nobody gives it orders
     (World W, Entity Target) Defended(int seed, bool radar = true)
     {
-        var w = Match.Create(data, new MatchSettings { Location = "polavia", MapSize = "medium", Seed = seed, StartMoney = 100000,
-            Players = [new PlayerSetup { Country = "averica", Computer = false }, new PlayerSetup { Country = "rusovia", Computer = false }] });
-        Vector2 home = w.Players[1].Home, front = Vector2.Normalize(w.Players[0].Home - home), side = new(-front.Y, front.X);
+        var w = Match.Create(
+            data,
+            new MatchSettings
+            {
+                Location = "polavia",
+                MapSize = "medium",
+                Seed = seed,
+                StartMoney = 100000,
+                Players = [new PlayerSetup { Country = "averica", Computer = false }, new PlayerSetup { Country = "rusovia", Computer = false }],
+            }
+        );
+        Vector2 home = w.Players[1].Home,
+            front = Vector2.Normalize(w.Players[0].Home - home),
+            side = new(-front.Y, front.X);
         Entity Put(string id, float ahead, float across) => w.Create(data.Entities[id], 1, home + front * ahead + side * across, 0);
-        for (int i = 0; i < 3; i++) Put("reactor", -60, i * 44 - 44);
-        if (radar) Put("radar", -28, 30);
-        Put("sam_site", 52, 40); Put("sam_site", 52, -40); Put("sam_site", -20, 66); Put("interceptor_site", 34, 0); Put("gun_post", 60, 14); Put("gun_post", 60, -14); Put("sam_long", 72, 0); Put("aa_tracked", 40, 22);
+        for (int i = 0; i < 3; i++)
+            Put("reactor", -60, i * 44 - 44);
+        if (radar)
+            Put("radar", -28, 30);
+        Put("sam_site", 52, 40);
+        Put("sam_site", 52, -40);
+        Put("sam_site", -20, 66);
+        Put("interceptor_site", 34, 0);
+        Put("gun_post", 60, 14);
+        Put("gun_post", 60, -14);
+        Put("sam_long", 72, 0);
+        Put("aa_tracked", 40, 22);
         return (w, Put("factory", 14, -34));
     }
     var raids = data.Entities.Values.Where(d => d.NeedsAirbase && d.Weapons.Any(x => data.Weapons[x.Weapon].HitsGround)).ToList();
     var lines = new ConcurrentDictionary<string, string>();
     Parallel.ForEach(raids, parallel, d =>
     {
-        int sent = 0, home = 0; float harm = 0;
+        int sent = 0,
+            home = 0;
+        float harm = 0;
         for (int r = 0; r < rounds; r++)
         {
             var (w, target) = Defended(r + 1);
@@ -536,36 +918,68 @@ int Sky(int rounds)
             for (int i = 0; i < 4 && w.Air.BaseWithRoom(0, field.Pos, d) is { } b; i++)
             {
                 var jet = w.Create(d, 0, b.Pos, b.Facing);
-                w.Air.Assign(jet, b); jet.Air!.Phase = AirPhase.Parked; jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
+                w.Air.Assign(jet, b);
+                jet.Air!.Phase = AirPhase.Parked;
+                jet.Pos = jet.PrevPos = AirSystem.SlotPos(b, jet.Air.Slot);
                 jets.Add(jet);
             }
             w.Step();
             w.Commands.Enqueue(new Command(CommandKind.Attack, 0) { Units = [.. jets.Select(j => j.Id)], Target = target.Id });
-            for (int t = 0; t < 20 * 150; t++) { w.Step(); w.Events.Clear(); if (t > 200 && jets.All(j => !j.Alive || j.Air!.Phase == AirPhase.Parked)) break; }
-            sent += jets.Count; home += jets.Count(j => j.Alive); harm += target.Alive ? 1 - target.HealthShare : 1;
+            for (int t = 0; t < 20 * 150; t++)
+            {
+                w.Step();
+                w.Events.Clear();
+                if (t > 200 && jets.All(j => !j.Alive || j.Air!.Phase == AirPhase.Parked))
+                    break;
+            }
+            sent += jets.Count;
+            home += jets.Count(j => j.Alive);
+            harm += target.Alive ? 1 - target.HealthShare : 1;
         }
-        lines[d.Id] = $"{d.Id,-20} {(d.Stealth ? "stealth" : ""),-8} {home * 100 / Math.Max(1, sent),3}% come home, target destroyed to {harm / rounds * 100:0}%";
+        lines[d.Id] =
+            $"{d.Id, -20} {(d.Stealth ? "stealth" : ""), -8} {home * 100 / Math.Max(1, sent), 3}% come home, target destroyed to {harm / rounds * 100:0}%";
     });
-    foreach (var l in lines.OrderBy(l => l.Key)) Console.WriteLine(l.Value);
+    foreach (var l in lines.OrderBy(l => l.Key))
+        Console.WriteLine(l.Value);
 
     lines.Clear();
-    Parallel.ForEach(new[] { "cruise_missile", "ballistic_missile", "silo_missile", "silo_nuclear", "silo_hydrogen", "silo_glider", "strike_air_cruise" }.SelectMany(m => new[] { (m, true), (m, false) }), parallel, job =>
-    {
-        int sent = 0, stopped = 0; var far = new List<float>();
-        for (int r = 0; r < rounds; r++)
+    Parallel.ForEach(
+        new[] { "cruise_missile", "ballistic_missile", "silo_missile", "silo_nuclear", "silo_hydrogen", "silo_glider", "strike_air_cruise" }.SelectMany(m =>
+            new[] { (m, true), (m, false) }
+        ),
+        parallel,
+        job =>
         {
-            var (w, target) = Defended(r + 1, job.Item2);
-            Vector2 at = w.Players[0].Home; var def = data.Weapons[job.m];
-            for (int t = 0; t < 20 * 100; t++)
+            int sent = 0,
+                stopped = 0;
+            var far = new List<float>();
+            for (int r = 0; r < rounds; r++)
             {
-                if (t % 160 == 0 && t < 800) { w.Shots.Launch(def, 0, 0, new Vector3(at.X, 40, at.Y), target, target.Pos, 0); sent++; }
-                w.Step();
-                foreach (var e in w.Events) if (e.Kind == SimEventKind.Intercept && e.Size > 0) { stopped++; far.Add(Vector2.Distance(new(e.To.X, e.To.Z), target.Pos)); }
-                w.Events.Clear();
+                var (w, target) = Defended(r + 1, job.Item2);
+                Vector2 at = w.Players[0].Home;
+                var def = data.Weapons[job.m];
+                for (int t = 0; t < 20 * 100; t++)
+                {
+                    if (t % 160 == 0 && t < 800)
+                    {
+                        w.Shots.Launch(def, 0, 0, new Vector3(at.X, 40, at.Y), target, target.Pos, 0);
+                        sent++;
+                    }
+                    w.Step();
+                    foreach (var e in w.Events)
+                        if (e.Kind == SimEventKind.Intercept && e.Size > 0)
+                        {
+                            stopped++;
+                            far.Add(Vector2.Distance(new(e.To.X, e.To.Z), target.Pos));
+                        }
+                    w.Events.Clear();
+                }
             }
+            lines[job.ToString()] =
+                $"{job.m, -20} {(job.Item2 ? "with radar" : "no radar"), -11} {stopped * 100 / sent, 3}% stopped, on average {(far.Count > 0 ? far.Average() : 0):0} m before the target";
         }
-        lines[job.ToString()] = $"{job.m,-20} {(job.Item2 ? "with radar" : "no radar"),-11} {stopped * 100 / sent,3}% stopped, on average {(far.Count > 0 ? far.Average() : 0):0} m before the target";
-    });
-    foreach (var l in lines.OrderBy(l => l.Key)) Console.WriteLine(l.Value);
+    );
+    foreach (var l in lines.OrderBy(l => l.Key))
+        Console.WriteLine(l.Value);
     return 0;
 }

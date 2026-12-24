@@ -16,7 +16,8 @@ public partial class Promotion : CenterContainer
         var (w, p) = (s.World, s.Player);
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
-        OffsetTop = 180; OffsetBottom = 400;
+        OffsetTop = 180;
+        OffsetBottom = 400;
         var panel = Look.Panel(Look.Back, Look.Accent, 18, 5);
         AddChild(panel);
         var all = Look.Column(8);
@@ -35,9 +36,18 @@ public partial class Promotion : CenterContainer
             foreach (var u in fresh)
             {
                 var b = IconButton.Of(128, 86);
-                b.Icon = App.Content.Photo(u.Id) ?? u.Unlocks.Where(id => p.Arsenal.Contains(id) || w.Data.Strikes.ContainsKey(id) || w.Data.Operations.ContainsKey(id)).Select(id => Look.Photo(id, p.Country)).FirstOrDefault(t => t != null) ?? Look.Photo(u.Id);
-                b.Title = u.Name; b.TooltipText = u.Description;
-                b.Clicked = () => { QueueFree(); research(); };
+                b.Icon = App.Content.Photo(u.Id)
+                    ?? u.Unlocks.Where(id => p.Arsenal.Contains(id) || w.Data.Strikes.ContainsKey(id) || w.Data.Operations.ContainsKey(id))
+                        .Select(id => Look.Photo(id, p.Country))
+                        .FirstOrDefault(t => t != null)
+                    ?? Look.Photo(u.Id);
+                b.Title = u.Name;
+                b.TooltipText = u.Description;
+                b.Clicked = () =>
+                {
+                    QueueFree();
+                    research();
+                };
                 row.AddChild(b);
             }
             all.AddChild(row);
@@ -48,12 +58,14 @@ public partial class Promotion : CenterContainer
     {
         _left -= delta;
         Modulate = new Color(1, 1, 1, (float)Math.Clamp(_left, 0, 1));
-        if (_left <= 0) QueueFree();
+        if (_left <= 0)
+            QueueFree();
     }
 
     private partial class Badge : Control
     {
         public int Rank;
+
         public override void _Draw() => RankBadge.Chevrons(this, Size / 2, Rank, Look.Accent);
     }
 }

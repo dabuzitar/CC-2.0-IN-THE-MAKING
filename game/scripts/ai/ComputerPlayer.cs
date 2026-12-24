@@ -13,7 +13,8 @@ public static class Match
     {
         var world = new World(data, settings);
         foreach (var p in world.Fighters)
-            if (p.IsComputer) world.Brains.Add(new ComputerPlayer(world, p));
+            if (p.IsComputer)
+                world.Brains.Add(new ComputerPlayer(world, p));
         return world;
     }
 }
@@ -36,12 +37,21 @@ public sealed class ComputerPlayer : IBrain
     private int _nextThink;
 
     // the situation, refreshed before every decision
-    public readonly List<Entity> Mine = [], Buildings = [], Fighters = [], Jets = [], Ships = [], Builders = [], Haulers = [], Seen = [];
+    public readonly List<Entity> Mine = [],
+        Buildings = [],
+        Fighters = [],
+        Jets = [],
+        Ships = [],
+        Builders = [],
+        Haulers = [],
+        Seen = [];
     public Player Foe = null!;
     public Vector2 FoeBase;
     public float Minutes => W.Time / 60;
+
     /// <summary>How far apart the two bases are.</summary>
     public float Apart => MathF.Max(200, Vector2.Distance(Me.Home, FoeBase));
+
     /// <summary>0 = ships are useless here, 1 = they can fire on the enemy base from the sea.</summary>
     public float SeaValue { get; private set; }
     private Vector2 _seaFor = new(-1);
@@ -61,7 +71,8 @@ public sealed class ComputerPlayer : IBrain
 
     public void Step()
     {
-        if (Me.Defeated || W.Over || W.Tick < _nextThink) return;
+        if (Me.Defeated || W.Over || W.Tick < _nextThink)
+            return;
         _nextThink = W.Tick + Math.Max(4, (int)(Level.ThinkSeconds * World.TicksPerSecond));
         Look();
         Base.Think();
@@ -79,33 +90,48 @@ public sealed class ComputerPlayer : IBrain
 
     private void Look()
     {
-        foreach (var l in new[] { Mine, Buildings, Fighters, Jets, Ships, Builders, Haulers, Seen }) l.Clear();
+        foreach (var l in new[] { Mine, Buildings, Fighters, Jets, Ships, Builders, Haulers, Seen })
+            l.Clear();
         foreach (var e in W.Entities)
         {
-            if (!e.Alive) continue;
+            if (!e.Alive)
+                continue;
             if (e.Owner == Me.Id)
             {
                 Mine.Add(e);
-                if (e.Def.IsBuilding) Buildings.Add(e);
-                else if (e.Def.CanBuild) Builders.Add(e);
-                else if (e.Harvest != null) Haulers.Add(e);
-                else if (e.Air != null) Jets.Add(e);
-                else if (e.Def.IsNaval) Ships.Add(e);
-                else if (e.Armed && !e.Def.Expendable && e.Convoy == null) Fighters.Add(e);
+                if (e.Def.IsBuilding)
+                    Buildings.Add(e);
+                else if (e.Def.CanBuild)
+                    Builders.Add(e);
+                else if (e.Harvest != null)
+                    Haulers.Add(e);
+                else if (e.Air != null)
+                    Jets.Add(e);
+                else if (e.Def.IsNaval)
+                    Ships.Add(e);
+                else if (e.Armed && !e.Def.Expendable && e.Convoy == null)
+                    Fighters.Add(e);
             }
-            else if (W.Hostile(Me.Id, e.Owner) && W.Vision.CanSee(Me.Id, e)) Seen.Add(e);
+            else if (W.Hostile(Me.Id, e.Owner) && W.Vision.CanSee(Me.Id, e))
+                Seen.Add(e);
         }
         Player? best = null;
         float dist = float.MaxValue;
         foreach (var p in W.Fighters)
         {
-            if (p.Defeated || p.Team == Me.Team) continue;
+            if (p.Defeated || p.Team == Me.Team)
+                continue;
             float d = Vector2.Distance(p.Home, Me.Home) + (p == Foe ? -40 : 0);
-            if (d < dist) { dist = d; best = p; }
+            if (d < dist)
+            {
+                dist = d;
+                best = p;
+            }
         }
         Foe = best ?? Me;
         FoeBase = Foe.Home;
-        if (_seaFor == FoeBase) return;
+        if (_seaFor == FoeBase)
+            return;
         _seaFor = FoeBase;
         int near = W.Map.HasSea ? W.Map.NearestPassable(FoeBase, MoveClass.Ship, 90) : -1;
         SeaValue = near < 0 ? 0 : Math.Clamp((260 - Vector2.Distance(W.Map.Center(near), FoeBase)) / 110, 0.12f, 1);
@@ -120,7 +146,8 @@ public sealed class ComputerPlayer : IBrain
     public static Vector2 Center(List<Entity> group)
     {
         Vector2 sum = Vector2.Zero;
-        foreach (var e in group) sum += e.Pos;
+        foreach (var e in group)
+            sum += e.Pos;
         return group.Count == 0 ? sum : sum / group.Count;
     }
 

@@ -13,11 +13,18 @@ public partial class StrikePanel : PanelContainer
     private const int Wide = 408;
     private BattleScene _s = null!;
     private Commander _c = null!;
-    private VBoxContainer _carriers = null!, _targets = null!;
-    private Label _title = null!, _text = null!, _how = null!, _best = null!, _who = null!;
+    private VBoxContainer _carriers = null!,
+        _targets = null!;
+    private Label _title = null!,
+        _text = null!,
+        _how = null!,
+        _best = null!,
+        _who = null!;
     private Button _launch = null!;
     private TextureRect _photo = null!;
-    private string _shown = "", _listed = "", _able = "";
+    private string _shown = "",
+        _listed = "",
+        _able = "";
     private double _wait;
 
     public void Setup(BattleScene scene, Commander commander)
@@ -54,17 +61,33 @@ public partial class StrikePanel : PanelContainer
     public override void _Process(double delta)
     {
         Visible = _c.Tool == Tool.Strike && _c.Plan.Strike != null;
-        if (!Visible) { _shown = _listed = _able = ""; return; }
-        if ((_wait -= delta) > 0 && _shown == _c.Plan.Strike!.Id) return;
+        if (!Visible)
+        {
+            _shown = _listed = _able = "";
+            return;
+        }
+        if ((_wait -= delta) > 0 && _shown == _c.Plan.Strike!.Id)
+            return;
         _wait = 0.15;
         var plan = _c.Plan;
         var d = plan.Strike!;
-        if (_shown != d.Id) { _shown = d.Id; _title.Text = d.Name; _text.Text = d.Description; _best.Text = "Best against: " + char.ToLowerInvariant(d.BestAgainst[0]) + d.BestAgainst[1..]; _photo.Texture = Look.Photo(d.Id, _s.Player.Country); }
+        if (_shown != d.Id)
+        {
+            _shown = d.Id;
+            _title.Text = d.Name;
+            _text.Text = d.Description;
+            _best.Text = "Best against: " + char.ToLowerInvariant(d.BestAgainst[0]) + d.BestAgainst[1..];
+            _photo.Texture = Look.Photo(d.Id, _s.Player.Country);
+        }
         _who.Visible = _carriers.Visible = plan.Only == 0;
-        if (plan.Only == 0) Carriers(plan, d);
+        if (plan.Only == 0)
+            Carriers(plan, d);
         Suggestions(plan, d);
         string why = plan.WhyNot();
-        _how.Text = _c.LineStart != null ? "Now click where the bomb run ends." : d.Pattern == StrikePattern.Line ? "Click where the bomb run starts, then where it ends." : "Click anywhere on the map and it is on its way. Shift: plan another one afterwards.";
+        _how.Text =
+            _c.LineStart != null ? "Now click where the bomb run ends."
+            : d.Pattern == StrikePattern.Line ? "Click where the bomb run starts, then where it ends."
+            : "Click anywhere on the map and it is on its way. Shift: plan another one afterwards.";
         _launch.Visible = plan.HasTarget || why != "" && !why.StartsWith("Click");
         _launch.Disabled = why != "";
         _launch.Text = why == "" ? "LAUNCH   (Enter)" : why;
@@ -77,13 +100,25 @@ public partial class StrikePanel : PanelContainer
     {
         var groups = plan.Able.GroupBy(e => (Unit: e.Def.Id, Base: e.Air?.BaseId ?? 0)).OrderBy(g => g.Key.Base).ToList();
         string now = string.Join("|", groups.Select(g => $"{g.Key}{g.Count()}{g.Count(e => plan.Chosen.Contains(e.Id))}"));
-        if (now == _able && _carriers.GetChildCount() > 0) return;
+        if (now == _able && _carriers.GetChildCount() > 0)
+            return;
         _able = now;
         int bases = 0;
         var names = new Dictionary<int, string>();
-        foreach (var b in _s.World.Of(_s.Me).Where(b => b.Slots != null)) names[b.Id] = b.Def.IsNaval ? _s.Player.NameOf(b.Def) : $"Air base {++bases}";
+        foreach (var b in _s.World.Of(_s.Me).Where(b => b.Slots != null))
+            names[b.Id] = b.Def.IsNaval ? _s.Player.NameOf(b.Def) : $"Air base {++bases}";
         _carriers.Empty();
-        if (groups.Count == 0) _carriers.AddChild(Look.Paragraph(d.Method == StrikeMethod.Silo ? "The silo is still charging." : d.Method == StrikeMethod.Launcher ? "No launcher is loaded." : "Nothing is ready. Aircraft must stand rearmed at their base.", 14, Wide, Look.Bad));
+        if (groups.Count == 0)
+            _carriers.AddChild(
+                Look.Paragraph(
+                    d.Method == StrikeMethod.Silo ? "The silo is still charging."
+                        : d.Method == StrikeMethod.Launcher ? "No launcher is loaded."
+                        : "Nothing is ready. Aircraft must stand rearmed at their base.",
+                    14,
+                    Wide,
+                    Look.Bad
+                )
+            );
         foreach (var g in groups.Take(5))
         {
             var row = Look.Row(8);
@@ -92,14 +127,42 @@ public partial class StrikePanel : PanelContainer
             var name = Look.Label(_s.Player.NameOf(g.First().Def), 15, null, true);
             name.ClipText = true;
             text.AddChild(name.Grow());
-            text.AddChild(Look.Label(names.TryGetValue(g.Key.Base, out var home) ? home : d.Method == StrikeMethod.Silo ? "Charged" : "In the field", 13, Look.Dim));
+            text.AddChild(
+                Look.Label(
+                    names.TryGetValue(g.Key.Base, out var home) ? home
+                        : d.Method == StrikeMethod.Silo ? "Charged"
+                        : "In the field",
+                    13,
+                    Look.Dim
+                )
+            );
             row.AddChild(text);
             int chosen = g.Count(e => plan.Chosen.Contains(e.Id));
-            row.AddChild(Look.Button("−", () => { plan.Add(g.Key.Unit, g.Key.Base, -1); _wait = 0; }, 17));
+            row.AddChild(
+                Look.Button(
+                    "−",
+                    () =>
+                    {
+                        plan.Add(g.Key.Unit, g.Key.Base, -1);
+                        _wait = 0;
+                    },
+                    17
+                )
+            );
             var n = Look.Label($"{chosen} / {g.Count()}", 18, chosen > 0 ? Look.Good : Look.Dim, true, HorizontalAlignment.Center);
             n.CustomMinimumSize = new Vector2(54, 0);
             row.AddChild(n);
-            row.AddChild(Look.Button("+", () => { plan.Add(g.Key.Unit, g.Key.Base, 1); _wait = 0; }, 17));
+            row.AddChild(
+                Look.Button(
+                    "+",
+                    () =>
+                    {
+                        plan.Add(g.Key.Unit, g.Key.Base, 1);
+                        _wait = 0;
+                    },
+                    17
+                )
+            );
             _carriers.AddChild(row);
         }
     }
@@ -110,17 +173,40 @@ public partial class StrikePanel : PanelContainer
         bool sea = d.Id == "sea";
         var known = sea ? [] : Targets.Known(_s).Take(5).ToList();
         string now = string.Join("|", known.Select(t => t.Entity)) + ">" + plan.Target;
-        if (now == _listed && _targets.GetChildCount() > 0) return;
+        if (now == _listed && _targets.GetChildCount() > 0)
+            return;
         _listed = now;
         _targets.Empty();
-        if (sea) return;
-        if (known.Count == 0) { _targets.AddChild(Look.Paragraph("We do not know the enemy base yet. A drone, a radar station, spies or satellites will show targets here.", 13, Wide, Look.Warn)); return; }
+        if (sea)
+            return;
+        if (known.Count == 0)
+        {
+            _targets.AddChild(
+                Look.Paragraph("We do not know the enemy base yet. A drone, a radar station, spies or satellites will show targets here.", 13, Wide, Look.Warn)
+            );
+            return;
+        }
         _targets.AddChild(Look.Label("Best targets we know:", 13, Look.Dim));
         foreach (var t in known)
         {
             bool aimed = plan.HasTarget && plan.Target == t.Entity;
             var b = new Button { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(0, 32) };
-            foreach (string state in new[] { "normal", "hover", "pressed" }) b.AddThemeStyleboxOverride(state, Look.Box(new Color(Look.Bad, aimed ? 0.26f : state == "hover" ? 0.18f : 0.06f), null, 1, 2, 4));
+            foreach (string state in new[] { "normal", "hover", "pressed" })
+                b.AddThemeStyleboxOverride(
+                    state,
+                    Look.Box(
+                        new Color(
+                            Look.Bad,
+                            aimed ? 0.26f
+                                : state == "hover" ? 0.18f
+                                : 0.06f
+                        ),
+                        null,
+                        1,
+                        2,
+                        4
+                    )
+                );
             var row = Look.Row(8);
             b.AddChild(row);
             row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -129,7 +215,19 @@ public partial class StrikePanel : PanelContainer
             row.AddChild(small);
             row.AddChild(Look.Label(_s.World.Players[t.Owner].NameOf(t.Def), 14, null, true).Grow());
             row.AddChild(Look.Label(t.Live ? "seen now  " : "seen before  ", 12, t.Live ? Look.Good : Look.Dim));
-            b.Pressed += () => { _s.Audio.Ui("select", -6); _s.Rig.JumpTo(t.Pos, false); if (d.Pattern == StrikePattern.Line) { var dir = System.Numerics.Vector2.Normalize(t.Pos - _s.Player.Home) * d.LineLength / 2; plan.Aim(t.Pos - dir, t.Pos + dir, 0); } else plan.Aim(t.Pos, null, t.Entity); _wait = 0; };
+            b.Pressed += () =>
+            {
+                _s.Audio.Ui("select", -6);
+                _s.Rig.JumpTo(t.Pos, false);
+                if (d.Pattern == StrikePattern.Line)
+                {
+                    var dir = System.Numerics.Vector2.Normalize(t.Pos - _s.Player.Home) * d.LineLength / 2;
+                    plan.Aim(t.Pos - dir, t.Pos + dir, 0);
+                }
+                else
+                    plan.Aim(t.Pos, null, t.Entity);
+                _wait = 0;
+            };
             _targets.AddChild(b);
         }
     }

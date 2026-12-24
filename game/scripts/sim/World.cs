@@ -10,6 +10,7 @@ public sealed class PlayerSetup
     public string Country = "";
     public bool Computer = true;
     public string Difficulty = "medium";
+
     /// <summary>Players with the same number fight together. 0 = everyone alone.</summary>
     public int Team;
 }
@@ -20,18 +21,23 @@ public sealed class MatchSettings
     public string Location = "";
     public string MapSize = "medium";
     public string Weather = "clear";
+
     /// <summary>dawn, day, dusk or night.</summary>
     public string Time = "day";
     public int Seed = 1;
     public int StartMoney = 10000;
     public HashSet<RuleGroup> Disabled = [];
+
     /// <summary>Television interviews with the leader during the match.</summary>
     public bool Broadcasts = true;
     public List<PlayerSetup> Players = [];
 }
 
 /// <summary>Anything that gives orders by itself, such as the computer opponent.</summary>
-public interface IBrain { void Step(); }
+public interface IBrain
+{
+    void Step();
+}
 
 /// <summary>
 /// The whole state of a match. It knows nothing about graphics, so it can also run
@@ -82,6 +88,7 @@ public sealed class World
     public int WinnerTeam { get; private set; } = -1;
     public int NeutralId => Players.Count - 1;
     public Player Neutral => Players[^1];
+
     /// <summary>How far everyone sees in this weather and light.</summary>
     public float Sight => MathF.Max(0.45f, Weather.Vision * (Settings.Time == "night" ? 0.88f : 1));
     public IEnumerable<Player> Fighters => Players.Where(p => !p.IsNeutral);
@@ -96,7 +103,9 @@ public sealed class World
         Map = MapGenerator.Create(Location, data.Biomes[Location.Biome], settings.MapSize, settings.Players.Count, settings.Seed);
         // a gate over the road leaves the way free between its posts
         foreach (var z in Map.Zones)
-            if (z.Gate) foreach (var p in z.Posts) Map.Occupy(Map.CellOf(p).X, Map.CellOf(p).Y, 1, 1, -1);
+            if (z.Gate)
+                foreach (var p in z.Posts)
+                    Map.Occupy(Map.CellOf(p).X, Map.CellOf(p).Y, 1, 1, -1);
         Paths = new Pathfinder(Map);
         Grid = new SpatialGrid(Map.SizeX, Map.SizeY);
 
@@ -130,12 +139,29 @@ public sealed class World
         for (int i = 0; i < Settings.Players.Count; i++)
         {
             var s = Settings.Players[i];
-            var p = new Player { Id = i, IsComputer = s.Computer, Team = s.Team == 0 ? i + 1 : s.Team, Money = Settings.StartMoney, Opinion = Data.Rules.OpinionStart };
+            var p = new Player
+            {
+                Id = i,
+                IsComputer = s.Computer,
+                Team = s.Team == 0 ? i + 1 : s.Team,
+                Money = Settings.StartMoney,
+                Opinion = Data.Rules.OpinionStart,
+            };
             p.Setup(Data, Data.Countries[s.Country]);
-            if (s.Computer) p.Difficulty = Data.Difficulties.GetValueOrDefault(s.Difficulty) ?? new DifficultyDef();
+            if (s.Computer)
+                p.Difficulty = Data.Difficulties.GetValueOrDefault(s.Difficulty) ?? new DifficultyDef();
             Players.Add(p);
         }
-        Players.Add(new Player { Id = Players.Count, Name = "Civilian", IsNeutral = true, Team = 0, Country = new CountryDef { Id = "neutral", Color = "#c9c4b4" } });
+        Players.Add(
+            new Player
+            {
+                Id = Players.Count,
+                Name = "Civilian",
+                IsNeutral = true,
+                Team = 0,
+                Country = new CountryDef { Id = "neutral", Color = "#c9c4b4" },
+            }
+        );
         foreach (var p in Players)
         {
             p.Fog = new byte[Map.W * Map.H];
@@ -146,12 +172,19 @@ public sealed class World
     private void CreateNeutrals()
     {
         foreach (var (def, pos, angle) in Map.CityBuildings)
-            if (Data.Entities.TryGetValue(def, out var d)) Create(d, NeutralId, pos, angle);
+            if (Data.Entities.TryGetValue(def, out var d))
+                Create(d, NeutralId, pos, angle);
         if (Data.Entities.TryGetValue("oil_well", out var well))
-            foreach (var pos in Map.OilWells) Create(well, NeutralId, pos, 0);
+            foreach (var pos in Map.OilWells)
+                Create(well, NeutralId, pos, 0);
         // the monument that marks a city or trade route, and every piece of a bridge, can be destroyed and rebuilt
         foreach (var z in Map.Zones)
-            if (Data.Entities.TryGetValue("monument_" + (z.Kind == ZoneKind.Strait && !Map.HasSea ? ZoneKind.Canal : z.Kind).ToString().ToLowerInvariant() + (z.Gate ? "_gate" : ""), out var m))
+            if (
+                Data.Entities.TryGetValue(
+                    "monument_" + (z.Kind == ZoneKind.Strait && !Map.HasSea ? ZoneKind.Canal : z.Kind).ToString().ToLowerInvariant() + (z.Gate ? "_gate" : ""),
+                    out var m
+                )
+            )
                 z.LandmarkId = Create(m, NeutralId, z.Landmark, 0).Id;
         if (Data.Entities.TryGetValue("bridge_section", out var piece))
             foreach (var b in Map.Bridges)
@@ -170,12 +203,16 @@ public sealed class World
             p.Home = start;
             float face = Geo.Angle(new Vector2(Map.SizeX, Map.SizeY) / 2 - start);
             float quarter = MathF.Round(face / (MathF.PI / 2)) * (MathF.PI / 2);
-            if (FindDef(p, Role.Headquarters) is { } hq) Create(hq, p.Id, start, quarter);
-            Vector2 f = Geo.Dir(face), side = new(-f.Y, f.X);
+            if (FindDef(p, Role.Headquarters) is { } hq)
+                Create(hq, p.Id, start, quarter);
+            Vector2 f = Geo.Dir(face),
+                side = new(-f.Y, f.X);
             if (FindDef(p, Role.Builder) is { } builder)
-                for (int i = 0; i < 2; i++) Create(builder, p.Id, start + f * 21 + side * (i * 10 - 5), face);
+                for (int i = 0; i < 2; i++)
+                    Create(builder, p.Id, start + f * 21 + side * (i * 10 - 5), face);
             if (FindDef(p, Role.Rifle) is { } rifle)
-                for (int i = 0; i < 4; i++) Create(rifle, p.Id, start + f * 27 + side * (i * 4 - 6), face);
+                for (int i = 0; i < 4; i++)
+                    Create(rifle, p.Id, start + f * 27 + side * (i * 4 - 6), face);
         }
     }
 
@@ -183,7 +220,8 @@ public sealed class World
     public EntityDef? FindDef(Player p, Role role)
     {
         foreach (string id in p.Arsenal)
-            if (Data.Entities.TryGetValue(id, out var d) && d.Role == role && Allowed(d.Group)) return d;
+            if (Data.Entities.TryGetValue(id, out var d) && d.Role == role && Allowed(d.Group))
+                return d;
         return null;
     }
 
@@ -196,7 +234,19 @@ public sealed class World
     public Entity Create(EntityDef def, int owner, Vector2 pos, float facing, bool finished = true)
     {
         var p = Players[owner];
-        var e = new Entity { Id = _nextId++, Def = def, Owner = owner, Pos = pos, PrevPos = pos, Facing = facing, PrevFacing = facing, Turret = facing, PrevTurret = facing, Anchor = pos };
+        var e = new Entity
+        {
+            Id = _nextId++,
+            Def = def,
+            Owner = owner,
+            Pos = pos,
+            PrevPos = pos,
+            Facing = facing,
+            PrevFacing = facing,
+            Turret = facing,
+            PrevTurret = facing,
+            Anchor = pos,
+        };
         ApplyBonuses(e, p);
         e.Health = e.MaxHealth;
         e.Weapons = def.Weapons.Select(m => new WeaponState(Data.Weapons[m.Weapon], m)).ToArray();
@@ -210,22 +260,37 @@ public sealed class World
                 e.CellY = (int)MathF.Round(pos.Y / GameMap.Cell - h / 2f);
                 e.Pos = e.PrevPos = new Vector2(e.CellX + w / 2f, e.CellY + h / 2f) * GameMap.Cell;
                 Map.Occupy(e.CellX, e.CellY, w, h, e.Id);
-                if (def.Role is not (Role.Shipyard or Role.Monument)) Map.Level(e.CellX, e.CellY, w, h);
+                if (def.Role is not (Role.Shipyard or Role.Monument))
+                    Map.Level(e.CellX, e.CellY, w, h);
             }
             e.Alt = e.PrevAlt = MathF.Max(Map.HeightAt(e.Pos), 0.2f);
-            if (def.Produces.Length > 0) e.Factory = new FactoryPart();
-            if (def.AircraftSlots > 0) e.Slots = new int[def.AircraftSlots];
-            if (def.Super != null) e.Super = new SuperPart();
-            if (!finished) { e.Site = new SitePart(); e.Health = e.MaxHealth * 0.12f; }
+            if (def.Produces.Length > 0)
+                e.Factory = new FactoryPart();
+            if (def.AircraftSlots > 0)
+                e.Slots = new int[def.AircraftSlots];
+            if (def.Super != null)
+                e.Super = new SuperPart();
+            if (!finished)
+            {
+                e.Site = new SitePart();
+                e.Health = e.MaxHealth * 0.12f;
+            }
         }
         else
         {
-            if (def.NeedsAirbase) e.Air = new AirPart();
-            else if (def.AircraftSlots > 0) { e.Slots = new int[def.AircraftSlots]; e.Factory = new FactoryPart(); }
-            if (def.Carry > 0) e.Harvest = new HarvestPart();
+            if (def.NeedsAirbase)
+                e.Air = new AirPart();
+            else if (def.AircraftSlots > 0)
+            {
+                e.Slots = new int[def.AircraftSlots];
+                e.Factory = new FactoryPart();
+            }
+            if (def.Carry > 0)
+                e.Harvest = new HarvestPart();
             e.Alt = e.PrevAlt = def.Move == MoveClass.Hover ? def.Altitude : Map.SurfaceAt(pos);
         }
-        if (def.Seats > 0) e.Cargo = [];
+        if (def.Seats > 0)
+            e.Cargo = [];
 
         _byId[e.Id] = e;
         _born.Add(e);
@@ -235,7 +300,8 @@ public sealed class World
 
     public void ApplyBonuses(Entity e, Player p)
     {
-        float share = e.MaxHealth > 0 ? e.Health / e.MaxHealth : 1, vet = 1 + e.Rank * Data.Rules.VeterancyBonus;
+        float share = e.MaxHealth > 0 ? e.Health / e.MaxHealth : 1,
+            vet = 1 + e.Rank * Data.Rules.VeterancyBonus;
         e.MaxHealth = e.Def.Health * p.Bonus(e.Def, "health") * vet;
         e.Health = e.MaxHealth * share;
         e.DamageMul = p.Bonus(e.Def, "damage") * vet;
@@ -250,7 +316,8 @@ public sealed class World
 
     private void AddNewEntities()
     {
-        if (_born.Count == 0) return;
+        if (_born.Count == 0)
+            return;
         Entities.AddRange(_born);
         _born.Clear();
     }
@@ -258,15 +325,23 @@ public sealed class World
     /// <summary>Everything a player owns, including things created this very step.</summary>
     public IEnumerable<Entity> Of(int player)
     {
-        foreach (var e in Entities) if (e.Alive && e.Owner == player) yield return e;
-        foreach (var e in _born) if (e.Alive && e.Owner == player) yield return e;
+        foreach (var e in Entities)
+            if (e.Alive && e.Owner == player)
+                yield return e;
+        foreach (var e in _born)
+            if (e.Alive && e.Owner == player)
+                yield return e;
     }
 
     public int Count(int player, Role role, bool includeSites = false)
     {
         int n = 0;
-        foreach (var e in Entities) if (e.Alive && e.Owner == player && e.Def.Role == role && (includeSites || e.Site == null)) n++;
-        foreach (var e in _born) if (e.Alive && e.Owner == player && e.Def.Role == role && (includeSites || e.Site == null)) n++;
+        foreach (var e in Entities)
+            if (e.Alive && e.Owner == player && e.Def.Role == role && (includeSites || e.Site == null))
+                n++;
+        foreach (var e in _born)
+            if (e.Alive && e.Owner == player && e.Def.Role == role && (includeSites || e.Site == null))
+                n++;
         return n;
     }
 
@@ -274,8 +349,10 @@ public sealed class World
 
     public bool Hostile(int a, int b)
     {
-        if (a == b) return false;
-        var pa = Players[a]; var pb = Players[b];
+        if (a == b)
+            return false;
+        var pa = Players[a];
+        var pb = Players[b];
         return !pa.IsNeutral && !pb.IsNeutral && pa.Team != pb.Team;
     }
 
@@ -288,59 +365,108 @@ public sealed class World
 
     public void Damage(Entity e, float amount, DamageType type, int byPlayer, int byEntity)
     {
-        if (!e.Alive || amount <= 0 || e.Ruined || Tick < e.BurningUntil) return;
+        if (!e.Alive || amount <= 0 || e.Ruined || Tick < e.BurningUntil)
+            return;
         amount *= DamageFactor(type, e.Def.Armor);
-        if (Tick < e.FortifiedUntil) amount *= 0.55f;
-        if (e.Site != null) amount *= 1.4f;
+        if (Tick < e.FortifiedUntil)
+            amount *= 0.55f;
+        if (e.Site != null)
+            amount *= 1.4f;
         e.Health -= amount;
         e.LastHitTick = Tick;
-        if (byEntity != 0) e.LastHitBy = byEntity;
-        if (Hostile(byPlayer, e.Owner)) Politics.OnAttacked(e);
-        if (e.Owner == NeutralId) City.OnBuildingHit(e, byPlayer);
-        if (e.Health <= 0) Kill(e, byPlayer, byEntity);
+        if (byEntity != 0)
+            e.LastHitBy = byEntity;
+        if (Hostile(byPlayer, e.Owner))
+            Politics.OnAttacked(e);
+        if (e.Owner == NeutralId)
+            City.OnBuildingHit(e, byPlayer);
+        if (e.Health <= 0)
+            Kill(e, byPlayer, byEntity);
     }
 
     public void Kill(Entity e, int byPlayer = -1, int byEntity = 0, bool quiet = false)
     {
-        if (!e.Alive) return;
-        if (e.Def.Rebuildable && !quiet) { Ruin(e, byPlayer); return; }
-        if (e.Def.Role == Role.OilWell && !quiet) { SetAlight(e); return; }
+        if (!e.Alive)
+            return;
+        if (e.Def.Rebuildable && !quiet)
+        {
+            Ruin(e, byPlayer);
+            return;
+        }
+        if (e.Def.Role == Role.OilWell && !quiet)
+        {
+            SetAlight(e);
+            return;
+        }
         e.Alive = false;
         e.Health = 0;
         var owner = Players[e.Owner];
 
         if (e.Def.IsBuilding)
         {
-            if (!e.Def.Open) { var (fw, fh) = Footprint(e.Def, e.Facing); Map.Free(e.Id, e.CellX, e.CellY, fw, fh); }
-            if (e.Site == null && !owner.IsNeutral) owner.Stats.BuildingsLost++;
+            if (!e.Def.Open)
+            {
+                var (fw, fh) = Footprint(e.Def, e.Facing);
+                Map.Free(e.Id, e.CellX, e.CellY, fw, fh);
+            }
+            if (e.Site == null && !owner.IsNeutral)
+                owner.Stats.BuildingsLost++;
         }
-        else owner.Stats.UnitsLost++;
-        if (e.Air != null) Air.ReleaseSlot(e);
-        if (e.Slots != null) Air.OnBaseLost(e);
+        else
+            owner.Stats.UnitsLost++;
+        if (e.Air != null)
+            Air.ReleaseSlot(e);
+        if (e.Slots != null)
+            Air.OnBaseLost(e);
         if (e.Cargo != null)
             foreach (int id in e.Cargo.ToArray())
                 if (Get(id) is { } inside)
                 {
                     inside.ContainerId = 0;
-                    if (e.IsAirborne || e.Def.IsNaval || Rng.Chance(0.4f)) Kill(inside, byPlayer, byEntity, true);
-                    else { inside.Pos = Movement.FreeSpotNear(e.Pos, inside.Def.Move, e.Def.Radius + 2); inside.Health *= 0.5f; }
+                    if (e.IsAirborne || e.Def.IsNaval || Rng.Chance(0.4f))
+                        Kill(inside, byPlayer, byEntity, true);
+                    else
+                    {
+                        inside.Pos = Movement.FreeSpotNear(e.Pos, inside.Def.Move, e.Def.Radius + 2);
+                        inside.Health *= 0.5f;
+                    }
                 }
 
         if (byPlayer >= 0 && Hostile(byPlayer, e.Owner))
         {
             var killer = Players[byPlayer];
-            if (e.Def.IsBuilding) killer.Stats.BuildingsKilled++; else killer.Stats.UnitsKilled++;
+            if (e.Def.IsBuilding)
+                killer.Stats.BuildingsKilled++;
+            else
+                killer.Stats.UnitsKilled++;
             Politics.GiveExperience(killer, e.Def.Cost * Data.Rules.ExperiencePerKillValue);
-            if (killer.Economy.Bounty > 0) killer.Earn(e.Def.Cost * killer.Economy.Bounty);
-            if (Get(byEntity) is { } hero && !hero.Def.IsBuilding && hero.Owner == byPlayer) Politics.Promote(hero, e.Def.Cost);
+            if (killer.Economy.Bounty > 0)
+                killer.Earn(e.Def.Cost * killer.Economy.Bounty);
+            if (Get(byEntity) is { } hero && !hero.Def.IsBuilding && hero.Owner == byPlayer)
+                Politics.Promote(hero, e.Def.Cost);
         }
-        if (!owner.IsNeutral && owner.Economy.LossRefund > 0 && !quiet && !e.Def.IsBuilding) owner.Earn(e.Def.Cost * owner.Economy.LossRefund);
-        if (e.Owner == NeutralId) City.OnBuildingLost(e, byPlayer);
-        if (e.Convoy != null) Economy.OnConvoyLost(e, byPlayer);
-        if (e.Def.Role == Role.Derrick && !quiet) Production.RestoreWell(e.Pos, true);
+        if (!owner.IsNeutral && owner.Economy.LossRefund > 0 && !quiet && !e.Def.IsBuilding)
+            owner.Earn(e.Def.Cost * owner.Economy.LossRefund);
+        if (e.Owner == NeutralId)
+            City.OnBuildingLost(e, byPlayer);
+        if (e.Convoy != null)
+            Economy.OnConvoyLost(e, byPlayer);
+        if (e.Def.Role == Role.Derrick && !quiet)
+            Production.RestoreWell(e.Pos, true);
         if (e.Def.Fallout > 0 && e.Site == null)
         {
-            Hazards.Add(new Hazard { Pos = e.Pos, Radius = e.Def.Radius * 2.1f, DamagePerSecond = 16, Remaining = e.Def.Fallout, Total = e.Def.Fallout, Type = DamageType.Radiation, Owner = e.Owner });
+            Hazards.Add(
+                new Hazard
+                {
+                    Pos = e.Pos,
+                    Radius = e.Def.Radius * 2.1f,
+                    DamagePerSecond = 16,
+                    Remaining = e.Def.Fallout,
+                    Total = e.Def.Fallout,
+                    Type = DamageType.Radiation,
+                    Owner = e.Owner,
+                }
+            );
             Notice(-1, "reactor_leak", e.Pos, owner.Name);
         }
 
@@ -350,7 +476,8 @@ public sealed class World
     /// <summary>Bridges and monuments leave ruins that a construction rig can rebuild.</summary>
     private void Ruin(Entity e, int byPlayer)
     {
-        if (e.Site != null) return;
+        if (e.Site != null)
+            return;
         e.Health = e.MaxHealth * 0.1f;
         e.Site = new SitePart();
         e.IncomingDamage = 0;
@@ -359,11 +486,25 @@ public sealed class World
         {
             Map.SetBridge(e.Span, false);
             foreach (var u in Grid.Near(e.Pos, e.Span.Length / 2 + 6))
-                if (u.Alive && !u.Def.IsBuilding && !u.Def.IsAir && !u.Def.IsNaval && !u.Contained && !Map.Passable(u.Pos, u.Def.Move) && u.Alt > -1 && Vector2.Distance(u.Pos, e.Pos) < e.Span.Length / 2 + 5) Kill(u, byPlayer);
+                if (
+                    u.Alive
+                    && !u.Def.IsBuilding
+                    && !u.Def.IsAir
+                    && !u.Def.IsNaval
+                    && !u.Contained
+                    && !Map.Passable(u.Pos, u.Def.Move)
+                    && u.Alt > -1
+                    && Vector2.Distance(u.Pos, e.Pos) < e.Span.Length / 2 + 5
+                )
+                    Kill(u, byPlayer);
             Notice(-1, "bridge_down", e.Pos);
         }
         foreach (var z in Map.Zones)
-            if (z.LandmarkId == e.Id) { z.Ruined = true; Notice(-1, "monument_down", e.Pos, z.Name); }
+            if (z.LandmarkId == e.Id)
+            {
+                z.Ruined = true;
+                Notice(-1, "monument_down", e.Pos, z.Name);
+            }
     }
 
     /// <summary>A builder has finished the ruin.</summary>
@@ -371,8 +512,11 @@ public sealed class World
     {
         e.Site = null;
         e.Health = e.MaxHealth;
-        if (e.Span != null) Map.SetBridge(e.Span, true);
-        foreach (var z in Map.Zones) if (z.LandmarkId == e.Id) z.Ruined = false;
+        if (e.Span != null)
+            Map.SetBridge(e.Span, true);
+        foreach (var z in Map.Zones)
+            if (z.LandmarkId == e.Id)
+                z.Ruined = false;
     }
 
     /// <summary>Oil keeps coming out of the ground, so a destroyed well burns for a while and is then free again.</summary>
@@ -381,21 +525,46 @@ public sealed class World
         float seconds = Data.Rules.WellFireSeconds;
         well.BurningUntil = Tick + (int)(seconds * TicksPerSecond);
         well.Health = well.MaxHealth;
-        Hazards.Add(new Hazard { Pos = well.Pos, Radius = 6.5f, DamagePerSecond = 12, Remaining = seconds, Total = seconds, Type = DamageType.Fire, Owner = NeutralId });
+        Hazards.Add(
+            new Hazard
+            {
+                Pos = well.Pos,
+                Radius = 6.5f,
+                DamagePerSecond = 12,
+                Remaining = seconds,
+                Total = seconds,
+                Type = DamageType.Fire,
+                Owner = NeutralId,
+            }
+        );
         Events.Add(new SimEvent(SimEventKind.WellFire, well.Owner, well.Id, well.Center, well.Center, well.Def.Id, seconds));
     }
 
     /// <summary>Area damage that fades towards the edge.</summary>
-    public void Blast(Vector2 pos, float height, float radius, float power, DamageType type, int byPlayer, int byEntity, int directHit = 0, bool friendlyFire = true)
+    public void Blast(
+        Vector2 pos,
+        float height,
+        float radius,
+        float power,
+        DamageType type,
+        int byPlayer,
+        int byEntity,
+        int directHit = 0,
+        bool friendlyFire = true
+    )
     {
         var near = Grid.Near(pos, radius + 16);
         foreach (var e in near)
         {
-            if (!e.Alive || e.Contained || e.Id == directHit) continue;
-            if (e.IsAirborne != height > 12 && type != DamageType.Nuclear) continue;
-            if (!friendlyFire && !Hostile(byPlayer, e.Owner) && e.Owner != NeutralId) continue;
+            if (!e.Alive || e.Contained || e.Id == directHit)
+                continue;
+            if (e.IsAirborne != height > 12 && type != DamageType.Nuclear)
+                continue;
+            if (!friendlyFire && !Hostile(byPlayer, e.Owner) && e.Owner != NeutralId)
+                continue;
             float gap = e.GapTo(pos);
-            if (gap > radius) continue;
+            if (gap > radius)
+                continue;
             float fall = 1 - 0.75f * gap / radius;
             Damage(e, power * fall, type, byPlayer, byEntity);
         }
@@ -409,15 +578,21 @@ public sealed class World
 
     public void Step()
     {
-        if (Over) return;
+        if (Over)
+            return;
         Tick++;
         foreach (var e in Entities)
         {
-            e.PrevPos = e.Pos; e.PrevAlt = e.Alt; e.PrevFacing = e.Facing; e.PrevTurret = e.Turret;
+            e.PrevPos = e.Pos;
+            e.PrevAlt = e.Alt;
+            e.PrevFacing = e.Facing;
+            e.PrevTurret = e.Turret;
         }
 
-        foreach (var brain in Brains) brain.Step();
-        while (Commands.TryDequeue(out var c)) Commander.Execute(c);
+        foreach (var brain in Brains)
+            brain.Step();
+        while (Commands.TryDequeue(out var c))
+            Commander.Execute(c);
         AddNewEntities();
         Grid.Rebuild(Entities);
 
@@ -435,14 +610,16 @@ public sealed class World
 
         AddNewEntities();
         RemoveDead();
-        if (Tick % 20 == 0) CheckVictory();
+        if (Tick % 20 == 0)
+            CheckVictory();
     }
 
     private void RemoveDead()
     {
         for (int i = Entities.Count - 1; i >= 0; i--)
         {
-            if (Entities[i].Alive) continue;
+            if (Entities[i].Alive)
+                continue;
             _byId.Remove(Entities[i].Id);
             Entities.RemoveAt(i);
         }
@@ -454,12 +631,17 @@ public sealed class World
     {
         foreach (var p in Fighters)
         {
-            if (p.Defeated) continue;
-            bool alive = Entities.Any(e => e.Alive && e.Owner == p.Id && (e.Def.Role == Role.Builder || (e.Def.Kind == EntityKind.Building && e.Def.Role != Role.Derrick)));
-            if (!alive) Defeat(p);
+            if (p.Defeated)
+                continue;
+            bool alive = Entities.Any(e =>
+                e.Alive && e.Owner == p.Id && (e.Def.Role == Role.Builder || (e.Def.Kind == EntityKind.Building && e.Def.Role != Role.Derrick))
+            );
+            if (!alive)
+                Defeat(p);
         }
         var teams = Fighters.Where(p => !p.Defeated).Select(p => p.Team).Distinct().ToList();
-        if (teams.Count > 1) return;
+        if (teams.Count > 1)
+            return;
         Over = true;
         WinnerTeam = teams.Count == 1 ? teams[0] : -1;
         Events.Add(new SimEvent(SimEventKind.MatchOver, WinnerTeam, 0, default, default, "", 0));
@@ -469,7 +651,8 @@ public sealed class World
     {
         p.Defeated = true;
         p.DefeatedTick = Tick;
-        foreach (var e in Entities.Where(e => e.Alive && e.Owner == p.Id).ToList()) Kill(e, quiet: true);
+        foreach (var e in Entities.Where(e => e.Alive && e.Owner == p.Id).ToList())
+            Kill(e, quiet: true);
         Notice(-1, "player_defeated", p.Home, p.Name);
     }
 }
@@ -478,7 +661,8 @@ public sealed class World
 public sealed class SpatialGrid
 {
     private const float Size = 16;
-    private readonly int _w, _h;
+    private readonly int _w,
+        _h;
     private readonly List<Entity>[] _buckets;
     private readonly Stack<List<Entity>> _pool = new();
     private readonly List<List<Entity>> _lent = [];
@@ -488,17 +672,21 @@ public sealed class SpatialGrid
         _w = (int)(sizeX / Size) + 1;
         _h = (int)(sizeY / Size) + 1;
         _buckets = new List<Entity>[_w * _h];
-        for (int i = 0; i < _buckets.Length; i++) _buckets[i] = [];
+        for (int i = 0; i < _buckets.Length; i++)
+            _buckets[i] = [];
     }
 
     private int Clamp(float v, int max) => Math.Clamp((int)(v / Size), 0, max - 1);
 
     public void Rebuild(List<Entity> all)
     {
-        foreach (var b in _buckets) b.Clear();
+        foreach (var b in _buckets)
+            b.Clear();
         foreach (var e in all)
-            if (e.Alive && !e.Contained) _buckets[Clamp(e.Pos.Y, _h) * _w + Clamp(e.Pos.X, _w)].Add(e);
-        foreach (var l in _lent) _pool.Push(l);
+            if (e.Alive && !e.Contained)
+                _buckets[Clamp(e.Pos.Y, _h) * _w + Clamp(e.Pos.X, _w)].Add(e);
+        foreach (var l in _lent)
+            _pool.Push(l);
         _lent.Clear();
     }
 
@@ -508,12 +696,16 @@ public sealed class SpatialGrid
         var result = _pool.Count > 0 ? _pool.Pop() : [];
         result.Clear();
         _lent.Add(result);
-        int x0 = Clamp(pos.X - radius, _w), x1 = Clamp(pos.X + radius, _w), y0 = Clamp(pos.Y - radius, _h), y1 = Clamp(pos.Y + radius, _h);
+        int x0 = Clamp(pos.X - radius, _w),
+            x1 = Clamp(pos.X + radius, _w),
+            y0 = Clamp(pos.Y - radius, _h),
+            y1 = Clamp(pos.Y + radius, _h);
         float r2 = radius * radius;
         for (int y = y0; y <= y1; y++)
-            for (int x = x0; x <= x1; x++)
-                foreach (var e in _buckets[y * _w + x])
-                    if (Vector2.DistanceSquared(e.Pos, pos) <= r2) result.Add(e);
+        for (int x = x0; x <= x1; x++)
+            foreach (var e in _buckets[y * _w + x])
+                if (Vector2.DistanceSquared(e.Pos, pos) <= r2)
+                    result.Add(e);
         return result;
     }
 }

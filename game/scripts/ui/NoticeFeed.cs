@@ -47,41 +47,90 @@ public partial class NoticeFeed : VBoxContainer
         foreach (string root in new[] { Path.Combine(Content.Home, "data/text"), Path.Combine(Content.Home, "custom/data/text") })
         {
             string file = Path.Combine(root, "notices.json");
-            if (!File.Exists(file)) continue;
-            try { foreach (var t in JsonSerializer.Deserialize<NoticeText[]>(File.ReadAllText(file), GameData.Json) ?? []) _texts[t.Key] = t; }
-            catch (Exception e) { GD.PushError($"{file}: {e.Message}"); }
+            if (!File.Exists(file))
+                continue;
+            try
+            {
+                foreach (var t in JsonSerializer.Deserialize<NoticeText[]>(File.ReadAllText(file), GameData.Json) ?? [])
+                    _texts[t.Key] = t;
+            }
+            catch (Exception e)
+            {
+                GD.PushError($"{file}: {e.Message}");
+            }
         }
     }
 
     public void Show(SimEvent e)
     {
-        if (e.Player >= 0 && e.Player != _s.Me || !_texts.TryGetValue(e.Id, out var t)) return;
+        if (e.Player >= 0 && e.Player != _s.Me || !_texts.TryGetValue(e.Id, out var t))
+            return;
         string text = t.Text.Replace("{0}", e.Text);
         double now = Now;
         bool same = text == _lastText && now - _lastTime < 2.5;
-        _lastText = text; _lastTime = now;
+        _lastText = text;
+        _lastTime = now;
         var pos = new V2(e.From.X, e.From.Z);
-        if (t.Ping && pos != default) { _map.Ping(pos, t.Tone is "good" ? Look.Good : Look.Bad); if (t.Tone is "bad" or "alert") _s.Player.LastAlarmPos = pos; }
-        if (!same) Line(text, t.Tone switch { "good" => Look.Good, "bad" or "alert" => Look.Bad, "warn" => Look.Warn, _ => Look.Text }, pos);
-        if (t.Tone == "alert") { _banner.Text = text; _bannerUntil = now + 6; }
-        if (!same && t.Sound != "") _s.Audio.Ui(t.Sound);
-        if (t.Say != "" && now - _last.GetValueOrDefault(t.Key, -99) > t.Every) { _last[t.Key] = now; Audio.Voice.Say(t.Say); }
+        if (t.Ping && pos != default)
+        {
+            _map.Ping(pos, t.Tone is "good" ? Look.Good : Look.Bad);
+            if (t.Tone is "bad" or "alert")
+                _s.Player.LastAlarmPos = pos;
+        }
+        if (!same)
+            Line(
+                text,
+                t.Tone switch
+                {
+                    "good" => Look.Good,
+                    "bad" or "alert" => Look.Bad,
+                    "warn" => Look.Warn,
+                    _ => Look.Text,
+                },
+                pos
+            );
+        if (t.Tone == "alert")
+        {
+            _banner.Text = text;
+            _bannerUntil = now + 6;
+        }
+        if (!same && t.Sound != "")
+            _s.Audio.Ui(t.Sound);
+        if (t.Say != "" && now - _last.GetValueOrDefault(t.Key, -99) > t.Every)
+        {
+            _last[t.Key] = now;
+            Audio.Voice.Say(t.Say);
+        }
     }
 
     public void Line(string text, Color color, V2 pos = default)
     {
-        var box = new PanelContainer { MouseFilter = pos == default ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop, SizeFlagsHorizontal = SizeFlags.ShrinkBegin };
+        var box = new PanelContainer
+        {
+            MouseFilter = pos == default ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop,
+            SizeFlagsHorizontal = SizeFlags.ShrinkBegin,
+        };
         var style = Look.Box(new Color(0.02f, 0.035f, 0.05f, 0.72f), null, 1, 3, 10);
-        style.BorderColor = color; style.BorderWidthLeft = 3;
+        style.BorderColor = color;
+        style.BorderWidthLeft = 3;
         box.AddThemeStyleboxOverride("panel", style);
         box.AddChild(Look.Label(text, 16, color.Lerp(Colors.White, 0.35f)));
-        box.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && pos != default) _s.Rig.JumpTo(pos, false); };
+        box.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } && pos != default)
+                _s.Rig.JumpTo(pos, false);
+        };
         AddChild(box);
         _lines.Add((box, Now + 7));
-        while (_lines.Count > 7) Drop(0);
+        while (_lines.Count > 7)
+            Drop(0);
     }
 
-    private void Drop(int i) { _lines[i].Box.QueueFree(); _lines.RemoveAt(i); }
+    private void Drop(int i)
+    {
+        _lines[i].Box.QueueFree();
+        _lines.RemoveAt(i);
+    }
 
     public override void _Process(double delta)
     {
@@ -89,9 +138,13 @@ public partial class NoticeFeed : VBoxContainer
         for (int i = _lines.Count - 1; i >= 0; i--)
         {
             float left = (float)(_lines[i].Until - now);
-            if (left <= 0) Drop(i); else _lines[i].Box.Modulate = new Color(1, 1, 1, MathF.Min(1, left));
+            if (left <= 0)
+                Drop(i);
+            else
+                _lines[i].Box.Modulate = new Color(1, 1, 1, MathF.Min(1, left));
         }
         _banner.Visible = now < _bannerUntil;
-        if (_banner.Visible) _banner.Modulate = new Color(1, 1, 1, 0.55f + 0.45f * MathF.Sin((float)now * 9));
+        if (_banner.Visible)
+            _banner.Modulate = new Color(1, 1, 1, 0.55f + 0.45f * MathF.Sin((float)now * 9));
     }
 }

@@ -25,7 +25,8 @@ public partial class CountryCard : PanelContainer
     public void Show(GameData data, CountryDef c, params Control[] below)
     {
         float width = CustomMinimumSize.X - 34;
-        foreach (var n in below) n.GetParent()?.RemoveChild(n);
+        foreach (var n in below)
+            n.GetParent()?.RemoveChild(n);
         _body.Empty();
         _body.AddChild(Look.Label(_title, 14, _accent, true));
         var head = Look.Row(14);
@@ -50,12 +51,14 @@ public partial class CountryCard : PanelContainer
         _body.AddChild(lead);
         void System(string icon, string kind, BonusDef? d, Color color)
         {
-            if (d == null) return;
+            if (d == null)
+                return;
             var row = Look.Row(10);
             row.AddChild(Look.Picture(Look.Icon(icon), 40, 30));
             var t = Look.Column(0).Grow();
             var line = Look.Row(6);
-            line.AddChild(Look.Label(kind, 12, color, true)); line.AddChild(Look.Label(d.Name, 15, null, true));
+            line.AddChild(Look.Label(kind, 12, color, true));
+            line.AddChild(Look.Label(d.Name, 15, null, true));
             t.AddChild(line);
             t.AddChild(Look.Paragraph(d.Description, 13, width - 54, Look.Dim));
             row.AddChild(t);
@@ -71,7 +74,8 @@ public partial class CountryCard : PanelContainer
             var box = Look.Row(8).Grow();
             box.AddChild(Look.Framed(Look.Photo(unit.Id, c), 84, 54, Look.Edge));
             var t = Look.Column(0);
-            t.AddChild(Look.Label("OWN DESIGN", 11, Look.Accent, true)); t.AddChild(Look.Paragraph(c.Signature.Name, 14, width / 2 - 108));
+            t.AddChild(Look.Label("OWN DESIGN", 11, Look.Accent, true));
+            t.AddChild(Look.Paragraph(c.Signature.Name, 14, width / 2 - 108));
             box.AddChild(t);
             special.AddChild(box);
         }
@@ -80,27 +84,39 @@ public partial class CountryCard : PanelContainer
             var box = Look.Row(8).Grow();
             box.AddChild(Look.Framed(Catalogue.PhotoOf(op), 84, 54, Look.Edge));
             var t = Look.Column(0);
-            t.AddChild(Look.Label("SPECIAL OPERATION", 11, Look.Accent, true)); t.AddChild(Look.Paragraph(op.Name, 14, width / 2 - 108));
+            t.AddChild(Look.Label("SPECIAL OPERATION", 11, Look.Accent, true));
+            t.AddChild(Look.Paragraph(op.Name, 14, width / 2 - 108));
             box.AddChild(t);
-            box.TooltipText = op.Description; box.MouseFilter = MouseFilterEnum.Stop;
+            box.TooltipText = op.Description;
+            box.MouseFilter = MouseFilterEnum.Stop;
             special.AddChild(box);
         }
         _body.AddChild(special);
         _body.AddChild(Weapons(data, c));
-        foreach (var n in below) _body.AddChild(n);
+        foreach (var n in below)
+            _body.AddChild(n);
     }
 
     /// <summary>Photographs of the best weapon of each kind, attack first, then defence.</summary>
     private static Control Weapons(GameData data, CountryDef c)
     {
         var row = Look.Row(6);
-        Role[][] kinds = [[Role.HeavyTank, Role.Tank], [Role.StealthFighter, Role.Fighter], [Role.Bomber, Role.AttackJet, Role.AttackHeli], [Role.MissileLauncher, Role.RocketArtillery, Role.Artillery], [Role.Destroyer, Role.Submarine, Role.MissileBoat], [Role.Sam, Role.AntiAir]];
+        Role[][] kinds =
+        [
+            [Role.HeavyTank, Role.Tank],
+            [Role.StealthFighter, Role.Fighter],
+            [Role.Bomber, Role.AttackJet, Role.AttackHeli],
+            [Role.MissileLauncher, Role.RocketArtillery, Role.Artillery],
+            [Role.Destroyer, Role.Submarine, Role.MissileBoat],
+            [Role.Sam, Role.AntiAir],
+        ];
         var arsenal = c.Arsenal.Select(id => data.Entities[id]).ToList();
         foreach (var kind in kinds)
         {
             // the first kind of the group that the country has, and of that the most valuable one
             var best = kind.Select(r => arsenal.Where(e => e.Role == r).MaxBy(e => e.Cost)).FirstOrDefault(e => e != null);
-            if (best == null) continue;
+            if (best == null)
+                continue;
             var photo = Look.Framed(Look.Photo(best.Id, c), 78, 50, best.Section == Section.Defence ? Look.Of(Section.Defence) : Look.Of(Section.Offence));
             photo.MouseFilter = MouseFilterEnum.Stop;
             photo.TooltipText = c.Signature.Unit == best.Id ? c.Signature.Name : best.Name;
@@ -112,7 +128,20 @@ public partial class CountryCard : PanelContainer
     private static Control Stars(int power)
     {
         var row = Look.Row(6);
-        row.AddChild(Look.Label(power switch { 5 => "Superpower", 4 => "Great power", 3 => "Regional power", 2 => "Small state", _ => "Tiny state, foreign aid" }, 13, Look.Accent));
+        row.AddChild(
+            Look.Label(
+                power switch
+                {
+                    5 => "Superpower",
+                    4 => "Great power",
+                    3 => "Regional power",
+                    2 => "Small state",
+                    _ => "Tiny state, foreign aid",
+                },
+                13,
+                Look.Accent
+            )
+        );
         row.AddChild(new Pips { Count = power, CustomMinimumSize = new Vector2(74, 14) });
         return row;
     }
@@ -120,6 +149,11 @@ public partial class CountryCard : PanelContainer
     private partial class Pips : Control
     {
         public int Count;
-        public override void _Draw() { for (int i = 0; i < 5; i++) DrawRect(new Rect2(i * 14, 3, 11, 8), i < Count ? Look.Accent : new Color(1, 1, 1, 0.12f)); }
+
+        public override void _Draw()
+        {
+            for (int i = 0; i < 5; i++)
+                DrawRect(new Rect2(i * 14, 3, 11, 8), i < Count ? Look.Accent : new Color(1, 1, 1, 0.12f));
+        }
     }
 }

@@ -34,20 +34,29 @@ public static class Content
 
     public static string? FindAny(string relative, params string[] endings) => endings.Select(e => Find(relative + e)).FirstOrDefault(p => p != null);
 
-    public static GameData LoadData() => GameData.Load(Path.Combine(Home, "data"), Directory.Exists(Path.Combine(Roots[0], "data")) ? Path.Combine(Roots[0], "data") : "");
+    public static GameData LoadData() =>
+        GameData.Load(Path.Combine(Home, "data"), Directory.Exists(Path.Combine(Roots[0], "data")) ? Path.Combine(Roots[0], "data") : "");
 
     /// <summary>All entries of the list files in one data folder, for example "effects". The player's own files in "custom" come last, so they win.</summary>
     public static IEnumerable<T> Entries<T>(string folder)
     {
         foreach (string root in new[] { Path.Combine(Home, "data", folder), Path.Combine(Home, "custom", "data", folder) })
         {
-            if (!Directory.Exists(root)) continue;
+            if (!Directory.Exists(root))
+                continue;
             foreach (string file in Directory.GetFiles(root, "*.json").Order())
             {
                 T[] list = [];
-                try { list = JsonSerializer.Deserialize<T[]>(File.ReadAllText(file), GameData.Json) ?? []; }
-                catch (Exception e) when (e is JsonException or IOException) { GD.PushError($"{file}: {e.Message}"); }
-                foreach (var entry in list) yield return entry;
+                try
+                {
+                    list = JsonSerializer.Deserialize<T[]>(File.ReadAllText(file), GameData.Json) ?? [];
+                }
+                catch (Exception e) when (e is JsonException or IOException)
+                {
+                    GD.PushError($"{file}: {e.Message}");
+                }
+                foreach (var entry in list)
+                    yield return entry;
             }
         }
     }
@@ -55,7 +64,8 @@ public static class Content
     public static Image? LoadImage(string relative)
     {
         string? path = FindAny(relative, ".png", ".webp", ".jpg");
-        if (path == null) return null;
+        if (path == null)
+            return null;
         var img = Image.LoadFromFile(path);
         return img.IsEmpty() ? null : img;
     }
@@ -63,9 +73,11 @@ public static class Content
     /// <summary>Loads a texture once and keeps it. The name has no file ending.</summary>
     public static ImageTexture? Texture(string relative, bool mipmaps = true)
     {
-        if (Textures.TryGetValue(relative, out var known)) return known;
+        if (Textures.TryGetValue(relative, out var known))
+            return known;
         var img = LoadImage(relative);
-        if (img != null && mipmaps) img.GenerateMipmaps();
+        if (img != null && mipmaps)
+            img.GenerateMipmaps();
         return Textures[relative] = img == null ? null : ImageTexture.CreateFromImage(img);
     }
 
@@ -73,11 +85,13 @@ public static class Content
     public static ImageTexture? Photo(string name)
     {
         string relative = "photos/" + name;
-        if (Textures.TryGetValue(relative, out var known)) return known;
+        if (Textures.TryGetValue(relative, out var known))
+            return known;
         var img = LoadImage(relative);
         if (img != null)
         {
-            if (Settings.Now.Quality.Light) img.Resize(img.GetWidth() / 2, img.GetHeight() / 2, Image.Interpolation.Lanczos);
+            if (Settings.Now.Quality.Light)
+                img.Resize(img.GetWidth() / 2, img.GetHeight() / 2, Image.Interpolation.Lanczos);
             img.GenerateMipmaps();
         }
         return Textures[relative] = img == null ? null : ImageTexture.CreateFromImage(img);
@@ -85,14 +99,15 @@ public static class Content
 
     public static AudioStream? Sound(string name)
     {
-        if (Sounds.TryGetValue(name, out var known)) return known;
+        if (Sounds.TryGetValue(name, out var known))
+            return known;
         string? path = FindAny("sounds/" + name, ".ogg", ".wav", ".mp3");
         AudioStream? stream = path switch
         {
             null => null,
             _ when path.EndsWith(".ogg") => AudioStreamOggVorbis.LoadFromFile(path),
             _ when path.EndsWith(".mp3") => AudioStreamMP3.LoadFromFile(path),
-            _ => AudioStreamWav.LoadFromFile(path)
+            _ => AudioStreamWav.LoadFromFile(path),
         };
         return Sounds[name] = stream;
     }

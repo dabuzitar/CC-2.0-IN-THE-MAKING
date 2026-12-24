@@ -19,19 +19,31 @@ public partial class Music : Node
 
     public void Play(string mood)
     {
-        if (mood == _mood && _player.Playing) return;
+        if (mood == _mood && _player.Playing)
+            return;
         _mood = mood;
         _number = 0;
-        if (mood == "") { Fade(); return; }
+        if (mood == "")
+        {
+            Fade();
+            return;
+        }
         Next();
     }
 
     private void Next()
     {
-        if (_mood == "") return;
+        if (_mood == "")
+            return;
         _number++;
         var track = Content.Sound($"music/{_mood}_{_number}");
-        if (track == null) { if (_number == 1) return; _number = 1; track = Content.Sound($"music/{_mood}_1"); }
+        if (track == null)
+        {
+            if (_number == 1)
+                return;
+            _number = 1;
+            track = Content.Sound($"music/{_mood}_1");
+        }
         _player.Stream = track;
         _player.VolumeDb = 0;
         _player.Play();
@@ -41,6 +53,12 @@ public partial class Music : Node
     {
         var t = CreateTween();
         t.TweenProperty(_player, "volume_db", -40, 1.2);
-        t.TweenCallback(Callable.From(() => { if (_mood == "") _player.Stop(); }));
+        t.TweenCallback(
+            Callable.From(() =>
+            {
+                if (_mood == "")
+                    _player.Stop();
+            })
+        );
     }
 }

@@ -17,35 +17,47 @@ public static class ContentCheck
     {
         var data = Content.LoadData();
         var missing = Missing(data).ToList();
-        foreach (string p in data.Problems.Concat(missing)) GD.Print("PROBLEM " + p);
+        foreach (string p in data.Problems.Concat(missing))
+            GD.Print("PROBLEM " + p);
         var plain = WithoutPhoto(data).ToList();
-        if (plain.Count > 0) GD.Print($"{plain.Count} without a photograph (a drawing is shown instead): {string.Join(", ", plain)}");
-        GD.Print($"content check: {data.Entities.Count} units and buildings, {data.Weapons.Count} weapons, {data.Countries.Count} countries, {data.Problems.Count + missing.Count} problems");
+        if (plain.Count > 0)
+            GD.Print($"{plain.Count} without a photograph (a drawing is shown instead): {string.Join(", ", plain)}");
+        GD.Print(
+            $"content check: {data.Entities.Count} units and buildings, {data.Weapons.Count} weapons, {data.Countries.Count} countries, {data.Problems.Count + missing.Count} problems"
+        );
     }
 
     private static IEnumerable<string> Missing(GameData data)
     {
         foreach (var e in data.Entities.Values.Where(e => e.Role != Role.Bridge)) // bridges are part of the landscape
-            if (!ModelLibrary.Exists(e.Model) && !ModelLibrary.Exists(e.Model + "_western")) yield return $"{e.Id}: no file models/{e.Model}.glb";
+            if (!ModelLibrary.Exists(e.Model) && !ModelLibrary.Exists(e.Model + "_western"))
+                yield return $"{e.Id}: no file models/{e.Model}.glb";
 
         var flights = Content.Entries<FlightDef>("flights").ToDictionary(f => f.Id);
         var effects = Content.Entries<EffectDef>("effects").Select(e => e.Id).ToHashSet();
         foreach (var f in flights.Values)
         {
-            if (f.Model != "" && !ModelLibrary.Exists(f.Model)) yield return $"flight {f.Id}: no file models/{f.Model}.glb";
-            if (f.Start != "" && !effects.Contains(f.Start)) yield return $"flight {f.Id}: no effect '{f.Start}'";
+            if (f.Model != "" && !ModelLibrary.Exists(f.Model))
+                yield return $"flight {f.Id}: no file models/{f.Model}.glb";
+            if (f.Start != "" && !effects.Contains(f.Start))
+                yield return $"flight {f.Id}: no effect '{f.Start}'";
         }
         foreach (var w in data.Weapons.Values)
         {
-            if (w.Flight != "" && !flights.ContainsKey(w.Flight)) yield return $"weapon {w.Id}: no flight '{w.Flight}'";
-            if (w.Effect != "" && w.Effect != "nuke" && !effects.Contains(w.Effect)) yield return $"weapon {w.Id}: no effect '{w.Effect}'";
-            if (w.Sound != "" && !HasSound(w.Sound)) yield return $"weapon {w.Id}: no file sounds/{w.Sound}.wav";
+            if (w.Flight != "" && !flights.ContainsKey(w.Flight))
+                yield return $"weapon {w.Id}: no flight '{w.Flight}'";
+            if (w.Effect != "" && w.Effect != "nuke" && !effects.Contains(w.Effect))
+                yield return $"weapon {w.Id}: no effect '{w.Effect}'";
+            if (w.Sound != "" && !HasSound(w.Sound))
+                yield return $"weapon {w.Id}: no file sounds/{w.Sound}.wav";
         }
         foreach (var c in data.Countries.Values)
         {
-            if (Content.FindAny("flags/" + c.Id, ".png", ".webp", ".jpg") == null) yield return $"{c.Id}: no file flags/{c.Id}.png";
+            if (Content.FindAny("flags/" + c.Id, ".png", ".webp", ".jpg") == null)
+                yield return $"{c.Id}: no file flags/{c.Id}.png";
             string face = $"portraits/leader_{c.Leader.Face:00}";
-            if (Content.FindAny(face, ".png", ".webp", ".jpg") == null) yield return $"{c.Id}: no file {face}.png";
+            if (Content.FindAny(face, ".png", ".webp", ".jpg") == null)
+                yield return $"{c.Id}: no file {face}.png";
         }
     }
 

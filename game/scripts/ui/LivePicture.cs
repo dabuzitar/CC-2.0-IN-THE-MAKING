@@ -9,11 +9,13 @@ namespace Meridian.Ui;
 /// <summary>A small live picture above the radar. It shows interceptions, strikes and big missiles that happen outside the main view.</summary>
 public partial class LivePicture : PanelContainer
 {
-    private const float Wide = 344, High = 194;
+    private const float Wide = 344,
+        High = 194;
     private BattleScene _s = null!;
     private Reporter _reporter = null!;
     private LiveCamera _camera = null!;
-    private Label _title = null!, _status = null!;
+    private Label _title = null!,
+        _status = null!;
     private PanelContainer _live = null!;
 
     public void Setup(BattleScene scene)
@@ -23,7 +25,9 @@ public partial class LivePicture : PanelContainer
         Visible = false;
         SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
         GrowVertical = GrowDirection.Begin;
-        OffsetLeft = 6; OffsetBottom = -Hud.RadarSize - 14; OffsetTop = OffsetBottom;
+        OffsetLeft = 6;
+        OffsetBottom = -Hud.RadarSize - 14;
+        OffsetTop = OffsetBottom;
         AddThemeStyleboxOverride("panel", Look.Box(Look.Back, Look.Edge, 1, 4, 6));
         var all = Look.Column(4);
         AddChild(all);
@@ -42,10 +46,19 @@ public partial class LivePicture : PanelContainer
         _camera.Setup(scene);
         var picture = new TextureRect
         {
-            Texture = _camera.GetTexture(), CustomMinimumSize = new Vector2(Wide, High), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale,
-            MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = "Click to look there"
+            Texture = _camera.GetTexture(),
+            CustomMinimumSize = new Vector2(Wide, High),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            MouseFilter = MouseFilterEnum.Stop,
+            MouseDefaultCursorShape = CursorShape.PointingHand,
+            TooltipText = "Click to look there",
         };
-        picture.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) GoThere(); };
+        picture.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+                GoThere();
+        };
         all.AddChild(picture);
         all.AddChild(_status = Look.Label("", 14, Look.Dim));
         _status.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
@@ -57,13 +70,26 @@ public partial class LivePicture : PanelContainer
 
     public override void _Process(double delta)
     {
-        if (!Wanted) { if (Visible) End(); return; }
-        if (_reporter.Next() is { } next && next.Where() is { } scene && !InMainView(scene.At) && (_camera.Report is not { } now || next.Weight > now.Weight || _camera.Ended && next.Weight == now.Weight)) Begin(next);
-        if (_camera.Report is not { } report) return;
+        if (!Wanted)
+        {
+            if (Visible)
+                End();
+            return;
+        }
+        if (
+            _reporter.Next() is { } next
+            && next.Where() is { } scene
+            && !InMainView(scene.At)
+            && (_camera.Report is not { } now || next.Weight > now.Weight || _camera.Ended && next.Weight == now.Weight)
+        )
+            Begin(next);
+        if (_camera.Report is not { } report)
+            return;
         _title.Text = report.Title;
         _status.Text = report.Status?.Invoke() ?? report.Detail;
         _live.Modulate = new Color(1, 1, 1, 0.65f + 0.35f * MathF.Sin(Time.GetTicksMsec() * 0.006f));
-        if (!_camera.Film(_s.Paused ? 0 : (float)Math.Min(delta, 0.1) * _s.Speed) || InMainView(_camera.At)) End();
+        if (!_camera.Film(_s.Paused ? 0 : (float)Math.Min(delta, 0.1) * _s.Speed) || InMainView(_camera.At))
+            End();
     }
 
     private void Begin(Report report)
@@ -73,7 +99,8 @@ public partial class LivePicture : PanelContainer
         _camera.Size = new Vector2I((int)(Wide * scale), (int)(High * scale));
         _camera.Begin(report);
         _reporter.Told(report);
-        if (!Visible) _s.Audio.Ui("news", -14);
+        if (!Visible)
+            _s.Audio.Ui("news", -14);
         Visible = true;
     }
 

@@ -21,14 +21,19 @@ public sealed class Rng
     }
 
     public float Next() => NextUInt() / 4294967296f;
+
     public float Range(float min, float max) => min + (max - min) * Next();
+
     public int Range(int min, int maxExclusive) => maxExclusive <= min ? min : min + (int)(NextUInt() % (uint)(maxExclusive - min));
+
     public bool Chance(float probability) => Next() < probability;
+
     public T Pick<T>(IReadOnlyList<T> list) => list[Range(0, list.Count)];
 
     public Vector2 InCircle(float radius)
     {
-        float a = Range(0f, MathF.Tau), r = radius * MathF.Sqrt(Next());
+        float a = Range(0f, MathF.Tau),
+            r = radius * MathF.Sqrt(Next());
         return new Vector2(MathF.Cos(a) * r, MathF.Sin(a) * r);
     }
 
@@ -46,12 +51,15 @@ public sealed class Rng
 public static class Geo
 {
     public static Vector2 Dir(float angle) => new(MathF.Cos(angle), MathF.Sin(angle));
+
     public static float Angle(Vector2 v) => MathF.Atan2(v.Y, v.X);
 
     public static float Wrap(float a)
     {
-        while (a > MathF.PI) a -= MathF.Tau;
-        while (a < -MathF.PI) a += MathF.Tau;
+        while (a > MathF.PI)
+            a -= MathF.Tau;
+        while (a < -MathF.PI)
+            a += MathF.Tau;
         return a;
     }
 
@@ -61,12 +69,12 @@ public static class Geo
         return MathF.Abs(d) <= maxStep ? to : Wrap(from + MathF.Sign(d) * maxStep);
     }
 
-    public static float Approach(float value, float target, float step) =>
-        value < target ? MathF.Min(value + step, target) : MathF.Max(value - step, target);
+    public static float Approach(float value, float target, float step) => value < target ? MathF.Min(value + step, target) : MathF.Max(value - step, target);
 
     public static Vector2 Rotate(Vector2 v, float angle)
     {
-        float c = MathF.Cos(angle), s = MathF.Sin(angle);
+        float c = MathF.Cos(angle),
+            s = MathF.Sin(angle);
         return new Vector2(v.X * c - v.Y * s, v.X * s + v.Y * c);
     }
 

@@ -11,11 +11,14 @@ public sealed class ModelPart
 {
     public string Name = "";
     public int Parent = -1;
+
     /// <summary>Position relative to the parent part.</summary>
     public Transform3D Rest = Transform3D.Identity;
     public Mesh? Mesh;
+
     /// <summary>The same shape with far fewer triangles, for weak computers and distant views.</summary>
     public Mesh? Simple;
+
     /// <summary>Material that came with the file, when it was not made by our own pipeline.</summary>
     public Material? Own;
 }
@@ -36,7 +39,9 @@ public sealed class Model
 
     public int Find(string part)
     {
-        for (int i = 0; i < Parts.Length; i++) if (Parts[i].Name == part) return i;
+        for (int i = 0; i < Parts.Length; i++)
+            if (Parts[i].Name == part)
+                return i;
         return -1;
     }
 
@@ -55,10 +60,12 @@ public static class ModelLibrary
 
     public static Model? Load(string id)
     {
-        if (Known.TryGetValue(id, out var known)) return known;
+        if (Known.TryGetValue(id, out var known))
+            return known;
         string? path = Content.Find($"models/{id}.glb");
         Model? model = null;
-        if (path == null) GD.PushWarning($"No model file for '{id}'");
+        if (path == null)
+            GD.PushWarning($"No model file for '{id}'");
         else
         {
             var state = new GltfState();
@@ -68,7 +75,8 @@ public static class ModelLibrary
                 model = Read(id, scene);
                 scene.Free();
             }
-            else GD.PushWarning($"Could not read {path}");
+            else
+                GD.PushWarning($"Could not read {path}");
         }
         return Known[id] = model;
     }
@@ -78,11 +86,17 @@ public static class ModelLibrary
         var parts = new List<ModelPart>();
         var marks = new List<ModelMark>();
         Visit(scene, -1, Transform3D.Identity, parts, marks);
-        var model = new Model { Id = id, Parts = [.. parts], Marks = [.. marks] };
+        var model = new Model
+        {
+            Id = id,
+            Parts = [.. parts],
+            Marks = [.. marks],
+        };
         bool first = true;
         for (int i = 0; i < parts.Count; i++)
         {
-            if (parts[i].Mesh is not { } mesh) continue;
+            if (parts[i].Mesh is not { } mesh)
+                continue;
             var box = Global(model, i) * mesh.GetAabb();
             model.Bounds = first ? box : model.Bounds.Merge(box);
             first = false;
@@ -93,7 +107,8 @@ public static class ModelLibrary
     private static Transform3D Global(Model m, int i)
     {
         var t = m.Parts[i].Rest;
-        for (int p = m.Parts[i].Parent; p >= 0; p = m.Parts[p].Parent) t = m.Parts[p].Rest * t;
+        for (int p = m.Parts[i].Parent; p >= 0; p = m.Parts[p].Parent)
+            t = m.Parts[p].Rest * t;
         return t;
     }
 
@@ -102,21 +117,42 @@ public static class ModelLibrary
         int self = parent;
         var local = node is Node3D n3 ? offset * n3.Transform : offset;
         string name = CleanName(node.Name);
-        Mesh? mesh = node switch { MeshInstance3D mi => mi.Mesh, ImporterMeshInstance3D im => im.Mesh?.GetMesh(), _ => null };
+        Mesh? mesh = node switch
+        {
+            MeshInstance3D mi => mi.Mesh,
+            ImporterMeshInstance3D im => im.Mesh?.GetMesh(),
+            _ => null,
+        };
         if (mesh != null)
         {
-            var part = new ModelPart { Name = name, Parent = parent, Rest = local, Mesh = mesh, Simple = Simplify(mesh) };
-            if (mesh.SurfaceGetMaterial(0) is { ResourceName: not "model" } own && own.ResourceName != "") part.Own = own;
+            var part = new ModelPart
+            {
+                Name = name,
+                Parent = parent,
+                Rest = local,
+                Mesh = mesh,
+                Simple = Simplify(mesh),
+            };
+            if (mesh.SurfaceGetMaterial(0) is { ResourceName: not "model" } own && own.ResourceName != "")
+                part.Own = own;
             self = parts.Count;
             parts.Add(part);
             local = Transform3D.Identity;
         }
         else if (node.GetChildCount() == 0 && node is Node3D && node.GetParent() != null)
         {
-            marks.Add(new ModelMark { Name = name, Part = parent, Pos = local.Origin });
+            marks.Add(
+                new ModelMark
+                {
+                    Name = name,
+                    Part = parent,
+                    Pos = local.Origin,
+                }
+            );
             return;
         }
-        foreach (var child in node.GetChildren()) Visit(child, self, local, parts, marks);
+        foreach (var child in node.GetChildren())
+            Visit(child, self, local, parts, marks);
     }
 
     /// <summary>"muzzle_3" and "body_001" become "muzzle" and "body".</summary>
@@ -134,20 +170,24 @@ public static class ModelLibrary
     /// </summary>
     public static Mesh? Tiny(Mesh mesh)
     {
-        if (Small.TryGetValue(mesh.GetInstanceId(), out var known)) return known;
+        if (Small.TryGetValue(mesh.GetInstanceId(), out var known))
+            return known;
         return Small[mesh.GetInstanceId()] = Shrink(mesh);
     }
 
     private static Mesh? Shrink(Mesh mesh)
     {
-        if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() != 1) return mesh;
+        if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() != 1)
+            return mesh;
         var arrays = source.SurfaceGetArrays(0);
         var idx = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
         var pos = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        if (idx.Length < 90) return mesh;
+        if (idx.Length < 90)
+            return mesh;
         // leaf cards: every six numbers describe one separate square
         bool cards = idx.Length % 6 == 0;
-        for (int i = 0; i < idx.Length && cards; i += 6) cards = idx.AsSpan(i, 6).ToArray().Distinct().Count() == 4;
+        for (int i = 0; i < idx.Length && cards; i += 6)
+            cards = idx.AsSpan(i, 6).ToArray().Distinct().Count() == 4;
         if (!cards)
         {
             var small = Simplify(Simplify(mesh));
@@ -161,7 +201,8 @@ public static class ModelLibrary
             var quad = idx.AsSpan(i, 6).ToArray();
             var own = quad.Distinct().ToArray();
             Vector3 middle = own.Aggregate(Vector3.Zero, (sum, k) => sum + pos[k]) / own.Length;
-            foreach (int k in own) pos[k] = middle + (pos[k] - middle) * 2.05f;
+            foreach (int k in own)
+                pos[k] = middle + (pos[k] - middle) * 2.05f;
             keep.AddRange(quad);
         }
         arrays[(int)Mesh.ArrayType.Vertex] = pos;
@@ -174,22 +215,28 @@ public static class ModelLibrary
 
     private static Mesh Simplify(Mesh mesh)
     {
-        if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() != 1) return mesh;
+        if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() != 1)
+            return mesh;
         var arrays = source.SurfaceGetArrays(0);
         var index = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-        if (index.Length < 900) return mesh;
+        if (index.Length < 900)
+            return mesh;
         // the panels in the colour of the owner stay as they are, a little raised, so that they can still be seen from far away
         var paint = arrays[(int)Mesh.ArrayType.Color].AsColorArray();
-        List<int> panels = [], others = [];
-        for (int i = 0; i + 2 < index.Length; i += 3) (paint.Length > 0 && paint[index[i]].A > 0.87f ? panels : others).AddRange([index[i], index[i + 1], index[i + 2]]);
+        List<int> panels = [],
+            others = [];
+        for (int i = 0; i + 2 < index.Length; i += 3)
+            (paint.Length > 0 && paint[index[i]].A > 0.87f ? panels : others).AddRange([index[i], index[i + 1], index[i + 2]]);
         if (panels.Count > 0)
         {
             var (at, up) = (arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Normal].AsVector3Array());
-            foreach (int v in panels.Distinct()) at[v] += up[v] * 0.05f;
+            foreach (int v in panels.Distinct())
+                at[v] += up[v] * 0.05f;
             arrays[(int)Mesh.ArrayType.Vertex] = at;
         }
         arrays[(int)Mesh.ArrayType.Index] = others.ToArray();
-        if (others.Count < 900) return mesh;
+        if (others.Count < 900)
+            return mesh;
         var importer = new ImporterMesh();
         importer.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
         importer.GenerateLods(60, 25, []);
@@ -198,11 +245,14 @@ public static class ModelLibrary
         for (int i = 0; i < importer.GetSurfaceLodCount(0); i++)
         {
             var idx = importer.GetSurfaceLodIndices(0, i);
-            if (idx.Length < full * 0.1f && best != null) break;
+            if (idx.Length < full * 0.1f && best != null)
+                break;
             best = idx;
-            if (idx.Length < full * 0.3f) break;
+            if (idx.Length < full * 0.3f)
+                break;
         }
-        if (best == null) return mesh;
+        if (best == null)
+            return mesh;
         arrays[(int)Mesh.ArrayType.Index] = (int[])[.. best, .. panels];
         var result = new ArrayMesh();
         result.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);

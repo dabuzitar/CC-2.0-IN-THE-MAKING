@@ -14,14 +14,20 @@ public sealed class Report
 {
     /// <summary>The same missile or target is only shown once.</summary>
     public long Key;
-    public string Title = "", Detail = "";
+    public string Title = "",
+        Detail = "";
+
     /// <summary>A more important report takes over the picture.</summary>
     public int Weight;
+
     /// <summary>The current scene, or null once the missile or aircraft is gone.</summary>
     public Func<Framing?> Where = () => null;
     public Func<string>? Status;
+
     /// <summary>Metres between camera and missile, and between camera and target.</summary>
-    public float Close = 62, Wide = 90;
+    public float Close = 62,
+        Wide = 90;
+
     /// <summary>Seconds the picture stays after the end.</summary>
     public float Stay = 4.5f;
 }
@@ -29,13 +35,15 @@ public sealed class Report
 /// <summary>A second camera with a small picture of its own. It films the same world as the main view, so all it shows is really happening.</summary>
 public partial class LiveCamera : SubViewport
 {
-    private Vector3 _offset, _way = Vector3.Right;
+    private Vector3 _offset,
+        _way = Vector3.Right;
     private float _over;
     private int _frame;
     private Camera3D _camera = null!;
     private BattleScene _s = null!;
 
     public Report? Report { get; private set; }
+
     /// <summary>The spot in the middle of the picture.</summary>
     public Vector3 At { get; private set; }
     public bool Ended => _over > 0;
@@ -47,12 +55,20 @@ public partial class LiveCamera : SubViewport
         GuiDisableInput = true;
         Msaa3D = scene.Quality.Msaa == Msaa.Disabled ? Msaa.Disabled : Msaa.Msaa2X;
         RenderTargetUpdateMode = UpdateMode.Disabled;
-        AddChild(_camera = new Camera3D { Fov = 42, Near = 1, Far = 1500 });
+        AddChild(
+            _camera = new Camera3D
+            {
+                Fov = 42,
+                Near = 1,
+                Far = 1500,
+            }
+        );
     }
 
     public void Begin(Report report)
     {
-        if (report.Where() is not { } scene) return;
+        if (report.Where() is not { } scene)
+            return;
         Report = report;
         _over = 0;
         _way = Flat(scene.Way) ?? _way;
@@ -72,18 +88,23 @@ public partial class LiveCamera : SubViewport
     /// <returns>False when the report is over.</returns>
     public bool Film(float dt)
     {
-        if (Report is not { } r) return false;
+        if (Report is not { } r)
+            return false;
         if (_over == 0 && r.Where() is { } scene)
         {
             At = scene.At;
-            if (Flat(scene.Way) is { } way) _way = (_way + (way - _way) * MathF.Min(1, dt * 2)).Normalized();
+            if (Flat(scene.Way) is { } way)
+                _way = (_way + (way - _way) * MathF.Min(1, dt * 2)).Normalized();
             _offset += (Offset(scene.Target) - _offset) * MathF.Min(1, dt * 3.5f);
         }
-        else _over += MathF.Max(dt, 0.0001f);
+        else
+            _over += MathF.Max(dt, 0.0001f);
         Place();
         // medium computers draw every second picture only
-        if (_s.Quality.Level >= 4) RenderTargetUpdateMode = UpdateMode.Always;
-        else if (_frame++ % 2 == 0) RenderTargetUpdateMode = UpdateMode.Once;
+        if (_s.Quality.Level >= 4)
+            RenderTargetUpdateMode = UpdateMode.Always;
+        else if (_frame++ % 2 == 0)
+            RenderTargetUpdateMode = UpdateMode.Once;
         return _over < r.Stay;
     }
 

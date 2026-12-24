@@ -7,7 +7,9 @@ namespace Meridian.View;
 public readonly struct Projector
 {
     private readonly Transform3D _view;
-    private readonly float _sx, _sy, _near;
+    private readonly float _sx,
+        _sy,
+        _near;
     private readonly Vector2 _half;
 
     public Projector(Camera3D cam)
@@ -25,7 +27,12 @@ public readonly struct Projector
     public bool To(Vector3 p, out Vector2 screen, out float scale)
     {
         Vector3 v = _view * p;
-        if (v.Z > -_near) { screen = default; scale = 0; return false; }
+        if (v.Z > -_near)
+        {
+            screen = default;
+            scale = 0;
+            return false;
+        }
         scale = _sy / -v.Z;
         screen = new Vector2(_half.X + v.X * _sx / -v.Z, _half.Y - v.Y * _sy / -v.Z);
         return true;

@@ -16,8 +16,17 @@ public static class Launcher
         view.PositionalShadowAtlasSize = 0;
         view.MeshLodThreshold = q.Level >= 4 ? 1 : 2;
         view.UseDebanding = q.Level >= 3;
-        if (q.ShadowSize > 0) RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowSize, q.Level < 4);
-        RenderingServer.DirectionalSoftShadowFilterSetQuality(q.Level switch { <= 2 => RenderingServer.ShadowQuality.Hard, 3 => RenderingServer.ShadowQuality.SoftLow, 4 => RenderingServer.ShadowQuality.SoftMedium, _ => RenderingServer.ShadowQuality.SoftHigh });
+        if (q.ShadowSize > 0)
+            RenderingServer.DirectionalShadowAtlasSetSize(q.ShadowSize, q.Level < 4);
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(
+            q.Level switch
+            {
+                <= 2 => RenderingServer.ShadowQuality.Hard,
+                3 => RenderingServer.ShadowQuality.SoftLow,
+                4 => RenderingServer.ShadowQuality.SoftMedium,
+                _ => RenderingServer.ShadowQuality.SoftHigh,
+            }
+        );
     }
 
     /// <summary>Everything from the options: picture, window and sound.</summary>
@@ -30,11 +39,14 @@ public static class Launcher
         if (view is Window window)
         {
             window.ContentScaleFactor = Math.Clamp(s.InterfaceScale, 0.7f, 1.5f);
-            if (Settings.Hidden) return; // tests never touch the screen
+            if (Settings.Hidden)
+                return; // tests never touch the screen
             var mode = s.Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Maximized;
-            if (DisplayServer.WindowGetMode() != mode) DisplayServer.WindowSetMode(mode);
+            if (DisplayServer.WindowGetMode() != mode)
+                DisplayServer.WindowSetMode(mode);
             var sync = s.VSync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled;
-            if (DisplayServer.WindowGetVsyncMode() != sync) DisplayServer.WindowSetVsyncMode(sync);
+            if (DisplayServer.WindowGetVsyncMode() != sync)
+                DisplayServer.WindowSetVsyncMode(sync);
         }
     }
 
@@ -42,7 +54,11 @@ public static class Launcher
     public static void Sound()
     {
         var s = Settings.Now;
-        Channel("Effects", s.Effects); Channel("Interface", s.Effects); Channel("Music", s.Music); Channel("Voice", s.Voice); Channel("Radio", s.Voice * 0.7f);
+        Channel("Effects", s.Effects);
+        Channel("Interface", s.Effects);
+        Channel("Music", s.Music);
+        Channel("Voice", s.Voice);
+        Channel("Radio", s.Voice * 0.7f);
         Volume(0, Settings.Silent ? 0 : s.Master);
 
         static void Channel(string name, float volume)
@@ -60,13 +76,36 @@ public static class Launcher
                 {
                     AudioServer.AddBusEffect(i, new AudioEffectHighPassFilter { CutoffHz = 520 });
                     AudioServer.AddBusEffect(i, new AudioEffectLowPassFilter { CutoffHz = 3100 });
-                    AudioServer.AddBusEffect(i, new AudioEffectDistortion { Mode = AudioEffectDistortion.ModeEnum.Overdrive, Drive = 0.18f, PostGain = -2 });
+                    AudioServer.AddBusEffect(
+                        i,
+                        new AudioEffectDistortion
+                        {
+                            Mode = AudioEffectDistortion.ModeEnum.Overdrive,
+                            Drive = 0.18f,
+                            PostGain = -2,
+                        }
+                    );
                 }
-                if (name == "Effects") AudioServer.AddBusEffect(i, new AudioEffectCompressor { Threshold = -14, Ratio = 5, AttackUs = 900, ReleaseMs = 180, Gain = 3 });
+                if (name == "Effects")
+                    AudioServer.AddBusEffect(
+                        i,
+                        new AudioEffectCompressor
+                        {
+                            Threshold = -14,
+                            Ratio = 5,
+                            AttackUs = 900,
+                            ReleaseMs = 180,
+                            Gain = 3,
+                        }
+                    );
             }
             Volume(i, volume);
         }
-        static void Volume(int bus, float volume) { AudioServer.SetBusVolumeDb(bus, Mathf.LinearToDb(MathF.Max(volume, 0.0001f))); AudioServer.SetBusMute(bus, volume <= 0.001f); }
+        static void Volume(int bus, float volume)
+        {
+            AudioServer.SetBusVolumeDb(bus, Mathf.LinearToDb(MathF.Max(volume, 0.0001f)));
+            AudioServer.SetBusMute(bus, volume <= 0.001f);
+        }
     }
 
     // ----- renderer -------------------------------------------------------------------
@@ -83,22 +122,34 @@ public static class Launcher
     {
         bool light = Settings.Now.Quality.Light;
         Remember(light);
-        if (light == LightRunning || Settings.Hidden || Boot.Args.ContainsKey("restarted") || OS.HasFeature("editor")) return false;
+        if (light == LightRunning || Settings.Hidden || Boot.Args.ContainsKey("restarted") || OS.HasFeature("editor"))
+            return false;
         string[] quiet = Settings.Silent ? ["--audio-driver", "Dummy", "--accessibility", "disabled"] : [];
-        OS.SetRestartOnExit(true, [.. quiet, "--rendering-method", light ? "gl_compatibility" : "forward_plus", "--", .. OS.GetCmdlineUserArgs(), "restarted=1"]);
+        OS.SetRestartOnExit(
+            true,
+            [.. quiet, "--rendering-method", light ? "gl_compatibility" : "forward_plus", "--", .. OS.GetCmdlineUserArgs(), "restarted=1"]
+        );
         tree.Quit();
         return true;
     }
 
     private static void Remember(bool light)
     {
-        if (Settings.Hidden || OS.HasFeature("editor")) return;
+        if (Settings.Hidden || OS.HasFeature("editor"))
+            return;
         string file = Path.Combine(OS.GetExecutablePath().GetBaseDir(), "override.cfg");
         try
         {
-            if (light) File.WriteAllText(file, "; Written by the game: light renderer for this computer.\n[rendering]\nrenderer/rendering_method=\"gl_compatibility\"\n");
-            else if (File.Exists(file)) File.Delete(file);
+            if (light)
+                File.WriteAllText(
+                    file,
+                    "; Written by the game: light renderer for this computer.\n[rendering]\nrenderer/rendering_method=\"gl_compatibility\"\n"
+                );
+            else if (File.Exists(file))
+                File.Delete(file);
         }
-        catch (Exception) { /* folder is write protected: the restart above does the job */ }
+        catch (Exception)
+        { /* folder is write protected: the restart above does the job */
+        }
     }
 }
