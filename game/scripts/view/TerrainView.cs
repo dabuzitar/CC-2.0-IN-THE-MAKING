@@ -12,18 +12,15 @@ namespace Meridian.View;
 public partial class TerrainView : Node3D
 {
     private const int Chunk = 32, Rim = 28;
-    /// <summary>Metres per pixel of the damage map.</summary>
-    private const float DamageScale = 1f;
+    /// <summary>From this distance on the ground is drawn with far fewer triangles.</summary>
+    private const float Coarse = 900;
 
     private GameMap _map = null!;
-    // two bytes per pixel: burnt, driven over
-    private byte[] _damage = [];
-    private int _damageW, _damageH;
-    private Image _damageImage = null!;
-    private ImageTexture _damageTex = null!;
-    private readonly float[] _stamp = new float[256 * 256];
-    private bool _damageDirty;
-    private double _damageWait;
+    private World _w = null!;
+    private Materials _paint = null!;
+    private byte[] _roads = [];
+    private bool[] _street = [];
+    public GroundTraces Traces { get; private set; } = null!;
     public ShaderMaterial Soil { get; private set; } = null!;
     public ShaderMaterial Water { get; private set; } = null!;
 
@@ -31,7 +28,10 @@ public partial class TerrainView : Node3D
 
     public void Setup(World w, Materials paint)
     {
+        _w = w;
         _map = w.Map;
+        _paint = paint;
+        _street = Streets();
         var biome = w.Data.Biomes[w.Location.Biome];
         Soil = paint.Make("ground");
         Water = paint.Make("water");
@@ -44,19 +44,7 @@ public partial class TerrainView : Node3D
         Soil.SetShaderParameter("splat", ImageTexture.CreateFromImage(Splat(w)));
         Soil.SetShaderParameter("road_map", ImageTexture.CreateFromImage(Roads(w)));
 
-        (_damageW, _damageH) = ((int)(_map.SizeX / DamageScale), (int)(_map.SizeY / DamageScale));
-        _damage = new byte[_damageW * _damageH * 2];
-        _damageImage = Image.CreateFromData(_damageW, _damageH, false, Image.Format.Rg8, _damage);
-        _damageTex = ImageTexture.CreateFromImage(_damageImage);
-        Soil.SetShaderParameter("damage_map", _damageTex);
-        if (Content.LoadImage("textures/fx_small") is { } fx)
-        {
-            var shape = fx.GetRegion(new Rect2I(768, 256, 256, 256));
-            shape.Convert(Image.Format.Rgba8);
-            byte[] pixels = shape.GetData();
-            for (int i = 0; i < _stamp.Length; i++) _stamp[i] = pixels[i * 4 + 3] / 255f;
-        }
-
+        Traces = new GroundTraces(_map.SizeX, _map.SizeY, Soil);
         BuildGround();
 
         Water.SetShaderParameter("water_tex", Content.Texture("textures/water")!);
@@ -69,7 +57,7 @@ public partial class TerrainView : Node3D
             var plane = new PlaneMesh { Size = new Vector2(_map.SizeX + rim * 2, _map.SizeY + rim * 2) };
             AddChild(new MeshInstance3D { Mesh = plane, MaterialOverride = Water, Position = new Vector3(_map.SizeX / 2, 0, _map.SizeY / 2), CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
         }
-        BuildBridges(paint);
+        foreach (var section in _map.Bridges) ShowBridge(section);
     }
 
     // ----- maps for the shader ----------------------------------------------
@@ -104,28 +92,32 @@ public partial class TerrainView : Node3D
     {
         int sw = _map.W * 2, sh = _map.H * 2;
         var v = new float[sw * sh * 4];
-        var noise = new FastNoiseLite { Seed = w.Settings.Seed, Frequency = 0.021f, FractalOctaves = 4 };
-        for (int y = 0; y < sh; y++)
+        System.Threading.Tasks.Parallel.For(0, sh, y =>
+        {
             for (int x = 0; x < sw; x++)
             {
                 var p = new V2((x + 0.5f) * 2, (y + 0.5f) * 2);
                 var kind = _map.Kind[_map.Index(x / 2, y / 2)];
-                float h = _map.HeightAt(p), slope = _map.Slope(Math.Clamp(x / 2, 2, _map.W - 3), Math.Clamp(y / 2, 2, _map.H - 3)), n = noise.GetNoise2D(p.X, p.Y);
-                float sand = Smooth(1.9f + n * 1.2f, 0.6f, h), rock = Smooth(2.6f, 4.6f, slope + n * 1.4f), dirt = Smooth(0.12f, 0.42f, n) * 0.75f, pave = kind is Ground.Urban ? 1 : 0;
+                float h = _map.HeightAt(p), slope = _map.Slope(Math.Clamp(x / 2, 2, _map.W - 3), Math.Clamp(y / 2, 2, _map.H - 3)), n = Noise(p * 0.021f, w.Settings.Seed);
+                float sand = Smooth(1.9f + n * 1.2f, 0.6f, h), rock = Smooth(2.4f, 4.4f, slope + n * 1.4f), dirt = Smooth(0.12f, 0.42f, n) * 0.75f, pave = kind is Ground.Urban ? 1 : 0;
+                // high up only rock is left
+                rock = MathF.Max(rock, Smooth(34 + n * 16, 58 + n * 16, h) * 0.75f);
                 // the outermost cells are only closed so that nobody leaves the map; they look like the land beside them
                 bool rim = x < 6 || y < 6 || x >= sw - 6 || y >= sh - 6;
                 if (kind == Ground.Cliff && !rim) rock = MathF.Max(rock, 0.55f);
-                foreach (var s in _map.Starts) dirt = MathF.Max(dirt, Smooth(46 + n * 22, 16, V2.Distance(p, s)) * 0.85f);
-                foreach (var f in _map.Fields) dirt = MathF.Max(dirt, Smooth(17 + n * 8, 7, V2.Distance(p, f.Pos)));
-                foreach (var o in _map.OilWells) dirt = MathF.Max(dirt, Smooth(13 + n * 6, 6, V2.Distance(p, o)));
-                if (kind == Ground.Road) { if (IsStreet(x / 2, y / 2)) pave = 1; else dirt = MathF.Max(dirt, 0.7f); }
+                foreach (var s in _map.Starts) if (V2.DistanceSquared(p, s) < 80 * 80) dirt = MathF.Max(dirt, Smooth(46 + n * 22, 16, V2.Distance(p, s)) * 0.85f);
+                foreach (var f in _map.Fields) if (V2.DistanceSquared(p, f.Pos) < 30 * 30) dirt = MathF.Max(dirt, Smooth(17 + n * 8, 7, V2.Distance(p, f.Pos)));
+                foreach (var o in _map.OilWells) if (V2.DistanceSquared(p, o) < 26 * 26) dirt = MathF.Max(dirt, Smooth(13 + n * 6, 6, V2.Distance(p, o)));
+                if (kind == Ground.Road) { if (_street[_map.Index(x / 2, y / 2)]) pave = 1; else dirt = MathF.Max(dirt, 0.7f); }
                 rock *= 1 - sand * 0.7f; dirt *= (1 - rock) * (1 - sand);
                 int i = (y * sw + x) * 4;
                 v[i] = dirt; v[i + 1] = rock; v[i + 2] = sand * (1 - rock); v[i + 3] = pave;
             }
+        });
         // soften the steps between cells
         var bytes = new byte[v.Length];
-        for (int y = 0; y < sh; y++)
+        System.Threading.Tasks.Parallel.For(0, sh, y =>
+        {
             for (int x = 0; x < sw; x++)
                 for (int c = 0; c < 4; c++)
                 {
@@ -134,19 +126,46 @@ public partial class TerrainView : Node3D
                     else for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) sum += v[(Math.Clamp(y + dy, 0, sh - 1) * sw + Math.Clamp(x + dx, 0, sw - 1)) * 4 + c];
                     bytes[(y * sw + x) * 4 + c] = (byte)Math.Clamp(sum / 9 * 255, 0, 255);
                 }
+        });
         return Image.CreateFromData(sw, sh, false, Image.Format.Rgba8, bytes);
+    }
+
+    /// <summary>Smooth random hills between -1 and 1, four layers of them.</summary>
+    private static float Noise(V2 p, int seed)
+    {
+        float sum = 0, size = 0.52f;
+        for (int k = 0; k < 4; k++, size *= 0.5f, p = p * 2.03f + new V2(17.3f, 5.1f))
+        {
+            int x = (int)MathF.Floor(p.X), y = (int)MathF.Floor(p.Y);
+            float u = p.X - x, v = p.Y - y;
+            u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+            float a = Hash(x, y), b = Hash(x + 1, y), c = Hash(x, y + 1), d = Hash(x + 1, y + 1);
+            sum += (a + (b - a) * u + (c + (d - c) * u - a - (b - a) * u) * v) * size;
+        }
+        return Math.Clamp(sum * 1.35f, -1, 1);
+        float Hash(int x, int y) { uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1274126177); h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) & 0xffff) / 32767.5f - 1; }
     }
 
     private static float Smooth(float a, float b, float x) { float t = Math.Clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
 
     /// <summary>City streets come from the street grid, country roads from the list of routes.</summary>
-    private bool IsStreet(int x, int y)
+    private bool[] Streets()
     {
-        if (!_map.Inside(x, y) || _map.Kind[_map.Index(x, y)] != Ground.Road) return false;
-        var p = _map.Center(x, y);
-        foreach (var z in _map.Zones) if (z.IsCity && V2.Distance(z.Pos, p) < z.Radius + 14) for (int d = -2; d <= 2; d++) if (Urban(x + d, y) || Urban(x, y + d) || Urban(x + d, y + d) || Urban(x + d, y - d)) return true;
-        return false;
+        var street = new bool[_map.W * _map.H];
+        for (int y = 0; y < _map.H; y++)
+            for (int x = 0; x < _map.W; x++)
+            {
+                int i = _map.Index(x, y);
+                if (_map.Kind[i] != Ground.Road) continue;
+                var p = _map.Center(x, y);
+                bool near = false;
+                foreach (var z in _map.Zones) near |= z.IsCity && V2.DistanceSquared(z.Pos, p) < (z.Extent + 14) * (z.Extent + 14);
+                for (int d = -2; d <= 2 && near && !street[i]; d++) street[i] = Urban(x + d, y) || Urban(x, y + d) || Urban(x + d, y + d) || Urban(x + d, y - d);
+            }
+        return street;
     }
+
+    private bool IsStreet(int x, int y) => _map.Inside(x, y) && _street[_map.Index(x, y)];
 
     private bool Urban(int x, int y) => _map.Inside(x, y) && _map.Kind[_map.Index(x, y)] == Ground.Urban;
 
@@ -199,7 +218,7 @@ public partial class TerrainView : Node3D
                         if (up && !down && left && right && !IsStreet(cx, cy - 2)) Middle(i, fy);
                     }
             }
-        var bytes = new byte[rw * rh * 3];
+        var bytes = _roads = new byte[rw * rh * 3];
         for (int i = 0; i < edge.Length; i++)
         {
             bytes[i * 3] = (byte)Math.Clamp((edge[i] / 16 + 0.5f) * 255, 0, 255);
@@ -209,39 +228,61 @@ public partial class TerrainView : Node3D
         return Image.CreateFromData(rw, rh, false, Image.Format.Rgb8, bytes);
     }
 
+    /// <summary>Metres inside the nearest road (positive) or beside it (negative, down to -8).</summary>
+    public float RoadEdge(V2 p)
+    {
+        int rw = (int)_map.SizeX, x = Math.Clamp((int)p.X, 0, rw - 1), y = Math.Clamp((int)p.Y, 0, (int)_map.SizeY - 1);
+        return (_roads[(y * rw + x) * 3] / 255f - 0.5f) * 16;
+    }
+
     // ----- ground mesh ------------------------------------------------------
 
     /// <summary>Height at a grid corner; beyond the map the edge simply continues.</summary>
     private float Corner(int x, int y) => _map.Heights[Math.Clamp(y, 0, _map.H) * (_map.W + 1) + Math.Clamp(x, 0, _map.W)];
 
-    private readonly Dictionary<(int, int), MeshInstance3D> _chunks = [];
+    private readonly Dictionary<(int, int), (MeshInstance3D Near, MeshInstance3D Far)> _chunks = [];
+    private readonly HashSet<(int, int)> _changed = [];
 
     private void BuildGround()
     {
         for (int cy = -Rim; cy < _map.H + Rim; cy += Chunk)
             for (int cx = -Rim; cx < _map.W + Rim; cx += Chunk)
             {
-                var node = new MeshInstance3D { Mesh = ChunkMesh(cx, cy), MaterialOverride = Soil };
-                _chunks[(cx, cy)] = node;
-                AddChild(node);
+                var near = new MeshInstance3D { Mesh = ChunkMesh(cx, cy, 1), MaterialOverride = Soil, VisibilityRangeEnd = Coarse };
+                var far = new MeshInstance3D { Mesh = ChunkMesh(cx, cy, 4), MaterialOverride = Soil, VisibilityRangeBegin = Coarse, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+                _chunks[(cx, cy)] = (near, far);
+                AddChild(near);
+                AddChild(far);
             }
     }
 
-    /// <summary>Shows changed heights, for example the levelled ground under a new building.</summary>
+    /// <summary>Shows changed heights, for example the levelled ground under a new building or a crater.</summary>
     public void Reshape(int x0, int y0, int w, int h)
     {
-        foreach (var ((cx, cy), node) in _chunks)
-            if (x0 - 1 <= cx + Chunk && x0 + w + 1 >= cx && y0 - 1 <= cy + Chunk && y0 + h + 1 >= cy) node.Mesh = ChunkMesh(cx, cy);
+        foreach (var (cx, cy) in _chunks.Keys)
+            if (x0 - 1 <= cx + Chunk && x0 + w + 1 >= cx && y0 - 1 <= cy + Chunk && y0 + h + 1 >= cy) _changed.Add((cx, cy));
     }
 
-    private ArrayMesh ChunkMesh(int cx, int cy)
+    /// <summary>Rebuilds changed pieces of the ground, a few per picture.</summary>
+    private void Rebuild(int most)
     {
-        int w = Math.Min(Chunk, _map.W + Rim - cx), h = Math.Min(Chunk, _map.H + Rim - cy), row = w + 1;
+        while (most-- > 0 && _changed.Count > 0)
+        {
+            var at = _changed.First();
+            _changed.Remove(at);
+            _chunks[at].Near.Mesh = ChunkMesh(at.Item1, at.Item2, 1);
+            _chunks[at].Far.Mesh = ChunkMesh(at.Item1, at.Item2, 4);
+        }
+    }
+
+    private ArrayMesh ChunkMesh(int cx, int cy, int step)
+    {
+        int w = Math.Min(Chunk, _map.W + Rim - cx) / step, h = Math.Min(Chunk, _map.H + Rim - cy) / step, row = w + 1;
         var pos = new Vector3[row * (h + 1)]; var nrm = new Vector3[pos.Length]; var idx = new int[w * h * 6];
         for (int y = 0; y <= h; y++)
             for (int x = 0; x <= w; x++)
             {
-                int gx = cx + x, gy = cy + y;
+                int gx = cx + x * step, gy = cy + y * step;
                 pos[y * row + x] = new Vector3(gx * GameMap.Cell, Corner(gx, gy), gy * GameMap.Cell);
                 nrm[y * row + x] = new Vector3(Corner(gx - 1, gy) - Corner(gx + 1, gy), GameMap.Cell * 2, Corner(gx, gy - 1) - Corner(gx, gy + 1)).Normalized();
             }
@@ -250,7 +291,9 @@ public partial class TerrainView : Node3D
             for (int x = 0; x < w; x++)
             {
                 int a = y * row + x, b = a + 1, c = a + row, d = c + 1;
-                idx[k++] = a; idx[k++] = b; idx[k++] = c; idx[k++] = b; idx[k++] = d; idx[k++] = c;
+                // split every square along the shorter diagonal, so that ridges and craters do not look like saw teeth
+                if (MathF.Abs(pos[a].Y - pos[d].Y) < MathF.Abs(pos[b].Y - pos[c].Y)) { idx[k++] = a; idx[k++] = b; idx[k++] = d; idx[k++] = a; idx[k++] = d; idx[k++] = c; }
+                else { idx[k++] = a; idx[k++] = b; idx[k++] = c; idx[k++] = b; idx[k++] = d; idx[k++] = c; }
             }
         var arrays = new Godot.Collections.Array();
         arrays.Resize((int)Mesh.ArrayType.Max);
@@ -262,68 +305,100 @@ public partial class TerrainView : Node3D
 
     // ----- bridges ----------------------------------------------------------
 
-    private void BuildBridges(Materials paint)
+    private readonly Dictionary<BridgeSection, MultiMeshInstance3D> _bridges = [];
+
+    /// <summary>Draws one piece of a bridge: whole, or as broken stumps with slabs lying in the water.</summary>
+    public void ShowBridge(BridgeSection b)
     {
+        if (_bridges.Remove(b, out var old)) old.QueueFree();
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
-        bool any = false;
-        foreach (var (a, b, width) in _map.Roads)
-        {
-            float len = V2.Distance(a, b);
-            if (width < 8 || len < 8) continue;
-            V2 dir = (b - a) / len;
-            // the deck spans from the first to the last bridge cell; the banks are as high as the deck
-            float first = -1, last = -1;
-            for (float t = 0; t <= len; t += 1) if (_map.Kind[_map.IndexOf(a + dir * t)] == Ground.Bridge) { if (first < 0) first = t; last = t; }
-            if (first < 0) continue;
-            any = true;
-            Deck(st, a, dir, first - 3, last + 3, 11.6f);
-        }
-        if (!any) return;
+        if (b.Broken) Ruin(st, b); else Deck(st, b.Pos, b.Dir, -b.Length / 2, b.Length / 2);
         st.GenerateNormals();
-        var node = new MultiMeshInstance3D
-        {
-            Multimesh = Copies.Of(st.Commit(), 1),
-            MaterialOverride = paint.Model
-        };
+        var node = new MultiMeshInstance3D { Multimesh = Copies.Of(st.Commit(), 1), MaterialOverride = _paint.Model };
         node.Multimesh.SetInstanceTransform(0, Transform3D.Identity);
-        node.Multimesh.SetInstanceCustomData(0, new Color(9, 0, 1000, 0.3f));
+        node.Multimesh.SetInstanceCustomData(0, new Color(9, b.Broken ? 0.75f : 0, 1000, 0.3f));
         AddChild(node);
+        _bridges[b] = node;
     }
 
-    private void Deck(SurfaceTool st, V2 a, V2 dir, float from, float to, float width)
+    private const float DeckWidth = 11.6f;
+    private static readonly Color Asphalt = new(0.20f, 0.20f, 0.21f, 0), Concrete = new(0.58f, 0.57f, 0.54f, 0), Paint = new(0.8f, 0.78f, 0.7f, 0), Steel = new(0.33f, 0.36f, 0.38f, 0);
+
+    /// <summary>Height of the deck. The ground must never poke through it, neither in the middle nor at the kerbs.</summary>
+    private float DeckAt(V2 a, V2 dir, float t)
     {
         V2 side = new(-dir.Y, dir.X);
-        float half = width / 2;
+        float h = GameMap.DeckHeight + 0.02f;
+        for (int k = -2; k <= 2; k++) h = MathF.Max(h, _map.HeightAt(_map.Clamp(a + dir * t + side * (DeckWidth * 0.25f * k))));
+        return h + 0.09f;
+    }
+
+    private void Deck(SurfaceTool st, V2 a, V2 dir, float from, float to)
+    {
+        V2 side = new(-dir.Y, dir.X);
+        float half = DeckWidth / 2;
         Vector3 At(float t, float s, float h) => (a + dir * t + side * s).To3(h);
-        // the ground must never poke through the deck, neither in the middle nor at the kerbs
-        float Height(float t)
+        int n = Math.Max(1, (int)MathF.Round((to - from) / 4));
+        float step = (to - from) / n;
+        for (int i = 0; i < n; i++)
         {
-            float h = GameMap.DeckHeight + 0.02f;
-            for (int k = -2; k <= 2; k++) h = MathF.Max(h, _map.HeightAt(_map.Clamp(a + dir * t + side * (half * 0.5f * k))));
-            return h + 0.09f;
-        }
-        var asphalt = new Color(0.20f, 0.20f, 0.21f, 0); var concrete = new Color(0.58f, 0.57f, 0.54f, 0); var line = new Color(0.8f, 0.78f, 0.7f, 0); var steel = new Color(0.33f, 0.36f, 0.38f, 0);
-        const float step = 4;
-        for (float t = from; t < to; t += step)
-        {
-            float u = MathF.Min(t + step, to), h0 = Height(t), h1 = Height(u);
-            Quad(st, At(t, -half, h0), At(u, -half, h1), At(u, half, h1), At(t, half, h0), asphalt);
-            if ((int)(t / step) % 2 == 0) Quad(st, At(t, -0.12f, h0 + 0.03f), At(u, -0.12f, h1 + 0.03f), At(u, 0.12f, h1 + 0.03f), At(t, 0.12f, h0 + 0.03f), line);
+            float t = from + i * step, u = t + step, h0 = DeckAt(a, dir, t), h1 = DeckAt(a, dir, u);
+            Quad(st, At(t, -half, h0), At(u, -half, h1), At(u, half, h1), At(t, half, h0), Asphalt);
+            if (i % 2 == 0) Quad(st, At(t, -0.12f, h0 + 0.03f), At(u, -0.12f, h1 + 0.03f), At(u, 0.12f, h1 + 0.03f), At(t, 0.12f, h0 + 0.03f), Paint);
             foreach (float s in new[] { -1f, 1f })
             {
                 // kerb, side beam and railing
-                float o = s * half, i = s * (half - 0.7f);
-                Box(st, At(t, i, h0), At(u, i, h1), At(t, o, h0), At(u, o, h1), -1.1f, 0.28f, concrete);
-                Box(st, At(t, o - s * 0.18f, h0), At(u, o - s * 0.18f, h1), At(t, o, h0), At(u, o, h1), 0.95f, 1.12f, steel);
-                Box(st, At(t, o - s * 0.2f, h0), At(t + 0.22f, o - s * 0.2f, h0), At(t, o, h0), At(t + 0.22f, o, h0), 0.28f, 1.0f, steel);
+                float o = s * half, k = s * (half - 0.7f);
+                Box(st, At(t, k, h0), At(u, k, h1), At(t, o, h0), At(u, o, h1), -1.1f, 0.28f, Concrete);
+                Box(st, At(t, o - s * 0.18f, h0), At(u, o - s * 0.18f, h1), At(t, o, h0), At(u, o, h1), 0.95f, 1.12f, Steel);
+                Box(st, At(t, o - s * 0.18f, h0), At(u, o - s * 0.18f, h1), At(t, o, h0), At(u, o, h1), 0.58f, 0.66f, Steel);
+                Box(st, At(t, o - s * 0.2f, h0), At(t + 0.22f, o - s * 0.2f, h0), At(t, o, h0), At(t + 0.22f, o, h0), 0.28f, 1.0f, Steel);
             }
-            Quad(st, At(t, half, h0 - 1.1f), At(u, half, h1 - 1.1f), At(u, -half, h1 - 1.1f), At(t, -half, h0 - 1.1f), concrete);
-            if ((int)(t / step) % 4 == 2)
+            Quad(st, At(t, half, h0 - 1.1f), At(u, half, h1 - 1.1f), At(u, -half, h1 - 1.1f), At(t, -half, h0 - 1.1f), Concrete);
+        }
+        // girders under the deck and a pier at both ends
+        foreach (float s in new[] { -0.6f, 0, 0.6f }) Box(st, At(from, half * s - 0.35f, DeckAt(a, dir, from)), At(to, half * s - 0.35f, DeckAt(a, dir, to)), At(from, half * s + 0.35f, DeckAt(a, dir, from)), At(to, half * s + 0.35f, DeckAt(a, dir, to)), -2.0f, -1.05f, Steel);
+        Pier(st, a, dir, from + 0.9f, 1);
+        Pier(st, a, dir, to - 0.9f, 1);
+    }
+
+    private void Pier(SurfaceTool st, V2 a, V2 dir, float t, float tall)
+    {
+        V2 side = new(-dir.Y, dir.X);
+        Vector3 At(float x, float s) => (a + dir * x + side * s).To3(0);
+        float bed = _map.HeightAt(_map.Clamp(a + dir * t)), top = DeckAt(a, dir, t) - 1.9f, half = DeckWidth / 2;
+        if (bed > -0.4f) return;
+        float end = Mathf.Lerp(bed, top, tall);
+        foreach (float s in new[] { -0.58f, 0.58f }) Box(st, At(t - 0.8f, half * s - 1f), At(t + 0.8f, half * s - 1f), At(t - 0.8f, half * s + 1f), At(t + 0.8f, half * s + 1f), bed - 1, end, Concrete);
+        if (tall >= 1) Box(st, At(t - 1.1f, -half * 0.9f), At(t + 1.1f, -half * 0.9f), At(t - 1.1f, half * 0.9f), At(t + 1.1f, half * 0.9f), top - 0.2f, top + 0.75f, Concrete);
+    }
+
+    private void Ruin(SurfaceTool st, BridgeSection b)
+    {
+        V2 a = b.Pos, dir = b.Dir, side = new(-dir.Y, dir.X);
+        float half = DeckWidth / 2, end = b.Length / 2;
+        var rng = new Random((int)(a.X * 31 + a.Y));
+        // stumps of different length on both sides
+        for (int e = -1; e <= 1; e += 2)
+            for (int k = 0; k < 5; k++)
             {
-                float bed = _map.HeightAt(_map.Clamp(a + dir * t));
-                if (bed < -0.5f) foreach (float s in new[] { -0.62f, 0.62f }) Box(st, At(t - 0.9f, half * s - 0.9f, 0), At(t + 0.9f, half * s - 0.9f, 0), At(t - 0.9f, half * s + 0.9f, 0), At(t + 0.9f, half * s + 0.9f, 0), bed - 1, h0 - 1, concrete);
+                float s0 = -half + k * DeckWidth / 5, s1 = s0 + DeckWidth / 5, len = 1.2f + rng.NextSingle() * 3.6f, t0 = e * end, t1 = e * (end - len), h = DeckAt(a, dir, t0);
+                float sag = rng.NextSingle() * 0.7f;
+                Vector3 At(float t, float s, float y) => (a + dir * t + side * s).To3(y);
+                var (p, q) = e < 0 ? (t0, t1) : (t1, t0);
+                var (hp, hq) = e < 0 ? (h, h - sag) : (h - sag, h);
+                Box(st, At(p, s0, hp), At(q, s0, hq), At(p, s1, hp), At(q, s1, hq), -1.0f, 0.02f, k is 0 or 4 ? Concrete : Asphalt);
             }
+        Pier(st, a, dir, -end + 0.9f, 1);
+        Pier(st, a, dir, end - 0.9f, 0.7f);
+        // slabs that slid into the water
+        for (int k = 0; k < 4; k++)
+        {
+            V2 at = a + dir * ((k - 1.5f) * b.Length * 0.2f) + side * ((rng.NextSingle() - 0.5f) * 5), x = Geo.Rotate(dir, (rng.NextSingle() - 0.5f) * 0.9f), z = new(-x.Y, x.X);
+            float bed = MathF.Max(_map.HeightAt(_map.Clamp(at)), -1.6f), l = 2.6f + rng.NextSingle() * 2, w = 2 + rng.NextSingle() * 2.4f, tilt = 0.8f + rng.NextSingle() * 1.6f;
+            Vector3 At(float u, float v, float y) => (at + x * u + z * v).To3(y);
+            Box(st, At(-l, -w, bed), At(l, -w, bed + tilt), At(-l, w, bed + 0.3f), At(l, w, bed + tilt + 0.3f), 0, 0.9f, k % 2 == 0 ? Asphalt : Concrete);
         }
     }
 
@@ -345,44 +420,15 @@ public partial class TerrainView : Node3D
     // ----- traces of war ----------------------------------------------------
 
     /// <summary>Burns a mark of the given radius into the ground.</summary>
-    public void Scorch(V2 pos, float radius, float strength = 0.9f)
-    {
-        int size = Math.Clamp((int)(radius * 2 / DamageScale), 3, 220), x0 = (int)(pos.X / DamageScale) - size / 2, y0 = (int)(pos.Y / DamageScale) - size / 2;
-        float turn = pos.X * 3.7f + pos.Y * 1.3f, c = MathF.Cos(turn), s = MathF.Sin(turn);
-        for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                int px = x0 + x, py = y0 + y;
-                if (px < 0 || py < 0 || px >= _damageW || py >= _damageH) continue;
-                float u = (x + 0.5f) / size - 0.5f, v = (y + 0.5f) / size - 0.5f;
-                int sx = (int)((0.5f + u * c - v * s) * 255), sy = (int)((0.5f + u * s + v * c) * 255);
-                if (sx < 0 || sy < 0 || sx > 255 || sy > 255) continue;
-                float a = _stamp[sy * 256 + sx] * strength;
-                if (a < 0.02f) continue;
-                ref byte burnt = ref _damage[(py * _damageW + px) * 2];
-                burnt = (byte)Math.Min(255, burnt + a * 0.8f * (255 - burnt)); // many small marks add up, but their edges stay soft
-            }
-        _damageDirty = true;
-    }
+    public void Scorch(V2 pos, float radius, float strength = 0.9f, float soil = 0) => Traces.Scorch(pos, radius, strength, soil);
 
     /// <summary>Darkens the ground a little where heavy vehicles have driven.</summary>
-    public void Track(V2 pos)
-    {
-        int x = (int)(pos.X / DamageScale), y = (int)(pos.Y / DamageScale);
-        if (x < 0 || y < 0 || x >= _damageW || y >= _damageH) return;
-        ref byte worn = ref _damage[(y * _damageW + x) * 2 + 1];
-        if (worn > 216) return;
-        worn = (byte)Math.Min(230, worn + 76);
-        _damageDirty = true;
-    }
+    public void Track(V2 pos) => Traces.Track(pos);
 
     public override void _Process(double delta)
     {
-        if (!_damageDirty || (_damageWait += delta) < 0.12) return;
-        _damageWait = 0;
-        _damageDirty = false;
-        _damageImage.SetData(_damageW, _damageH, false, Image.Format.Rg8, _damage);
-        _damageTex.Update(_damageImage);
+        Traces.Update(delta);
+        Rebuild(2);
     }
 
     // ----- marks ------------------------------------------------------------

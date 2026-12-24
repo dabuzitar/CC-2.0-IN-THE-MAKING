@@ -73,7 +73,7 @@ public partial class BattleScene : Node3D
         AddChild(Terrain = new TerrainView { Name = "Terrain" });
         Terrain.Setup(world, Paint);
         AddChild(Scenery = new SceneryView { Name = "Scenery" });
-        Scenery.Setup(world, Paint, quality);
+        Scenery.Setup(world, Paint, Terrain, quality);
         AddChild(Fx = new Effects { Name = "Effects" });
         Fx.Setup(quality, Sky);
         AddChild(Rig = new CameraRig { Name = "Camera" });
@@ -104,7 +104,6 @@ public partial class BattleScene : Node3D
         Paint.Share("fog_map", _fogTex);
         Paint.Share("fog_of_war", 1f);
         RefreshFog(true);
-        foreach (var z in world.Map.Zones) Scenery.SetOwner(z.Id, z.Owner);
         foreach (var e in world.Entities) if (e.Def.IsBuilding) Scenery.Clear(e);
         foreach (var f in world.Map.Fields) Scenery.Clear(f.Pos, 8);
         world.Events.Clear();
@@ -152,7 +151,6 @@ public partial class BattleScene : Node3D
                 World.Step();
                 foreach (var e in World.Events) React(e);
                 World.Events.Clear();
-                if (World.Tick % 5 == 0) RefreshFog(false);
             }
             if (steps == 6) _left = 0;
         }
@@ -161,13 +159,14 @@ public partial class BattleScene : Node3D
 
         for (int i = _later.Count - 1; i >= 0; i--) if (_later[i].When <= Clock) { var run = _later[i].Run; _later.RemoveAt(i); run(); }
         Rig.Update(real);
+        RefreshFog(false);
         BlendFog(real);
         Sky.Update(dt, Rig.Focus, Rig.Camera.GlobalPosition);
         Hazards(dt);
         Flybys();
         Units.Draw(dt, Rig.Camera);
         Flags();
-        Scenery.Update(dt);
+        Scenery.Update(dt, Rig.Camera.GlobalPosition);
         Fx.Update(dt, Rig.Camera);
         if (Fx.NukeFlash > 0) Sky.Flash(MathF.Pow(Fx.NukeFlash, 2.5f));
         Audio.Listen(Rig.Focus, Rig.Camera.GlobalPosition, Rig.Yaw);
@@ -177,36 +176,50 @@ public partial class BattleScene : Node3D
 
     // ----- fog of war -----------------------------------------------------------------
 
+    private int _fogRow;
+    private bool[] _fogMoving = [];
+
+    /// <summary>Brings the wanted brightness up to date, a part of the map in every picture, so that large maps stay fluent.</summary>
     private void RefreshFog(bool now)
     {
         var fog = Player.Fog;
         int w = World.Map.W, h = World.Map.H;
-        for (int y = 0; y < h; y++)
+        if (_fogMoving.Length != h) _fogMoving = new bool[h];
+        for (int k = now ? h : h / 10 + 1; k > 0; k--)
+        {
+            int y = _fogRow = (_fogRow + 1) % h, up = Math.Max(0, y - 1) * w, here = y * w, down = Math.Min(h - 1, y + 1) * w;
+            bool moving = false;
+            // a soft edge instead of square cells: every cell also counts its eight neighbours
+            int before = SeeAll ? 6 : fog[up] + fog[here] + fog[down], middle = before;
             for (int x = 0; x < w; x++)
             {
-                // a soft edge instead of square cells
-                int sum = 0, n = 0;
-                for (int dy = -1; dy <= 1; dy++)
-                    for (int dx = -1; dx <= 1; dx++)
-                    {
-                        int xx = x + dx, yy = y + dy;
-                        if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-                        sum += SeeAll ? 2 : fog[yy * w + xx]; n++;
-                    }
-                _fogWant[y * w + x] = (byte)(sum * 127 / n);
+                int n = Math.Min(w - 1, x + 1), after = SeeAll ? 6 : fog[up + n] + fog[here + n] + fog[down + n];
+                byte want = (byte)((before + middle + after) * 127 / 9);
+                _fogWant[here + x] = want;
+                moving |= want != _fogNow[here + x];
+                before = middle; middle = after;
             }
+            _fogMoving[y] |= moving;
+        }
         if (now) { Array.Copy(_fogWant, _fogNow, _fogNow.Length); _fogImage.SetData(w, h, false, Image.Format.R8, _fogNow); _fogTex.Update(_fogImage); }
     }
 
     private void BlendFog(float dt)
     {
-        int step = Math.Max(1, (int)(dt * 420));
+        int step = Math.Max(1, (int)(dt * 420)), w = World.Map.W;
         bool changed = false;
-        for (int i = 0; i < _fogNow.Length; i++)
+        for (int y = 0; y < _fogMoving.Length; y++)
         {
-            int d = _fogWant[i] - _fogNow[i];
-            if (d == 0) continue;
-            _fogNow[i] = (byte)(_fogNow[i] + Math.Clamp(d, -step, step));
+            if (!_fogMoving[y]) continue;
+            bool rest = false;
+            for (int i = y * w; i < (y + 1) * w; i++)
+            {
+                int d = _fogWant[i] - _fogNow[i];
+                if (d == 0) continue;
+                _fogNow[i] = (byte)(_fogNow[i] + Math.Clamp(d, -step, step));
+                rest |= _fogNow[i] != _fogWant[i];
+            }
+            _fogMoving[y] = rest;
             changed = true;
         }
         if (!changed) return;
@@ -227,9 +240,10 @@ public partial class BattleScene : Node3D
     /// <summary>Brings ground and plants up to date after the rules ran without being watched.</summary>
     public void Resync()
     {
+        foreach (var b in World.Map.Bridges) Terrain.ShowBridge(b);
         foreach (var e in World.Entities)
         {
-            if (!e.Def.IsBuilding) continue;
+            if (!e.Def.IsBuilding || e.Def.Open) continue;
             var (w, h) = World.Footprint(e.Def, e.Facing);
             Terrain.Reshape(e.CellX, e.CellY, w, h);
             Scenery.Clear(e);
@@ -269,13 +283,37 @@ public partial class BattleScene : Node3D
             case SimEventKind.Intercept:
                 if (e.Size > 0) { Fx.Play("airburst", e.To.To3(), 1.5f); Audio.Boom("airburst", e.To.To3()); }
                 break;
+            case SimEventKind.Crater:
+            {
+                V2 at = new(e.From.X, e.From.Z);
+                var (cx, cy) = World.Map.CellOf(at - new V2(e.Size));
+                int span = (int)(e.Size * 2 / GameMap.Cell) + 2;
+                Terrain.Reshape(cx, cy, span, span);
+                Terrain.Scorch(at, e.Size * 1.5f, 0.75f, 1);
+                Scenery.Clear(at, e.Size * 0.7f);
+                Scenery.Settle(at, e.Size + 4);
+                break;
+            }
+            case SimEventKind.WellFire: Explode("fire", e.From.To3(), 9); break;
+            case SimEventKind.Converted: Fx.Play("emp", e.From.To3() + Vector3.Up * 2, 0.35f); break;
+            case SimEventKind.Collapse when World.Get(e.Entity) is { Span: { } span }:
+            {
+                Terrain.ShowBridge(span);
+                Vector3 at = span.Pos.To3(GameMap.DeckHeight);
+                if (!CanSee(span.Pos)) break;
+                Fx.Play("collapse_large", at, 1.1f);
+                for (int i = -1; i <= 1; i++) Fx.Play("water", (span.Pos + span.Dir * (i * span.Length * 0.3f)).To3(0), 1.3f);
+                Units.Throw(at, 22, 1.4f);
+                Audio.Boom("collapse_large", at);
+                break;
+            }
             case SimEventKind.Death or SimEventKind.Collapse:
                 Units.OnDeath(e);
                 if (e.Kind == SimEventKind.Collapse && CanSee(new V2(e.From.X, e.From.Z)) || World.Data.Entities.TryGetValue(e.Id, out var dead) && dead.Kind != EntityKind.Infantry && !dead.Expendable && CanSee(new V2(e.From.X, e.From.Z)))
                     Audio.Boom(e.Kind == SimEventKind.Collapse ? e.Size > 6 ? "collapse_large" : "collapse_small" : "vehicle_death", e.From.To3());
                 break;
             case SimEventKind.Created:
-                if (World.Data.Entities.TryGetValue(e.Id, out var made) && made.IsBuilding)
+                if (World.Data.Entities.TryGetValue(e.Id, out var made) && made.IsBuilding && !made.Open)
                 {
                     if (World.Get(e.Entity) is { } house) { Scenery.Clear(house); var (hw, hh) = World.Footprint(made, house.Facing); Terrain.Reshape(house.CellX, house.CellY, hw, hh); }
                 }
@@ -283,9 +321,9 @@ public partial class BattleScene : Node3D
             case SimEventKind.CivilianHit:
                 if (e.Id == "car" && CanSee(new V2(e.From.X, e.From.Z))) Fx.Play("small", World.Map.Clamp(new V2(e.From.X, e.From.Z)).To3(World.Map.SurfaceAt(new V2(e.From.X, e.From.Z)) + 0.5f));
                 break;
-            case SimEventKind.ZoneTaken: Scenery.SetOwner(e.Entity, e.Player); break;
             case SimEventKind.Sold:
             case SimEventKind.BuildingFinished:
+                if (World.Get(e.Entity)?.Span is { } mended) Terrain.ShowBridge(mended);
                 if (e.Player == Me) for (int i = 0; i < 14; i++) Fx.Puff(e.From.To3() + new Vector3((_rng.NextSingle() - 0.5f) * 2 * e.Size, -2, (_rng.NextSingle() - 0.5f) * 2 * e.Size), new Vector3((_rng.NextSingle() - 0.5f) * 8, 1.6f, (_rng.NextSingle() - 0.5f) * 8), 2.6f, 2.4f, 1.8f, new Color(0.7f, 0.66f, 0.58f), 0.45f, 1.6f);
                 break;
             case SimEventKind.Operation: Operation(e); break;

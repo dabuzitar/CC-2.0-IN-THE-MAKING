@@ -8,7 +8,8 @@ uniform sampler2DArray ground_tex : source_color, filter_linear_mipmap_anisotrop
 uniform sampler2DArray ground_nrm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D splat : filter_linear, repeat_disable;    // dirt, rock, sand, paving
 uniform sampler2D road_map : filter_linear, repeat_disable; // distance to the road edge; to the centre line; the same with a side (0.5 = on the line)
-uniform sampler2D damage_map : filter_linear, repeat_disable, hint_default_black; // scorch, tracks
+uniform sampler2DArray damage_map : filter_linear, repeat_disable; // tiles of 254 m: scorch, tracks, dug-up earth
+uniform vec2 damage_tiles = vec2(1.0);
 uniform vec3 tint : source_color = vec3(1.0);
 
 // circles painted on the ground: xy = centre, z = radius, w = width of the line (negative: filled)
@@ -100,7 +101,12 @@ void fragment() {
 	rough = mix(rough, 0.7, flake);
 
 	// war leaves traces
-	vec2 dm = texture(damage_map, m).rg;
+	vec2 tile = clamp(floor(p / 254.0), vec2(0.0), damage_tiles - 1.0);
+	vec3 dm = texture(damage_map, vec3((clamp(p, vec2(0.0), map_size) - tile * 254.0 + 1.0) / 256.0, tile.y * damage_tiles.x + tile.x)).rgb;
+	// fresh earth from a crater
+	float clod = smoothstep(0.1, 0.55, dm.b + (n2 - 0.5) * 0.5 * step(0.02, dm.b));
+	color = mix(color, INK(vec3(0.20, 0.145, 0.095)) * (0.62 + 0.75 * n2) * (0.8 + 0.5 * b.g), clod * 0.92);
+	rough = mix(rough, 1.0, clod);
 	float scorch = clamp(smoothstep(0.02, 0.66, dm.r + (n1 - 0.5) * 0.30 * smoothstep(0.0, 0.3, dm.r)) * (0.78 + 0.4 * n2), 0.0, 1.0);
 	color = mix(color, INK(mix(vec3(0.105, 0.080, 0.058), vec3(0.030, 0.026, 0.023), smoothstep(0.45, 1.0, scorch))) * (0.7 + 0.6 * n2), scorch * 0.93);
 	color *= 1.0 - dm.g * 0.35;

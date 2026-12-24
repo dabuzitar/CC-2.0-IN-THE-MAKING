@@ -58,7 +58,7 @@ public partial class Ambience : Node3D
 
         float town = 0;
         foreach (var z in _s.World.Map.Zones)
-            if (z.IsCity && z.Population > 0) town = Math.Max(town, 1 - V2.Distance(z.Pos, focus.ToSim()) / (z.Radius + 70));
+            if (z.IsCity && z.Population > 0) town = Math.Max(town, 1 - V2.Distance(z.Pos, focus.ToSim()) / (z.Extent + 60));
         Want("town", Math.Max(0, town) * 0.35f * close);
 
         float engine = 0, rotor = 0, fire = 0;

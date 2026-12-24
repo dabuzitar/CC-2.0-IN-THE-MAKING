@@ -30,6 +30,7 @@ switch (Arg(0, "check"))
 {
     case "check": return data.Problems.Count == 0 && data.Countries.Count > 0 ? 0 : 1;
     case "match": Single(); return 0;
+    case "maps": Maps(); return 0;
     case "ladder": return Ladder(int.Parse(Arg(1, "24")));
     case "countries": return Countries(int.Parse(Arg(1, "1")));
     case "arena": return Arena(Arg(1, ""));
@@ -73,6 +74,21 @@ void Single()
         var t = p.Stats;
         Console.WriteLine($"{p.Name}: built {t.UnitsBuilt} units {t.BuildingsBuilt} buildings, lost {t.UnitsLost}/{t.BuildingsLost}, killed {t.UnitsKilled}/{t.BuildingsKilled}, strikes {t.StrikesFlown}, missiles {t.MissilesLaunched}, stopped {t.MissilesStopped}, civilians {t.CiviliansHarmed}, earned {t.MoneyEarned:0}, opinion {p.Opinion:0}, rank {p.Rank}, upgrades {p.Upgrades.Count}");
     }
+}
+
+/// What the map generator makes: one line for every landscape and size.
+void Maps()
+{
+    string[] places = ["averica", "polavia", "japora", "indara", "aegyra", "brazura", "chilena_alta", "norveig", "rusovia", "danmere", "thaimara"];
+    var jobs = places.Where(data.Countries.ContainsKey).SelectMany(p => new[] { "small", "medium", "large" }.Select(s => (p, s))).ToList();
+    var lines = new ConcurrentBag<string>();
+    Parallel.ForEach(jobs, parallel, j =>
+    {
+        var clock = Stopwatch.StartNew();
+        var m = MapGenerator.Create(data.Countries[j.p], data.Biomes[data.Countries[j.p].Biome], j.s, 2, 77);
+        lines.Add($"{j.p,-13} {j.s,-7} {m.Layout,-8} {m.W}x{m.H}, bases {Vector2.Distance(m.Starts[0], m.Starts[1]):0} m apart, trees {m.Props.Count(p => p.Kind == 0)}, bushes {m.Props.Count(p => p.Kind == 1)}, rocks {m.Props.Count(p => p.Kind == 2)}, houses {m.CityBuildings.Count}, zones {m.Zones.Count} ({string.Join(" ", m.Zones.Select(z => $"{z.Extent:0}"))}), roads {m.Roads.Count}, bridges {m.Bridges.Count}, heights {m.Heights.Min():0} to {m.Heights.Max():0} m, {clock.ElapsedMilliseconds} ms");
+    });
+    foreach (string l in lines.OrderBy(l => l)) Console.WriteLine(l);
 }
 
 void Report(World w)

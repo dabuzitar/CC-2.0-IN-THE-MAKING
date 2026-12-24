@@ -54,6 +54,7 @@ public sealed class UnitRenderer
     private Plane[] _frustum = [];
     private Vector3 _eye;
     private float _lod;
+    private readonly Dictionary<int, Zone> _zones = [];
     private ulong _frame;
     private readonly List<int> _gone = [];
 
@@ -66,6 +67,7 @@ public sealed class UnitRenderer
         _w = scene.World;
         _batch = new Batcher(scene) { Shadows = scene.Quality.ShadowSize > 0 };
         _lod = scene.Quality.LodDistance;
+        foreach (var z in _w.Map.Zones) if (z.LandmarkId != 0) _zones[z.LandmarkId] = z;
         _debris = [ModelLibrary.Get("debris_a"), ModelLibrary.Get("debris_b"), ModelLibrary.Get("debris_c")];
         _disc = new StandardMaterial3D { Transparency = BaseMaterial3D.TransparencyEnum.Alpha, AlbedoColor = new Color(0.08f, 0.08f, 0.09f, 0.26f), CullMode = BaseMaterial3D.CullModeEnum.Disabled, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
     }
@@ -124,7 +126,8 @@ public sealed class UnitRenderer
         _batch.Begin();
         foreach (var e in _w.Entities)
         {
-            if (!e.Alive || e.Contained || !Shown(e)) continue;
+            // bridges belong to the ground and are drawn there
+            if (!e.Alive || e.Contained || e.Span != null || !Shown(e)) continue;
             DrawEntity(e, dt);
         }
         DrawRemembered();
@@ -212,7 +215,8 @@ public sealed class UnitRenderer
         Drawn++;
 
         float hurt = def.Kind == EntityKind.Infantry ? 0 : Math.Clamp(1 - e.HealthShare, 0, 1);
-        if (e.Site != null) hurt = 0;
+        if (e.Site != null) hurt = e.Ruined ? 1 : 0;
+        int owner = OwnerOf(e);
         int state = off ? 1 : _w.Tick < e.FortifiedUntil ? 3 : e.Owner == _s.Me && def.Stealth && _w.Tick >= e.RevealedUntil && e.IsAirborne ? 2 : 0;
         if (_s.SatelliteView && e.Owner != _s.Me && e.Owner != _w.NeutralId && (e.SeenBy & (1u << _s.Me)) == 0) state = _w.Vision.SatelliteDetail(_s.Me, e) >= 4 ? 0 : 4;
         if (def.Kind == EntityKind.Infantry) { DrawSquad(e, l, moved, state); return; }
@@ -220,23 +224,35 @@ public sealed class UnitRenderer
         float clip = 1000;
         if (e.Site != null)
         {
-            float t = e.Site.Progress;
+            // a ruin still stands up to a third of its height
+            float t = e.Ruined ? MathF.Max(0.3f, e.Site.Progress) : e.Site.Progress;
             clip = l.Model.Bounds.End.Y * MathF.Max(0.02f, t);
             Scaffold(e, l, t);
         }
-        DrawParts(l, e.Owner + 16 * state, hurt, clip, l.Seed, e.Site != null, def);
+        DrawParts(l, owner + 16 * state, hurt, clip, l.Seed, e.Site != null, def);
         if (def.Kind != EntityKind.Defence || e.Site == null) Atmosphere(e, l, dt, moved);
+    }
+
+    /// <summary>The monument of a city or trade route shows the colours of whoever holds the place.</summary>
+    private int OwnerOf(Entity e) => _zones.TryGetValue(e.Id, out var z) && z.Owner >= 0 ? z.Owner : e.Owner;
+
+    /// <summary>Three stages of detail: complete, simple, and hardly more than an outline for the satellite view.</summary>
+    private Mesh? Shape(ModelPart part, float squared)
+    {
+        if (_lod > 0 && squared <= _lod * _lod) return part.Mesh;
+        float edge = MathF.Max(300, _lod * 2.5f);
+        return squared <= edge * edge ? part.Simple : ModelLibrary.Tiny(part.Simple!);
     }
 
     private void DrawParts(Look l, float code, float hurt, float clip, float seed, bool building, EntityDef? def)
     {
-        bool far = _lod <= 0 || l.Root.Origin.DistanceSquaredTo(_eye) > _lod * _lod;
+        float squared = l.Root.Origin.DistanceSquaredTo(_eye);
         bool air = def is { Kind: EntityKind.Jet or EntityKind.Drone };
         for (int i = 0; i < l.Model.Parts.Length; i++)
         {
             var part = l.Model.Parts[i];
             if (part.Mesh == null || l.Global[i].Basis.X == Vector3.Zero) continue;
-            var mesh = far ? part.Simple! : part.Mesh;
+            if (Shape(part, squared) is not { } mesh) continue;
             if (l.Motions[i] == Motion.RotorDisc) { _batch.Add(mesh, _disc, l.Global[i], 0, 0, 0, 0, false); continue; }
             Material mat = part.Own ?? (part.Name == "leaves" ? _s.Paint.Leaves : building ? _s.Paint.Site : def is { IsBuilding: true } ? _s.Paint.Building : air ? _s.Paint.Aircraft : _s.Paint.Model);
             _batch.Add(mesh, mat, l.Global[i], code, hurt, building ? clip - (l.Global[i].Origin.Y - l.Root.Origin.Y) : clip, seed);
@@ -251,7 +267,7 @@ public sealed class UnitRenderer
     {
         var def = e.Def;
         bool flying = def.IsAir && (e.Alt > 3.2f || e.Air is { Phase: AirPhase.Flying or AirPhase.TakeOff or AirPhase.Approach or AirPhase.Landing });
-        bool powered = !off && !(def.IsBuilding && _w.Players[e.Owner].LowPower && def.Power < 0) && e.Site == null;
+        bool powered = !off && !(def.IsBuilding && _w.Players[e.Owner].Blackout && def.Power < 0) && e.Site == null;
         if (powered) l.Spin += dt * 1.5f;
         l.Rotor += dt * (def.IsAir ? (flying ? 24 : MathF.Max(0, 6)) : 0) * (off ? 0.3f : 1);
         l.Phase += moved * dt * 2.3f;
@@ -326,7 +342,7 @@ public sealed class UnitRenderer
 
     private void Figure(Look l, Transform3D root, float swing, float code, float hurt, float seed)
     {
-        bool far = _lod <= 0 || root.Origin.DistanceSquaredTo(_eye) > _lod * _lod * 0.4f;
+        float squared = root.Origin.DistanceSquaredTo(_eye) * 2.5f;
         var parts = l.Model.Parts;
         for (int i = 0; i < parts.Length; i++)
         {
@@ -335,7 +351,7 @@ public sealed class UnitRenderer
             else if (l.Motions[i] == Motion.LegRight) t *= Turn(Vector3.Back, -swing);
             int p = parts[i].Parent;
             l.Global[i] = (p >= 0 ? l.Global[p] : root) * t;
-            if (parts[i].Mesh is { } mesh) _batch.Add(far ? parts[i].Simple! : mesh, _s.Paint.Model, l.Global[i], code, hurt, 1000, seed);
+            if (parts[i].Mesh != null && Shape(parts[i], squared) is { } mesh) _batch.Add(mesh, _s.Paint.Model, l.Global[i], code, hurt, 1000, seed);
         }
     }
 
@@ -367,11 +383,12 @@ public sealed class UnitRenderer
                 case "smoke" when def.IsBuilding && e.Site == null && _rng.NextSingle() < dt * 2.4f:
                     fx.Puff(at(), new Vector3(0.9f, 1.9f, 0.4f), 1.1f, 3.4f, 4.2f, new Color(0.62f, 0.62f, 0.63f), 0.30f, 0.1f);
                     break;
-                case "flag" when def.IsBuilding && e.Site == null && e.Owner != _w.NeutralId: _s.FlagAt(e.Id, e.Owner, at(), def.Role == Role.Headquarters ? 3.2f : 2.2f); break;
+                case "flag" when def.IsBuilding && e.Site == null && OwnerOf(e) is var holder && holder != _w.NeutralId: _s.FlagAt(e.Id, holder, at(), def.Role is Role.Headquarters or Role.Monument ? 3.2f : 2.2f); break;
                 case "light" when night > 0.4f: fx.Now(at(), 1.5f, new Color(1, 0.88f, 0.62f, 0.55f * night), 1.7f); break;
                 case "beacon" when night > 0.2f && ((float)_s.Clock * 0.8f + l.Seed) % 1 < 0.5f: fx.Now(at(), 1.6f, new Color(1, 0.16f, 0.1f, 0.8f), 2.4f); break;
             }
         }
+        if (_w.Tick < e.BurningUntil) Blaze(l, dt);
         // a damaged machine smokes, a dying one burns
         float health = e.HealthShare;
         if (health < 0.5f && e.Site == null && (l.Smoke -= dt) <= 0)
@@ -398,6 +415,20 @@ public sealed class UnitRenderer
             }
             else if (def.Radius > 2.8f) _s.Scenery.Knock(e.Pos, def.Radius * 0.6f, e.Forward);
         }
+    }
+
+    /// <summary>A burning oil well: a roaring column of fire and a black cloud that drifts far away.</summary>
+    private void Blaze(Look l, float dt)
+    {
+        var fx = _s.Fx;
+        Vector3 p = l.Root.Origin + Vector3.Up * 1.2f;
+        l.Smoke -= dt;
+        for (int i = 0; i < 3; i++)
+            if (_rng.NextSingle() < dt * 16) { float up = _rng.NextSingle(); fx.Flame(p + new Vector3((_rng.NextSingle() - 0.5f) * (0.8f + up * 2), up * 9, (_rng.NextSingle() - 0.5f) * (0.8f + up * 2)), 2.2f + up * 2.6f); }
+        fx.Now(p + Vector3.Up * 4, 9, new Color(1, 0.55f, 0.2f, 0.35f), 2.2f);
+        if (l.Smoke > 0) return;
+        l.Smoke = 0.14f;
+        fx.Puff(p + Vector3.Up * 10, new Vector3(1.8f + _rng.NextSingle(), 7 + _rng.NextSingle() * 3, 0.9f), 4.2f, 4.2f, 9, new Color(0.045f, 0.04f, 0.038f), 0.85f, 0.12f);
     }
 
     private void Scaffold(Entity e, Look l, float progress)
@@ -476,7 +507,7 @@ public sealed class UnitRenderer
         if (_frame - l.Frame > 3) return;
         Vector3 pos = l.Root.Origin;
         string effect = def.IsBuilding ? def.Radius > 6 ? "collapse_large" : "collapse_small" : def.IsNaval ? "ship_death" : def.IsAir ? "air_death" : def.Kind == EntityKind.Vehicle ? "vehicle_death" : "";
-        if (def.Expendable) return;
+        if (def.Expendable || def.Role == Role.Bridge) return;
         if (effect != "") _s.Fx.Play(effect, pos + Vector3.Up * MathF.Min(6, def.Height * 0.4f), def.IsNaval || def.IsBuilding ? Math.Clamp(def.Radius / 9, 0.6f, 1.6f) : Math.Clamp(def.Radius / 3.4f, 0.7f, 1.4f));
         if (def.Kind == EntityKind.Infantry)
         {
@@ -586,7 +617,7 @@ public sealed class UnitRenderer
                 }
             }
             if (!InView(root.Origin, def.Radius * 2 + 8)) continue;
-            bool far = root.Origin.DistanceSquaredTo(_eye) > _lod * _lod;
+            float squared = root.Origin.DistanceSquaredTo(_eye);
             for (int i = 0; i < w.Local.Length; i++)
             {
                 var part = w.Look.Model.Parts[i];
@@ -597,7 +628,7 @@ public sealed class UnitRenderer
                     var pivot = (root * w.Local[w.Turret]).Origin;
                     g = new Transform3D(new Basis(w.TurretAxis, w.Turn), w.TurretPos) * new Transform3D(Basis.Identity, -pivot) * g;
                 }
-                _batch.Add(far ? part.Simple! : part.Mesh, part.Own ?? (part.Name == "leaves" ? _s.Paint.Leaves : _s.Paint.Model), g, w.Player, hurt, 1000, w.Seed);
+                if (Shape(part, squared) is { } shape) _batch.Add(shape, part.Own ?? (part.Name == "leaves" ? _s.Paint.Leaves : _s.Paint.Model), g, w.Player, hurt, 1000, w.Seed);
             }
         }
     }

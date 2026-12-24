@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -123,6 +124,52 @@ public static class ModelLibrary
     {
         int i = n.LastIndexOf('_');
         return i > 0 && i < n.Length - 1 && n[(i + 1)..].All(char.IsDigit) ? n[..i] : n;
+    }
+
+    private static readonly Dictionary<ulong, Mesh?> Small = [];
+
+    /// <summary>
+    /// The shape for very far away: about every sixth leaf card, enlarged so that the crown stays dense, or a strongly simplified solid.
+    /// Null when nothing worth drawing is left.
+    /// </summary>
+    public static Mesh? Tiny(Mesh mesh)
+    {
+        if (Small.TryGetValue(mesh.GetInstanceId(), out var known)) return known;
+        return Small[mesh.GetInstanceId()] = Shrink(mesh);
+    }
+
+    private static Mesh? Shrink(Mesh mesh)
+    {
+        if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() != 1) return mesh;
+        var arrays = source.SurfaceGetArrays(0);
+        var idx = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        var pos = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        if (idx.Length < 90) return mesh;
+        // leaf cards: every six numbers describe one separate square
+        bool cards = idx.Length % 6 == 0;
+        for (int i = 0; i < idx.Length && cards; i += 6) cards = idx.AsSpan(i, 6).ToArray().Distinct().Count() == 4;
+        if (!cards)
+        {
+            var small = Simplify(Simplify(mesh));
+            var size = mesh.GetAabb().Size;
+            return MathF.Min(size.X, size.Z) < 1.4f && size.Y > 1.5f ? null : small;
+        }
+        const int every = 6;
+        var keep = new List<int>();
+        for (int i = 0; i < idx.Length; i += 6 * every)
+        {
+            var quad = idx.AsSpan(i, 6).ToArray();
+            var own = quad.Distinct().ToArray();
+            Vector3 middle = own.Aggregate(Vector3.Zero, (sum, k) => sum + pos[k]) / own.Length;
+            foreach (int k in own) pos[k] = middle + (pos[k] - middle) * 2.05f;
+            keep.AddRange(quad);
+        }
+        arrays[(int)Mesh.ArrayType.Vertex] = pos;
+        arrays[(int)Mesh.ArrayType.Index] = keep.ToArray();
+        var result = new ArrayMesh();
+        result.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+        result.SurfaceSetMaterial(0, mesh.SurfaceGetMaterial(0));
+        return result;
     }
 
     private static Mesh Simplify(Mesh mesh)

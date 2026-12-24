@@ -25,6 +25,7 @@ public partial class SkyView : Node3D
     private ShaderMaterial? _fallMat;
     private float _baseSun, _baseAmbient, _saturation;
     private double _nextBolt = 6, _bolt;
+    private float _shadowReach;
     private readonly Random _rng = new(7);
 
     public DirectionalLight3D Sun { get; private set; } = null!;
@@ -57,6 +58,7 @@ public partial class SkyView : Node3D
             DirectionalShadowMode = q.ShadowSplits switch { 1 => DirectionalLight3D.ShadowMode.Orthogonal, 2 => DirectionalLight3D.ShadowMode.Parallel2Splits, _ => DirectionalLight3D.ShadowMode.Parallel4Splits }
         };
         AddChild(Sun);
+        _shadowReach = q.ShadowSize > 0 ? q.ShadowDistance : 0;
         // a soft light from the other side keeps shaded walls readable
         AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-32, _light.Turn + 165, 0), LightColor = skyTop.Lerp(Colors.White, 0.35f), LightEnergy = 0.22f + 0.1f * _light.Night, ShadowEnabled = false, SkyMode = DirectionalLight3D.SkyModeEnum.LightOnly });
 
@@ -126,6 +128,14 @@ public partial class SkyView : Node3D
     public void Update(double delta, Vector3 focus, Vector3 camera)
     {
         _fallMat?.SetShaderParameter("center", focus.Lerp(camera, 0.55f));
+        // shadows reach as far as the camera looks; from orbit they would only cost time
+        float far = camera.DistanceTo(focus);
+        if (_shadowReach > 0)
+        {
+            bool on = far < 800;
+            if (Sun.ShadowEnabled != on) Sun.ShadowEnabled = on;
+            Sun.DirectionalShadowMaxDistance = Math.Clamp(far * 1.75f + 40, _shadowReach * 0.6f, _shadowReach * 3.2f);
+        }
         if (_weather.Id != "storm") return;
         if ((_nextBolt -= delta) <= 0) { _nextBolt = 5 + _rng.NextDouble() * 14; _bolt = 0.55; Thunder?.Invoke(); }
         if (_bolt <= 0) return;

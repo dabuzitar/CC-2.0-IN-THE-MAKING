@@ -14,7 +14,9 @@ public partial class CameraRig : Node3D
     private float _dist = 105, _wantDist = 105, _yaw = Mathf.Pi * 0.25f, _wantYaw = Mathf.Pi * 0.25f, _shake;
     private readonly Random _rng = new(11);
     public Camera3D Camera { get; private set; } = null!;
-    public const float MinDistance = 24, MaxDistance = 175;
+    public const float MinDistance = 24, MaxDistance = 260;
+    /// <summary>From here a satellite sees the whole map.</summary>
+    public float Orbit => MathF.Max(_map.SizeY, _map.SizeX * 0.58f) * 1.9f;
 
     /// <summary>Straight down from orbit. The lowest height depends on intelligence about the area below.</summary>
     public bool Satellite { get; private set; }
@@ -42,7 +44,7 @@ public partial class CameraRig : Node3D
     /// <param name="x">Right.</param> <param name="y">Down the screen.</param>
     public void Pan(float x, float y)
     {
-        float k = (Satellite ? _satDist * 0.55f : _wantDist) * 0.9f;
+        float k = (Satellite ? _satDist * 0.55f : 40 + _wantDist * 0.85f) * 0.9f;
         Vector3 right = new(MathF.Cos(_yaw), 0, -MathF.Sin(_yaw)), back = new(MathF.Sin(_yaw), 0, MathF.Cos(_yaw));
         if (Satellite) { right = Vector3.Right; back = Vector3.Back; }
         JumpTo((_wantFocus + (right * x + back * y) * k).ToSim(), false);
@@ -58,7 +60,7 @@ public partial class CameraRig : Node3D
     /// <summary>Zooms towards the spot under the mouse.</summary>
     public void Zoom(float steps, Vector3? towards = null)
     {
-        if (Satellite) { _satDist = Math.Clamp(_satDist * MathF.Pow(0.86f, steps), 60, 560); return; }
+        if (Satellite) { _satDist = Math.Clamp(_satDist * MathF.Pow(0.82f, steps), 60, Orbit); if (towards is { } there && steps > 0) JumpTo(_wantFocus.Lerp(there, 0.3f).ToSim(), false); return; }
         float before = _wantDist;
         _wantDist = Math.Clamp(_wantDist * MathF.Pow(0.87f, steps), MinDistance, MaxDistance);
         if (towards is { } t && steps > 0) JumpTo(_wantFocus.Lerp(t, 1 - _wantDist / before).ToSim(), false);
@@ -72,7 +74,7 @@ public partial class CameraRig : Node3D
     public void SetSatellite(bool on)
     {
         Satellite = on;
-        if (on) _satDist = 430;
+        if (on) _satDist = 620;
     }
 
     /// <summary>Shakes the picture; far away explosions shake less.</summary>
@@ -99,7 +101,7 @@ public partial class CameraRig : Node3D
     private void Place(float dt)
     {
         // close to the ground the view is flatter and more dramatic
-        float t = Math.Clamp((_dist - MinDistance) / (MaxDistance - MinDistance), 0, 1), pitch = Mathf.DegToRad(Mathf.Lerp(34, 60, MathF.Sqrt(t)));
+        float t = Math.Clamp((_dist - MinDistance) / (MaxDistance - MinDistance), 0, 1), pitch = Mathf.DegToRad(Mathf.Lerp(32, 60, MathF.Sqrt(t)));
         float s = _blend * _blend * (3 - 2 * _blend);
         float dist = Mathf.Lerp(_dist, _satDist, s), yaw = Mathf.LerpAngle(_yaw, 0, s);
         pitch = Mathf.Lerp(pitch, Mathf.Pi / 2 - 0.001f, s);
@@ -126,8 +128,8 @@ public partial class CameraRig : Node3D
     {
         Vector3 o = Camera.ProjectRayOrigin(screen), d = Camera.ProjectRayNormal(screen);
         if (d.Y > -0.02f) return null;
-        float t = MathF.Max(0, (o.Y - 40) / -d.Y);
-        for (int i = 0; i < 90; i++)
+        float t = MathF.Max(0, (o.Y - 110) / -d.Y);
+        for (int i = 0; i < 140; i++)
         {
             Vector3 p = o + d * t;
             float gap = p.Y - MathF.Max(0, _map.HeightAt(_map.Clamp(p.ToSim(), 0)));
