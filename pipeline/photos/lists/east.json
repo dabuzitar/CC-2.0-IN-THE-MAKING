@@ -1,0 +1,10 @@
+{
+ "inf_rifle.east": ["File:Chinese soldiers", "File:Chinese Soldiers", "File:People's Liberation Army soldiers", "File:PLA soldiers", "File:Russian soldiers", "File:Russian Soldiers", "File:Mongolian soldiers", "File:Kazakh soldiers", "File:Kazakhstani soldiers"],
+ "inf_guard.east": ["File:Russian paratroopers", "File:Russian airborne", "File:Russian Airborne", "File:Russian marines", "File:Russian naval infantry", "File:Chinese marines", "File:PLA Marines", "File:Soviet soldiers", "File:Soviet paratroopers"],
+ "inf_rocket.east": ["File:RPG-7", "File:A soldier fires an RPG-7", "File:RPG-29", "File:RPG-26"],
+ "inf_aa.east": ["File:SA-7", "File:Igla", "File:SA-18", "File:SA-16", "File:9K38", "File:Strela"],
+ "mortar_carrier.east": ["File:2S9", "File:2S4", "File:2S23", "File:120mm mortar", "File:2B11"],
+ "scout_car.east": ["File:BRDM-2", "File:BRDM", "File:GAZ Tigr", "File:GAZ-2975", "File:UAZ-469"],
+ "missile_post.east": ["File:Kornet", "File:AT-3 Sagger", "File:AT-5", "File:9M113"],
+ "gun_post.east": ["File:ZU-23", "File:ZSU-23", "File:AK-630", "File:ZPU-4"]
+}

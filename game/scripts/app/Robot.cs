@@ -22,6 +22,7 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
     private Game _game = null!;
     private Vector2 _mouse;
     private int _shots;
+    private AudioEffectRecord? _recorder;
 
     private string A(string k, string other) => args.GetValueOrDefault(k, other);
 
@@ -305,9 +306,29 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
                 _view.GetTexture().GetImage().SavePng($"{A("out", "play")}_{++_shots}.png");
                 GD.Print($"picture {_shots}");
                 break;
+            case "hear":
+                Hear(a != "stop");
+                break;
             default:
                 GD.PrintErr("unknown step " + f[0]);
                 break;
+        }
+    }
+
+    /// <summary>Writes everything the loudspeakers would play into a file, also in silent runs.</summary>
+    private void Hear(bool start)
+    {
+        if (start)
+        {
+            _recorder = new AudioEffectRecord();
+            AudioServer.AddBusEffect(0, _recorder);
+            _recorder.SetRecordingActive(true);
+        }
+        else if (_recorder != null)
+        {
+            _recorder.SetRecordingActive(false);
+            _recorder.GetRecording().SaveToWav($"{A("out", "play")}.wav");
+            GD.Print("sound saved");
         }
     }
 

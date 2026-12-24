@@ -76,11 +76,17 @@ The recipes that make the models, pictures and sounds are in `pipeline\`:
     python pipeline/make.py textures | effects | icons | flags | globe | portraits | sounds | music
     python pipeline/make.py check                   lists missing files
     python pipeline/make.py test                    checks all data and the three difficulty levels
+    python pipeline/make.py test strikes            every strike with every aircraft: does it destroy something?
+    python pipeline/make.py test operations         every special operation: does it have an effect?
+    python pipeline/make.py test sky                how many missiles are stopped, how many jets come home
+    python pipeline/make.py test mirror doctrine 8  how strong each army style is
     python pipeline/make.py export                  builds the finished game in build\
 
 After changing data, run `check` and `test`, then `export`. A misspelled field is reported, not ignored. `export` replaces the original files in `build\`, but not your own files in `build\custom\`.
 
 All tests run through `pipeline/hidden_run.py`: invisible and silent.
+
+**Another photograph:** add or change a line in `pipeline\photos\choices.json`: which picture from `tools\photos`, which part of it (`crop`), and signs or lettering that should become unreadable (`blur`). Then run `make.py photos`. New candidates are collected by `pipeline\photos\from_categories.py` from the lists in `pipeline\photos\lists`; each list has the name of its folder in `tools\photos`.
 
 ## Where the pictures come from
 

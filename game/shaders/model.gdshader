@@ -147,12 +147,20 @@ void fragment() {
 	}
 	vec3 up = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	// snow lies in patches on flat parts; national colours stay readable, and engines keep vehicles nearly free of it
-	float snow = snow_cover * smoothstep(0.6, 0.92, up.y) * smoothstep(0.40, 0.72, n * 0.75 + n2 * 0.12 + snow_cover * 0.22) * step(glow, 0.5) * (kind > 0.87 ? 0.10 : 1.0);
-#ifndef WALLS
+	float snow = snow_on_things * smoothstep(0.6, 0.92, up.y) * smoothstep(0.40, 0.72, n * 0.75 + n2 * 0.12 + snow_on_things * 0.22) * step(glow, 0.5) * (kind > 0.87 ? 0.10 : 1.0);
+#ifdef WALLS
+	// yards and runways are swept: only wide, thin drifts are left
+	if (an.y > 0.9 && opos.y < 0.5) snow = snow_on_things * 0.8 * smoothstep(0.50, 0.72, texture(noise_tex, world.xz * 0.011).g * 0.8 + n * 0.2);
+#else
 	snow *= 0.5;
 #endif
-	// lawns disappear below the snow like the land around them
-	snow = max(snow, snow_cover * step(kind, 0.03) * step(0.9, up.y) * step(opos.y, 0.6) * smoothstep(1.15, 1.45, COLOR.g / max(max(COLOR.r, COLOR.b), 0.001)) * (0.80 + 0.2 * n));
+	// lawns, grass-covered bunkers and bushes disappear below the snow like the land around them
+#ifdef WALLS
+	float lawn = smoothstep(0.12, 0.42, up.y) * step(opos.y, 4.5);
+#else
+	float lawn = step(0.9, up.y) * step(opos.y, 0.6);
+#endif
+	snow = max(snow, snow_on_things * step(kind, 0.03) * lawn * smoothstep(1.07, 1.18, COLOR.g / max(max(COLOR.r, COLOR.b), 0.001)) * (0.80 + 0.2 * n));
 	base = mix(base, OUTPUT_IS_SRGB ? vec3(0.66, 0.72, 0.80) : vec3(0.82, 0.87, 0.93), snow);
 	rough = mix(rough, rough * 0.45, wet);
 	base *= 1.0 - wet * 0.25;

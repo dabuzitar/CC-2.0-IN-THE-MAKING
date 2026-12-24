@@ -1,10 +1,10 @@
 """Collects free photographs from picture categories and lays them out for choosing.
 
-    python -I pipeline/photos/from_categories.py <categories.json> <folder> [number per item] [only,these,ids]
+    python -I pipeline/photos/from_categories.py pipeline/photos/lists/air.json tools/photos/air [number per item] [only,these,ids]
 
 The list maps every game id to one or more category names of Wikimedia Commons, or to the first words of file
-names (written as "File:A-10 in flight"). Only pictures listed there as
-public domain or CC0 are kept, wide enough and not upright. Every picture gets its own folder. One request at a time.
+names (written as "File:A-10 in flight"). Only pictures listed there as public domain or CC0 are kept, wide enough
+and not upright. Every picture gets its own folder. One request at a time.
 """
 
 import json, os, sys, time, urllib.parse, urllib.request, urllib.error

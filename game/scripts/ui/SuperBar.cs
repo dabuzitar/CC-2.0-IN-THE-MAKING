@@ -322,11 +322,11 @@ public partial class SuperCard : Control
             Vector2 t = Photo.GetSize();
             float k = MathF.Max(frame.Size.X / t.X, frame.Size.Y / t.Y);
             Vector2 part = frame.Size / k;
-            float light = Ready || Enemy ? 1 : 0.7f;
+            float light = Ready || Enemy ? 1 : 0.9f;
             DrawTextureRectRegion(Photo, frame, new Rect2((t - part) / 2, part), new Color(light, light, light));
         }
         if (Charge is >= 0 and < 1)
-            DrawRect(new Rect2(0, 0, 96, s.Y * (1 - Charge)), new Color(0, 0, 0, 0.5f));
+            DrawRect(new Rect2(0, 0, 96, s.Y * (1 - Charge)), new Color(0, 0, 0, 0.36f));
         DrawLine(new Vector2(96, 0), new Vector2(96, s.Y), new Color(0, 0, 0, 0.8f), 2);
         int size = 16;
         while (size > 11 && Look.Bold.GetStringSize(Title, HorizontalAlignment.Left, -1, size).X > s.X - 112)

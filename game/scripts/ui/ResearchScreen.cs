@@ -328,8 +328,8 @@ public partial class ProjectTile : Control
         var all = new Rect2(Vector2.Zero, s);
         float light = State switch
         {
-            ProjectState.Locked => 0.55f,
-            ProjectState.Soon => 0.85f,
+            ProjectState.Locked => 0.8f,
+            ProjectState.Soon => 0.9f,
             _ => 1,
         };
         DrawRect(all, new Color(0.045f, 0.065f, 0.085f));

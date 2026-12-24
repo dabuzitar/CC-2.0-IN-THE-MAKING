@@ -182,15 +182,14 @@ public partial class SkyView : Node3D
                 _ => 0f,
             }
         );
-        paint.Share(
-            "snow_cover",
-            _weather.Id switch
-            {
-                "snow" => 0.72f,
-                "blizzard" => 1f,
-                _ => 0f,
-            }
-        );
+        float fresh = _weather.Id switch
+        {
+            "snow" => 0.72f,
+            "blizzard" => 1f,
+            _ => 0f,
+        };
+        paint.Share("snow_cover", fresh);
+        paint.Share("snow_on_things", MathF.Max(fresh, w.Data.Biomes[w.Location.Biome].Ground[0] == "snow" ? 0.66f : 0));
 
         FallKind = _weather.Id switch
         {

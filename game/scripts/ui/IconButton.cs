@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 namespace Meridian.Ui;
@@ -103,6 +104,44 @@ public partial class IconButton : Control
             RightClicked?.Invoke();
     }
 
+    private static bool Fits(string text, int size, float width) => Look.Bold.GetStringSize(text, HorizontalAlignment.Left, -1, size).X <= width;
+
+    /// <summary>The name at the lower edge; a long one is broken into two lines, so that it never becomes too small to read.</summary>
+    private void DrawTitle(Vector2 s)
+    {
+        float width = s.X - 8;
+        string first = "",
+            second = Title;
+        int size = 13;
+        if (!Fits(Title, 12, width) && Title.Contains(' '))
+        {
+            // break where both lines are about equally long
+            int cut = Enumerable.Range(1, Title.Length - 2).Where(i => Title[i] == ' ').MinBy(i => Math.Abs(i - Title.Length / 2f));
+            (first, second) = (Title[..cut], Title[(cut + 1)..]);
+            size = 12;
+        }
+        while (size > 9 && !(Fits(first, size, width) && Fits(second, size, width)))
+            size--;
+
+        // the picture darkens towards the name
+        float top = s.Y - (first == "" ? 30 : 44),
+            full = top + 16;
+        Color none = new(0, 0, 0, 0),
+            half = new(0, 0, 0, 0.62f),
+            most = new(0, 0, 0, 0.92f);
+        DrawPolygon([new Vector2(0, top), new Vector2(s.X, top), new Vector2(s.X, full), new Vector2(0, full)], [none, none, half, half]);
+        DrawPolygon([new Vector2(0, full), new Vector2(s.X, full), s, new Vector2(0, s.Y)], [half, half, most, most]);
+        Line(second, s.Y - 5);
+        if (first != "")
+            Line(first, s.Y - 6 - size);
+
+        void Line(string text, float y)
+        {
+            DrawStringOutline(Look.Bold, new Vector2(4, y), text, HorizontalAlignment.Center, width, size, 4, new Color(0, 0, 0, 0.7f));
+            DrawString(Look.Bold, new Vector2(4, y), text, HorizontalAlignment.Center, width, size, Locked ? new Color(0.74f, 0.8f, 0.84f) : Colors.White);
+        }
+    }
+
     public override void _Draw()
     {
         Vector2 s = Size;
@@ -113,12 +152,12 @@ public partial class IconButton : Control
         {
             Vector2 t = Icon.GetSize();
             float light =
-                Locked ? 0.56f
+                Locked ? 0.8f
                 : Enabled ? 1
-                : 0.74f;
+                : 0.86f;
             if (_over)
                 light = MathF.Min(1.12f, light * 1.2f);
-            var tint = new Color(light, light, light * (Locked ? 1.12f : 1));
+            var tint = new Color(light, light, light);
             if (photo)
             {
                 // a photograph fills the whole button; what sticks out is cut off
@@ -146,16 +185,7 @@ public partial class IconButton : Control
         if (_flash > 0)
             DrawRect(all, new Color(1, 1, 1, 0.25f * _flash));
         if (Title != "")
-        {
-            DrawPolygon(
-                [new Vector2(0, s.Y - 30), new Vector2(s.X, s.Y - 30), s, new Vector2(0, s.Y)],
-                [new Color(0, 0, 0, 0), new Color(0, 0, 0, 0), new Color(0, 0, 0, 0.92f), new Color(0, 0, 0, 0.92f)]
-            );
-            int size = 13;
-            while (size > 9 && Look.Bold.GetStringSize(Title, HorizontalAlignment.Left, -1, size).X > s.X - 8)
-                size--;
-            DrawString(Look.Bold, new Vector2(4, s.Y - 5), Title, HorizontalAlignment.Center, s.X - 8, size, Locked ? Look.Dim : Colors.White);
-        }
+            DrawTitle(s);
         if (Locked && Look.Icon("glyph_lock") is { } closed)
         {
             DrawRect(new Rect2(0, 0, 25, 20), new Color(0, 0, 0, 0.62f));

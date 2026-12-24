@@ -1,6 +1,6 @@
 """Looks for free photographs and lays them out for choosing.
 
-    python -I pipeline/photos/find_photos.py <searches.json> <folder> [number per item] [only,these,ids]
+    python -I pipeline/photos/find_photos.py pipeline/photos/lists/words.json tools/photos/candidates [number per item] [only,these,ids]
 
 Only pictures that Wikimedia Commons lists as public domain or CC0 are kept. Every picture gets its own folder.
 Runs slowly on purpose: one request at a time.

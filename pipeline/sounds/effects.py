@@ -400,9 +400,12 @@ def fire(s):
 
 @sound("loop_alarm", 1, 22050, 0.5)
 def base_alarm(s):
-    x = t(3.0)
+    x = t(6.0)
     f = 420 + 260 * (0.5 - 0.5 * np.cos(2 * np.pi * x / 3.0))
-    return low(np.sign(np.sin(2 * np.pi * np.cumsum(f) / RATE)) * 0.5, 2200)
+    wail = np.tanh(1.6 * np.sin(2 * np.pi * np.cumsum(f) / RATE)) * 0.5
+    # a second far-away siren answers a little later, both without a seam
+    both = wail + 0.35 * low(np.roll(wail, int(0.42 * RATE)), 1100)
+    return low(both, 2000)[len(x) // 2 :]
 
 
 @sound("loop_town", 1, 22050, 0.5)
@@ -653,6 +656,7 @@ if __name__ == "__main__":
             continue
         for i in range(count):
             x = f(11 + i * 17)
-            save(out / (f"{name}_{i + 1}.wav" if count > 1 else f"{name}.wav"), x if name.startswith("loop_") else fade(x, 0.0005, 0.04), peak, rate)
+            endless = name.startswith("loop_")
+            save(out / (f"{name}_{i + 1}.wav" if count > 1 else f"{name}.wav"), x if endless else fade(x, 0.0005, 0.04), peak, rate, endless)
             made += 1
     print(f"sounds: {made} files")

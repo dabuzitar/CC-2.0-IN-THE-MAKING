@@ -60,6 +60,9 @@ public static class Launcher
         Channel("Voice", s.Voice);
         Channel("Radio", s.Voice * 0.7f);
         Volume(0, Settings.Silent ? 0 : s.Master);
+        // whatever happens at the same time, the loudspeakers never distort
+        if (AudioServer.GetBusEffectCount(0) == 0)
+            AudioServer.AddBusEffect(0, new AudioEffectHardLimiter { CeilingDb = -1 });
 
         static void Channel(string name, float volume)
         {
@@ -70,7 +73,6 @@ public static class Launcher
                 AudioServer.AddBus(i);
                 AudioServer.SetBusName(i, name);
                 AudioServer.SetBusSend(i, "Master");
-                // many explosions at once must not distort
                 // the troops speak through a small loudspeaker
                 if (name == "Radio")
                 {
@@ -86,6 +88,7 @@ public static class Launcher
                         }
                     );
                 }
+                // many explosions at once are pressed together a little
                 if (name == "Effects")
                     AudioServer.AddBusEffect(
                         i,

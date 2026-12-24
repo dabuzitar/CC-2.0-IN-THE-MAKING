@@ -77,8 +77,12 @@ def echo(x, seconds=1.2, amount=0.35, dark=2600, seed=5):
     return np.pad(x, (0, int(seconds * RATE))) + fftconvolve(x, room(seconds, dark, seed))[: len(x) + int(seconds * RATE)] * amount if amount else x
 
 
-def save(path, x, peak=0.89, rate=RATE):
+def save(path, x, peak=0.89, rate=RATE, endless=False):
+    """"endless" sounds are filtered as if they had always been playing, so the end still fits the start."""
     x = np.asarray(x, float)
+    if endless:
+        spare = min(len(x), RATE)
+        x = np.concatenate([x[-spare:], x, x[:spare]])
     if rate != RATE:
         n = int(x.shape[0] * rate / RATE)
         pos = np.linspace(0, x.shape[0] - 1, n)
@@ -87,6 +91,9 @@ def save(path, x, peak=0.89, rate=RATE):
             if x.ndim == 1
             else np.stack([np.interp(pos, np.arange(x.shape[0]), low(x[:, k], rate * 0.46, 4)) for k in range(x.shape[1])], 1)
         )
+    if endless:
+        cut = round(spare * rate / RATE)
+        x = x[cut:-cut]
     top = np.abs(x).max()
     if top > 0:
         x = x / top * peak

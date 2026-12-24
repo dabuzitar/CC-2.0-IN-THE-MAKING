@@ -1,0 +1,18 @@
+{
+ "attack_mauler": ["File:A-10 Thunderbolt II", "File:A-10C Thunderbolt", "File:An A-10 Thunderbolt", "File:A-10 in flight", "File:A-10s"],
+ "derrick": ["File:Pumpjack", "File:Pump jack", "File:Oil pumpjack", "Oil wells in North Dakota", "Oil wells in Texas", "Oil wells in California"],
+ "hq": ["File:Headquarters building", "File:Headquarters Building", "File:Army headquarters", "File:Command headquarters", "File:Operations center building"],
+ "airdrop": ["Airdropping from Boeing C-17 Globemaster III"],
+ "paradrop": ["File:Paratroopers", "File:U.S. Army paratroopers", "File:Airborne jump", "File:Paratrooper"],
+ "smoke": ["Smoke screens"],
+ "dogs": ["Military working dogs of the United States Air Force"],
+ "money": ["File:Hundred dollar", "File:Gold bar", "File:Gold bullion", "File:Dollar bills", "File:US currency", "File:100 dollar"],
+ "fortify": ["File:HESCO", "File:Hesco", "File:Sandbags", "File:Sandbag"],
+ "formation": ["File:Soldiers march", "File:Recruits march", "File:Basic training", "File:Soldiers in formation"],
+ "repair": ["File:Tank engine", "File:Tank maintenance", "File:Vehicle maintenance", "File:Tank repair"],
+ "growler": ["File:EA-18G", "File:An EA-18G Growler"],
+ "recon": ["File:U-2 ", "File:Lockheed U-2", "File:SR-71"],
+ "awacs": ["File:E-3 Sentry", "File:An E-3 Sentry"],
+ "nightvision": ["File:Night vision", "File:Night Vision"],
+ "flightline": ["File:F-16s", "File:Flight line", "File:Flightline"]
+}

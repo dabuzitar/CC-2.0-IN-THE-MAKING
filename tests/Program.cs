@@ -60,7 +60,7 @@ switch (Arg(0, "check"))
     case "operations":
         return Operations();
     case "mirror":
-        return Mirror(Arg(1, "doctrine"), int.Parse(Arg(2, "5")));
+        return Mirror(Arg(1, "doctrine"), int.Parse(Arg(2, "5")), Arg(3, ""));
     default:
         Console.WriteLine("unknown test");
         return 2;
@@ -650,7 +650,7 @@ int Sides(int matches, int seed)
 }
 
 /// Both sides are the same middle power and only one system differs, so the result shows how strong that system is by itself.
-int Mirror(string what, int pairs)
+int Mirror(string what, int pairs, string only)
 {
     string[] bases = ["polavia", "chilena_alta", "thaimara", "hellenor", "irakesh"],
         places = ["polavia", "chilena_alta", "danmere", "thaimara", "hellenor", "irakesh", "kenyora", "japora"];
@@ -696,6 +696,8 @@ int Mirror(string what, int pairs)
         }
         return data.Countries[name] = c;
     }
+    if (only != "")
+        all = [.. only.Split(',')];
     foreach (string b in bases)
     {
         Copy(b, usual, "0" + b);

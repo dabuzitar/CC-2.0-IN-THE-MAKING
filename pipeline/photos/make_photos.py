@@ -3,11 +3,11 @@
     python -I pipeline/photos/make_photos.py <choices.json> <folder with candidates> <folder for originals> <game/photos> [ids ...]
 
 choices.json says for every game id which candidate is used and, if needed, which part of it (left, top, right, bottom
-as shares of the picture). "blur" names an area in the same way, for example a company sign in the background. Before a picture is used, its page is read once more: only public domain and CC0 pass.
+as shares of the picture). "blur" names areas in the same way that become unreadable, for example company signs. Before a picture is used, its page is read once more: only public domain and CC0 pass.
 """
 
 import html, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 AGENT, API = "photo-icon-fetcher/1.0", "https://commons.wikimedia.org/w/api.php"
 SIZE = (480, 320)
@@ -68,6 +68,13 @@ def check(title):
     return ok and not risky, i, v("Artist") or v("Credit"), v("LicenseShortName"), pd
 
 
+def soft_mask(size, area):
+    """White inside the area, with rounded corners and a soft edge."""
+    mask = Image.new("L", size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle(area, radius=min(area[2] - area[0], area[3] - area[1]) * 0.45, fill=255)
+    return mask.filter(ImageFilter.GaussianBlur(size[0] / 220))
+
+
 def main():
     choices, found, originals, out = json.load(open(sys.argv[1], encoding="utf-8")), *sys.argv[2:5]
     only = sys.argv[5:]
@@ -102,9 +109,8 @@ def main():
             time.sleep(0.3)
         img = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
         part = lambda box: tuple(int(share * side) for share, side in zip(box, (img.width, img.height) * 2))
-        if "blur" in c:
-            area = part(c["blur"])
-            img.paste(img.crop(area).filter(ImageFilter.GaussianBlur(img.width / 90)), area)
+        for area in map(part, c.get("blur", [])):
+            img = Image.composite(img.filter(ImageFilter.GaussianBlur(img.width / 70)), img, soft_mask(img.size, area))
         if "crop" in c:
             img = img.crop(part(c["crop"]))
         if c.get("mirror"):

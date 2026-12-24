@@ -8,7 +8,8 @@ uniform float satellite = 0.0;    // 0 normal view, 1 satellite picture
 uniform float cloud_shadow = 0.0;
 uniform float night = 0.0;        // 0 day, 1 night: lamps and windows
 uniform float wet = 0.0;
-uniform float snow_cover = 0.0;
+uniform float snow_cover = 0.0; // fresh snow on the ground
+uniform float snow_on_things = 0.0; // on roofs, trees and vehicles; in cold countries also below a clear sky
 
 // How bright a place is for the player: a dark map picture where never explored, dimmed where not in sight.
 // "screen" is true in the light renderer, which works with screen colours and would otherwise get too dark.

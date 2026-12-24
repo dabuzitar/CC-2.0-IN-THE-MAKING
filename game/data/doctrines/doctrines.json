@@ -28,19 +28,19 @@
     "id": "special_operations", "name": "Special Operations",
     "description": "Small, skilled teams that decide battles. Operations are ready sooner.",
     "likes": {"specialForces": 1.6, "attackHeli": 1.8, "ifv": 1.7, "tank": 1.7, "stealthFighter": 1.5},
-    "bonuses": {"specialForces.cost": -0.3, "specialForces.damage": 0.25, "specialForces.health": 0.25, "attackHeli.cost": -0.1, "light.health": 0.1, "operations.cooldown": -0.2}
+    "bonuses": {"specialForces.cost": -0.3, "specialForces.damage": 0.25, "specialForces.health": 0.25, "attackHeli.cost": -0.12, "light.health": 0.1, "all.damage": 0.04, "command.experience": 0.25, "operations.cooldown": -0.2}
   },
   {
     "id": "fortress_nation", "name": "Fortress Nation",
     "description": "Defences are cheaper and stronger.",
     "likes": {"antiTankInfantry": 1.6, "artillery": 2, "sam": 1.6, "tank": 1.2},
-    "bonuses": {"defence.cost": -0.2, "defence.health": 0.15, "building.health": 0.05, "artillery.cost": -0.1}
+    "bonuses": {"defence.cost": -0.22, "defence.health": 0.18, "building.health": 0.1, "artillery.cost": -0.1, "infantry.health": 0.06}
   },
   {
     "id": "sea_control", "name": "Sea Control",
     "description": "Fleets rule the coasts, and their aircraft and marines fight on land.",
     "likes": {"destroyer": 2.6, "missileBoat": 2, "submarine": 2, "carrier": 1.6, "fighter": 1.5, "attackJet": 1.4, "tank": 1.4, "ifv": 1.4, "rifle": 1.2},
-    "bonuses": {"navy.cost": -0.12, "navy.health": 0.1, "jet.cost": -0.08, "infantry.health": 0.1, "light.cost": -0.05}
+    "bonuses": {"navy.cost": -0.12, "navy.health": 0.1, "jet.cost": -0.1, "infantry.health": 0.15, "light.cost": -0.08, "tank.cost": -0.04}
   },
   {
     "id": "drone_warfare", "name": "Drone Warfare",
@@ -80,9 +80,9 @@
   },
   {
     "id": "island_guard", "name": "Island Guard",
-    "description": "Boats, coastal guns and quick aircraft.",
-    "likes": {"patrolBoat": 2.6, "missileBoat": 2, "fighter": 1.6, "attackHeli": 1.6},
-    "bonuses": {"patrolBoat.cost": -0.15, "coastalBattery.cost": -0.2, "air.speed": 0.05}
+    "description": "Boats, coastal guns, quick aircraft and tough home troops.",
+    "likes": {"patrolBoat": 2.6, "missileBoat": 2, "fighter": 1.6, "attackHeli": 1.5, "tank": 1.4, "ifv": 1.4, "rifle": 1.2},
+    "bonuses": {"patrolBoat.cost": -0.15, "coastalBattery.cost": -0.2, "air.speed": 0.05, "air.cost": -0.08, "infantry.health": 0.16, "light.health": 0.08, "defence.cost": -0.08}
   },
   {
     "id": "jungle_warfare", "name": "Jungle Warfare",
