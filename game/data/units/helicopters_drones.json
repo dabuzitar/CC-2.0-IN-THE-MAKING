@@ -39,7 +39,7 @@
     "description": "Circles high above on long wings and sees far, including hidden units.",
     "kind": "drone", "role": "reconDrone", "section": "intelligence", "group": "drones", "cost": 520, "buildTime": 6, "requires": ["radar"],
     "health": 170, "armor": "air", "evasion": 0.3, "vision": 620, "detectRange": 260, "intelPerMinute": 4,
-    "move": "wing", "speed": 85, "altitude": 230, "radius": 9, "height": 5, "modelScale": 3.0,
+    "move": "wing", "speed": 85, "altitude": 150, "radius": 9, "height": 5, "modelScale": 3.0,
     "flight": {"mass": 10000, "payload": 1300, "wing": 63, "thrust": 34, "lift": 1.3, "drag": 0.016, "waveDrag": 0.05, "induced": 0.0155, "maxG": 2.2, "roll": 30, "limit": 130}
   },
   {
@@ -47,7 +47,7 @@
     "description": "Light armed drone with a propeller. Circles over its target. Losing one costs no crew.",
     "kind": "drone", "role": "strikeDrone", "section": "offence", "group": "drones", "cost": 620, "buildTime": 8.5, "requires": ["radar"],
     "health": 230, "armor": "air", "evasion": 0.2, "vision": 330,
-    "move": "wing", "speed": 42, "altitude": 140, "radius": 5.5, "height": 2.6, "modelScale": 1.35,
+    "move": "wing", "speed": 42, "altitude": 95, "radius": 5.5, "height": 2.6, "modelScale": 1.35,
     "flight": {"mass": 620, "payload": 150, "wing": 9, "thrust": 1.7, "shaft": 75, "lift": 1.5, "drag": 0.036, "waveDrag": 0.05, "induced": 0.026, "maxG": 2, "roll": 70, "limit": 62},
     "weapons": [{"weapon": "drone_missile"}]
   },
@@ -56,7 +56,7 @@
     "description": "Large armed drone with stronger missiles. Circles over its target.",
     "kind": "drone", "role": "strikeDrone", "section": "offence", "group": "drones", "cost": 950, "buildTime": 12, "requires": ["radar"],
     "health": 350, "armor": "air", "evasion": 0.16, "vision": 380,
-    "move": "wing", "speed": 72, "altitude": 170, "radius": 8, "height": 3.6, "modelScale": 1.8,
+    "move": "wing", "speed": 72, "altitude": 115, "radius": 8, "height": 3.6, "modelScale": 1.8,
     "flight": {"mass": 3700, "payload": 1360, "wing": 24, "thrust": 9.5, "shaft": 671, "lift": 1.5, "drag": 0.027, "waveDrag": 0.05, "induced": 0.021, "maxG": 2, "roll": 50, "limit": 120},
     "weapons": [{"weapon": "drone_missile_heavy"}]
   },

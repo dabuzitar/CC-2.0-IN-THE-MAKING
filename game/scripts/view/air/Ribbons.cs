@@ -25,13 +25,14 @@ public partial class Ribbons : MeshInstance3D
             Seed,
             Heat;
         internal Vector3 Color;
-        internal bool Broken;
+        internal bool Broken,
+            Smooth;
 
         /// <summary>Ends this piece; the next point starts a new one.</summary>
         public void Break() => Broken = true;
     }
 
-    private const int Most = 5000; // points in one frame
+    private const int Most = 14000; // points in one frame
     private readonly List<Ribbon> _all = [];
     private readonly Vector3[] _pos = new Vector3[Most * 2];
     private readonly Vector3[] _way = new Vector3[Most * 2];
@@ -49,12 +50,13 @@ public partial class Ribbons : MeshInstance3D
         Mesh = _mesh;
         MaterialOverride = Paint;
         CastShadow = ShadowCastingSetting.Off;
-        CustomAabb = new Aabb(new Vector3(-4000, -400, -4000), new Vector3(8000, 1200, 8000));
+        CustomAabb = new Aabb(new Vector3(-9000, -400, -9000), new Vector3(26000, 5000, 26000));
         _arrays.Resize((int)Mesh.ArrayType.Max);
     }
 
     /// <param name="heat">1 = the engine lights up the fresh smoke behind it.</param>
-    public Ribbon Start(float width, float life, Color color, float alpha, float heat = 0)
+    /// <param name="smooth">A thread of vapour instead of smoke with billows.</param>
+    public Ribbon Start(float width, float life, Color color, float alpha, float heat = 0, bool smooth = false)
     {
         var r = new Ribbon
         {
@@ -62,6 +64,7 @@ public partial class Ribbons : MeshInstance3D
             Life = life,
             Alpha = alpha,
             Heat = heat,
+            Smooth = smooth,
             Seed = _rng.Next(48),
             Color = new Vector3(MathF.Pow(color.R, 2.2f), MathF.Pow(color.G, 2.2f), MathF.Pow(color.B, 2.2f)),
         };
@@ -143,8 +146,8 @@ public partial class Ribbons : MeshInstance3D
                     _way[v + s] = way;
                     _color[v + s] = new Color(r.Color.X, r.Color.Y, r.Color.Z, fade);
                     _uv[v + s] = new Vector2(s == 0 ? -wide : wide, p.Along / r.Width);
-                    // whole part: random number of the ribbon, rest: how strongly the engine still lights the smoke
-                    _age[v + s] = new Vector2(t, r.Seed * 2 + 0.25f + r.Heat * MathF.Max(0, 1 - t * r.Life * 3.2f));
+                    // negative age: vapour; whole part of the second number: random number of the ribbon, rest: how strongly the engine still lights the smoke
+                    _age[v + s] = new Vector2(r.Smooth ? -0.001f - t : t, r.Seed * 2 + 0.25f + r.Heat * MathF.Max(0, 1 - t * r.Life * 3.2f));
                 }
                 if (j > 0)
                 {

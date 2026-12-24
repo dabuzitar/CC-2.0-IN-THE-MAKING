@@ -24,6 +24,7 @@ uniform float mirrored = 0.0;
 
 varying flat vec4 look;    // image, glow, additive, age
 varying flat vec4 color;
+varying flat float hard;   // 1 / metres over which it fades out in front of solid things
 varying vec2 uv2;
 
 void vertex() {
@@ -34,6 +35,7 @@ void vertex() {
 	uv2 = vec2(UV.x, 1.0 - UV.y);
 	vec3 world;
 	float len = length(axis), pull = 0.0;
+	hard = 0.55;
 	if (len > 0.0001) {
 		vec3 dir = axis / len;
 		vec3 side = normalize(cross(dir, normalize(CAMERA_POSITION_WORLD - pos)));
@@ -47,6 +49,11 @@ void vertex() {
 			// a film stands with its foot on the ground; seen from straight above its middle lies there
 			q.y += (0.5 - sheet_info[int(set.z + 0.5) - 40].x) * clamp(INV_VIEW_MATRIX[1].y * 1.35, 0.0, 1.1);
 			pull = set.x * 0.36;
+			hard = 1.0 / max(1.8, set.x * 0.05);
+		} else if (set.z > 19.0 && set.z < 22.0) {
+			// light shines over the ground, which must not cut it off in a line
+			pull = set.x * 0.4;
+			hard = 1.0 / max(1.8, set.x * 0.3);
 		}
 #ifndef SOFT
 		// without soft edges the ground would cut single clouds off in a straight line
@@ -85,7 +92,7 @@ void fragment() {
 #ifdef SOFT
 	float d = texture(depth_tex, SCREEN_UV).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
-	a *= clamp((VERTEX.z - v.z / v.w) * 0.55, 0.0, 1.0);
+	a *= clamp((VERTEX.z - v.z / v.w) * hard, 0.0, 1.0);
 #endif
 	vec3 c;
 	float alpha;

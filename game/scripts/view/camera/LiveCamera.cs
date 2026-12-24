@@ -7,7 +7,8 @@ namespace Meridian.View;
 /// <param name="At">The missile, or the target.</param>
 /// <param name="Way">Direction of flight.</param>
 /// <param name="Target">0 = close to the missile, 1 = wide view of the target.</param>
-public readonly record struct Framing(Vector3 At, Vector3 Way, float Target);
+/// <param name="Chase">Flies right behind an aircraft instead of looking down on it.</param>
+public readonly record struct Framing(Vector3 At, Vector3 Way, float Target, bool Chase = false);
 
 /// <summary>One thing worth a live picture. The reporter fills it in.</summary>
 public sealed class Report
@@ -38,6 +39,7 @@ public partial class LiveCamera : SubViewport
     private Vector3 _offset,
         _way = Vector3.Right;
     private float _over;
+    private bool _chase;
     private int _frame;
     private Camera3D _camera = null!;
     private BattleScene _s = null!;
@@ -60,7 +62,7 @@ public partial class LiveCamera : SubViewport
             {
                 Fov = 42,
                 Near = 1,
-                Far = 1500,
+                Far = 12000,
             }
         );
     }
@@ -72,6 +74,7 @@ public partial class LiveCamera : SubViewport
         Report = report;
         _over = 0;
         _way = Flat(scene.Way) ?? _way;
+        _chase = scene.Chase;
         _offset = Offset(scene.Target);
         At = scene.At;
         _s.SecondCamera = _camera;
@@ -95,7 +98,10 @@ public partial class LiveCamera : SubViewport
             At = scene.At;
             if (Flat(scene.Way) is { } way)
                 _way = (_way + (way - _way) * MathF.Min(1, dt * 2)).Normalized();
-            _offset += (Offset(scene.Target) - _offset) * MathF.Min(1, dt * 3.5f);
+            // from the aircraft to the target is a cut, everything else a smooth move
+            bool cut = _chase && !scene.Chase;
+            _chase = scene.Chase;
+            _offset = cut ? Offset(scene.Target) : _offset + (Offset(scene.Target) - _offset) * MathF.Min(1, dt * 3.5f);
         }
         else
             _over += MathF.Max(dt, 0.0001f);
@@ -112,12 +118,14 @@ public partial class LiveCamera : SubViewport
 
     /// <summary>From behind, from the side and from above, so that the ground is always the background.</summary>
     private Vector3 Offset(float target) =>
-        (_way * -0.55f + _way.Cross(Vector3.Up) * 0.55f + Vector3.Up * 0.95f).Normalized() * Mathf.Lerp(Report!.Close, Report.Wide, target);
+        _chase
+            ? (_way * -0.93f + _way.Cross(Vector3.Up) * 0.12f + Vector3.Up * 0.34f) * Report!.Close
+            : (_way * -0.55f + _way.Cross(Vector3.Up) * 0.55f + Vector3.Up * 0.95f).Normalized() * Mathf.Lerp(Report!.Close, Report.Wide, target);
 
     private void Place()
     {
         Vector3 eye = At + _offset;
-        eye.Y = MathF.Max(eye.Y, _s.World.Map.SurfaceAt(_s.World.Map.Clamp(eye.ToSim(), 0)) + 12);
-        _camera.LookAtFromPosition(eye, At, Vector3.Up);
+        eye.Y = MathF.Max(eye.Y, _s.World.Map.SurfaceAt(_s.World.Map.Clamp(eye.ToSim(), 0)) + (_chase ? 4 : 12));
+        _camera.LookAtFromPosition(eye, _chase ? At + _way * Report!.Close * 0.6f : At, Vector3.Up);
     }
 }

@@ -29,6 +29,23 @@ public static class Copies
         return m;
     }
 
+    /// <summary>Writes position and size of the copy that starts at <paramref name="o"/>.</summary>
+    public static void Place(float[] f, int o, in Transform3D t)
+    {
+        f[o] = t.Basis.Row0.X;
+        f[o + 1] = t.Basis.Row0.Y;
+        f[o + 2] = t.Basis.Row0.Z;
+        f[o + 3] = t.Origin.X;
+        f[o + 4] = t.Basis.Row1.X;
+        f[o + 5] = t.Basis.Row1.Y;
+        f[o + 6] = t.Basis.Row1.Z;
+        f[o + 7] = t.Origin.Y;
+        f[o + 8] = t.Basis.Row2.X;
+        f[o + 9] = t.Basis.Row2.Y;
+        f[o + 10] = t.Basis.Row2.Z;
+        f[o + 11] = t.Origin.Z;
+    }
+
     /// <summary>Writes the four numbers of the copy that starts at <paramref name="o"/>.</summary>
     public static void Numbers(float[] f, int o, float a, float b, float c, float d)
     {
@@ -63,7 +80,7 @@ public sealed class Batcher(Node3D parent)
     }
 
     private readonly Dictionary<(ulong Mesh, ulong Material), Batch> _batches = [];
-    private static readonly Aabb Everywhere = new(new Vector3(-4000, -400, -4000), new Vector3(8000, 1200, 8000));
+    private static readonly Aabb Everywhere = new(new Vector3(-9000, -400, -9000), new Vector3(26000, 5000, 26000));
     private readonly List<(ulong, ulong)> _gone = [];
 
     public bool Shadows = true;
@@ -99,18 +116,7 @@ public sealed class Batcher(Node3D parent)
         if (i + Stride > batch.Buffer.Length)
             Array.Resize(ref batch.Buffer, Math.Max(Stride * 8, batch.Buffer.Length * 2));
         var f = batch.Buffer;
-        f[i] = t.Basis.Row0.X;
-        f[i + 1] = t.Basis.Row0.Y;
-        f[i + 2] = t.Basis.Row0.Z;
-        f[i + 3] = t.Origin.X;
-        f[i + 4] = t.Basis.Row1.X;
-        f[i + 5] = t.Basis.Row1.Y;
-        f[i + 6] = t.Basis.Row1.Z;
-        f[i + 7] = t.Origin.Y;
-        f[i + 8] = t.Basis.Row2.X;
-        f[i + 9] = t.Basis.Row2.Y;
-        f[i + 10] = t.Basis.Row2.Z;
-        f[i + 11] = t.Origin.Z;
+        View.Copies.Place(f, i, t);
         View.Copies.Numbers(f, i, a, b, c, d);
         Copies++;
     }

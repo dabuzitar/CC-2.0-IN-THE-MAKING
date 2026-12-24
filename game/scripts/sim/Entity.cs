@@ -458,8 +458,29 @@ public sealed class Projectile
     /// <summary>Defenders already shooting at it.</summary>
     public int Hunters;
 
-    /// <summary>0..1 along a planned arc (artillery and ballistic missiles).</summary>
-    public float Travel => Life > 0 ? Math.Clamp(Age / Life, 0, 1) : 1;
+    /// <summary>The rocket engine is running.</summary>
+    public bool Burning =>
+        Def.Projectile switch
+        {
+            ProjectileKind.Bomb or ProjectileKind.Shell or ProjectileKind.Artillery or ProjectileKind.Torpedo => false,
+            ProjectileKind.Ballistic => Age < Boost + 2.5f,
+            ProjectileKind.Glider => Age < Boost + 1.2f,
+            ProjectileKind.Rocket => Age < Boost,
+            ProjectileKind.Rod or ProjectileKind.Cruise => true,
+            _ => !BurntOut && (TargetProjectile != 0 || Age >= Boost),
+        };
+
+    /// <summary>Seconds that a warhead from space needs through the lower air.</summary>
+    public const float DiveSeconds = 3.2f;
+
+    /// <summary>So fast that the air in front of it glows.</summary>
+    public bool Glowing =>
+        Def.Projectile == ProjectileKind.Glider
+            ? Age > Boost
+            : Def.Projectile == ProjectileKind.Rod || Def.Projectile == ProjectileKind.Ballistic && Life - Age < DiveSeconds;
+
+    /// <summary>A big missile that climbs away or comes down from space can be seen from everywhere.</summary>
+    public bool Conspicuous => Def.Projectile is ProjectileKind.Ballistic or ProjectileKind.Glider or ProjectileKind.Rod && (Age < Boost + 3 || Glowing);
 }
 
 /// <summary>Burning, irradiated or smoke-covered ground.</summary>

@@ -681,6 +681,23 @@ public sealed class BiomeDef
     public string Tint { get; set; } = "#ffffff";
     public string WaterColor { get; set; } = "#1c5a78";
     public string MapColor { get; set; } = "#5a7a3a";
+
+    /// <summary>Woods seen from far away.</summary>
+    public string Wood { get; set; } = "#33481f";
+    public FarmDef Farm { get; set; } = new();
+}
+
+/// <summary>What the fields around the cities of a landscape look like.</summary>
+public sealed class FarmDef
+{
+    /// <summary>Metres along a field; 0 = nobody farms here.</summary>
+    public float Size { get; set; }
+
+    /// <summary>Round fields around a turning sprinkler, as in deserts.</summary>
+    public bool Round { get; set; }
+
+    /// <summary>Up to four colours of crops and ploughed earth.</summary>
+    public string[] Colors { get; set; } = [];
 }
 
 public sealed class DifficultyDef

@@ -221,7 +221,7 @@ public partial class StrikePanel : PanelContainer
                 _s.Rig.JumpTo(t.Pos, false);
                 if (d.Pattern == StrikePattern.Line)
                 {
-                    var dir = System.Numerics.Vector2.Normalize(t.Pos - _s.Player.Home) * d.LineLength / 2;
+                    var dir = System.Numerics.Vector2.Normalize(t.Pos - _s.Player.Home) * plan.Row / 2;
                     plan.Aim(t.Pos - dir, t.Pos + dir, 0);
                 }
                 else

@@ -15,7 +15,8 @@ public partial class SkyView : Node3D
         {
             "dawn" => new(19, 118, "#ffd2a8", 1.6f, "#6a93c4", "#e6cdb8", 0.95f, 0.3f),
             "dusk" => new(18, -112, "#ffb88a", 1.75f, "#6478b4", "#d3aeb0", 1.1f, 0.55f),
-            "night" => new(48, 40, "#b4c8ff", 0.86f, "#1a2a55", "#364c7c", 1.35f, 1),
+            // a night as films show it: blue and dark, but everything can be seen
+            "night" => new(48, 40, "#b4c8ff", 1.15f, "#1e3164", "#3d5588", 2.7f, 1),
             _ => new(54, 38, "#fff2dc", 1.75f, "#4f86c4", "#b9d2e6", 1.0f, 0),
         };
 
@@ -35,6 +36,9 @@ public partial class SkyView : Node3D
     public DirectionalLight3D Sun { get; private set; } = null!;
     public Godot.Environment Env { get; private set; } = null!;
     public string FallKind { get; private set; } = "";
+
+    /// <summary>Colour of the sky halfway up, which lights the shaded side of smoke.</summary>
+    public Color Middle { get; private set; }
 
     /// <summary>Called when lightning strikes, so the thunder can follow.</summary>
     public event Action? Thunder;
@@ -66,13 +70,35 @@ public partial class SkyView : Node3D
         haze = haze.Lerp(Color.FromHtml("#0d1626"), _light.Night * 0.82f);
         skyTop = skyTop.Lerp(haze, gloom * 0.85f);
         horizon = horizon.Lerp(haze, gloom * 0.9f);
+        Middle = skyTop.Lerp(horizon, 0.5f);
+        var paper = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sky.gdshader") };
+        paper.SetShaderParameter("cloud_map", Content.Texture("textures/noise")!);
+        paper.SetShaderParameter("top", skyTop);
+        paper.SetShaderParameter("horizon", horizon);
+        paper.SetShaderParameter(
+            "cloud_light",
+            sunColor.Lerp(Colors.White, 0.45f).Lerp(haze.Lightened(0.12f), gloom).Lerp(horizon.Lightened(0.08f), _light.Night * 0.85f)
+        );
+        paper.SetShaderParameter("cloud_dark", haze.Lerp(skyTop, 0.25f).Darkened(gloom * 0.18f));
+        paper.SetShaderParameter("stars", gloom > 0 ? 0 : MathF.Max(0, _light.Night - 0.4f) * 1.5f);
+        paper.SetShaderParameter(
+            "cover",
+            _weather.Id switch
+            {
+                "clear" => 0.38f,
+                "heat" => 0.14f,
+                "overcast" or "snow" => 0.92f,
+                "sandstorm" or "fog" => 0,
+                _ => 1f,
+            }
+        );
 
         Sun = new DirectionalLight3D
         {
             RotationDegrees = new Vector3(-_light.Height, _light.Turn, 0),
             LightColor = sunColor.Lerp(haze, gloom * 0.5f),
             LightAngularDistance = 0.6f,
-            LightEnergy = _baseSun = _light.Power * (light ? 0.70f : 1) * (1 - gloom * 0.66f) * (heat ? 1.12f : 1),
+            LightEnergy = _baseSun = _light.Power * (light ? 0.70f : 1) * (1 - gloom * (0.66f - 0.3f * _light.Night)) * (heat ? 1.12f : 1),
             ShadowEnabled = q.ShadowSize > 0,
             ShadowOpacity = 0.92f,
             ShadowBias = 0.06f,
@@ -107,20 +133,12 @@ public partial class SkyView : Node3D
             BackgroundMode = Godot.Environment.BGMode.Sky,
             Sky = new Sky
             {
-                SkyMaterial = new ProceduralSkyMaterial
-                {
-                    SkyTopColor = skyTop,
-                    SkyHorizonColor = horizon,
-                    GroundBottomColor = horizon.Darkened(0.6f),
-                    GroundHorizonColor = horizon,
-                    SkyCurve = 0.12f,
-                    SunAngleMax = 12,
-                    SunCurve = 0.1f,
-                },
+                SkyMaterial = paper,
                 RadianceSize = Sky.RadianceSizeEnum.Size64,
+                ProcessMode = Sky.ProcessModeEnum.Quality,
             },
             AmbientLightSource = Godot.Environment.AmbientSource.Sky,
-            AmbientLightEnergy = _baseAmbient = _light.Ambient * (light ? 0.72f : 1) * (1 + gloom * 0.25f),
+            AmbientLightEnergy = _baseAmbient = _light.Ambient * (light ? 0.72f : 1) * (1 + gloom * (0.25f + 1.2f * _light.Night)),
             AmbientLightSkyContribution = 0.75f,
             AmbientLightColor = skyTop.Lerp(Colors.White, 0.4f),
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
@@ -135,16 +153,22 @@ public partial class SkyView : Node3D
             FogLightEnergy = 0.9f,
             FogSunScatter = 0.08f,
             FogAerialPerspective = 0.3f,
+            FogSkyAffect = _weather.Id switch
+            {
+                "fog" or "blizzard" or "sandstorm" => 0.9f,
+                "storm" or "rain" or "snow" => 0.4f,
+                _ => 0.08f,
+            },
             FogDensity = _weather.Id switch
             {
-                "fog" => 0.0040f,
-                "blizzard" => 0.0032f,
-                "sandstorm" => 0.0030f,
-                "storm" => 0.0013f,
-                "snow" => 0.0012f,
-                "rain" => 0.0013f,
-                "heat" => 0.0006f,
-                _ => 0.00022f,
+                "fog" => 0.0017f,
+                "blizzard" => 0.0014f,
+                "sandstorm" => 0.0013f,
+                "storm" => 0.00056f,
+                "snow" => 0.0005f,
+                "rain" => 0.00056f,
+                "heat" => 0.00026f,
+                _ => 0.0001f,
             },
             GlowEnabled = q.Glow,
             GlowIntensity = 0.75f,
@@ -164,9 +188,10 @@ public partial class SkyView : Node3D
         if (q.FogVolume && gloom > 0.3f)
         {
             Env.VolumetricFogEnabled = true;
-            Env.VolumetricFogDensity = 0.004f;
+            Env.VolumetricFogDensity = 0.00032f * (1 - 0.3f * _light.Night);
             Env.VolumetricFogAlbedo = haze.Lightened(0.3f);
-            Env.VolumetricFogLength = 240;
+            Env.VolumetricFogAmbientInject = 0.25f;
+            Env.VolumetricFogLength = 1500;
         }
         AddChild(new WorldEnvironment { Environment = Env });
 
@@ -275,7 +300,7 @@ public partial class SkyView : Node3D
             Mesh = mesh,
             MaterialOverride = _fallMat,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            CustomAabb = new Aabb(new Vector3(-3000, -200, -3000), new Vector3(6000, 800, 6000)),
+            CustomAabb = new Aabb(new Vector3(-9000, -400, -9000), new Vector3(26000, 5000, 26000)),
         };
         AddChild(_fall);
     }
@@ -283,15 +308,16 @@ public partial class SkyView : Node3D
     /// <summary>Keeps falling rain around the camera and flashes lightning.</summary>
     public void Update(double delta, Vector3 focus, Vector3 camera)
     {
-        _fallMat?.SetShaderParameter("center", focus.Lerp(camera, 0.55f));
-        // shadows reach as far as the camera looks; from orbit they would only cost time
         float far = camera.DistanceTo(focus);
+        // rain falls in front of the eye, not somewhere far below
+        _fallMat?.SetShaderParameter("center", camera + (focus - camera).Normalized() * MathF.Min(far * 0.45f, 62));
+        // shadows reach as far as the camera looks; from orbit they would only cost time
         if (_shadowReach > 0)
         {
-            bool on = far < 800;
+            bool on = far < 1500;
             if (Sun.ShadowEnabled != on)
                 Sun.ShadowEnabled = on;
-            Sun.DirectionalShadowMaxDistance = Math.Clamp(far * 1.75f + 40, _shadowReach * 0.6f, _shadowReach * 3.2f);
+            Sun.DirectionalShadowMaxDistance = Math.Clamp(far * 1.75f + 40, _shadowReach * 0.6f, MathF.Max(_shadowReach * 3.2f, far * 1.35f));
         }
         if (_weather.Id != "storm")
             return;

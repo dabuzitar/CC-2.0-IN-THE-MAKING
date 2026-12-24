@@ -107,10 +107,16 @@ public sealed class GameMap
     /// <summary>Height points along one side of a cell.</summary>
     public const int Fine = 2;
 
+    /// <summary>What is wrong with this map, or empty; and how many had to be drawn until one was right.</summary>
+    public string Flaw = "";
+    public int Attempts;
+
     /// <summary>Metres between two height points.</summary>
     public const float Step = Cell / Fine;
     public const float SeaLevel = 0f;
-    public const float DeckHeight = 4.6f;
+
+    /// <summary>Height of all bridges. Where warships sail they are high enough to pass below.</summary>
+    public float DeckHeight = 4.6f;
 
     /// <summary>Cells along one side of a block. Blocks are the unit in which changes of the ground are tracked.</summary>
     public const int Block = 8;
@@ -124,6 +130,9 @@ public sealed class GameMap
     public readonly float[] Heights;
     public readonly Ground[] Kind;
     public readonly int[] Occupant;
+
+    /// <summary>Deep water below a high bridge, clear of its piers.</summary>
+    public readonly bool[] Fairway;
 
     /// <summary>Goes up whenever something blocks or frees a cell, so stored routes can be refreshed.</summary>
     public int Version { get; private set; }
@@ -159,6 +168,7 @@ public sealed class GameMap
         Heights = new float[Row * Rows];
         Kind = new Ground[w * h];
         Occupant = new int[w * h];
+        Fairway = new bool[w * h];
         BlocksX = (w + Block - 1) / Block;
         BlocksY = (h + Block - 1) / Block;
         BlockStamp = new int[BlocksX * BlocksY];
@@ -241,7 +251,9 @@ public sealed class GameMap
             _ => g is not (Ground.Water or Ground.Cliff),
         };
 
-    public bool Passable(int index, MoveClass m) => m is MoveClass.Hover or MoveClass.Jet or MoveClass.Wing || (Occupant[index] == 0 && GroundAllows(Kind[index], m));
+    public bool Passable(int index, MoveClass m) =>
+        m is MoveClass.Hover or MoveClass.Jet or MoveClass.Wing
+        || (Occupant[index] == 0 && (GroundAllows(Kind[index], m) || (m == MoveClass.Ship && Fairway[index] && Kind[index] == Ground.Bridge)));
 
     public bool Passable(Vector2 p, MoveClass m) => Inside(p) && Passable(IndexOf(p), m);
 

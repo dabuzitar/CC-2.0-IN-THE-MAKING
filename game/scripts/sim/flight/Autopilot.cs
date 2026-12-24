@@ -3,8 +3,8 @@ using System.Numerics;
 
 namespace Meridian.Sim;
 
-/// <summary>Turns "fly there" into bank, lift and throttle, and keeps clear of the ground.</summary>
-public sealed class Autopilot(World w)
+/// <summary>Turns "fly there" into bank, lift and throttle, and keeps clear of the ground and of high buildings.</summary>
+public sealed class Autopilot(World w, Skyline roofs)
 {
     private const float G = Atmosphere.Gravity;
 
@@ -87,11 +87,16 @@ public sealed class Autopilot(World w)
 
     private void Level(Entity e, float side, float height, float speed, bool burner, float mostG)
     {
-        // up and down: hold the height above the ground that is coming
+        // up and down: hold the height above the ground that is coming, and more above a city with towers
         float reach = MathF.Max(e.Speed * 2.4f, 60),
-            ground = MathF.Max(GroundAt(e.Pos), MathF.Max(GroundAt(e.Pos + e.Forward * (reach * 0.5f)), GroundAt(e.Pos + e.Forward * reach))),
+            goal = 0,
             steep = e.Def.Flight!.MaxG > 4 ? 0.34f : 0.16f;
-        float climb = Math.Clamp((ground + height - e.Alt) / reach, -steep * 0.7f, steep);
+        for (int k = 0; k <= 2; k++)
+        {
+            Vector2 p = e.Pos + e.Forward * (reach * 0.5f * k);
+            goal = MathF.Max(goal, MathF.Max(GroundAt(p) + height, roofs.At(p) + 32));
+        }
+        float climb = Math.Clamp((goal - e.Alt) / reach, -steep * 0.7f, steep);
         Bend(e, side, MathF.Max(climb, Lowest(e, height * 0.55f)), speed, burner, mostG);
     }
 
@@ -100,14 +105,15 @@ public sealed class Autopilot(World w)
 
     private float GroundAt(Vector2 p) => MathF.Max(w.Map.SurfaceAt(w.Map.Clamp(p)), 0);
 
-    /// <summary>The flattest climb that still clears every hill within the next seconds.</summary>
+    /// <summary>The flattest climb that still clears every hill and every roof within the next seconds.</summary>
     private float Lowest(Entity e, float clear = 26)
     {
         float low = -1.2f;
         for (int k = 1; k <= 7; k++)
         {
             float x = k * MathF.Max(e.Speed * 0.75f, 25);
-            low = MathF.Max(low, MathF.Atan((GroundAt(e.Pos + e.Forward * x) + clear - e.Alt) / x));
+            Vector2 p = e.Pos + e.Forward * x;
+            low = MathF.Max(low, MathF.Atan((MathF.Max(GroundAt(p) + clear, roofs.At(p) + 16) - e.Alt) / x));
         }
         return MathF.Min(low, e.Def.Flight!.MaxG > 4 ? 0.7f : 0.3f);
     }

@@ -41,6 +41,8 @@ switch (Arg(0, "check"))
     case "maps":
         Maps();
         return 0;
+    case "ships":
+        return Ships();
     case "ladder":
         return Ladder(int.Parse(Arg(1, "24")));
     case "countries":
@@ -155,18 +157,65 @@ void Single()
 void Maps()
 {
     string[] places = ["averica", "polavia", "japora", "indara", "aegyra", "brazura", "chilena_alta", "norveig", "rusovia", "danmere", "thaimara"];
-    var jobs = places.Where(data.Countries.ContainsKey).SelectMany(p => new[] { "small", "medium", "large" }.Select(s => (p, s))).ToList();
+    if (args.Length > 1)
+        places = [args[1]];
+    var jobs = places
+        .Where(data.Countries.ContainsKey)
+        .SelectMany(p => (args.Length > 2 ? new[] { args[2] } : new[] { "small", "medium", "large" }).Select(s => (p, s)))
+        .ToList();
     var lines = new ConcurrentBag<string>();
     Parallel.ForEach(jobs, parallel, j =>
     {
         var clock = Stopwatch.StartNew();
         var m = MapGenerator.Create(data.Countries[j.p], data.Biomes[data.Countries[j.p].Biome], j.s, 2, 77);
         lines.Add(
-            $"{j.p, -13} {j.s, -7} {m.Layout, -8} {m.W}x{m.H}, bases {Vector2.Distance(m.Starts[0], m.Starts[1]):0} m apart, trees {m.Props.Count(p => p.Kind == 0)}, bushes {m.Props.Count(p => p.Kind == 1)}, rocks {m.Props.Count(p => p.Kind == 2)}, houses {m.CityBuildings.Count}, zones {m.Zones.Count} ({string.Join(" ", m.Zones.Select(z => $"{z.Extent:0}"))}), roads {m.Roads.Count}, bridges {m.Bridges.Count}, heights {m.Heights.Min():0} to {m.Heights.Max():0} m, {clock.ElapsedMilliseconds} ms"
+            $"{j.p, -13} {j.s, -7} {m.Layout, -8} {m.W}x{m.H}, bases {Vector2.Distance(m.Starts[0], m.Starts[1]):0} m apart, trees {m.Props.Count(p => p.Kind == 0)}, bushes {m.Props.Count(p => p.Kind == 1)}, rocks {m.Props.Count(p => p.Kind == 2)}, houses {m.CityBuildings.Count}, zones {m.Zones.Count} ({string.Join(" ", m.Zones.Select(z => $"{z.Extent:0}"))}), roads {m.Roads.Count}, bridges {m.Bridges.Count}, heights {m.Heights.Min():0} to {m.Heights.Max():0} m, {clock.ElapsedMilliseconds} ms, attempts {m.Attempts}{(m.Flaw == "" ? "" : ", WRONG: " + m.Flaw)}"
         );
     });
     foreach (string l in lines.OrderBy(l => l))
         Console.WriteLine(l);
+}
+
+// Every class of ship sails from its own harbour to the enemy's, and back below the bridge in the middle.
+int Ships()
+{
+    var lines = new ConcurrentBag<string>();
+    int faults = 0;
+    Parallel.ForEach(new[] { "small", "medium", "large" }, parallel, size =>
+    {
+        var settings = Settings("japora", "rusovia", "easy", "easy", size, 5, "japora");
+        foreach (var p in settings.Players)
+            p.Computer = false;
+        var w = Match.Create(data, settings);
+        foreach (var def in data.Entities.Values.Where(d => d.IsNaval && d.Speed > 0 && !d.IsBuilding))
+        {
+            var ship = w.Create(def, 0, w.Movement.FreeSpotNear(w.Map.Harbours[0], def.Move, 0), 0);
+            ship.Health = ship.MaxHealth = 1e9f;
+            Vector2 start = ship.Pos;
+            string line = $"{size, -7} {def.Id, -18}";
+            foreach (Vector2 goal in new[] { w.Map.Harbours[1], start })
+            {
+                w.Commands.Enqueue(new Command(CommandKind.Move, 0) { Units = [ship.Id], Pos = goal });
+                float from = w.Time,
+                    way = Vector2.Distance(ship.Pos, goal);
+                while (w.Time < from + 1500 && (w.Time < from + 3 || ship.Order != Order.Idle))
+                {
+                    w.Step();
+                    w.Events.Clear();
+                }
+                float left = Vector2.Distance(ship.Pos, goal);
+                line += $"  {way:0} m in {w.Time - from:0} s, {left:0} m short";
+                if (left > 120)
+                    Interlocked.Increment(ref faults);
+            }
+            lines.Add(line);
+            ship.Health = 0;
+        }
+    });
+    foreach (string l in lines.OrderBy(l => l))
+        Console.WriteLine(l);
+    Console.WriteLine($"{faults} ships did not arrive");
+    return faults == 0 ? 0 : 1;
 }
 
 void Report(World w)
@@ -366,7 +415,9 @@ int Flight(string only, string file, string strike, string size)
 {
     int faults = 0;
     Console.WriteLine("figures at 110 m with half fuel and no load");
-    Console.WriteLine($"{"", -20} {"stall", 6} {"dry", 6} {"burner", 7} {"Mach", 5} {"7 g circle", 11} {"holds", 6} {"climbs", 7} {"take-off", 9} {"run, full load", 15}");
+    Console.WriteLine(
+        $"{"", -20} {"stall", 6} {"dry", 6} {"burner", 7} {"Mach", 5} {"7 g circle", 11} {"holds", 6} {"climbs", 7} {"take-off", 9} {"run, full load", 15}"
+    );
     foreach (var d in data.Entities.Values.Where(d => d.Flight != null).OrderBy(d => d.Kind).ThenBy(d => d.Id))
     {
         var f = d.Flight!;
@@ -402,8 +453,23 @@ int Flight(string only, string file, string strike, string size)
         for (int i = 0; i < 3 && Station(w, d, field) is { } jet; i++)
             jets.Add(jet);
         w.Step();
-        string load = strike != "" ? strike : d.Loads.Keys.First(k => data.Strikes[k].Pattern is StrikePattern.Point or StrikePattern.Spread && data.Weapons[data.Strikes[k].Weapon].Projectile == ProjectileKind.Bomb);
-        w.Commands.Enqueue(new Command(CommandKind.Strike, 0) { Id = load, Units = [.. jets.Select(j => j.Id)], Pos = target.Pos, Pos2 = target.Pos + new Vector2(200, 0), Target = data.Strikes[load].Pattern == StrikePattern.Line ? 0 : target.Id });
+        string load =
+            strike != ""
+                ? strike
+                : d.Loads.Keys.First(k =>
+                    data.Strikes[k].Pattern is StrikePattern.Point or StrikePattern.Spread
+                    && data.Weapons[data.Strikes[k].Weapon].Projectile == ProjectileKind.Bomb
+                );
+        w.Commands.Enqueue(
+            new Command(CommandKind.Strike, 0)
+            {
+                Id = load,
+                Units = [.. jets.Select(j => j.Id)],
+                Pos = target.Pos,
+                Pos2 = target.Pos + new Vector2(200, 0),
+                Target = data.Strikes[load].Pattern == StrikePattern.Line ? 0 : target.Id,
+            }
+        );
         float slowest = 999,
             fastest = 0,
             hardest = 0,
@@ -428,7 +494,9 @@ int Flight(string only, string file, string strike, string size)
             if (hit == 0 && target.Health < target.MaxHealth - 1)
                 hit = w.Time;
             foreach (var j in jets.Where(j => !j.Alive && said.TryAdd(-j.Id, AirPhase.Parked)))
-                log.Add($"LOST {w.Time:0} {j.Air!.Phase} {j.Air.Leg} at {j.Alt:0} m, {j.Speed:0} m/s, {Vector2.Distance(j.Pos, field.Pos):0} m from home, hit by {w.Get(j.LastHitBy)?.Def.Id ?? "?"} {(w.Tick - j.LastHitTick) / 20f:0.0} s before");
+                log.Add(
+                    $"LOST {w.Time:0} {j.Air!.Phase} {j.Air.Leg} at {j.Alt:0} m, {j.Speed:0} m/s, {Vector2.Distance(j.Pos, field.Pos):0} m from home, hit by {w.Get(j.LastHitBy)?.Def.Id ?? "?"} {(w.Tick - j.LastHitTick) / 20f:0.0} s before"
+                );
             foreach (var j in jets.Where(j => j.Alive))
             {
                 var f = j.Flight!;
@@ -440,7 +508,11 @@ int Flight(string only, string file, string strike, string size)
                 }
                 if (file != "")
                     lock (track)
-                        track.Add(FormattableString.Invariant($"{jets.IndexOf(j)};{w.Time:0.00};{j.Pos.X:0.0};{j.Pos.Y:0.0};{j.Alt:0.0};{w.Map.SurfaceAt(w.Map.Clamp(j.Pos)):0.0};{j.Speed:0.0};{f.Bank:0.000};{f.Climb:0.000};{f.Load:0.00};{f.Throttle:0.00};{(f.Burner ? 1 : 0)};{j.Air.Phase};{j.Air.Leg}"));
+                        track.Add(
+                            FormattableString.Invariant(
+                                $"{jets.IndexOf(j)};{w.Time:0.00};{j.Pos.X:0.0};{j.Pos.Y:0.0};{j.Alt:0.0};{w.Map.SurfaceAt(w.Map.Clamp(j.Pos)):0.0};{j.Speed:0.0};{f.Bank:0.000};{f.Climb:0.000};{f.Load:0.00};{f.Throttle:0.00};{(f.Burner ? 1 : 0)};{j.Air.Phase};{j.Air.Leg}"
+                            )
+                        );
                 float moved = Vector2.Distance(j.Pos, j.PrevPos);
                 jump = MathF.Max(jump, moved - j.Speed / 20);
                 if (!j.Flying)
@@ -545,7 +617,8 @@ void PlainAttacks()
                 hits.Add($"{Vector2.Distance(new(e.From.X, e.From.Z), target.Pos):0}");
             w.Events.Clear();
         }
-        lines[d.Id] = $"   attack      {d.Id, -20} x{jets.Count}  target down to {least * 100, 3:0}%, hits at a distance of {string.Join(" ", hits.Take(14))} m";
+        lines[d.Id] =
+            $"   attack      {d.Id, -20} x{jets.Count}  target down to {least * 100, 3:0}%, hits at a distance of {string.Join(" ", hits.Take(14))} m";
     });
     foreach (var l in lines.OrderBy(l => l.Key))
         Console.WriteLine(l.Value);

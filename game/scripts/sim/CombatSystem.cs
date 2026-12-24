@@ -150,15 +150,7 @@ public sealed class CombatSystem(World w)
             OrderKind.Idle when !e.Def.IsBuilding && !e.Contained => reach + 25,
             _ => reach,
         };
-        if (
-            current != null
-            && (
-                !w.Hostile(e, current)
-                || current.Contained
-                || !w.Vision.CanSee(e.Owner, current)
-                || current.GapTo(e.Pos) > look * 1.15f
-            )
-        )
+        if (current != null && (!w.Hostile(e, current) || current.Contained || !w.Vision.CanSee(e.Owner, current) || current.GapTo(e.Pos) > look * 1.15f))
             current = null;
 
         Vector2 from = FirePos(e);

@@ -3,7 +3,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 
 // Smoke ribbons behind rockets and missiles (see Ribbons.cs).
 //   VERTEX = point on the middle line, NORMAL = direction of the trail
-//   UV.x = distance of this edge from the middle line, UV.y = length along the ribbon in widths, UV2.x = age 0..1
+//   UV.x = distance of this edge from the middle line, UV.y = length along the ribbon in widths, UV2.x = age 0..1, negative = vapour
 //   UV2.y = 2 * random number + 0.25 + light of the engine on fresh smoke 0..1
 #include "res://shaders/colour.gdshaderinc"
 uniform vec3 sun_color = vec3(1.0);
@@ -19,7 +19,7 @@ void vertex() {
 }
 
 void fragment() {
-	float x = UV.x * 2.0 - 1.0, age = UV2.x, seed = floor(UV2.y * 0.5), hot = clamp(UV2.y - seed * 2.0 - 0.25, 0.0, 1.0);
+	float x = UV.x * 2.0 - 1.0, age = abs(UV2.x), seed = floor(UV2.y * 0.5), hot = clamp(UV2.y - seed * 2.0 - 0.25, 0.0, 1.0);
 	// The pattern sticks to the smoke. It is measured in widths of the fresh trail in both directions, so billows are
 	// as long as they are wide. The first factor is the growth of the ribbon as in Ribbons.Draw.
 	vec2 q = vec2(x * 0.5 * (0.35 + 2.1 * sqrt(age)), UV.y) + seed * vec2(0.37, 0.73);
@@ -39,4 +39,8 @@ void fragment() {
 	float light = 0.36 + 0.42 * n + 0.22 * x * up + dot(slope, vec2(up, 0.5)) * mix(0.42, 0.24, age);
 	ALBEDO = SHINE(COLOR.rgb * (sky_color * 0.8 + sun_color * clamp(light, 0.12, 1.05)) + vec3(2.6, 0.95, 0.25) * hot * hot * (1.0 - 0.6 * abs(x)));
 	ALPHA = COLOR.a * edge * body;
+	if (UV2.x < 0.0) {
+		ALBEDO = SHINE(COLOR.rgb * (sky_color * 0.9 + sun_color * 0.62));
+		ALPHA = COLOR.a * exp(-x * x * 5.0) * smoothstep(1.0, 0.8, abs(x));
+	}
 }

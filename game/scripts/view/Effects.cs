@@ -52,6 +52,9 @@ public sealed class EffectDef
 
     /// <summary>Burning pieces that fly off and draw smoke behind them.</summary>
     public int Streamers { get; set; }
+
+    /// <summary>Blast radius of the weapon for which the sizes in the file are right; 0 = never made larger or smaller.</summary>
+    public float Splash { get; set; }
     public EffectLayer[] Layers { get; set; } = [];
 }
 
@@ -127,7 +130,9 @@ public partial class Effects : Node3D
             Vel;
         public float Age,
             Life,
-            Size;
+            Size,
+            Glow;
+        public Vector3 Color;
         public Ribbons.Ribbon Smoke;
     }
 
@@ -164,8 +169,8 @@ public partial class Effects : Node3D
     /// <summary>Slow drift of smoke, in metres per second.</summary>
     public Vector3 Wind { get; set; } = new(0.7f, 0, 0.35f);
 
-    /// <summary>Colour of the earth that shells throw up here; effects use it as the colour "soil".</summary>
-    public Color Soil { get; set; } = new("#6b5640");
+    /// <summary>Colour of what an explosion throws up at a place: earth, or concrete dust in a city. Effects use it as the colour "soil".</summary>
+    public Func<Vector3, Color> SoilAt { get; set; } = _ => new Color("#6b5640");
 
     private float R(float a, float b) => a + (b - a) * _rng.NextSingle();
 
@@ -198,7 +203,7 @@ public partial class Effects : Node3D
             Multimesh = _multi,
             MaterialOverride = _mat,
             CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
-            CustomAabb = new Aabb(new Vector3(-4000, -400, -4000), new Vector3(8000, 1200, 8000)),
+            CustomAabb = new Aabb(new Vector3(-9000, -400, -9000), new Vector3(26000, 5000, 26000)),
         };
         AddChild(_node);
         _lamps = new Lamp[q.Lights];
@@ -279,10 +284,7 @@ public partial class Effects : Node3D
     public void SetLight(SkyView sky)
     {
         Color sun = sky.Sun.LightColor * sky.Sun.LightEnergy * 0.62f;
-        var top =
-            ((ProceduralSkyMaterial)sky.Env.Sky.SkyMaterial).SkyTopColor.Lerp(((ProceduralSkyMaterial)sky.Env.Sky.SkyMaterial).SkyHorizonColor, 0.5f)
-            * sky.Env.AmbientLightEnergy
-            * 0.75f;
+        var top = sky.Middle * sky.Env.AmbientLightEnergy * 0.75f;
         foreach (var m in new[] { _mat, Ribbons.Paint })
         {
             m.SetShaderParameter("sun_color", new Vector3(sun.R, sun.G, sun.B));
@@ -327,6 +329,24 @@ public partial class Effects : Node3D
 
     private static Vector3 Rgb(Color c) => new(c.R, c.G, c.B);
 
+    /// <summary>How much larger or smaller an effect has to be for a weapon with this blast radius.</summary>
+    public float ScaleOf(string id, float splash) => _defs.TryGetValue(id, out var d) && d.Splash > 0 ? Math.Clamp(splash / d.Splash, 0.55f, 3) : 1;
+
+    /// <summary>A burning lure that an aircraft throws out against missiles.</summary>
+    public void Flare(Vector3 pos, Vector3 vel) =>
+        _streamers.Add(
+            new Streamer
+            {
+                Pos = pos,
+                Vel = vel,
+                Life = R(2.4f, 3.2f),
+                Size = 2.6f,
+                Color = new Vector3(1, 0.86f, 0.66f),
+                Glow = 13,
+                Smoke = Ribbons.Start(1.1f, R(2.4f, 3.4f), new Color(0.86f, 0.86f, 0.88f), 0.7f, 1),
+            }
+        );
+
     /// <summary>Plays an effect from data/effects.</summary>
     /// <param name="scale">1 = as written in the file.</param>
     public void Play(string id, Vector3 pos, float scale = 1)
@@ -338,10 +358,11 @@ public partial class Effects : Node3D
             if (d == null)
                 return;
         }
+        Color soil = SoilAt(pos);
         foreach (var l in d.Layers)
         {
             int n = l.Count <= 2 ? l.Count : Math.Max(1, (int)MathF.Round(l.Count * _amount));
-            Vector3 color = Rgb(l.Color == "soil" ? Soil : Color.FromHtml(l.Color));
+            Vector3 color = Rgb(l.Color == "soil" ? soil : Color.FromHtml(l.Color));
             for (int i = 0; i < n; i++)
             {
                 float a = R(0, Mathf.Tau),
@@ -405,9 +426,11 @@ public partial class Effects : Node3D
                 {
                     Pos = pos + Vector3.Up,
                     Vel = new Vector3(MathF.Cos(a), up, MathF.Sin(a)) * speed,
-                    Life = R(1.3f, 2.6f),
+                    Life = R(1.8f, 3.6f),
                     Size = size,
-                    Smoke = Ribbons.Start(size * 0.75f, R(1.3f, 2.4f), new Color(0.36f, 0.34f, 0.32f), 0.62f),
+                    Color = new Vector3(1, 0.55f, 0.2f),
+                    Glow = 4.5f,
+                    Smoke = Ribbons.Start(size * 0.75f, R(1.6f, 3.0f), new Color(0.36f, 0.34f, 0.32f), 0.62f),
                 }
             );
         }
@@ -499,13 +522,13 @@ public partial class Effects : Node3D
     }
 
     /// <summary>Glowing bullet that flies from a to b.</summary>
-    public void Tracer(Vector3 a, Vector3 b, Color color, float width)
+    /// <param name="speed">Metres per second.</param>
+    public void Tracer(Vector3 a, Vector3 b, Color color, float width, float speed)
     {
         Vector3 d = b - a;
         float len = d.Length();
         if (len < 1)
             return;
-        const float speed = 300;
         Add(
             new Piece
             {
@@ -516,7 +539,7 @@ public partial class Effects : Node3D
                 Grow = 1,
                 Alpha = 1,
                 Glow = 7,
-                Stretch = 0.020f,
+                Stretch = MathF.Min(6 + speed * 0.008f, len * 0.6f) / speed,
                 Color = Rgb(color),
                 Image = Spark,
             }
@@ -682,7 +705,7 @@ public partial class Effects : Node3D
                     Life = R(7, 14),
                     Size = R(9, 15) * k,
                     Grow = 2.3f,
-                    Color = Rgb(Soil.Lerp(new Color(0.6f, 0.55f, 0.48f), 0.5f)),
+                    Color = Rgb(SoilAt(pos).Lerp(new Color(0.6f, 0.55f, 0.48f), 0.5f)),
                     Alpha = 0.7f,
                     Rot = R(-0.6f, 0.6f),
                     Spin = R(-0.1f, 0.1f),
@@ -754,7 +777,7 @@ public partial class Effects : Node3D
         {
             var f = _streamers[i];
             f.Age += dt;
-            f.Vel = f.Vel * MathF.Exp(-0.35f * dt) + Vector3.Down * (17 * dt);
+            f.Vel = f.Vel * MathF.Exp(-0.35f * dt) + Vector3.Down * (9.81f * dt);
             f.Pos += f.Vel * dt;
             if (f.Age >= f.Life || f.Pos.Y < -0.5f)
             {
@@ -763,14 +786,14 @@ public partial class Effects : Node3D
             }
             _streamers[i] = f;
             float left = 1 - f.Age / f.Life;
-            Ribbons.Extend(f.Smoke, f.Pos, 1.6f / MathF.Max(0.4f, _amount));
+            Ribbons.Extend(f.Smoke, f.Pos, MathF.Max(1.6f, f.Vel.Length() * 0.03f) / MathF.Max(0.4f, _amount));
             _once.Add(
                 new Piece
                 {
                     Pos = f.Pos,
                     Size = f.Size * (0.5f + left),
-                    Color = new Vector3(1, 0.55f, 0.2f),
-                    Glow = 4.5f * left,
+                    Color = f.Color,
+                    Glow = f.Glow * left,
                     Alpha = 1,
                     Image = Glow,
                     Life = 1,
@@ -840,7 +863,7 @@ public partial class Effects : Node3D
                 alpha *= MathF.Min(1, t * 9) * (1 - t) * (1.35f - 0.35f * t);
             else if (p.Image is Ring or Dirt or Splash)
                 alpha *= 1 - t * t;
-            else if (p.Stretch < 0.03f || p.Image is Flash or Glow)
+            else if (p.Stretch < 0.05f || p.Image is Flash or Glow)
                 alpha *= p.Image == Spark && p.Vel.LengthSquared() > 40000 ? 1 : 1 - t;
         }
         Vector3 axis =

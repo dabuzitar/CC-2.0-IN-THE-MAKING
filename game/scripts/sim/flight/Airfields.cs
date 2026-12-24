@@ -156,7 +156,11 @@ public sealed class Airfields(World w)
         if (w.Tick < b.RunwayFreeAt || w.Tick < b.DisabledUntil)
             return false;
         foreach (int id in b.Slots!)
-            if (id != jet.Id && w.Get(id) is { Air: { } a } o && (a.Phase == AirPhase.Landing || (a.Phase == AirPhase.Approach && a.Path is { Left: < 1500 } && o.Flying)))
+            if (
+                id != jet.Id
+                && w.Get(id) is { Air: { } a } o
+                && (a.Phase == AirPhase.Landing || (a.Phase == AirPhase.Approach && a.Path is { Left: < 1500 } && o.Flying))
+            )
                 return false;
         return true;
     }

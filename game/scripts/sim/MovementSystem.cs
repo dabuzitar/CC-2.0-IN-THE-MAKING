@@ -313,7 +313,8 @@ public sealed class MovementSystem(World w)
         f.Bank += (Math.Clamp(MathF.Atan(Vector2.Dot(lean, across) / Atmosphere.Gravity), -0.6f, 0.6f) - f.Bank) * 0.13f;
 
         float ground = MathF.Max(w.Map.SurfaceAt(w.Map.Clamp(e.Pos)), MathF.Max(0, w.Map.SurfaceAt(w.Map.Clamp(e.Pos + f.Velocity * 2.2f)))),
-            hover = ground + d.Altitude;
+            roof = MathF.Max(w.Air.Roofs.At(e.Pos), MathF.Max(w.Air.Roofs.At(e.Pos + f.Velocity * 2.2f), w.Air.Roofs.At(e.Pos + f.Velocity * 4.5f))),
+            hover = MathF.Max(ground + d.Altitude, roof + 12);
         if (d.Expendable && t != null && left < 90)
             hover = MathF.Max(t.Alt + MathF.Min(t.Def.Height, 12) * 0.4f, hover * left / 90);
         float climb = Math.Clamp((hover - e.Alt) * 0.9f, d.Expendable ? -30 : -9, d.Expendable ? 25 : 13);
@@ -329,7 +330,10 @@ public sealed class MovementSystem(World w)
         var d = e.Def;
         var f = e.Flight!;
         var t = w.Get(e.Target);
-        Vector2 centre = t != null ? t.Pos : e.HasGoal ? e.Goal : e.Anchor;
+        Vector2 centre =
+            t != null ? t.Pos
+            : e.HasGoal ? e.Goal
+            : e.Anchor;
         float loiter = MathF.Max(FlightModel.StallSpeed(d.Flight!, f.Mass) * 1.45f, d.Speed * 0.75f),
             away = Vector2.Distance(e.Pos, centre),
             radius = FlightModel.TurnRadius(loiter, MathF.Min(1.55f, d.Flight!.MaxG * 0.7f));
@@ -371,7 +375,18 @@ public sealed class MovementSystem(World w)
         bool air = e.Def.Move == MoveClass.Hover;
         foreach (var o in w.Grid.Near(e.Pos, e.Def.Radius * 1.4f + (e.Def.IsNaval ? 56 : 9)))
         {
-            if (o.Id <= e.Id || !o.Alive || o.Def.IsBuilding || o.Contained || o.Air != null || o.Def.Move == MoveClass.Wing || (o.Def.Move == MoveClass.Hover) != air)
+            if (
+                o.Id <= e.Id
+                || !o.Alive
+                || o.Def.IsBuilding
+                || o.Contained
+                || o.Air != null
+                || o.Def.Move == MoveClass.Wing
+                || (o.Def.Move == MoveClass.Hover) != air
+            )
+                continue;
+            // a ship under a bridge does not touch the traffic on it
+            if (o.Def.IsNaval != e.Def.IsNaval)
                 continue;
             Vector2 gap = o.Pos - e.Pos;
             float dist = gap.Length();

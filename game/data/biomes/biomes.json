@@ -3,46 +3,54 @@
   {
     "id": "temperate", "name": "Temperate", "hills": 6, "trees": 0.95, "rocks": 0.25, "groundSpeed": 1,
     "layouts": ["river", "coast", "plain", "pass"], "ground": ["grass", "dirt", "rock", "sand"], "treeKind": "broadleaf",
-    "tint": "#ffffff", "waterColor": "#1f5d78", "mapColor": "#5f8b46"
+    "tint": "#ffffff", "waterColor": "#1f5d78", "mapColor": "#5f8b46", "wood": "#33481f",
+    "farm": { "size": 130, "colors": ["#6f8a3a", "#b7a455", "#54762f", "#7a6243"] }
   },
   {
     "id": "mediterranean", "name": "Mediterranean", "hills": 7, "trees": 0.6, "rocks": 0.45, "groundSpeed": 1,
     "layouts": ["coast", "strait", "river", "pass"], "ground": ["dry_grass", "dirt", "pale_rock", "sand"],
-    "treeKind": "cypress", "tint": "#fff6e6", "waterColor": "#1779a0", "mapColor": "#9aa257"
+    "treeKind": "cypress", "tint": "#fff6e6", "waterColor": "#1779a0", "mapColor": "#9aa257", "wood": "#47522b",
+    "farm": { "size": 95, "colors": ["#a8975a", "#7f8a48", "#c2ab68", "#8c6a48"] }
   },
   {
     "id": "desert", "name": "Desert", "hills": 6.5, "trees": 0.1, "rocks": 0.6, "groundSpeed": 1,
     "layouts": ["strait", "plain", "pass", "coast"], "ground": ["sand", "dry_dirt", "red_rock", "sand"], "treeKind": "palm",
-    "tint": "#fff1da", "waterColor": "#1f86a0", "mapColor": "#d8b272"
+    "tint": "#fff1da", "waterColor": "#1f86a0", "mapColor": "#d8b272", "wood": "#6b6a3a",
+    "farm": { "size": 260, "colors": ["#5f7f3c", "#7d8f45", "#9a8f55", "#4f7236"], "round": true }
   },
   {
     "id": "tropical", "name": "Tropical", "hills": 5.5, "trees": 1.35, "rocks": 0.2, "groundSpeed": 1,
     "layouts": ["river", "coast", "strait", "islands"], "ground": ["lush_grass", "dirt", "rock", "sand"],
-    "treeKind": "palm_jungle", "tint": "#f4ffee", "waterColor": "#13808f", "mapColor": "#3f8a45"
+    "treeKind": "palm_jungle", "tint": "#f4ffee", "waterColor": "#13808f", "mapColor": "#3f8a45", "wood": "#24421c",
+    "farm": { "size": 70, "colors": ["#6fa03e", "#4f8a3a", "#8fae4c", "#5d7a48"] }
   },
   {
     "id": "savanna", "name": "Savanna", "hills": 4.5, "trees": 0.4, "rocks": 0.35, "groundSpeed": 1,
     "layouts": ["river", "plain", "lake", "pass"], "ground": ["dry_grass", "red_dirt", "red_rock", "sand"],
-    "treeKind": "acacia", "tint": "#fff3dc", "waterColor": "#2f7d84", "mapColor": "#b6a354"
+    "treeKind": "acacia", "tint": "#fff3dc", "waterColor": "#2f7d84", "mapColor": "#b6a354", "wood": "#6f6a35",
+    "farm": { "size": 120, "colors": ["#a89455", "#8a8a45", "#b99f5c", "#8a5a3a"] }
   },
   {
     "id": "steppe", "name": "Steppe", "hills": 5, "trees": 0.18, "rocks": 0.4, "groundSpeed": 1,
     "layouts": ["plain", "river", "pass", "lake"], "ground": ["steppe_grass", "dry_dirt", "rock", "sand"],
-    "treeKind": "shrub", "tint": "#fffaf0", "waterColor": "#2c6b7e", "mapColor": "#a8a766"
+    "treeKind": "shrub", "tint": "#fffaf0", "waterColor": "#2c6b7e", "mapColor": "#a8a766", "wood": "#6a6b40",
+    "farm": { "size": 240, "colors": ["#c2a85a", "#a69650", "#8f8a4a", "#7b6546"] }
   },
   {
     "id": "mountain", "name": "Mountains", "hills": 10, "trees": 0.7, "rocks": 0.8, "groundSpeed": 1,
     "layouts": ["pass", "river", "lake"], "ground": ["alpine_grass", "dirt", "rock", "gravel"], "treeKind": "pine",
-    "tint": "#f7fbff", "waterColor": "#2a6f8c", "mapColor": "#7f9173"
+    "tint": "#f7fbff", "waterColor": "#2a6f8c", "mapColor": "#7f9173", "wood": "#27391f",
+    "farm": { "size": 80, "colors": ["#7a9148", "#8fa056", "#a89c5a", "#6f8a44"] }
   },
   {
     "id": "arctic", "name": "Arctic", "hills": 6, "trees": 0.45, "rocks": 0.5, "groundSpeed": 1,
     "layouts": ["coast", "lake", "strait", "river"], "ground": ["snow", "frozen_dirt", "dark_rock", "gravel"],
-    "treeKind": "snow_pine", "tint": "#f2f8ff", "waterColor": "#1d4f6b", "mapColor": "#dde7ee"
+    "treeKind": "snow_pine", "tint": "#f2f8ff", "waterColor": "#1d4f6b", "mapColor": "#dde7ee", "wood": "#4a5a58"
   },
   {
     "id": "islands", "name": "Islands", "hills": 5, "trees": 0.95, "rocks": 0.35, "groundSpeed": 1,
     "layouts": ["islands", "strait", "coast"], "ground": ["lush_grass", "dirt", "rock", "sand"], "treeKind": "palm",
-    "tint": "#fbfff2", "waterColor": "#1296ad", "mapColor": "#58a45f"
+    "tint": "#fbfff2", "waterColor": "#1296ad", "mapColor": "#58a45f", "wood": "#35602a",
+    "farm": { "size": 80, "colors": ["#74a348", "#5a8f42", "#a3ae58", "#8a7048"] }
   }
 ]

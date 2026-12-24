@@ -48,7 +48,7 @@ public sealed record Quality(int Level, string Name, string Description)
             ShadowDistance = 120,
             Trees = 0.8f,
             Particles = 0.6f,
-            LodDistance = 45,
+            LodDistance = 80,
             Lights = 4,
         },
         new(3, "Medium", "Ordinary gaming laptops")
@@ -59,7 +59,7 @@ public sealed record Quality(int Level, string Name, string Description)
             Smooth = true,
             Glow = true,
             Particles = 0.85f,
-            LodDistance = 90,
+            LodDistance = 170,
             Lights = 10,
             SoftParticles = true,
         },
@@ -73,7 +73,7 @@ public sealed record Quality(int Level, string Name, string Description)
             Glow = true,
             Ssao = true,
             Grass = 0.55f,
-            LodDistance = 160,
+            LodDistance = 320,
             Lights = 18,
             SoftParticles = true,
         },
@@ -89,7 +89,7 @@ public sealed record Quality(int Level, string Name, string Description)
             Ssil = true,
             FogVolume = true,
             Grass = 1,
-            LodDistance = 400,
+            LodDistance = 800,
             Lights = 32,
             SoftParticles = true,
         },
@@ -101,7 +101,7 @@ public sealed record Quality(int Level, string Name, string Description)
 /// <summary>What the mouse buttons do on the battlefield.</summary>
 public enum MouseScheme
 {
-    /// <summary>The left button decides what is attacked, the right button where everybody goes. Both select own units.</summary>
+    /// <summary>The left button attacks. The right button selects and decides where everybody goes, and never attacks.</summary>
     LeftAttacks,
 
     /// <summary>The left button selects and gives every order, the right button lets go. As in the classics of the genre.</summary>

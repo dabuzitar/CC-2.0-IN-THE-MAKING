@@ -93,7 +93,14 @@ public sealed class AttackRuns(World w, Autopilot pilot)
             float speed = full * pace;
             if (pace < 1 && speed < slowest)
                 break;
-            float run = ReleaseAt(e, d, speed, aim) + speed * (IsMissile(d) ? 1 : Agile(e) ? 2.4f : 6),
+            float run =
+                    ReleaseAt(e, d, speed, aim)
+                    + speed
+                        * (
+                            IsMissile(d) ? 1
+                            : Agile(e) ? 2.4f
+                            : 6
+                        ),
                 first = FlightModel.TurnRadius(MathF.Max(MathF.Min(speed, e.Speed * 1.2f), FlightModel.CornerSpeed(frame, e.Flight.Mass) * 0.8f), load),
                 last = FlightModel.TurnRadius(speed, load);
             for (int k = 0; k < ways; k++)
@@ -206,7 +213,9 @@ public sealed class AttackRuns(World w, Autopilot pilot)
         float along = Vector2.Dot(miss, e.Forward),
             across = MathF.Abs(miss.X * e.Forward.Y - miss.Y * e.Forward.X);
         // a bomb with wings may be released much earlier: it glides the rest of the way
-        float early = s.Def.Glide > 0 ? MathF.Max(40, s.Def.Range * 0.85f - Vector2.Distance(e.Pos, new Vector2(hit.X, hit.Z))) : s.Def.Turn > 0 ? 40 : 0,
+        float early = s.Def.Glide > 0 ? MathF.Max(40, s.Def.Range * 0.85f - Vector2.Distance(e.Pos, new Vector2(hit.X, hit.Z)))
+            : s.Def.Turn > 0 ? 40
+            : 0,
             over = s.Def.Glide > 0 ? 0 : seconds + 1.4f;
 
         bool row = to != null;
@@ -236,7 +245,15 @@ public sealed class AttackRuns(World w, Autopilot pilot)
         }
         if (along > half + early)
             return;
-        if (across > (s.Def.Glide > 0 ? 400 : s.Def.Turn > 0 ? 160 : MathF.Max(45, s.Def.Splash * 0.4f)) || along < -150)
+        if (
+            across
+                > (
+                    s.Def.Glide > 0 ? 400
+                    : s.Def.Turn > 0 ? 160
+                    : MathF.Max(45, s.Def.Splash * 0.4f)
+                )
+            || along < -150
+        )
         {
             Finish(a, 1.5f, 4); // not lined up: go round again
             return;
@@ -447,5 +464,11 @@ public sealed class AttackRuns(World w, Autopilot pilot)
 
     /// <summary>Hard turn across the path of a missile.</summary>
     public void Evade(Entity e, AirPart a) =>
-        pilot.Head(e, e.Pos + Geo.Rotate(e.Forward, a.DodgeSide * 1.5f) * 900, e.Def.Altitude * 0.8f, FlightModel.CornerSpeed(e.Def.Flight!, e.Flight!.Mass) * 1.25f, true);
+        pilot.Head(
+            e,
+            e.Pos + Geo.Rotate(e.Forward, a.DodgeSide * 1.5f) * 900,
+            e.Def.Altitude * 0.8f,
+            FlightModel.CornerSpeed(e.Def.Flight!, e.Flight!.Mass) * 1.25f,
+            true
+        );
 }

@@ -64,7 +64,7 @@ public partial class OptionsPanel : ColorRect
         other.AddChild(Look.Label("CONTROLS", 15, Look.Accent, true));
         Check(other, "Scroll at the edge of the screen", s.EdgeScroll, v => s.EdgeScroll = v);
         var mouse = new OptionButton { FocusMode = FocusModeEnum.None, CustomMinimumSize = new Vector2(360, 0) };
-        mouse.AddItem("Mouse: left attacks, right moves and selects");
+        mouse.AddItem("Mouse: right selects and moves, left attacks");
         mouse.AddItem("Mouse: left does everything, right lets go");
         mouse.AddItem("Mouse: left selects, right gives orders");
         mouse.Selected = (int)s.Mouse;

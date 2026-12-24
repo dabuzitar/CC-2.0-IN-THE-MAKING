@@ -192,9 +192,10 @@ public sealed class StrategicSystem(World w)
         if (ready > w.Tick)
             return $"Ready in {(ready - w.Tick) / World.TicksPerSecond + 1} s";
         // the smallest number of rounds that anything here could take along
-        int least = s.Method == StrikeMethod.Aircraft
-            ? w.Of(p.Id).Where(e => e.Def.Loads.ContainsKey(s.Id)).Select(e => PriceOf(e.Def, s)).DefaultIfEmpty(s.Cost).Min()
-            : s.Cost * Math.Max(1, s.Rounds);
+        int least =
+            s.Method == StrikeMethod.Aircraft
+                ? w.Of(p.Id).Where(e => e.Def.Loads.ContainsKey(s.Id)).Select(e => PriceOf(e.Def, s)).DefaultIfEmpty(s.Cost).Min()
+                : s.Cost * Math.Max(1, s.Rounds);
         return p.Money < least ? "Not enough money" : "";
     }
 
@@ -314,9 +315,7 @@ public sealed class StrategicSystem(World w)
                         e.DisabledUntil = Math.Max(e.DisabledUntil, until);
                 break;
             case OperationEffect.Sabotage:
-                if (
-                    w.Grid.Near(pos, 24).Where(e => e.Def.IsBuilding && w.Hostile(p.Id, e.Owner)).OrderBy(e => e.GapTo(pos)).FirstOrDefault() is { } victim
-                )
+                if (w.Grid.Near(pos, 24).Where(e => e.Def.IsBuilding && w.Hostile(p.Id, e.Owner)).OrderBy(e => e.GapTo(pos)).FirstOrDefault() is { } victim)
                     After(4, () =>
                     {
                         if (victim.Alive)
@@ -390,7 +389,7 @@ public sealed class StrategicSystem(World w)
         for (int i = 0; i < (int)o.Amount; i++)
         {
             int k = i;
-            After(2.5f + i * 0.25f, () =>
+            After(DropLead + i * DropGap + DropHeight / Descent, () =>
             {
                 Vector2 spot = w.Movement.FreeSpotNear(w.Map.Clamp(pos + Geo.Dir(k * 2.4f) * (8 + k * 2.6f)), def.Move, 0);
                 w.Create(def, p.Id, spot, Geo.Angle(pos - p.Home));
@@ -411,9 +410,23 @@ public sealed class StrategicSystem(World w)
         }
     }
 
-    /// <summary>Height and speed of the bombers that come from abroad.</summary>
-    public const float RaidHeight = 180,
-        RaidSpeed = 200;
+    // Aircraft from abroad: height above the ground in metres, metres per second,
+    // and the seconds they need from the edge of the picture to the target.
+    public const float RaidHeight = 116,
+        RaidSpeed = 200,
+        RaidLead = 7,
+        RaidLength = 460,
+        DropHeight = 95,
+        DropSpeed = 75,
+        DropLead = 9,
+        DropGap = 0.2f,
+        Descent = 9.5f;
+
+    /// <summary>How far ahead of its target a bomber has to let go of the bomb.</summary>
+    public static float ThrowOf(WeaponDef d) => Ballistics.Impact(new Vector3(0, RaidHeight, 0), new Vector3(RaidSpeed, 0, 0), d.Drag, 0).Point.X;
+
+    /// <summary>Direction in which the bombers of a raid fly: along the line that was drawn, or straight on from home.</summary>
+    public static Vector2 RaidWay(Player p, Vector2 pos, Vector2 pos2) => Geo.Normalize(Vector2.Distance(pos, pos2) > 5 ? pos2 - pos : pos - p.Home);
 
     /// <summary>Shells or bombs from beyond the edge of the map.</summary>
     private void Barrage(Player p, OperationDef o, Vector2 pos, int rounds, float radius, float seconds, Vector2 pos2 = default)
@@ -421,11 +434,24 @@ public sealed class StrategicSystem(World w)
         var d = w.Data.Weapons[o.Payload];
         Vector2 behind = w.Map.Clamp(p.Home + Geo.Normalize(p.Home - pos) * 420),
             along = Geo.Normalize(pos2 - pos);
+        float wait = 1.2f;
+        if (o.Effect == OperationEffect.AirRaid)
+        {
+            // three bombers side by side; their speed decides how quickly the row of bombs grows
+            float length = Math.Clamp(Vector2.Distance(pos, pos2), 120, RaidLength);
+            along = RaidWay(p, pos, pos2);
+            pos2 = pos + along * length;
+            seconds = length / RaidSpeed;
+            wait = RaidLead;
+        }
         for (int i = 0; i < rounds; i++)
         {
             float share = rounds < 2 ? 0 : i / (rounds - 1f);
-            Vector2 aim = o.Target == OperationTarget.Line ? Vector2.Lerp(pos, pos2, share) + w.Rng.InCircle(6) : pos + w.Rng.InCircle(radius);
-            After(1.2f + share * seconds, () =>
+            Vector2 aim =
+                o.Target == OperationTarget.Line
+                    ? Vector2.Lerp(pos, pos2, share) + new Vector2(-along.Y, along.X) * ((i % 3 - 1) * 26) + w.Rng.InCircle(6)
+                    : pos + w.Rng.InCircle(radius);
+            After(wait + share * seconds, () =>
             {
                 if (o.Effect == OperationEffect.Storm)
                 {
@@ -437,8 +463,7 @@ public sealed class StrategicSystem(World w)
                 {
                     // released by a bomber that is already past the edge of the picture: the bomb brings the bomber's speed along
                     var speed = new Vector3(along.X, 0, along.Y) * RaidSpeed;
-                    float thrown = Ballistics.Impact(new Vector3(0, RaidHeight, 0), new Vector3(RaidSpeed, 0, 0), d.Drag, 0).Point.X;
-                    Vector2 at = aim - along * thrown;
+                    Vector2 at = aim - along * ThrowOf(d);
                     w.Shots.Launch(d, p.Id, 0, new Vector3(at.X, ground + RaidHeight, at.Y), null, aim, d.Power, 100, 1, speed);
                     return;
                 }

@@ -17,7 +17,6 @@ public sealed class ProjectileSystem(World w)
 {
     private const float G = Atmosphere.Gravity,
         EntryHeight = 4200, // where a ballistic warhead enters the last part of its way
-        DiveSeconds = 3.2f,
         GliderHeight = 420,
         GliderSpeed = 1700;
 
@@ -159,7 +158,7 @@ public sealed class ProjectileSystem(World w)
                 break;
             case ProjectileKind.Ballistic:
                 p.Boost = 7;
-                p.Life = p.Boost + 3.5f + dist / 1000 + DiveSeconds;
+                p.Life = p.Boost + 3.5f + dist / 1000 + Projectile.DiveSeconds;
                 break;
             case ProjectileKind.Glider:
                 p.Boost = 3.4f;
@@ -188,7 +187,9 @@ public sealed class ProjectileSystem(World w)
                 {
                     ProjectileKind.Torpedo => 0,
                     ProjectileKind.Cruise => 0.6f,
-                    _ => d.Elevation > 0 ? d.Elevation * MathF.PI / 180 : air ? 0.85f : 0.1f,
+                    _ => d.Elevation > 0 ? d.Elevation * MathF.PI / 180
+                    : air ? 0.85f
+                    : 0.1f,
                 };
                 if (air)
                     lift = MathF.Max(lift, MathF.Atan2(end.Y - origin.Y, dist) + 0.1f);
@@ -229,7 +230,8 @@ public sealed class ProjectileSystem(World w)
         p.Velocity = p.Throw;
     }
 
-    private static float FlightTime(WeaponDef d, float dist) => Ballistics.Throw(Vector3.Zero, new Vector3(dist, 0, 0), (d.Elevation > 0 ? d.Elevation : 17) * MathF.PI / 180).Seconds;
+    private static float FlightTime(WeaponDef d, float dist) =>
+        Ballistics.Throw(Vector3.Zero, new Vector3(dist, 0, 0), (d.Elevation > 0 ? d.Elevation : 17) * MathF.PI / 180).Seconds;
 
     /// <summary>Fires at a missile or bomb in flight. Guns decide at once, missiles have to get there first.</summary>
     public void FireInterceptor(Entity e, WeaponDef d, Projectile target)
@@ -345,11 +347,11 @@ public sealed class ProjectileSystem(World w)
                 if (t <= p.Boost)
                     return Rise(p.Start, dir, t);
                 Vector3 entry = end - dir * (EntryHeight * 0.4f) + new Vector3(0, EntryHeight, 0),
-                    dive = (end - entry) / DiveSeconds;
+                    dive = (end - entry) / Projectile.DiveSeconds;
                 float rest = p.Life - t;
-                if (rest <= DiveSeconds)
+                if (rest <= Projectile.DiveSeconds)
                     return end - dive * rest;
-                float middle = p.Life - DiveSeconds - p.Boost;
+                float middle = p.Life - Projectile.DiveSeconds - p.Boost;
                 return Curve(Rise(p.Start, dir, p.Boost), RiseSpeed(dir, p.Boost), entry, dive, middle, (t - p.Boost) / middle);
             }
             case ProjectileKind.Glider:
@@ -439,7 +441,7 @@ public sealed class ProjectileSystem(World w)
         }
     }
 
-    /// <summary>The goal of a bomb with wings, raised while a hill is still in the way.</summary>
+    /// <summary>The goal of a bomb with wings or of a missile against the ground, raised while a hill is still in the way.</summary>
     private Vector3 OverHills(Projectile p)
     {
         Vector3 goal = Wide(p.Aim, p.AimHeight),
@@ -447,12 +449,13 @@ public sealed class ProjectileSystem(World w)
         Vector2 dir = Geo.Normalize(Flat(way));
         float far = Flat(way).Length(),
             slope = way.Y / MathF.Max(far, 1),
-            v = p.Velocity.Length();
+            v = p.Velocity.Length(),
+            room = Math.Clamp(p.Pos.Y - GroundAt(Flat(p.Pos)), 3, 14);
         for (int k = 1; k <= 4; k++)
         {
             float x = v * 0.45f * k;
             if (x < far - 60)
-                slope = MathF.Max(slope, (GroundAt(Flat(p.Pos) + dir * x) + 14 - p.Pos.Y) / x);
+                slope = MathF.Max(slope, (GroundAt(Flat(p.Pos) + dir * x) + room - p.Pos.Y) / x);
         }
         return slope * far > way.Y + 1 ? p.Pos + Wide(dir * 100, slope * 100) : goal;
     }
@@ -537,15 +540,27 @@ public sealed class ProjectileSystem(World w)
         if (p.Age > MathF.Max(p.Boost, 0.12f))
         {
             float time = left / MathF.Max(60, p.Speed - Vector3.Dot(drift, now)),
-                turn = (d.Turn > 0 ? d.Turn : air ? 42 : 20) * G / MathF.Max(p.Speed, 40);
+                turn =
+                    (
+                        d.Turn > 0 ? d.Turn
+                        : air ? 42
+                        : 20
+                    )
+                    * G
+                    / MathF.Max(p.Speed, 40);
             Vector3 meet = goal + drift * MathF.Min(time, 3);
+            if (!air && left > 150 && OverHills(p) is var over && over != Wide(p.Aim, p.AimHeight))
+                meet = over;
             now = Ballistics.Turn(now, Vector3.Normalize(meet - p.Pos), turn * World.Dt);
         }
         p.Velocity = now * p.Speed;
         Vector3 next = p.Pos + p.Velocity * World.Dt;
 
         var (gap, when) = Ballistics.Closest(p.Pos, next, before, goal);
-        float fuse = d.Fuse > 0 ? d.Fuse : air ? 5 + t!.Def.Radius * 0.6f : 1.5f + (t?.Def.IsBuilding == true ? 2 : 0);
+        float fuse =
+            d.Fuse > 0 ? d.Fuse
+            : air ? 5 + t!.Def.Radius * 0.6f
+            : 1.5f + (t?.Def.IsBuilding == true ? 2 : 0);
         if (gap <= fuse)
         {
             p.Pos = air ? Vector3.Lerp(p.Pos, next, when) : goal;
@@ -583,10 +598,13 @@ public sealed class ProjectileSystem(World w)
         {
             Vector2 way = Geo.Normalize(p.Aim - at);
             float reach = MathF.Max(p.Speed * 1.6f, 80),
-                ground = 0;
+                height = 0;
             for (int k = 0; k < 5; k++)
-                ground = MathF.Max(ground, GroundAt(at + way * (k * reach * 0.3f)));
-            float climb = Math.Clamp((ground + d.Height - p.Pos.Y) / reach, -0.45f, 0.5f);
+            {
+                Vector2 there = at + way * (k * reach * 0.3f);
+                height = MathF.Max(height, MathF.Max(GroundAt(there) + d.Height, w.Air.Roofs.At(there) + 12));
+            }
+            float climb = Math.Clamp((height - p.Pos.Y) / reach, -0.45f, 0.5f);
             // out of its box it climbs first and then levels out
             want = Vector3.Normalize(Wide(way, p.Age < 1.4f ? 0.7f : climb));
         }

@@ -59,7 +59,7 @@ public sealed class Reporter
             return p.Owner == _s.Me && _s.World.Projectiles.Find(o => o.Id == p.TargetProjectile && o.Alive) is { } prey && Big(prey)
                 ? Follow(prey, "AIR DEFENCE", 4)
                 : null;
-        if (!Big(p) || (p.Def.Projectile == ProjectileKind.Cruise ? Left(p) > 2.6f : p.Travel < 0.6f))
+        if (!Big(p) || Left(p) > (p.Def.Projectile == ProjectileKind.Cruise ? 3.5f : Projectile.DiveSeconds))
             return null;
         if (p.Owner == _s.Me)
             return Follow(p, "MISSILE STRIKE", 3);
@@ -85,11 +85,12 @@ public sealed class Reporter
             Key = p.Id,
             Title = title,
             Weight = weight + (nuclear ? 3 : 0),
-            Wide = nuclear ? 330 : 70 + p.Def.Splash * 2.5f,
+            Close = 75,
+            Wide = nuclear ? 420 + p.Def.Splash * 2.2f : 90 + p.Def.Splash * 4,
             Stay = nuclear ? 11 : 4.5f,
             Status = () =>
                 p.Alive ? $"{p.Def.Name}: impact in {MathF.Ceiling(Left(p))} s"
-                : p.Travel < 1 && p.Def.Projectile != ProjectileKind.Cruise ? "Missile stopped"
+                : V2.Distance(new V2(p.Pos.X, p.Pos.Z), p.Aim) > 60 ? "Missile stopped"
                 : "Impact",
             Where = () =>
             {
@@ -97,7 +98,7 @@ public sealed class Reporter
                     return null;
                 Vector3 at = p.Prev.To3().Lerp(p.Pos.To3(), _s.Alpha),
                     target = new(p.Aim.X, p.AimHeight, p.Aim.Y);
-                float near = 1 - Mathf.SmoothStep(1.0f, 2.8f, Left(p));
+                float near = 1 - Mathf.SmoothStep(0.6f, 2.2f, Left(p));
                 return new Framing(at.Lerp(target, near), p.Pos.To3() - p.Prev.To3(), near);
             },
         };
@@ -105,34 +106,54 @@ public sealed class Reporter
 
     // ----- aircraft -------------------------------------------------------------------
 
+    /// <summary>First from behind the aircraft until the weapon falls, then the target.</summary>
     private Report? Strike(Entity e, AirPart a)
     {
         var o = e.Order;
         var t = _s.World.Get(o.Target);
-        if (o.Kind != OrderKind.Strike && !(o.Kind == OrderKind.Attack && t is { Def.IsBuilding: true }))
+        if (a.Leg != Leg.RunIn || a.Attack is not { } weapon || o.Kind != OrderKind.Strike && !(o.Kind == OrderKind.Attack && t is { Def.IsBuilding: true }))
             return null;
-        bool line = o.Pos2 != default;
-        V2 aim = line ? (o.Pos + o.Pos2) / 2 : t?.Pos ?? o.Pos;
-        float dist = V2.Distance(e.Pos, aim);
-        if (a.PassDone && !line || dist is > 230 or < 40 || V2.Dot(e.Forward, Geo.Normalize(aim - e.Pos)) < 0.85f)
+        V2 aim = a.Aim;
+        float seconds = V2.Distance(e.Pos, aim) / MathF.Max(40, e.Speed);
+        if (seconds is > 9 or < 1.5f)
             return null;
-        bool nuclear = a.StrikeWeapon?.Def.Damage == DamageType.Nuclear;
-        double begin = _s.Clock;
+        bool nuclear = weapon.Def.Damage == DamageType.Nuclear;
+        double begin = _s.Clock,
+            released = 0;
+        int before = weapon.Ammo;
         string goal = t?.Def.Name ?? "Target area";
-        var at = aim.To3(_s.World.Map.SurfaceAt(aim));
+        var at = aim.To3(_s.World.Map.SurfaceAt(_s.World.Map.Clamp(aim)));
+        // how long the bomb needs to the ground
+        float fall =
+            weapon.Def.Projectile == ProjectileKind.Bomb
+                ? MathF.Sqrt(2 * MathF.Max(20, e.Alt - at.Y) / Atmosphere.Gravity)
+                : V2.Distance(e.Pos, aim) / MathF.Max(100, weapon.Def.Speed);
         return new Report
         {
-            Key = -1 - (t?.Id ?? _s.World.Map.IndexOf(aim)),
+            Key = -1 - (t?.Id ?? _s.World.Map.IndexOf(_s.World.Map.Clamp(aim))),
             Title = "AIR STRIKE",
             Weight = nuclear ? 6 : 2,
-            Close = 95,
-            Wide =
-                nuclear ? 330
-                : line ? 80 + V2.Distance(o.Pos, o.Pos2) * 0.7f
-                : 95,
-            Stay = nuclear ? 11 : 8,
-            Status = () => t is { Alive: false } ? $"{goal}: destroyed" : $"{e.Def.Name} on {goal}",
-            Where = () => e.Alive && _s.Clock - begin < 8 && e.Order.Kind == o.Kind && (line || !a.PassDone) ? new Framing(at, e.Forward.To3(), 1) : null,
+            Close = e.Def.Radius * 4.4f + 6,
+            Wide = nuclear ? 420 + weapon.Def.Splash * 2.2f : 130 + a.RowLength * 0.6f + weapon.Def.Splash * 3,
+            Stay = nuclear ? 12 : 8,
+            Status = () =>
+                t is { Alive: false } ? $"{goal}: destroyed"
+                : released == 0 ? $"{e.Def.Name}: {weapon.Def.Name} on {goal}"
+                : goal,
+            Where = () =>
+            {
+                if (released == 0 && (weapon.Ammo < before || a.Leg != Leg.RunIn || !e.Alive))
+                    released = _s.Clock;
+                if (released == 0 && _s.Clock - begin < 14)
+                    return new Framing(e.PrevPos.To3(e.PrevAlt).Lerp(e.Pos.To3(e.Alt), _s.Alpha), e.Forward.To3(), 0, true);
+                if (released == 0)
+                    return null;
+                // the bomb is still in the air: stay with the aircraft a moment, then cut to the target
+                float since = (float)(_s.Clock - released);
+                if (since < fall * 0.35f && e.Alive)
+                    return new Framing(e.PrevPos.To3(e.PrevAlt).Lerp(e.Pos.To3(e.Alt), _s.Alpha), e.Forward.To3(), 0, true);
+                return since < fall + 1 ? new Framing(at, Geo.Dir(a.Course).To3(), 1) : null;
+            },
         };
     }
 
@@ -141,7 +162,7 @@ public sealed class Reporter
     private void OnEvent(SimEvent e)
     {
         if (e.Kind == SimEventKind.Nuclear)
-            Place(e.From.To3(), "NUCLEAR EXPLOSION", e.Id, 5, 330, 10);
+            Place(e.From.To3(), "NUCLEAR EXPLOSION", e.Id, 5, 420 + e.Size * 2.2f, 11);
         else if (
             e.Kind == SimEventKind.Operation
             && e.Player == _s.Me
@@ -149,7 +170,7 @@ public sealed class Reporter
             && op.Target != OperationTarget.None
             && e.From != default
         )
-            Place(e.From.To3(), "OPERATION", op.Name, 3, 130, 8);
+            Place(e.From.To3(), "OPERATION", op.Name, 3, 170 + op.Radius, op.Effect is OperationEffect.AirRaid or OperationEffect.Paradrop ? 14 : 8);
     }
 
     private void Place(Vector3 at, string title, string detail, int weight, float wide, float stay)

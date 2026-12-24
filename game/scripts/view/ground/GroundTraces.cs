@@ -7,7 +7,7 @@ namespace Meridian.View;
 
 /// <summary>
 /// What the war leaves on the ground: burnt soil (red), tracks (green) and freshly dug earth (blue), one pixel per metre.
-/// The map is cut into tiles, so that a new mark only sends a small picture to the graphics card.
+/// The map is cut into tiles. Only tiles with traces get a picture; when all pictures are in use, the oldest traces fade away.
 /// </summary>
 public sealed class GroundTraces
 {
@@ -19,26 +19,44 @@ public sealed class GroundTraces
         _down,
         _w,
         _h;
-    private readonly byte[][] _tiles;
-    private readonly bool[] _dirty;
-    private readonly Texture2DArray _texture = new();
-    private readonly float[] _stamp = new float[256 * 256];
-    private double _wait;
 
-    public GroundTraces(float sizeX, float sizeY, ShaderMaterial soil)
+    /// <summary>Picture of every tile (0 = none yet), what the shader knows of it, and the tile of every picture.</summary>
+    private readonly byte[] _layerOf,
+        _shown;
+    private readonly int[] _tileOf;
+    private readonly byte[]?[] _pictures;
+    private readonly bool[] _dirty;
+    private readonly double[] _used;
+    private readonly Texture2DArray _texture = new();
+    private readonly Image _index;
+    private readonly ImageTexture _indexTexture;
+    private bool _moved;
+    private int _taken = 1;
+    private readonly float[] _stamp = new float[256 * 256];
+    private double _wait,
+        _clock;
+
+    /// <param name="pictures">How many tiles can have traces at the same time, at most 255.</param>
+    public GroundTraces(float sizeX, float sizeY, ShaderMaterial soil, int pictures)
     {
         (_w, _h) = ((int)sizeX, (int)sizeY);
         (_across, _down) = ((_w + Span - 1) / Span, (_h + Span - 1) / Span);
-        _tiles = new byte[_across * _down][];
-        _dirty = new bool[_tiles.Length];
+        _layerOf = new byte[_across * _down];
+        _shown = new byte[_layerOf.Length];
+        int count = Math.Min(pictures, _layerOf.Length) + 1;
+        _tileOf = new int[count];
+        _pictures = new byte[count][];
+        _dirty = new bool[count];
+        _used = new double[count];
         var images = new Godot.Collections.Array<Image>();
-        for (int i = 0; i < _tiles.Length; i++)
-        {
-            _tiles[i] = new byte[Size * Size * 4];
-            images.Add(Image.CreateFromData(Size, Size, false, Image.Format.Rgba8, _tiles[i]));
-        }
+        var empty = Image.CreateEmpty(Size, Size, false, Image.Format.Rgba8);
+        for (int i = 0; i < count; i++)
+            images.Add(empty);
         _texture.CreateFromImages(images);
+        _index = Image.CreateFromData(_across, _down, false, Image.Format.R8, _shown);
+        _indexTexture = ImageTexture.CreateFromImage(_index);
         soil.SetShaderParameter("damage_map", _texture);
+        soil.SetShaderParameter("damage_index", _indexTexture);
         soil.SetShaderParameter("damage_tiles", new Vector2(_across, _down));
         if (Content.LoadImage("textures/fx_small") is not { } fx)
             return;
@@ -47,6 +65,33 @@ public sealed class GroundTraces
         byte[] pixels = shape.GetData();
         for (int i = 0; i < _stamp.Length; i++)
             _stamp[i] = pixels[i * 4 + 3] / 255f;
+    }
+
+    /// <summary>The picture of a tile. The first trace on a tile takes a free picture, or the one that was painted on longest ago.</summary>
+    private int LayerFor(int tile)
+    {
+        int layer = _layerOf[tile];
+        if (layer == 0)
+        {
+            if (_taken < _tileOf.Length)
+                layer = _taken++;
+            else
+            {
+                layer = 1;
+                for (int i = 2; i < _used.Length; i++)
+                    if (_used[i] < _used[layer])
+                        layer = i;
+                _layerOf[_tileOf[layer]] = _shown[_tileOf[layer]] = 0;
+                _moved = true;
+                Array.Clear(_pictures[layer]!);
+            }
+            _pictures[layer] ??= new byte[Size * Size * 4];
+            _tileOf[layer] = tile;
+            _layerOf[tile] = (byte)layer;
+            _dirty[layer] = true;
+        }
+        _used[layer] = _clock;
+        return layer;
     }
 
     /// <summary>Calls the function for every pixel of a square, in all tiles that show it.</summary>
@@ -61,27 +106,28 @@ public sealed class GroundTraces
         for (int ty = Math.Max(0, (y0 - 1) / Span); ty <= Math.Min(_down - 1, (y1 + 1) / Span); ty++)
         for (int tx = Math.Max(0, (x0 - 1) / Span); tx <= Math.Min(_across - 1, (x1 + 1) / Span); tx++)
         {
-            var tile = _tiles[ty * _across + tx];
+            int layer = LayerFor(ty * _across + tx);
+            var picture = _pictures[layer]!;
             int ox = tx * Span - 1,
                 oy = ty * Span - 1;
             bool changed = false;
             for (int y = Math.Max(y0, oy); y <= Math.Min(y1, oy + Size - 1); y++)
             for (int x = Math.Max(x0, ox); x <= Math.Min(x1, ox + Size - 1); x++)
-                changed |= pixel(x, y, tile, ((y - oy) * Size + x - ox) * 4);
-            _dirty[ty * _across + tx] |= changed;
+                changed |= pixel(x, y, picture, ((y - oy) * Size + x - ox) * 4);
+            _dirty[layer] |= changed;
         }
     }
 
     /// <summary>Burns a mark of the given radius into the ground. Soil is the share of it that is dug up.</summary>
     public void Scorch(V2 pos, float radius, float strength, float soil)
     {
-        int size = Math.Clamp((int)(radius * 2), 3, 460),
+        int size = Math.Clamp((int)(radius * 2), 3, 1200),
             x0 = (int)pos.X - size / 2,
             y0 = (int)pos.Y - size / 2;
         float turn = pos.X * 3.7f + pos.Y * 1.3f,
             c = MathF.Cos(turn),
             s = MathF.Sin(turn);
-        Paint(x0, y0, x0 + size - 1, y0 + size - 1, (px, py, tile, i) =>
+        Paint(x0, y0, x0 + size - 1, y0 + size - 1, (px, py, picture, i) =>
         {
             float u = (px - x0 + 0.5f) / size - 0.5f,
                 v = (py - y0 + 0.5f) / size - 0.5f;
@@ -92,13 +138,13 @@ public sealed class GroundTraces
             float a = _stamp[sy * 256 + sx] * strength;
             if (a < 0.02f)
                 return false;
-            tile[i] = (byte)Math.Min(255, tile[i] + a * 0.8f * (255 - tile[i])); // many small marks add up, but their edges stay soft
+            picture[i] = (byte)Math.Min(255, picture[i] + a * 0.8f * (255 - picture[i])); // many small marks add up, but their edges stay soft
             if (soil <= 0)
                 return true;
             // dug-up earth lies in the crater and as a ring of clods around it
             float r = MathF.Sqrt(u * u + v * v) * 2,
                 earth = soil * Math.Clamp(1.25f - MathF.Abs(r - 0.38f) * 2.6f, 0, 1) * (0.55f + 0.45f * a);
-            tile[i + 2] = (byte)Math.Max(tile[i + 2], Math.Min(255, earth * 255));
+            picture[i + 2] = (byte)Math.Max(picture[i + 2], Math.Min(255, earth * 255));
             return true;
         });
     }
@@ -108,11 +154,11 @@ public sealed class GroundTraces
     {
         int x = (int)pos.X,
             y = (int)pos.Y;
-        Paint(x, y, x, y, (_, _, tile, i) =>
+        Paint(x, y, x, y, (_, _, picture, i) =>
         {
-            if (tile[i + 1] > 216)
+            if (picture[i + 1] > 216)
                 return false;
-            tile[i + 1] = (byte)Math.Min(230, tile[i + 1] + 76);
+            picture[i + 1] = (byte)Math.Min(230, picture[i + 1] + 76);
             return true;
         });
     }
@@ -124,26 +170,38 @@ public sealed class GroundTraces
             y = Math.Clamp((int)p.Y, 0, _h - 1),
             tx = Math.Min(_across - 1, x / Span),
             ty = Math.Min(_down - 1, y / Span);
-        var tile = _tiles[ty * _across + tx];
+        int layer = _layerOf[ty * _across + tx];
+        if (layer == 0)
+            return 0;
+        var picture = _pictures[layer]!;
         int i = ((y - ty * Span + 1) * Size + x - tx * Span + 1) * 4;
-        return Math.Max(tile[i], tile[i + 2]) / 255f;
+        return Math.Max(picture[i], picture[i + 2]) / 255f;
     }
 
-    /// <summary>Sends changed tiles to the graphics card, a few at a time.</summary>
+    /// <summary>Sends changed pictures to the graphics card, a few at a time.</summary>
     public void Update(double delta)
     {
+        _clock += delta;
         if ((_wait += delta) < 0.08)
             return;
         _wait = 0;
         int sent = 0;
-        for (int i = 0; i < _tiles.Length && sent < 3; i++)
+        for (int i = 1; i < _taken && sent < 3; i++)
         {
             if (!_dirty[i])
                 continue;
             _dirty[i] = false;
             sent++;
-            using var image = Image.CreateFromData(Size, Size, false, Image.Format.Rgba8, _tiles[i]);
+            using var image = Image.CreateFromData(Size, Size, false, Image.Format.Rgba8, _pictures[i]!);
             _texture.UpdateLayer(image, i);
+            // a tile only shows its picture once the picture is there
+            _moved |= _shown[_tileOf[i]] != i;
+            _shown[_tileOf[i]] = (byte)i;
         }
+        if (!_moved)
+            return;
+        _moved = false;
+        _index.SetData(_across, _down, false, Image.Format.R8, _shown);
+        _indexTexture.Update(_index);
     }
 }

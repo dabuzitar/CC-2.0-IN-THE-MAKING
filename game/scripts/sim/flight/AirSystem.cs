@@ -17,13 +17,15 @@ public sealed class AirSystem
     private readonly World w;
     public readonly Airfields Fields;
     public readonly Autopilot Pilot;
+    public readonly Skyline Roofs;
     private readonly AttackRuns _runs;
 
     public AirSystem(World world)
     {
         w = world;
         Fields = new Airfields(world);
-        Pilot = new Autopilot(world);
+        Roofs = new Skyline(world);
+        Pilot = new Autopilot(world, Roofs);
         _runs = new AttackRuns(world, Pilot);
     }
 
@@ -71,6 +73,7 @@ public sealed class AirSystem
 
     public void Step()
     {
+        Roofs.Update();
         foreach (var e in w.Entities)
         {
             if (!e.Alive || e.Air == null)
@@ -273,7 +276,10 @@ public sealed class AirSystem
                     e.Speed = Geo.Approach(e.Speed, 0, 9 * World.Dt);
                 break;
             default:
-                float across = e.Def.Stands > 1 ? 0 : b.RunwayPair ? -9 : 9;
+                float across =
+                    e.Def.Stands > 1 ? 0
+                    : b.RunwayPair ? -9
+                    : 9;
                 if (Roll(e, p.Point(-p.Half + 7, p.Runway + across * (a.Corner == 3 ? 1 : 0)), TaxiSpeed * 0.7f, 6))
                     LineUp(e, a, b, p);
                 break;
@@ -323,7 +329,11 @@ public sealed class AirSystem
             // the run: thrust against drag and rolling friction, which fades as the wing begins to carry
             float pressure = 0.5f * Atmosphere.Density(e.Alt) * e.Speed * e.Speed * d.Wing,
                 carried = pressure * 0.4f,
-                push = FlightModel.ThrustAt(d, e.Speed, true) + f.Rockets - pressure * (d.Drag + 0.06f) - 0.03f * MathF.Max(0, f.Mass * Atmosphere.Gravity - carried);
+                push =
+                    FlightModel.ThrustAt(d, e.Speed, true)
+                    + f.Rockets
+                    - pressure * (d.Drag + 0.06f)
+                    - 0.03f * MathF.Max(0, f.Mass * Atmosphere.Gravity - carried);
             e.Speed += push / f.Mass * World.Dt;
             e.Pos += b.Forward * (e.Speed * World.Dt);
             e.Alt = p.Alt;
@@ -541,7 +551,13 @@ public sealed class AirSystem
         {
             if (!o.Alive || o.Contained || !w.Hostile(e, o) || (!o.IsAirborne && !groundToo) || !w.Vision.CanSee(e.Owner, o))
                 continue;
-            float d = Vector2.Distance(o.Pos, e.Pos) - (o.IsAirborne ? 900 : o.Armed ? 250 : 0);
+            float d =
+                Vector2.Distance(o.Pos, e.Pos)
+                - (
+                    o.IsAirborne ? 900
+                    : o.Armed ? 250
+                    : 0
+                );
             if (d < best && Vector2.Distance(o.Pos, e.Order.Pos) < 2200 && _runs.HasRounds(e, a, o))
             {
                 best = d;
@@ -600,7 +616,10 @@ public sealed class AirSystem
                 a.Home = agile && e.Speed > pattern * 1.45f ? Homeward.Break : Homeward.Pattern;
                 // turns to the side from which the way to the downwind leg is about half a circle
                 float back = Geo.Wrap(Geo.Angle(p.Forward) + MathF.PI - e.Facing);
-                a.BreakSide = MathF.Abs(back) > 2.7f ? f.Turn : back > 0 == MathF.Abs(back) > 1 ? 1 : -1;
+                a.BreakSide =
+                    MathF.Abs(back) > 2.7f ? f.Turn
+                    : back > 0 == MathF.Abs(back) > 1 ? 1
+                    : -1;
                 a.Timer = 0;
                 if (a.Home == Homeward.Break)
                     goto case Homeward.Break;

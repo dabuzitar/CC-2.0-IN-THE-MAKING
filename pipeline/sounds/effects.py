@@ -16,18 +16,21 @@ def sound(name, variations=1, rate=32000, peak=0.89):
     return wrap
 
 
-def blast(seconds, size, seed, crack=1.0):
-    """Explosion: every pitch fades at its own speed, deep tones last longest."""
-    n = int(seconds * RATE)
-    x = np.zeros(n)
-    r = np.random.default_rng(seed)
+def bang(seconds, size, seed, crack, r):
+    """Every pitch fades at its own speed, deep tones last longest."""
+    x = np.zeros(int(seconds * RATE))
     for f, g in ((45, 1.5), (80, 1.5), (140, 1.25), (250, 1.0), (450, 0.8), (800, 0.6), (1500, 0.45), (2800, 0.32), (5200, 0.22), (9000, 0.12)):
         tau = size * 0.62 * (f / 100) ** -0.52
         x += band(noise(seconds, r.integers(1e9)), f * 0.7, f * 1.42, 1) * decay(seconds, tau, 0.002 + 0.10 / f) * g
     x += sweep(seconds, 150 / size**0.4, 30, 0.09 * size) * decay(seconds, 0.33 * size, 0.003) * 2.6
     x += high(noise(seconds, seed + 7), 2500) * decay(seconds, 0.012, 0.0002) * 1.3 * crack
-    x = drive(x / np.abs(x).max() * 1.9, 1.0)
-    # debris raining down
+    return drive(x / np.abs(x).max() * 1.9, 1.0)
+
+
+def blast(seconds, size, seed, crack=1.0):
+    """Explosion: a bang, then debris raining down."""
+    r = np.random.default_rng(seed)
+    x = bang(seconds, size, seed, crack, r)
     for _ in range(int(26 * size)):
         at = r.random() ** 1.3 * seconds * 0.75 + 0.08
         l = 0.02 + r.random() * 0.05
@@ -278,6 +281,44 @@ def nuke(s):
     return fade(drive(out / np.abs(out).max() * 1.8, 1.0), 0, 2.5)
 
 
+@sound("sonic_boom", 2, peak=0.95)
+def sonic_boom(s):
+    """The shock waves of nose and tail: two hard bangs a tenth of a second apart, then the echo rolls over the land."""
+    n = 2.6
+    r = np.random.default_rng(s)
+    out = np.zeros(int(n * RATE))
+    gap = 0.105 + 0.02 * r.random()
+    for at, gain, crack in ((0, 1.0, 2.6), (gap, 0.95, 2.2)):
+        add(out, bang(1.5, 0.75, s + int(at * 1000), crack, r), at, gain)
+        add(out, bang(1.2, 0.9, s + 40 + int(at * 1000), 0.6, r), at + 0.031, 0.42)  # thrown back by the ground
+    out += low(noise(n, s + 3), 70, 1) * 6 * decay(n, 0.7, 0.05)
+    return fade(echo(drive(out, 1.5), 3.4, 0.9, 850), 0, 1.0)
+
+
+@sound("dig", 2)
+def dig(s):
+    """A heavy bomb drives into the ground without exploding."""
+    n = 1.5
+    r = np.random.default_rng(s)
+    a = sweep(n, 120, 34, 0.06) * decay(n, 0.2, 0.002) * 2.2 + low(noise(n, s), 260) * decay(n, 0.13) * 3.5
+    for i in range(26):
+        l = 0.02 + r.random() * 0.07
+        add(a, band(noise(l, r.integers(1e9)), 250, 2600, 1) * decay(l, l / 3), 0.05 + r.random() ** 1.4 * 1.1, 0.5 * r.random())
+    return echo(drive(a, 1.3), 0.9, 0.4, 1400)
+
+
+@sound("touchdown", 2, peak=0.6)
+def touchdown(s):
+    """Tyres that are pulled up to speed by the runway."""
+    out = np.zeros(int(1.1 * RATE))
+    for at, g in ((0, 1.0), (0.13, 0.8)):
+        x = t(0.42)
+        f = 900 + 420 * np.exp(-x / 0.10) + 40 * np.sin(2 * np.pi * 47 * x)
+        squeal = np.sin(2 * np.pi * np.cumsum(f) / RATE + 1.5 * low(noise(0.42, s), 300) / 0.1) * decay(0.42, 0.11, 0.006)
+        add(out, squeal * 0.6 + band(noise(0.42, s + 1), 700, 3200, 1) * decay(0.42, 0.10, 0.004) + low(noise(0.42, s + 2), 170) * decay(0.42, 0.07) * 3, at, g)
+    return echo(out, 0.5, 0.3, 2200)
+
+
 @sound("emp", 2)
 def emp(s):
     n = 1.9
@@ -385,6 +426,39 @@ def rotor(s):
         low(noise(n, s), 420, 1) * chop * 5 + np.sin(2 * np.pi * 46 * x) * chop * 1.1 + band(noise(n, s + 1), 1800, 4200, 1) * (0.15 + chop * 0.25),
         0.522,
     )
+
+
+@sound("loop_jet", 1, 32000, 0.7)
+def jet(s):
+    """Turbine and exhaust of a jet engine without afterburner."""
+    n = 9
+    x = t(n)
+    g = np.clip(1 + 0.3 * low(noise(n, s + 1), 6) / 0.017 * 0.3, 0.4, 1.8)
+    a = low(noise(n, s), 130, 1) * 4.5 + band(noise(n, s + 2), 130, 950, 1) * 2.2 + band(noise(n, s + 3), 900, 4600, 1) * 0.6
+    whine = sum(np.sin(2 * np.pi * f * x + f) * v for f, v in ((2310, 0.10), (2316, 0.08), (3465, 0.05), (4620, 0.03)))
+    return loop(drive(a * g * 0.55, 1.2) + whine * 0.6)
+
+
+@sound("loop_burner", 1, 32000, 0.8)
+def burner(s):
+    """Raw fuel that burns behind the engine: a deep roar that tears the air."""
+    n = 9
+    g = np.clip(1 + 0.5 * low(noise(n, s + 1), 11) / 0.022 * 0.3, 0.3, 2.2)
+    tear = np.maximum(noise(n, s + 5) - 2.2, 0) * 3
+    a = low(noise(n, s), 85, 1) * 8 + band(noise(n, s + 2), 60, 430, 1) * 3.2 + band(tear, 220, 3600, 1) * 3.6
+    return loop(drive(a * g * 0.5, 1.5))
+
+
+@sound("loop_prop", 1, 22050, 0.7)
+def prop(s):
+    """Big propellers that do not turn at quite the same speed."""
+    n = 9
+    x = t(n)
+    a = np.zeros(len(x))
+    for f, g in ((98, 1.0), (99, 0.9), (101, 0.8)):
+        for k in range(1, 9):
+            a += np.sin(2 * np.pi * f * k * x + k * f) * g / k**1.1
+    return loop(drive(a * 0.32 + low(noise(n, s), 260, 1) * 1.6 + band(noise(n, s + 1), 600, 2200, 1) * 0.25, 1.3))
 
 
 @sound("loop_fire", 1, 22050, 0.6)

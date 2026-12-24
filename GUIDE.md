@@ -4,14 +4,17 @@ Start the game: `build\IronMeridian.exe`. It opens in full screen, measures the 
 
 ## Mouse
 
-| Button | With nothing selected | With units selected |
-|---|---|---|
-| **Left** on your own unit or building | selects it | selects it instead |
-| **Left**, hold and drag | selects everything in the box | the same |
-| **Left** on anything else: enemy, city, building, bridge | shows what it is | **attack it** |
-| **Left** on the ground | | **attack that place**: the army fights its way there, jets bomb the spot |
-| **Right** on the ground | drag to move the view | **go there** |
-| **Right** on your own unit | selects it | selects it |
+**Right selects and sends. Left attacks.** The right button never attacks anything.
+
+| Button | What it does |
+|---|---|
+| **Right** on your own unit or building | selects it |
+| **Right**, hold and drag | selects everything in the box |
+| **Right** on the ground | **go there** |
+| **Right** on an enemy | shows what it is |
+| **Left** on an enemy, a city, a building, a bridge | **attack it** |
+| **Left** on the ground | **attack that place**: the army fights its way there, jets bomb the spot |
+| **Left** with nothing selected | selects, like the right button |
 
 `Esc` or the Deselect button lets go of the units. The mouse pointer and the line next to it always say what a click will do. You don't have to hit exactly: a click close to an enemy counts.
 
@@ -52,7 +55,7 @@ Watch the power bar at the top. With too little electricity everything is built 
 | F1-F5 | sections | F6 or T | research |
 | R | turn a building before placing | P | pause |
 
-Arrow keys or the screen edge scroll, dragging with the right button moves the view, dragging with the middle button turns it, End turns it back.
+Arrow keys or the screen edge scroll, the wheel zooms, dragging with the middle button turns the view, End turns it back. A click on the radar jumps there.
 
 ## How to change things
 

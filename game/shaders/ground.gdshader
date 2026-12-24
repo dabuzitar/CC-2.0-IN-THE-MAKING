@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
-// The battlefield: four natural grounds, paving and asphalt, blended by maps made in TerrainView.cs.
+// The battlefield: four natural grounds, paving and asphalt, blended by maps made in GroundMaps.cs.
 #include "res://shaders/shared.gdshaderinc"
 //DEFINES
 uniform sampler2DArray ground_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -9,8 +9,17 @@ uniform sampler2DArray ground_nrm : filter_linear_mipmap_anisotropic, repeat_ena
 uniform sampler2D splat : filter_linear, repeat_disable;    // dirt, rock, sand, paving
 uniform sampler2D road_map : filter_linear, repeat_disable; // distance to the road edge; to the centre line; the same with a side (0.5 = on the line)
 uniform sampler2DArray damage_map : filter_linear, repeat_disable; // tiles of 254 m: scorch, tracks, dug-up earth
+uniform sampler2D damage_index : filter_nearest, repeat_disable, hint_default_black; // which picture a tile uses, 0 = none
 uniform vec2 damage_tiles = vec2(1.0);
 uniform vec3 tint : source_color = vec3(1.0);
+
+// what grows here: red = tilled fields around the cities, green = woods
+uniform sampler2D plant_map : filter_linear, repeat_disable, hint_default_black;
+uniform vec3 wood_color : source_color = vec3(0.1, 0.16, 0.06);
+uniform vec4 farm_color[4] : source_color;
+uniform float farm_size = 120.0;    // metres along a field
+uniform float farm_round = 0.0;     // 1 = round fields with a turning sprinkler, as in deserts
+uniform float farm_strength = 0.0;
 
 // circles painted on the ground: xy = centre, z = radius, w = width of the line (negative: filled)
 const int MARKS = 10;
@@ -38,6 +47,35 @@ vec4 scattered(sampler2DArray t, vec2 uv, float layer, float place) {
 #endif
 }
 
+// A patchwork of crops with rows, hedges and tracks between them. rgb = colour, a = how much of it shows.
+vec4 farmland(vec2 p, float fine, bool screen) {
+	// every village has drawn its borders at another angle
+	float village = floor(texture(cloud_map, p * 0.00021 + 0.13).r * 6.0);
+	float turn = 0.35 + village * 0.9;
+	mat2 way = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn)));
+	vec2 q = way * p / farm_size;
+	float row = floor(q.y);
+	float narrow = farm_round > 0.5 ? 1.0 : mix(0.55, 1.5, hash12(vec2(row, village)));
+	q.x = q.x * narrow + hash12(vec2(village, row)) * 7.0;
+	vec2 cell = vec2(floor(q.x), row), f = fract(q);
+	vec2 centre = (transpose(way) * vec2((cell.x + 0.5 - hash12(vec2(village, row)) * 7.0) / narrow, row + 0.5)) * farm_size;
+	float id = hash12(cell + village * 17.0), id2 = hash12(cell.yx + village * 5.0 + 3.0);
+	float here = smoothstep(0.35, 0.6, textureLod(plant_map, centre / map_size, 0.0).r) * step(id2, 0.93);
+	vec2 rim = min(f, 1.0 - f) * vec2(farm_size / narrow, farm_size);
+	float border = min(rim.x, rim.y), across = id > 0.5 ? f.y * farm_size : f.x * farm_size / narrow;
+	if (farm_round > 0.5) {
+		across = length(f - 0.5) * farm_size;
+		border = 0.47 * farm_size - across;
+		here *= step(id2, 0.62) * step(0.0, border);
+	}
+	vec3 c = farm_color[int(id * 3.99)].rgb * (0.82 + 0.36 * id2);
+	// rows of plants close up, the lanes of the machines from higher up
+	c *= 1.0 + 0.30 * fine * sin(across * 4.2) + 0.09 * step(0.9, fract(across / 14.0));
+	vec3 hedge = mix(vec3(0.045, 0.075, 0.028), vec3(0.24, 0.19, 0.13), step(0.6, id2));
+	c = mix(screen ? pow(hedge, vec3(0.4545)) : hedge, c, smoothstep(1.4, 2.6, border));
+	return vec4(c, here * farm_strength);
+}
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnormal = NORMAL;
@@ -45,9 +83,12 @@ void vertex() {
 
 void fragment() {
 	vec2 p = world.xz;
-	vec2 m = p / map_size;
+	vec2 m = 1.0 - abs(1.0 - mod(p / map_size, 2.0)); // behind the border the land goes on as a mirror image
 	vec4 s = texture(splat, m);
+	float away = length(VERTEX);
 	float n1 = texture(cloud_map, p * 0.0041).r, n2 = texture(cloud_map, p * 0.037).g;
+	// from far away the small spots would show as a grid; larger ones at another angle take their place
+	n2 = mix(n2, texture(cloud_map, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 0.0067).b, smoothstep(220.0, 800.0, away) * 0.85);
 	vec2 uv = p * 0.19;
 	// steep faces are painted from the side
 	vec3 an = abs(wnormal);
@@ -61,7 +102,7 @@ void fragment() {
 	vec4 a = texture(ground_tex, vec3(uv, 0.0));
 	vec4 far = texture(ground_tex, vec3(uv.yx * 0.23 + 0.37, 0.0));
 	// from high up the small pattern would repeat visibly, so larger ones take over
-	float high = smoothstep(70.0, 230.0, length(VERTEX));
+	float high = smoothstep(110.0, 560.0, away);
 	vec4 wide = texture(ground_tex, vec3(vec2(uv.x + uv.y, uv.y - uv.x) * 0.075 + 0.11, 0.0));
 	a = mix(a, mix(far, wide, 0.25 + 0.45 * high), 0.25 + 0.35 * n1 + 0.36 * high);
 	float spot = mix(n1, n2, 0.22);
@@ -81,22 +122,37 @@ void fragment() {
 	rough = na.z;
 	color *= mix(0.72, 1.0, na.a);
 #endif
-	color *= tint * (0.80 + 0.42 * n1) * (0.86 + 0.28 * n2) * (0.88 + 0.24 * texture(cloud_map, p.yx * 0.0137).g);
+	if (farm_strength > 0.0) {
+		vec4 farm = farmland(m * map_size, 1.0 - smoothstep(60.0, 260.0, away), OUTPUT_IS_SRGB);
+		float free = farm.a * (1.0 - smoothstep(0.15, 0.4, max(s.g, s.b) + steep));
+		color = mix(color, farm.rgb * (0.62 + 1.9 * dot(a.rgb, vec3(0.3, 0.5, 0.2))), free);
+	}
+	// trees far away and those behind the border are only painted
+	float wood = texture(plant_map, m).g;
+	vec2 past = max(max(-p, p - map_size), vec2(0.0));
+	float only = max(smoothstep(900.0, 2200.0, away), smoothstep(0.0, 60.0, max(past.x, past.y)));
+	float crowns = texture(cloud_map, mat2(vec2(0.28, 0.96), vec2(-0.96, 0.28)) * p * 0.0191).g;
+	wood = smoothstep(0.10, 0.42, wood + (n2 - 0.5) * 0.30 + (crowns - 0.5) * 0.28);
+	color = mix(color, wood_color * (0.62 + 0.75 * n2) * (0.7 + 0.6 * crowns), wood * mix(0.30, 0.92, only) * (1.0 - max(s.g, steep)));
+	color *= tint * (0.86 + 0.26 * texture(cloud_map, p * 0.00087).r) * (0.80 + 0.42 * n1) * (0.86 + 0.28 * n2) * (0.88 + 0.24 * texture(cloud_map, p.yx * 0.0137).g);
 
 	// pavements and roads
 	float pave = smoothstep(0.42, 0.58, s.a + (n2 - 0.5) * 0.12);
 	vec3 r = texture(road_map, m).rgb;
-	float edge = (r.r - 0.5) * 16.0, centre = r.g < 0.09 ? (r.b - 0.5) * 16.0 : 8.0;
+	float edge = (r.r - 0.5) * 16.0, centre = r.g < 0.16 ? (r.b - 0.5) * 16.0 : 8.0;
 	float road = smoothstep(-0.18, 0.18, edge + (n2 - 0.5) * 0.35 * (1.0 - pave));
 	if (pave + road > 0.001) {
 		vec4 pv = texture(ground_tex, vec3(p * 0.17, 5.0));
 		vec3 pc = pv.rgb * (0.7 + 0.35 * n1);
 		color = mix(color, pc, pave);
 		rough = mix(rough, 0.85, pave);
-		vec4 as = texture(ground_tex, vec3(p * 0.14, 4.0));
-		vec3 ac = as.rgb * (0.78 + 0.45 * n1);
-		float dash = step(0.45, fract((abs(p.x) + abs(p.y)) * 0.13));
-		float line = (1.0 - smoothstep(0.10, 0.17, abs(centre))) * dash + (1.0 - pave) * (1.0 - smoothstep(0.07, 0.13, abs(edge - 0.42)));
+		// rolled asphalt: even, a little darker where the wheels run
+		vec3 ac = mix(textureLod(ground_tex, vec3(p * 0.14, 4.0), 7.0).rgb, texture(ground_tex, vec3(p * 0.14, 4.0)).rgb, 0.30) * (0.93 + 0.14 * n1);
+		ac *= 1.0 - 0.10 * smoothstep(1.1, 0.2, abs(abs(centre) - 1.9));
+		float dash = step(0.45, fract((abs(p.x) + abs(p.y)) * 0.11));
+		float blur = 0.5 * fwidth(edge);
+		float line = (1.0 - smoothstep(0.09, 0.17 + blur, abs(centre))) * dash + (1.0 - pave) * (1.0 - smoothstep(0.07, 0.14 + blur, abs(edge - 1.25)));
+		line *= 1.0 - smoothstep(0.3, 1.6, blur) * 0.7;
 		ac = mix(ac, INK(vec3(0.55, 0.53, 0.46)), line * (0.45 + 0.5 * n2));
 		ac = mix(ac, INK(vec3(0.42, 0.41, 0.39)), pave * (1.0 - smoothstep(0.1, 0.28, abs(edge - 0.12))));
 		color = mix(color, ac, road);
@@ -119,7 +175,8 @@ void fragment() {
 
 	// war leaves traces
 	vec2 tile = clamp(floor(p / 254.0), vec2(0.0), damage_tiles - 1.0);
-	vec3 dm = texture(damage_map, vec3((clamp(p, vec2(0.0), map_size) - tile * 254.0 + 1.0) / 256.0, tile.y * damage_tiles.x + tile.x)).rgb;
+	float layer = floor(texelFetch(damage_index, ivec2(tile), 0).r * 255.0 + 0.5);
+	vec3 dm = texture(damage_map, vec3((clamp(p, vec2(0.0), map_size) - tile * 254.0 + 1.0) / 256.0, layer)).rgb * step(0.5, layer);
 	// fresh earth from a crater
 	float clod = smoothstep(0.1, 0.55, dm.b + (n2 - 0.5) * 0.5 * step(0.02, dm.b));
 	color = mix(color, INK(vec3(0.20, 0.145, 0.095)) * (0.62 + 0.75 * n2) * (0.8 + 0.5 * b.g), clod * 0.92);
@@ -132,14 +189,18 @@ void fragment() {
 	float vis = seen(p);
 	color = veil(color, vis);
 	vec2 over = max(max(-p, p - map_size), vec2(0.0));
-	vis *= 1.0 - smoothstep(4.0, 70.0, max(over.x, over.y));
+	// outside the area of operations the land is pale and dim
+	float outside = smoothstep(0.0, 24.0, max(over.x, over.y));
+	color = mix(color, vec3(dot(color, vec3(0.3, 0.5, 0.2))), outside * 0.55);
+	vis *= 1.0 - outside * 0.5;
 	color *= cloud(p, TIME) * vis;
 
 	// painted marks: strike areas, ranges, building grid
 	vec3 glow = vec3(0.0);
 	for (int i = 0; i < mark_count; i++) {
 		float dist = length(p - marks[i].xy);
-		float k = marks[i].w > 0.0 ? 1.0 - smoothstep(marks[i].w * 0.5, marks[i].w * 0.5 + fwidth(dist) * 1.5 + 0.05, abs(dist - marks[i].z)) : 0.0;
+		float thick = max(marks[i].w * 0.5, fwidth(dist) * 0.8);
+		float k = marks[i].w > 0.0 ? 1.0 - smoothstep(thick, thick + fwidth(dist) * 1.3 + 0.05, abs(dist - marks[i].z)) : 0.0;
 		k = max(k, step(dist, marks[i].z) * (marks[i].w > 0.0 ? 0.10 : 0.34));
 		glow += mark_color[i].rgb * mark_color[i].a * k;
 	}
@@ -150,13 +211,13 @@ void fragment() {
 		float along = dot(p - strip.xy, dir), across = abs(dot(p - strip.xy, vec2(-dir.y, dir.x)));
 		float in_len = step(-3.0, along) * step(along, len + 3.0);
 		float body = in_len * step(across, strip_width);
-		float rim = in_len * (1.0 - smoothstep(0.2, 0.6, abs(across - strip_width)));
-		float arrow = step(0.72, fract(along * 0.09 - across * 0.06 - TIME * 1.3));
+		float rim = in_len * (1.0 - smoothstep(0.3, 0.9 + fwidth(across), abs(across - strip_width)));
+		float arrow = step(0.72, fract(along * 0.045 - across * 0.03 - TIME * 1.3));
 		glow += strip_color.rgb * (body * (0.10 + 0.22 * arrow) + rim * 0.9);
 	}
 	if (grid.w > 0.0) {
-		vec2 g = abs(fract(p / 4.0 - 0.5) - 0.5) * 4.0;
-		float line = 1.0 - smoothstep(0.05, 0.16, min(g.x, g.y));
+		vec2 g = abs(fract(p / 8.0 - 0.5) - 0.5) * 8.0;
+		float line = 1.0 - smoothstep(0.06, 0.2 + fwidth(p.x), min(g.x, g.y));
 		glow += vec3(0.35, 0.75, 1.0) * line * grid.w * (1.0 - smoothstep(grid.z * 0.4, grid.z, length(p - grid.xy)));
 	}
 

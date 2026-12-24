@@ -380,14 +380,14 @@ public partial class Commander : Control
                     _s.Rig.Turn(-m.Relative.X * 0.006f);
                     break;
                 }
-                if (_right && (_dragged || _press.DistanceTo(m.Position) > 12))
+                if (_right && !RightSelects && (_dragged || _press.DistanceTo(m.Position) > 12))
                 {
                     _dragged = true;
                     float k = 1.15f / Size.Y;
                     _s.Rig.Pan(-m.Relative.X * k, -m.Relative.Y * k * 1.3f);
                     break;
                 }
-                if (_left && Tool is Tool.None && _press.DistanceTo(m.Position) > 7)
+                if ((_left || _right && RightSelects) && Tool is Tool.None && _press.DistanceTo(m.Position) > 7)
                 {
                     _dragged = true;
                     Box = new Rect2(_press, m.Position - _press).Abs();
@@ -428,7 +428,7 @@ public partial class Commander : Control
                 if (!_right)
                     break;
                 _right = false;
-                if (_dragged)
+                if (Boxed(m.ShiftPressed) || _dragged)
                     break;
                 if (Tool != Tool.None)
                 {
@@ -450,14 +450,23 @@ public partial class Commander : Control
         return twice;
     }
 
+    /// <summary>The right button draws the selection box as well, instead of moving the view.</summary>
+    private static bool RightSelects => Settings.Now.Mouse == MouseScheme.LeftAttacks;
+
+    /// <summary>Takes everything inside the box, if one was drawn.</summary>
+    private bool Boxed(bool add)
+    {
+        if (Box is not { } box)
+            return false;
+        Box = null;
+        SelectBox(box, add);
+        return true;
+    }
+
     private void LeftReleased(InputEventMouseButton m)
     {
-        if (Box is { } box)
-        {
-            Box = null;
-            SelectBox(box, m.ShiftPressed);
+        if (Boxed(m.ShiftPressed))
             return;
-        }
         if (Tool != Tool.None)
         {
             UseToolAt(m.Position, m.ShiftPressed);
@@ -473,7 +482,10 @@ public partial class Commander : Control
 
     // ----- what a click means ---------------------------------------------------------
 
-    /// <summary>Translates a click into an action. The three mouse schemes of the options differ only here.</summary>
+    /// <summary>
+    /// Translates a click into an action. The three mouse schemes of the options differ only here.
+    /// In the first one only the left button attacks. The right button selects and sends units somewhere, whatever it hits.
+    /// </summary>
     private Intent Meaning(Vector2 mouse, bool left, bool force)
     {
         if (_s.Rig.Pick(mouse) is not { } g)
@@ -487,22 +499,20 @@ public partial class Commander : Control
         if (own.Count == 0 || scheme == MouseScheme.RightOrders && left)
             return info;
 
-        bool armed = own.Any(u => u.Armed && (!u.Def.IsBuilding || u.Super == null)),
+        bool peaceful = scheme == MouseScheme.LeftAttacks && !left,
+            armed = !peaceful && own.Any(u => u.Armed && (!u.Def.IsBuilding || u.Super == null)),
             mobile = own.Any(u => !u.Def.IsBuilding),
-            engineers = mobile && own.All(u => u.Def.CanCapture);
+            engineers = !peaceful && mobile && own.All(u => u.Def.CanCapture);
         // close counts: a click beside an enemy is meant for the enemy
         if (armed && (e == null || Foreign(e) && !Foe(e)))
             e = Under(mouse, Foe, 30) ?? e;
         if (force && armed)
             return e != null ? new(Deed.Attack, e.Pos, e) : new(Deed.Bombard, g);
-        bool attacks = scheme != MouseScheme.LeftAttacks || left;
-
         if (e != null && !Foreign(e))
         {
             if (e.Owner != _s.Me)
                 return new(Deed.Select, e.Pos, e);
-            // in the first scheme the right button always selects, so that helping hands use the left one
-            var help = attacks ? Help(own, e) : Deed.None;
+            var help = peaceful ? Deed.None : Help(own, e);
             if (help != Deed.None)
                 return new(help, e.Pos, e);
             return scheme == MouseScheme.RightOrders && mobile ? new(Deed.Move, g) : new(Deed.Select, e.Pos, e);
@@ -511,9 +521,9 @@ public partial class Commander : Control
         {
             if (engineers && e.Def.IsBuilding && e.Def.Kind != EntityKind.Defence && e.Span == null && e.Def.Role != Role.Monument)
                 return new(Deed.Capture, e.Pos, e);
-            if (armed && (Foe(e) || attacks && (scheme == MouseScheme.LeftAttacks || own.All(u => u.Def.IsAir))))
+            if (armed && (Foe(e) || scheme == MouseScheme.LeftAttacks || own.All(u => u.Def.IsAir)))
                 return new(Deed.Attack, e.Pos, e);
-            if (!mobile || left && scheme == MouseScheme.LeftAttacks)
+            if (!mobile || left && scheme == MouseScheme.LeftAttacks || peaceful && Foe(e))
                 return new(Deed.Select, e.Pos, e);
         }
         if (!mobile)
@@ -1137,12 +1147,22 @@ public sealed class StrikePlan(BattleScene s)
         Chosen.Clear();
     }
 
+    /// <summary>Metres that the bombs of one of the chosen aircraft cover.</summary>
+    public float Row =>
+        Strike is not { } d
+            ? 0
+            : Able.Where(e => Chosen.Contains(e.Id))
+                .DefaultIfEmpty(Able.FirstOrDefault())
+                .Max(e => e == null ? d.Spacing * 6 : StrategicSystem.RowOf(e.Def, d));
+
+    /// <summary>A row can be drawn as long as the bombs of all chosen aircraft together reach.</summary>
     public V2 LineEnd(V2 from, V2 to)
     {
         V2 dir = Geo.Normalize(to - from);
         if (dir == V2.Zero)
             dir = new V2(1, 0);
-        return from + dir * Math.Clamp(V2.Distance(from, to), Strike!.LineLength * 0.5f, Strike.LineLength);
+        float row = Row;
+        return from + dir * Math.Clamp(V2.Distance(from, to), row * 0.4f, row * Math.Max(1, Chosen.Count));
     }
 
     public void Aim(V2 pos, V2? end, int target)

@@ -9,18 +9,28 @@ namespace Meridian.Audio;
 /// <summary>
 /// Plays every sound of a battle. Names are files in game/sounds; "cannon" also finds cannon_1, cannon_2 ...
 /// so variations can be added by dropping in more files.
+/// Sound needs time to travel: what happens a kilometre away is seen first and heard almost three seconds later.
 /// </summary>
 public partial class SoundBoard : Node3D
 {
+    /// <summary>Metres per second.</summary>
+    public const float Speed = 340;
+
     private readonly List<AudioStreamPlayer3D> _far = [];
     private readonly List<AudioStreamPlayer> _near = [];
     private readonly Dictionary<string, AudioStream[]> _sets = [];
     private readonly Dictionary<string, double> _last = [];
+    private readonly List<(double Arrives, string Name, Vector3 Pos, float Volume, float Wobble, float Reach)> _onTheWay = [];
     private readonly Random _rng = new(8);
     private int _nextFar,
         _nextNear;
     private double _clock;
+    private float _zoom = 1,
+        _close = 100;
     private AudioListener3D? _ear;
+
+    /// <summary>Where the player hears from.</summary>
+    public Vector3 Ear => _ear?.GlobalPosition ?? Vector3.Zero;
 
     public override void _Ready()
     {
@@ -30,11 +40,9 @@ public partial class SoundBoard : Node3D
             var p = new AudioStreamPlayer3D
             {
                 Bus = "Effects",
-                UnitSize = 26,
-                MaxDistance = 620,
                 AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance,
-                AttenuationFilterCutoffHz = 9000,
                 PanningStrength = 0.75f,
+                MaxDb = 6,
             };
             AddChild(p);
             _far.Add(p);
@@ -50,14 +58,32 @@ public partial class SoundBoard : Node3D
         _ear.MakeCurrent();
     }
 
-    public override void _Process(double delta) => _clock += delta;
+    public override void _Process(double delta)
+    {
+        _clock += delta;
+        for (int i = _onTheWay.Count - 1; i >= 0; i--)
+        {
+            var s = _onTheWay[i];
+            if (s.Arrives > _clock)
+                continue;
+            _onTheWay.RemoveAt(i);
+            Play(s.Name, s.Pos, s.Volume, s.Wobble, s.Reach);
+        }
+    }
 
-    /// <summary>The ear hangs between the camera and the spot it looks at.</summary>
+    /// <summary>The ear hangs between the camera and the spot it looks at. From high above it hears a wider area.</summary>
     public void Listen(Vector3 focus, Vector3 camera, float yaw)
     {
+        float far = focus.DistanceTo(camera);
+        _zoom = Math.Clamp(far / 100, 0.8f, 6);
+        // everything around the spot the player looks at is heard at once
+        _close = 60 + far * 0.6f;
         if (_ear != null)
             _ear.GlobalTransform = new Transform3D(new Basis(Vector3.Up, yaw), focus.Lerp(camera, 0.35f));
     }
+
+    /// <summary>Seconds until the sound of something at this place arrives.</summary>
+    public float Delay(Vector3 pos) => MathF.Max(0, pos.DistanceTo(Ear) - _close) / Speed;
 
     private AudioStream? Pick(string name)
     {
@@ -75,18 +101,32 @@ public partial class SoundBoard : Node3D
 
     public void StopAll()
     {
+        _onTheWay.Clear();
         foreach (var p in _far)
             p.Stop();
         foreach (var p in _near)
             p.Stop();
     }
 
-    public void At(string name, Vector3 pos, float volume = 0, float wobble = 0.08f, float gap = 0.035f)
+    /// <param name="gap">The same sound is not started twice within this many seconds.</param>
+    /// <param name="reach">Metres after which nothing is left of it.</param>
+    public void At(string name, Vector3 pos, float volume = 0, float wobble = 0.08f, float gap = 0.035f, float reach = 700)
     {
         // many guns firing in the same instant would only add noise
         if (_last.TryGetValue(name, out double t) && _clock - t < gap)
             return;
+        if (pos.DistanceTo(Ear) > reach * MathF.Sqrt(_zoom))
+            return;
         _last[name] = _clock;
+        float late = Delay(pos);
+        if (late > 0.04f)
+            _onTheWay.Add((_clock + late, name, pos, volume, wobble, reach));
+        else
+            Play(name, pos, volume, wobble, reach);
+    }
+
+    private void Play(string name, Vector3 pos, float volume, float wobble, float reach)
+    {
         if (Pick(name) is not { } stream)
             return;
         AudioStreamPlayer3D? free = null;
@@ -103,6 +143,10 @@ public partial class SoundBoard : Node3D
         free.Stream = stream;
         free.Position = pos;
         free.VolumeDb = volume;
+        free.UnitSize = 26 * MathF.Pow(_zoom, 0.75f);
+        free.MaxDistance = reach * MathF.Sqrt(_zoom);
+        // the air swallows the high tones first: far explosions are only a deep rumble
+        free.AttenuationFilterCutoffHz = reach > 1000 ? 2600 : 7000;
         free.PitchScale = 1 + (_rng.NextSingle() - 0.5f) * 2 * wobble;
         free.Play();
     }
@@ -136,7 +180,14 @@ public partial class SoundBoard : Node3D
             "launch" => 7,
             _ => -1,
         };
-        At(d.Sound, pos, volume, 0.07f, d.Projectile == ProjectileKind.Bullet ? 0.07f : 0.03f);
+        float reach = d.Sound switch
+        {
+            "rifle" or "silenced" or "mg" => 600,
+            "launch" => 5000,
+            "cannon_heavy" or "howitzer" or "howitzer_heavy" or "missile_heavy" => 1800,
+            _ => 1000,
+        };
+        At(d.Sound, pos, volume, 0.07f, d.Projectile == ProjectileKind.Bullet ? 0.07f : 0.03f, reach);
     }
 
     public void Boom(string effect, Vector3 pos)
@@ -147,8 +198,9 @@ public partial class SoundBoard : Node3D
             "spark_big" => "hit",
             "small" or "airburst" => "boom_small",
             "medium" or "vehicle_death" or "air_death" or "scatter" => "boom_medium",
-            "large" or "fire" or "collapse_small" or "ship_death" or "lightning" => "boom_large",
-            "huge" or "collapse_large" or "buster" or "rod" => "boom_huge",
+            "large" or "fire" or "crash" or "collapse_small" or "ship_death" or "lightning" => "boom_large",
+            "huge" or "collapse_large" or "buster" or "buster_heavy" or "buster_giant" or "rod" => "boom_huge",
+            "dig" => "dig",
             "emp" => "emp",
             "water" => "splash",
             "nuke" => "nuke",
@@ -156,21 +208,22 @@ public partial class SoundBoard : Node3D
         };
         if (name == null)
             return;
-        At(
-            name,
-            pos,
-            name switch
-            {
-                "hit" => -12,
-                "boom_small" => -3,
-                "boom_medium" => 1,
-                "boom_large" => 5,
-                "boom_huge" => 9,
-                "nuke" => 16,
-                _ => 0,
-            },
-            0.1f,
-            name == "hit" ? 0.09f : 0.04f
-        );
+        var (volume, reach) = name switch
+        {
+            "hit" => (-12f, 500f),
+            "boom_small" => (-3, 1200),
+            "boom_medium" => (1, 2400),
+            "boom_large" => (5, 4500),
+            "boom_huge" => (
+                effect is "buster_giant" ? 14
+                : effect is "buster_heavy" ? 11
+                : 9,
+                9000
+            ),
+            "nuke" => (16, 40000),
+            "dig" => (3, 1500),
+            _ => (0, 1200),
+        };
+        At(name, pos, volume, 0.1f, name == "hit" ? 0.09f : 0.04f, reach);
     }
 }

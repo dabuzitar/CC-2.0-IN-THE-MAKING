@@ -106,7 +106,7 @@ public partial class SelectionCard : VBoxContainer
         (
             Settings.Now.Mouse switch
             {
-                MouseScheme.LeftAttacks => new[] { ("Left button", "attack whatever you point at"), ("Right button", "move there, or select your own") },
+                MouseScheme.LeftAttacks => new[] { ("Right button", "select, or send units there"), ("Left button", "attack what you point at") },
                 MouseScheme.LeftOrders => [("Left button", "select, move and attack"), ("Right button", "let go")],
                 _ => [("Left button", "select"), ("Right button", "move and attack")],
             }

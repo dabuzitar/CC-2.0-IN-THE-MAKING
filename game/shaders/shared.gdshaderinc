@@ -29,7 +29,7 @@ vec3 veil_in(vec3 c, float s, bool screen) {
 }
 
 float cloud(vec2 p, float time) {
-	float c = texture(cloud_map, p * 0.0016 + time * vec2(0.0032, 0.0011)).r * 0.65 + texture(cloud_map, p * 0.0041 - time * vec2(0.0012, 0.0026)).a * 0.35;
+	float c = texture(cloud_map, p * 0.0008 + time * vec2(0.0032, 0.0011)).r * 0.65 + texture(cloud_map, p * 0.0022 - time * vec2(0.0012, 0.0026)).a * 0.35;
 	return 1.0 - cloud_shadow * smoothstep(0.42, 0.66, c);
 }
 

@@ -30,13 +30,11 @@ public sealed class FlightDef
     public float Flame { get; set; }
     public string Color { get; set; } = "#ffc07a";
 
-    /// <summary>Seconds until the engine stops; 0 = never.</summary>
-    public float Burn { get; set; }
-
-    /// <summary>Share of the way without engine, in the middle of the flight of a ballistic missile.</summary>
-    public float Coast { get; set; }
     public string Start { get; set; } = "";
     public bool Tumble { get; set; }
+
+    /// <summary>Hangs on a small parachute.</summary>
+    public bool Chute { get; set; }
     public FlightSmoke? Smoke { get; set; }
 
     internal Color Fire,

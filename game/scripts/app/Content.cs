@@ -109,6 +109,21 @@ public static class Content
             _ when path.EndsWith(".mp3") => AudioStreamMP3.LoadFromFile(path),
             _ => AudioStreamWav.LoadFromFile(path),
         };
+        // files whose name begins with "loop_" are made without a seam and never end
+        if (name.StartsWith("loop_"))
+            switch (stream)
+            {
+                case AudioStreamWav w:
+                    w.LoopMode = AudioStreamWav.LoopModeEnum.Forward;
+                    w.LoopEnd = (int)Math.Round(w.GetLength() * w.MixRate);
+                    break;
+                case AudioStreamOggVorbis o:
+                    o.Loop = true;
+                    break;
+                case AudioStreamMP3 m:
+                    m.Loop = true;
+                    break;
+            }
         return Sounds[name] = stream;
     }
 }

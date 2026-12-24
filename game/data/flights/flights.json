@@ -2,50 +2,54 @@
 //   model: file in models/        size: how much bigger than in reality, so that it can be seen from above
 //   flame: length of the engine flame in metres (0 = none), color of the flame
 //   smoke: trail behind it. width in metres when fresh, life in seconds, every = metres between two points
-//   burn: seconds until the engine stops (0 = burns to the end); after that only a thin trace stays
-//   coast: share of the way in which a ballistic missile flies silently through space
 //   start: effect from data/effects that is shown where it takes off
 //   tumble: turns over and over while falling
+//   chute: hangs on a small parachute, so that the aircraft can get away
+// How long an engine burns and how a bomb falls belongs to the rules: see data/weapons.
 [
   // air to air and ground to air
-  { "id": "air_short",   "model": "shot_air_short",   "size": 1.7, "flame": 2.6, "color": "#ffc07a", "burn": 1.6, "smoke": { "width": 0.50, "life": 2.6, "every": 2.6, "color": "#dedfe2", "alpha": 0.62 } },
-  { "id": "air_long",    "model": "shot_air_long",    "size": 1.7, "flame": 3.2, "color": "#ffc07a", "burn": 2.6, "smoke": { "width": 0.60, "life": 3.4, "every": 3.0, "color": "#e2e3e6", "alpha": 0.66 } },
-  { "id": "manpad",      "model": "shot_manpad",      "size": 2.4, "flame": 1.8, "color": "#ffc07a", "burn": 1.4, "smoke": { "width": 0.36, "life": 2.2, "every": 2.2, "color": "#d9d9da", "alpha": 0.55 } },
-  { "id": "sam_short",   "model": "shot_sam_short",   "size": 1.6, "flame": 3.2, "color": "#ffb866", "burn": 2.0, "smoke": { "width": 0.72, "life": 3.6, "every": 2.8, "color": "#e6e5e3", "alpha": 0.74 }, "start": "launch_small" },
-  { "id": "sam_long",    "model": "shot_sam_long",    "size": 1.35, "flame": 5.5, "color": "#ffb45e", "smoke": { "width": 1.25, "life": 6.5, "every": 3.4, "color": "#ecebe8", "alpha": 0.86 }, "start": "launch_medium" },
-  { "id": "interceptor", "model": "shot_interceptor", "size": 1.4, "flame": 7.5, "color": "#ffd9a0", "smoke": { "width": 1.45, "life": 8.5, "every": 4.2, "color": "#f2f1ee", "alpha": 0.90 }, "start": "launch_medium" },
+  { "id": "air_short",   "model": "shot_air_short",   "size": 1.7, "flame": 2.6, "color": "#ffc07a", "smoke": { "width": 0.75, "life": 2.6, "every": 2.6, "color": "#dedfe2", "alpha": 0.62 } },
+  { "id": "air_long",    "model": "shot_air_long",    "size": 1.7, "flame": 3.2, "color": "#ffc07a", "smoke": { "width": 0.9, "life": 3.4, "every": 3.0, "color": "#e2e3e6", "alpha": 0.66 } },
+  { "id": "manpad",      "model": "shot_manpad",      "size": 2.4, "flame": 1.8, "color": "#ffc07a", "smoke": { "width": 0.54, "life": 2.2, "every": 2.2, "color": "#d9d9da", "alpha": 0.55 } },
+  { "id": "sam_short",   "model": "shot_sam_short",   "size": 1.6, "flame": 3.2, "color": "#ffb866", "smoke": { "width": 1.08, "life": 3.6, "every": 2.8, "color": "#e6e5e3", "alpha": 0.74 }, "start": "launch_small" },
+  { "id": "sam_long",    "model": "shot_sam_long",    "size": 1.35, "flame": 5.5, "color": "#ffb45e", "smoke": { "width": 1.88, "life": 6.5, "every": 3.4, "color": "#ecebe8", "alpha": 0.86 }, "start": "launch_medium" },
+  { "id": "interceptor", "model": "shot_interceptor", "size": 1.4, "flame": 7.5, "color": "#ffd9a0", "smoke": { "width": 2.17, "life": 8.5, "every": 4.2, "color": "#f2f1ee", "alpha": 0.90 }, "start": "launch_medium" },
 
   // against vehicles, radars and ships
-  { "id": "antitank",       "model": "shot_antitank",       "size": 2.2, "flame": 1.3, "color": "#ffc07a", "smoke": { "width": 0.30, "life": 1.5, "every": 2.0, "color": "#cfcdc9", "alpha": 0.42 } },
-  { "id": "laser_missile",  "model": "shot_laser_missile",  "size": 2.0, "flame": 1.7, "color": "#ffc07a", "burn": 2.0, "smoke": { "width": 0.38, "life": 1.9, "every": 2.2, "color": "#d5d4d1", "alpha": 0.50 } },
-  { "id": "ground_missile", "model": "shot_ground_missile", "size": 1.6, "flame": 2.6, "color": "#ffb866", "burn": 2.2, "smoke": { "width": 0.60, "life": 2.8, "every": 2.8, "color": "#dddcd9", "alpha": 0.62 } },
-  { "id": "radar_hunter",   "model": "shot_radar_hunter",   "size": 1.6, "flame": 4.2, "color": "#ffb866", "smoke": { "width": 0.80, "life": 4.2, "every": 3.4, "color": "#e6e5e2", "alpha": 0.72 } },
-  { "id": "ship_killer",    "model": "shot_ship_killer",    "size": 1.5, "flame": 1.6, "color": "#ffb060", "smoke": { "width": 0.42, "life": 1.6, "every": 3.4, "color": "#cfd1d3", "alpha": 0.30 }, "start": "launch_small" },
+  { "id": "antitank",       "model": "shot_antitank",       "size": 2.2, "flame": 1.3, "color": "#ffc07a", "smoke": { "width": 0.45, "life": 1.5, "every": 2.0, "color": "#cfcdc9", "alpha": 0.42 } },
+  { "id": "laser_missile",  "model": "shot_laser_missile",  "size": 2.0, "flame": 1.7, "color": "#ffc07a", "smoke": { "width": 0.57, "life": 1.9, "every": 2.2, "color": "#d5d4d1", "alpha": 0.50 } },
+  { "id": "ground_missile", "model": "shot_ground_missile", "size": 1.6, "flame": 2.6, "color": "#ffb866", "smoke": { "width": 0.9, "life": 2.8, "every": 2.8, "color": "#dddcd9", "alpha": 0.62 } },
+  { "id": "radar_hunter",   "model": "shot_radar_hunter",   "size": 1.6, "flame": 4.2, "color": "#ffb866", "smoke": { "width": 1.2, "life": 4.2, "every": 3.4, "color": "#e6e5e2", "alpha": 0.72 } },
+  { "id": "ship_killer",    "model": "shot_ship_killer",    "size": 1.5, "flame": 1.6, "color": "#ffb060", "smoke": { "width": 0.63, "life": 1.6, "every": 3.4, "color": "#cfd1d3", "alpha": 0.30 }, "start": "launch_small" },
   { "id": "torpedo",        "model": "shot_torpedo",        "size": 1.0 },
 
   // cruise missiles and ballistic missiles
-  { "id": "cruise",      "model": "shot_cruise",      "size": 1.55, "flame": 1.0, "color": "#ff9a50", "smoke": { "width": 0.42, "life": 1.3, "every": 5.0, "color": "#c9cbce", "alpha": 0.22 }, "start": "launch_medium" },
-  { "id": "air_cruise",  "model": "shot_air_cruise",  "size": 1.55, "flame": 0.8, "color": "#ff9a50", "smoke": { "width": 0.36, "life": 1.0, "every": 5.0, "color": "#c9cbce", "alpha": 0.16 } },
-  { "id": "ballistic",   "model": "shot_ballistic",   "size": 1.35, "flame": 9.0, "color": "#ffbf70", "coast": 0.42, "smoke": { "width": 2.3, "life": 11, "every": 4.4, "color": "#e8e5df", "alpha": 0.90 }, "start": "launch_large" },
-  { "id": "icbm",        "model": "shot_icbm",        "size": 0.95, "flame": 17, "color": "#ffd9a2", "coast": 0.42, "smoke": { "width": 4.6, "life": 17, "every": 6.0, "color": "#eeebe5", "alpha": 0.95 }, "start": "launch_silo" },
-  { "id": "icbm_heavy",  "model": "shot_icbm_heavy",  "size": 0.92, "flame": 24, "color": "#ffcf90", "coast": 0.42, "smoke": { "width": 6.4, "life": 20, "every": 7.0, "color": "#e9e2d6", "alpha": 0.96 }, "start": "launch_silo" },
-  { "id": "glider",      "model": "shot_glider",      "size": 1.6, "flame": 5.0, "color": "#ff8a48", "smoke": { "width": 1.1, "life": 5.0, "every": 9.0, "color": "#e8e8ea", "alpha": 0.42 }, "start": "launch_silo" },
-  { "id": "rod",         "model": "shot_rod",         "size": 1.5, "flame": 34, "color": "#ffe2b8", "smoke": { "width": 1.6, "life": 3.6, "every": 9.0, "color": "#efe9df", "alpha": 0.80 } },
+  { "id": "cruise",      "model": "shot_cruise",      "size": 1.55, "flame": 1.0, "color": "#ff9a50", "smoke": { "width": 0.63, "life": 1.3, "every": 5.0, "color": "#c9cbce", "alpha": 0.22 }, "start": "launch_medium" },
+  { "id": "air_cruise",  "model": "shot_air_cruise",  "size": 1.55, "flame": 0.8, "color": "#ff9a50", "smoke": { "width": 0.54, "life": 1.0, "every": 5.0, "color": "#c9cbce", "alpha": 0.16 } },
+  { "id": "ballistic",   "model": "shot_ballistic",   "size": 1.35, "flame": 9.0, "color": "#ffbf70", "smoke": { "width": 3.45, "life": 11, "every": 4.4, "color": "#e8e5df", "alpha": 0.90 }, "start": "launch_large" },
+  { "id": "icbm",        "model": "shot_icbm",        "size": 0.95, "flame": 17, "color": "#ffd9a2", "smoke": { "width": 6.9, "life": 17, "every": 6.0, "color": "#eeebe5", "alpha": 0.95 }, "start": "launch_silo" },
+  { "id": "icbm_heavy",  "model": "shot_icbm_heavy",  "size": 0.92, "flame": 24, "color": "#ffcf90", "smoke": { "width": 9.6, "life": 20, "every": 7.0, "color": "#e9e2d6", "alpha": 0.96 }, "start": "launch_silo" },
+  { "id": "glider",      "model": "shot_glider",      "size": 1.6, "flame": 5.0, "color": "#ff8a48", "smoke": { "width": 1.65, "life": 5.0, "every": 9.0, "color": "#e8e8ea", "alpha": 0.42 }, "start": "launch_silo" },
+  { "id": "rod",         "model": "shot_rod",         "size": 1.5, "flame": 34, "color": "#ffe2b8", "smoke": { "width": 2.4, "life": 3.6, "every": 9.0, "color": "#efe9df", "alpha": 0.80 } },
 
   // bombs fall silently
-  { "id": "bomb",         "model": "shot_bomb",         "size": 1.75 },
-  { "id": "guided_bomb",  "model": "shot_guided_bomb",  "size": 1.75 },
-  { "id": "deep_bomb",    "model": "shot_deep_bomb",    "size": 1.5 },
-  { "id": "fire_bomb",    "model": "shot_fire_bomb",    "size": 1.6, "tumble": true },
-  { "id": "scatter_bomb", "model": "shot_scatter_bomb", "size": 1.6 },
-  { "id": "dark_bomb",    "model": "shot_dark_bomb",    "size": 1.6 },
-  { "id": "tac_nuke",     "model": "shot_tac_nuke",     "size": 1.6 },
+  { "id": "bomb",         "model": "shot_bomb",         "size": 1.4 },
+  { "id": "guided_bomb",  "model": "shot_guided_bomb",  "size": 1.4 },
+  { "id": "sat_bomb",     "model": "shot_sat_bomb",     "size": 1.35 },
+  { "id": "small_bomb",   "model": "shot_small_bomb",   "size": 1.5 },
+  { "id": "deep_bomb_heavy", "model": "shot_deep_bomb_heavy", "size": 1.25 },
+  { "id": "deep_bomb_giant", "model": "shot_deep_bomb_giant", "size": 1.15 },
+  { "id": "deep_bomb",    "model": "shot_deep_bomb",    "size": 1.3 },
+  { "id": "fire_bomb",    "model": "shot_fire_bomb",    "size": 1.4, "tumble": true },
+  { "id": "scatter_bomb", "model": "shot_scatter_bomb", "size": 1.4 },
+  { "id": "dark_bomb",    "model": "shot_dark_bomb",    "size": 1.4 },
+  { "id": "tac_nuke",     "model": "shot_tac_nuke",     "size": 1.4, "chute": true },
   { "id": "lightning",    "model": "" },
 
   // shells and rockets
-  { "id": "shell",          "model": "shot_shell",          "size": 2.0, "smoke": { "width": 0.32, "life": 0.55, "every": 7.0, "color": "#b9b4ac", "alpha": 0.20 } },
+  { "id": "shell",          "model": "shot_shell",          "size": 2.0, "smoke": { "width": 0.48, "life": 0.55, "every": 7.0, "color": "#b9b4ac", "alpha": 0.20 } },
   { "id": "mortar",         "model": "shot_mortar",         "size": 2.4 },
-  { "id": "rocket",         "model": "shot_rocket",         "size": 1.6, "flame": 2.2, "color": "#ffb866", "smoke": { "width": 0.55, "life": 2.4, "every": 2.8, "color": "#cbc4b9", "alpha": 0.55 } },
-  { "id": "rocket_heavy",   "model": "shot_rocket_heavy",   "size": 1.5, "flame": 4.0, "color": "#ffb05a", "smoke": { "width": 1.05, "life": 4.6, "every": 3.4, "color": "#d6cfc3", "alpha": 0.76 }, "start": "launch_small" },
-  { "id": "grenade_rocket", "model": "shot_grenade_rocket", "size": 2.6, "flame": 1.1, "color": "#ffb866", "smoke": { "width": 0.30, "life": 1.7, "every": 2.2, "color": "#c9c5bd", "alpha": 0.48 } }
+  { "id": "rocket",         "model": "shot_rocket",         "size": 1.6, "flame": 2.2, "color": "#ffb866", "smoke": { "width": 0.83, "life": 2.4, "every": 2.8, "color": "#cbc4b9", "alpha": 0.55 } },
+  { "id": "rocket_heavy",   "model": "shot_rocket_heavy",   "size": 1.5, "flame": 4.0, "color": "#ffb05a", "smoke": { "width": 1.58, "life": 4.6, "every": 3.4, "color": "#d6cfc3", "alpha": 0.76 }, "start": "launch_small" },
+  { "id": "grenade_rocket", "model": "shot_grenade_rocket", "size": 2.6, "flame": 1.1, "color": "#ffb866", "smoke": { "width": 0.45, "life": 1.7, "every": 2.2, "color": "#c9c5bd", "alpha": 0.48 } }
 ]

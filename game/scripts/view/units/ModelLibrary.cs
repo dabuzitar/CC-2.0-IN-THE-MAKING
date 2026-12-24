@@ -162,20 +162,22 @@ public static class ModelLibrary
         return i > 0 && i < n.Length - 1 && n[(i + 1)..].All(char.IsDigit) ? n[..i] : n;
     }
 
-    private static readonly Dictionary<ulong, Mesh?> Small = [];
+    private static readonly Dictionary<(ulong, bool), Mesh?> Small = [];
 
     /// <summary>
-    /// The shape for very far away: about every sixth leaf card, enlarged so that the crown stays dense, or a strongly simplified solid.
+    /// The shape for far away: about every sixth leaf card, enlarged so that the crown stays dense, or a strongly simplified solid.
     /// Null when nothing worth drawing is left.
     /// </summary>
-    public static Mesh? Tiny(Mesh mesh)
+    /// <param name="farthest">Keeps only a handful of leaf cards, for the view from high above.</param>
+    public static Mesh? Tiny(Mesh mesh, bool farthest = false)
     {
-        if (Small.TryGetValue(mesh.GetInstanceId(), out var known))
+        var key = (mesh.GetInstanceId(), farthest);
+        if (Small.TryGetValue(key, out var known))
             return known;
-        return Small[mesh.GetInstanceId()] = Shrink(mesh);
+        return Small[key] = Shrink(mesh, farthest);
     }
 
-    private static Mesh? Shrink(Mesh mesh)
+    private static Mesh? Shrink(Mesh mesh, bool farthest)
     {
         if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() != 1)
             return mesh;
@@ -194,7 +196,9 @@ public static class ModelLibrary
             var size = mesh.GetAabb().Size;
             return MathF.Min(size.X, size.Z) < 1.4f && size.Y > 1.5f ? null : small;
         }
-        const int every = 6;
+        int every = farthest ? Math.Max(6, idx.Length / 6 / 4) : 6;
+        // fewer cards must be larger, so that they cover the same area
+        float grow = 0.84f * MathF.Sqrt(every);
         var keep = new List<int>();
         for (int i = 0; i < idx.Length; i += 6 * every)
         {
@@ -202,7 +206,7 @@ public static class ModelLibrary
             var own = quad.Distinct().ToArray();
             Vector3 middle = own.Aggregate(Vector3.Zero, (sum, k) => sum + pos[k]) / own.Length;
             foreach (int k in own)
-                pos[k] = middle + (pos[k] - middle) * 2.05f;
+                pos[k] = middle + (pos[k] - middle) * grow;
             keep.AddRange(quad);
         }
         arrays[(int)Mesh.ArrayType.Vertex] = pos;

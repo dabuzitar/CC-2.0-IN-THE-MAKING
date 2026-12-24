@@ -47,7 +47,7 @@ public partial class GrassView : Node3D
         if (w.Weather.Id is "snow" or "blizzard")
             amount *= 0.35f;
         _amount = amount * q.Grass;
-        _reach = 105 + 60 * q.Grass;
+        _reach = 110 + 80 * q.Grass;
         _paint = paint.Make("leaves");
         _paint.SetShaderParameter("leaf_tex", Content.Texture("textures/leaves")!);
         _paint.SetShaderParameter("mid_height", -3f);
@@ -102,8 +102,8 @@ public partial class GrassView : Node3D
         var rng = new Random(tx * 7919 + ty * 104729 + 4);
         var corner = new V2(tx, ty) * Tile;
         var middle = corner + new V2(Tile / 2);
-        var starts = map.Starts.Where(s => V2.Distance(s, middle) < 74).ToList();
-        var fields = map.Fields.Where(f => V2.Distance(f.Pos, middle) < 46).ToList();
+        var starts = map.Starts.Where(s => V2.Distance(s, middle) < 130).ToList();
+        var fields = map.Fields.Where(f => V2.Distance(f.Pos, middle) < 56).ToList();
         var places = new List<(Transform3D At, float Shade)>();
         int tries = (int)(Tile * Tile * 0.42f * _amount);
         for (int i = 0; i < tries; i++)
@@ -123,9 +123,9 @@ public partial class GrassView : Node3D
             if (map.Kind[c] != Ground.Land || map.Occupant[c] != 0)
                 continue;
             float h = map.HeightAt(p);
-            if (h < 1.7f || map.Slope(c % map.W, c / map.W) > 2.4f || _ground.RoadEdge(p) > -2 || _ground.Traces.Burnt(p) > 0.25f)
+            if (h < 1.7f || map.Slope(c % map.W, c / map.W) > 4.6f || _ground.RoadEdge(p) > -2 || _ground.Traces.Burnt(p) > 0.25f)
                 continue;
-            if (starts.Any(s => V2.Distance(s, p) < 40) || fields.Any(f => V2.Distance(f.Pos, p) < 12))
+            if (starts.Any(s => V2.Distance(s, p) < 90) || fields.Any(f => V2.Distance(f.Pos, p) < 18))
                 continue;
             places.Add(
                 (

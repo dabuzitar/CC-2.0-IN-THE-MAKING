@@ -13,7 +13,8 @@ void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 
 void fragment() {
 	vec2 p = world.xz;
-	float depth = max(0.0, world.y - texture(height_map, (p / 4.0 + 0.5) / (map_size / 4.0 + 1.0)).r);
+	vec2 inside = map_size * (1.0 - abs(1.0 - mod(p / map_size, 2.0))); // behind the border the sea goes on as a mirror image
+	float depth = max(0.0, world.y - texture(height_map, (inside / 4.0 + 0.5) / (map_size / 4.0 + 1.0)).r);
 	float t = TIME;
 	vec4 a = texture(water_tex, p * 0.031 + t * vec2(0.011, 0.007));
 	vec4 b = texture(water_tex, p * 0.074 - t * vec2(0.013, -0.010));
@@ -27,6 +28,8 @@ void fragment() {
 	float k = 1.0 - exp(-depth * 0.62);
 	vec3 shallow = mix(deep * 1.7 + vec3(0.02, 0.12, 0.11), deep, 0.25);
 	vec3 col = mix(shallow, deep * 0.55, k);
+	// currents and gusts give large waters a pattern
+	col *= 0.86 + 0.28 * texture(cloud_map, p * 0.0011 + t * vec2(0.0006, 0.0003)).r;
 	// surf rolls in along the shore
 	float wave = sin(depth * 5.0 - t * 1.4 + a.z * 7.0) * 0.5 + 0.5;
 	float foam = (1.0 - smoothstep(0.05, 0.85, depth)) * smoothstep(0.42, 0.75, wave * 0.55 + b.w * 0.6);
@@ -36,11 +39,15 @@ void fragment() {
 	vec2 over = max(max(-p, p - map_size), vec2(0.0));
 	float s = seen(p);
 	col = veil(col, s);
-	s *= 1.0 - smoothstep(4.0, 70.0, max(over.x, over.y));
+	float outside = smoothstep(0.0, 24.0, max(over.x, over.y));
+	col = mix(col, vec3(dot(col, vec3(0.3, 0.5, 0.2))), outside * 0.4);
+	s *= 1.0 - outside * 0.5;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	ALBEDO = col * s * cloud(p, TIME);
-	ROUGHNESS = mix(0.07, 0.6, foam);
-	SPECULAR = 0.55 * s;
+	// from high up the small waves melt together: the sun is a broad glitter there and no mirror image
+	float high = smoothstep(20.0, 620.0, length(VERTEX));
+	ROUGHNESS = mix(mix(0.12, 0.36, sqrt(high)), 0.6, foam);
+	SPECULAR = 0.42 * s;
 	METALLIC = 0.0;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(n.x, 1.0, n.y)), 0.0)).xyz);
 	ALPHA = clamp(mix(0.25, 0.97, 1.0 - exp(-depth * 1.15)) + foam * 0.5 + fres * 0.3, 0.0, 1.0) * smoothstep(0.0, 0.10, depth);

@@ -177,7 +177,7 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
                 await Frame(3);
                 break;
             case "box":
-                await Box([.. a.Split(',').Select(F)]);
+                await Box([.. a.Split(',').Select(F)], b == "right" ? MouseButton.Right : MouseButton.Left);
                 break;
             case "key":
                 await Key(a, b);
@@ -208,6 +208,45 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
                         Scene.Player.Upgrades.Add(u);
                 await Frame(2);
                 break;
+            // strike:<id>:<place>[:number of aircraft[:end of the row]]
+            case "strike":
+            {
+                var d = Scene!.World.Data.Strikes[a];
+                Scene.Player.Upgrades.UnionWith(Scene.World.Data.Upgrades.Keys);
+                var able = Scene.World.Strategic.Carriers(Scene.Player, d).Take(f.Length > 3 ? int.Parse(f[3]) : 1).Select(e => e.Id).ToArray();
+                GD.Print($"strike {a}: {able.Length} aircraft");
+                Scene.Order(
+                    new Command(CommandKind.Strike, Scene.Me)
+                    {
+                        Id = a,
+                        Units = able,
+                        Pos = Place(b),
+                        Pos2 = f.Length > 4 ? Place(f[4]) : Place(b),
+                    }
+                );
+                await Frame(2);
+                break;
+            }
+            // ride:<unit id>[:zoom[:turn in degrees]], ride:bomb, ride:off
+            case "ride":
+                Ride(a, b == "" ? 1 : F(b), f.Length > 3 ? F(f[3]) : 0);
+                await Frame(2);
+                break;
+            // bare:on hides the interface
+            case "bare":
+                Hud!.Visible = a == "off";
+                await Frame(2);
+                break;
+            // film:<number of pictures>:<seconds between them>
+            case "film":
+                for (int i = 0; i < int.Parse(a); i++)
+                {
+                    await Do(["shot"]);
+                    double next = Scene!.Clock + F(b);
+                    while (Scene.Clock < next)
+                        await Frame();
+                }
+                break;
             case "op":
             {
                 Scene!.Order(
@@ -227,8 +266,8 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
                 for (int i = 0; i < (f.Length > 3 ? int.Parse(f[3]) : 1); i++)
                 {
                     var made = w.Create(d, Scene.Me, Place(b) + new V2(i % 4 * 6, i / 4 * 6), 0);
-                    if (d.NeedsAirbase && w.Air.BaseWithRoom(Scene.Me, made.Pos, d) is { } home)
-                        w.Air.Park(made, home);
+                    if (d.NeedsAirbase && w.Air.Fields.BaseWithRoom(Scene.Me, made.Pos, d) is { } home)
+                        w.Air.Fields.Park(made, home);
                 }
                 await Frame(2);
                 break;
@@ -278,8 +317,11 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
                 break;
             }
             case "hurt":
-                foreach (var e in Scene!.World.Entities.Where(e => e.Def.Id == a || a == "all"))
-                    e.Health = e.MaxHealth * F(b);
+                foreach (var e in Scene!.World.Entities.Where(e => e.Def.Id == a || a == "all").ToList())
+                    if (F(b) > 0)
+                        e.Health = e.MaxHealth * F(b);
+                    else
+                        Scene.World.Kill(e);
                 await Frame(2);
                 break;
             case "event":
@@ -341,9 +383,48 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
             return w.Of(Scene.Me).Any(e => e.Def.Id == what[6..] && e.Site == null);
         if (what.StartsWith("time="))
             return w.Time >= F(what[5..]);
+        // leg=RunIn, phase=Landing: until the aircraft that is followed, or the first own one, gets there
+        if (what.StartsWith("leg="))
+            return Followed()?.Air is { } l && l.Leg.ToString() == what[4..];
+        if (what.StartsWith("phase="))
+            return Followed()?.Air is { } p && p.Phase.ToString() == what[6..];
+        if (what.StartsWith("mach="))
+            return Followed() is { } m && m.Speed / Atmosphere.Sound(m.Alt) >= F(what[5..]);
+        if (what.StartsWith("near="))
+            return Followed() is { } n && V2.Distance(n.Pos, Place(what[5..].Split('/')[0])) < F(what[5..].Split('/')[1]);
+        if (what == "bomb")
+            return w.Projectiles.Any(q => q.Alive && q.Owner == Scene.Me && q.Def.Projectile is ProjectileKind.Bomb or ProjectileKind.Cruise);
         if (what == "live")
             return Find<LivePicture>(_view) is { Visible: true };
         return true;
+    }
+
+    private int _followed;
+
+    private Entity? Followed() => Scene!.World.Get(_followed) ?? Scene.World.Of(Scene.Me).FirstOrDefault(e => e.Air is { Phase: not AirPhase.Parked });
+
+    private void Ride(string what, float zoom, float turn)
+    {
+        var s = Scene!;
+        if (what == "off")
+        {
+            s.Rig.Leave(true);
+            return;
+        }
+        if (what == "bomb")
+        {
+            if (s.World.Projectiles.Find(q => q.Alive && q.Owner == s.Me && q.Def.Projectile != ProjectileKind.Bullet) is { } bomb)
+                s.Rig.Board(Rides.With(s, bomb));
+        }
+        else if (s.World.Entities.FirstOrDefault(e => e.Def.Id == what && Rides.Possible(e)) is { } e)
+        {
+            _followed = e.Id;
+            s.Rig.Board(Rides.With(s, e));
+        }
+        else
+            throw new Exception("nothing to follow");
+        s.Rig.Zoom(MathF.Log(zoom) / MathF.Log(0.87f));
+        s.Rig.Turn(Mathf.DegToRad(turn));
     }
 
     private void Skip(float seconds)
@@ -454,17 +535,17 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
         await Frame(3);
     }
 
-    private async Task Box(float[] p)
+    private async Task Box(float[] p, MouseButton button)
     {
         Move(new Vector2(p[0], p[1]));
         await Frame(1);
-        Button(MouseButton.Left, true, "");
+        Button(button, true, "");
         for (int i = 1; i <= 5; i++)
         {
             Move(new Vector2(p[0], p[1]).Lerp(new Vector2(p[2], p[3]), i / 5f));
             await Frame(1);
         }
-        Button(MouseButton.Left, false, "");
+        Button(button, false, "");
         await Frame(3);
     }
 

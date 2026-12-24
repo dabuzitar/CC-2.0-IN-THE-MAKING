@@ -148,8 +148,7 @@ public sealed class ProductionSystem(World w)
     private void Deliver(Entity b, EntityDef d, Player p)
     {
         Vector2 door =
-            b.Def.Role == Role.Airbase ? Airfields.Helipad(b)
-            : b.Pos + b.Forward * (b.Def.IsBuilding ? b.Def.SizeX * GameMap.Cell / 2 + 6 : b.Def.Radius + 4);
+            b.Def.Role == Role.Airbase ? Airfields.Helipad(b) : b.Pos + b.Forward * (b.Def.IsBuilding ? b.Def.SizeX * GameMap.Cell / 2 + 6 : b.Def.Radius + 4);
         Vector2 spot = d.IsNaval ? w.Map.Center(Math.Max(0, w.Map.NearestPassable(door, MoveClass.Ship, 12))) : w.Movement.FreeSpotNear(door, d.Move, 0);
         var u = w.Create(d, p.Id, spot, b.Facing);
         _units[p.Id]++;

@@ -20,6 +20,9 @@ public partial class Ambience : Node3D
         public Vector3 Where;
     }
 
+    /// <summary>Metres around the middle of the picture in which engines, rotors and fires are heard.</summary>
+    private const float Reach = 240;
+
     private readonly Dictionary<string, Loop> _loops = [];
     private BattleScene _s = null!;
     private double _wait;
@@ -45,8 +48,8 @@ public partial class Ambience : Node3D
                 {
                     Stream = stream,
                     Bus = "Effects",
-                    UnitSize = 30,
-                    MaxDistance = 260,
+                    UnitSize = 80,
+                    MaxDistance = 1000,
                     VolumeDb = -60,
                 }
             );
@@ -76,7 +79,7 @@ public partial class Ambience : Node3D
     {
         var focus = _s.Rig.Focus;
         float height = _s.Rig.Camera.GlobalPosition.Y - focus.Y,
-            close = Math.Clamp(1.35f - height / 260, 0.15f, 1);
+            close = Math.Clamp(1.35f - height / 560, 0.12f, 1);
         string weather = _s.World.Weather.Id;
         Want(
             "wind",
@@ -86,7 +89,7 @@ public partial class Ambience : Node3D
                 "storm" => 0.5f,
                 "snow" or "rain" => 0.3f,
                 _ => 0.12f,
-            } + Math.Clamp(height / 900, 0, 0.2f)
+            } + Math.Clamp(height / 2400, 0, 0.2f)
         );
         Want(
             "rain",
@@ -115,9 +118,9 @@ public partial class Ambience : Node3D
             if (!e.Alive || e.Def.Kind == EntityKind.Infantry)
                 continue;
             float d = V2.Distance(e.Pos, focus.ToSim());
-            if (d > 130 || e.Owner != _s.Me && !_s.CanSee(e.Pos))
+            if (d > Reach || e.Owner != _s.Me && !_s.CanSee(e.Pos))
                 continue;
-            float k = 1 - d / 130;
+            float k = 1 - d / Reach;
             if (e.Def.Role is Role.AttackHeli or Role.TransportHeli)
             {
                 if (!e.IsAirborne)

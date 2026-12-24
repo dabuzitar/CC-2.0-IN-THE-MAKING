@@ -61,7 +61,9 @@ public static class FlightModel
 
         // ---- thrust against drag
         float lift = f.Load * weight / pressure,
-            drag = pressure * (DragAt(d, v / Atmosphere.Sound(e.Alt)) + d.Induced * lift * lift + (f.Gear ? 0.02f : 0) + (f.Flaps ? 0.02f : 0)) + pressure / d.Wing * f.Stores;
+            drag =
+                pressure * (DragAt(d, v / Atmosphere.Sound(e.Alt)) + d.Induced * lift * lift + (f.Gear ? 0.02f : 0) + (f.Flaps ? 0.02f : 0))
+                + pressure / d.Wing * f.Stores;
         float need = drag + f.Mass * (G * MathF.Sin(f.Climb) + (stick.Speed - v) * 0.55f),
             dry = ThrustAt(d, v, false),
             full = ThrustAt(d, v, true);
