@@ -186,6 +186,7 @@ public sealed class StrategicSystem(World w)
             case OperationEffect.Blackout:
                 foreach (var f in foes)
                 {
+                    f.GridDownUntil = until;
                     foreach (var e in w.Of(f.Id)) if (e.Def.Role is Role.Power or Role.Reactor) e.DisabledUntil = Math.Max(e.DisabledUntil, until);
                     w.Notice(f.Id, "blackout", f.Home);
                 }

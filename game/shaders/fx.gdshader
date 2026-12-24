@@ -92,8 +92,9 @@ void fragment() {
 	if (look.x < 16.0 || look.x > 39.0) {
 		vec4 t = look.x > 39.0 ? film(uv2, look.x - 40.0, look.w) : tile(smoke_tex, uv2, look.x, vec2(4.0));
 		// clouds that reach the edge of their picture fade out there instead of ending in a straight line
-		float side = min(uv2.x, 1.0 - uv2.x);
-		alpha = t.a * a * smoothstep(0.0, 0.07, min(side, uv2.y)) * smoothstep(0.0, 0.03, 1.0 - uv2.y);
+		// the fade follows the billows and is widest in the corners, so that no box shows
+		float side = min(uv2.x, 1.0 - uv2.x), corner = abs(uv2.y - 0.5) * 2.0;
+		alpha = t.a * a * smoothstep(0.0, mix(0.13, 0.34, corner * corner * corner), side * (0.55 + 0.9 * t.r)) * smoothstep(0.0, 0.07, uv2.y) * smoothstep(0.0, 0.03, 1.0 - uv2.y);
 		float above = t.r * t.r, lit = mix(t.b * t.b, above, sun_height), h = t.g;
 		c = color.rgb * (sky_color * (0.30 + 0.70 * above) + sun_color * (0.05 + 1.15 * lit)) * alpha;
 		if (OUTPUT_IS_SRGB) {

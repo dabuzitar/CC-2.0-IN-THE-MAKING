@@ -136,6 +136,7 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
         if (w.Over) return true;
         if (what.StartsWith("built=")) return w.Of(Scene.Me).Any(e => e.Def.Id == what[6..] && e.Site == null);
         if (what.StartsWith("time=")) return w.Time >= F(what[5..]);
+        if (what == "live") return Find<LivePicture>(_view) is { Visible: true };
         return true;
     }
 

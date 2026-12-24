@@ -465,8 +465,8 @@ public sealed class RulesDef
     public float StealthMetres { get; set; } = 650;
     /// <summary>How close is close, in metres.</summary>
     public float StealthDistance { get; set; } = 62;
-    /// <summary>Share of its health a building gets back every second for each vehicle that repairs it.</summary>
-    public float RepairPerSecond { get; set; } = 0.014f;
+    /// <summary>Share of its health a building gets back every second while a vehicle repairs it. Every further vehicle adds half as much.</summary>
+    public float RepairPerSecond { get; set; } = 0.005f;
     /// <summary>Seconds a noticed aircraft can be seen and attacked like any other.</summary>
     public float NoticedSeconds { get; set; } = 12;
     /// <summary>Reach of interceptors and long-range air defence without a working radar station.</summary>

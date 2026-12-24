@@ -77,6 +77,7 @@ public sealed class BasePlanner(ComputerPlayer ai)
         if (level.Expands) { yield return (Role.Logistics, 2, 800); yield return (Role.Derrick, 4, 300); }
         yield return (Role.IntelCentre, 1, 900);
         yield return (Role.Trade, 1, 700);
+        if (level.UsesOperations && minutes > 6) yield return (Role.MissileComplex, 1, 700);
         if (FoeHas(Role.MissileComplex) || FoeHas(Role.NuclearSilo) || FoeHas(Role.MissileLauncher)) yield return (Role.InterceptorSite, 2, 600);
         int posts = (int)Math.Min(2 + minutes * 0.5f, 9);
         yield return (Role.GunTurret, 1 + posts / 3, 900);

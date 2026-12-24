@@ -21,8 +21,8 @@
   "veterancyThresholds": [1.5, 4, 9],
   "veterancyBonus": 0.15,
 
-  // Share of its health a building gets back every second for each vehicle that repairs it
-  "repairPerSecond": 0.010,
+  // Share of its health a building gets back every second while a vehicle repairs it; every further vehicle adds half as much
+  "repairPerSecond": 0.005,
 
   // Stealth aircraft: metres they can fly above the enemy until they are noticed, how close that is, and how many seconds they stay noticed
   "stealthMetres": 650, "stealthDistance": 62, "noticedSeconds": 12,

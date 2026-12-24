@@ -3,7 +3,7 @@
     python -I pipeline/photos/make_photos.py <choices.json> <folder with candidates> <folder for originals> <game/photos> [ids ...]
 
 choices.json says for every game id which candidate is used and, if needed, which part of it (left, top, right, bottom
-as shares of the picture). Before a picture is used, its page is read once more: only public domain and CC0 pass.
+as shares of the picture). "blur" names an area in the same way, for example a company sign in the background. Before a picture is used, its page is read once more: only public domain and CC0 pass.
 """
 
 import html, json, os, re, sys, time, urllib.parse, urllib.request, urllib.error
@@ -101,9 +101,12 @@ def main():
             open(file, "wb").write(raw)
             time.sleep(0.3)
         img = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
+        part = lambda box: tuple(int(share * side) for share, side in zip(box, (img.width, img.height) * 2))
+        if "blur" in c:
+            area = part(c["blur"])
+            img.paste(img.crop(area).filter(ImageFilter.GaussianBlur(img.width / 90)), area)
         if "crop" in c:
-            x0, y0, x1, y1 = c["crop"]
-            img = img.crop((int(x0 * img.width), int(y0 * img.height), int(x1 * img.width), int(y1 * img.height)))
+            img = img.crop(part(c["crop"]))
         if c.get("mirror"):
             img = ImageOps.mirror(img)
         img = ImageOps.fit(img, SIZE, Image.LANCZOS, centering=tuple(c.get("center", (0.5, 0.5))))

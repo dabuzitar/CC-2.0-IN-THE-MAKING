@@ -2,7 +2,8 @@
 
     python -I pipeline/photos/from_categories.py <categories.json> <folder> [number per item] [only,these,ids]
 
-The list maps every game id to one or more category names of Wikimedia Commons. Only pictures listed there as
+The list maps every game id to one or more category names of Wikimedia Commons, or to the first words of file
+names (written as "File:A-10 in flight"). Only pictures listed there as
 public domain or CC0 are kept, wide enough and not upright. Every picture gets its own folder. One request at a time.
 """
 
@@ -29,13 +30,15 @@ def get(url, tries=6):
 
 
 def members(category, pages=1):
+    """Pictures of a category, or pictures whose file name begins with the words after "File:"."""
+    if category.startswith("File:"):
+        choice = dict(generator="allimages", gaisort="name", gaiprefix=category[5:], gailimit=60)
+    else:
+        choice = dict(generator="categorymembers", gcmtitle="Category:" + category, gcmtype="file", gcmlimit=60)
     q = dict(
         action="query",
         format="json",
-        generator="categorymembers",
-        gcmtitle="Category:" + category,
-        gcmtype="file",
-        gcmlimit=60,
+        **choice,
         prop="imageinfo",
         iiprop="url|size|mime|sha1|extmetadata",
         iiurlwidth=500,
@@ -56,6 +59,8 @@ def members(category, pages=1):
 
 def below(category):
     """Names of the categories inside this one."""
+    if category.startswith("File:"):
+        return []
     raw = get(
         API
         + "?"

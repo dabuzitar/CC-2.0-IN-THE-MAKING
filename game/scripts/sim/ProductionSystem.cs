@@ -88,7 +88,7 @@ public sealed class ProductionSystem(World w)
         foreach (var p in w.Fighters)
         {
             // a little slack in both directions, so that the lights do not flicker
-            bool dark = p.PowerShare < w.Data.Rules.BlackoutShare + (p.Blackout ? 0.04f : 0);
+            bool dark = w.Tick < p.GridDownUntil || p.PowerShare < w.Data.Rules.BlackoutShare + (p.Blackout ? 0.04f : 0);
             if (dark && !p.Blackout) w.Notice(p.Id, "power_blackout", p.Home);
             else if (p.LowPower && !p.Blackout && w.Tick - p.PowerWarnedTick > 1200) { p.PowerWarnedTick = w.Tick; w.Notice(p.Id, "power_low", p.Home); }
             p.Blackout = dark;

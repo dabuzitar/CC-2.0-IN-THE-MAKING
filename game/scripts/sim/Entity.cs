@@ -145,7 +145,7 @@ public sealed class Entity
     public int RunwayFreeAt;
 
     // conditions
-    public int DisabledUntil, RevealedUntil, LastHitTick = -9999, LastHitBy, FortifiedUntil, BoostUntil, SmokeUntil;
+    public int DisabledUntil, RevealedUntil, LastHitTick = -9999, LastHitBy, RepairTick, FortifiedUntil, BoostUntil, SmokeUntil;
     public float CaptureProgress;
     public int CapturingBy = -1;
     /// <summary>Bit per player: can that player see this entity right now?</summary>

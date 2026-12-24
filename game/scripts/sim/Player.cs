@@ -67,7 +67,7 @@ public sealed class Player
     public string? Researching;
     public float ResearchProgress;
 
-    public int DealUntil, RadarJammedUntil, LiveFeedUntil, SatelliteJamUntil, CounterIntelUntil, OverdriveUntil;
+    public int DealUntil, RadarJammedUntil, GridDownUntil, LiveFeedUntil, SatelliteJamUntil, CounterIntelUntil, OverdriveUntil;
     public Vector2 Home;
     public Vector2 LastAlarmPos;
     public int LastAlarmTick = -9999;

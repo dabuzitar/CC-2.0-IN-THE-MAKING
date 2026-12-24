@@ -61,7 +61,7 @@
     "projectile": "cruise", "splash": 9, "speed": 125, "effect": "large", "sound": "missile_heavy"
   },
   {
-    "id": "sabotage_charge", "crater": 0.9, "name": "Hidden explosives", "damage": "bomb", "power": 1100, "range": 10, "reload": 1,
+    "id": "sabotage_charge", "crater": 0.9, "name": "Hidden explosives", "damage": "bomb", "power": 1500, "range": 10, "reload": 1,
     "projectile": "shell", "splash": 7, "effect": "huge", "sound": "charge"
   },
   {

@@ -66,10 +66,10 @@
   {
     "id": "attack_firefinch", "name": "Firefinch Attack Jet",
     "description": "Armoured attack jet for bombs and rockets close to the front.",
-    "kind": "jet", "role": "attackJet", "section": "offence", "cost": 950, "buildTime": 9.5, "health": 400, "armor": "air",
+    "kind": "jet", "role": "attackJet", "section": "offence", "cost": 1050, "buildTime": 10, "health": 400, "armor": "air",
     "speed": 80, "move": "jet", "radius": 3.6, "height": 2.6, "altitude": 36, "turnRate": 115, "vision": 95,
     "acceleration": 30, "group": "aircraft", "evasion": 0.22, "rearmSeconds": 7,
-    "weapons": [{"weapon": "jet_ground_missile", "turret": false, "ammo": 2}, {"weapon": "jet_cannon", "turret": false, "ammo": 3}],
+    "weapons": [{"weapon": "jet_ground_missile", "turret": false, "ammo": 2}, {"weapon": "jet_bomb", "turret": false, "ammo": 2}, {"weapon": "jet_cannon", "turret": false, "ammo": 3}],
     "strikes": ["fire", "precision"]
   },
   {

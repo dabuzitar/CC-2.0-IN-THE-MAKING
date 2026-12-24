@@ -89,7 +89,7 @@ public sealed class OrderSystem(World w)
         foreach (var o in w.Entities)
         {
             if (!o.Alive || o.Owner != e.Owner || !o.Def.IsBuilding) continue;
-            bool work = o.Site != null ? w.Tick - o.Site.LastWorkTick > 60 : o.HealthShare < 0.98f && w.Tick - o.LastHitTick > 60;
+            bool work = o.Site != null ? w.Tick - o.Site.LastWorkTick > 60 : o.HealthShare < 0.98f && w.Tick - o.LastHitTick > 120;
             if (!work) continue;
             float d = Vector2.Distance(o.Pos, e.Pos);
             if (d < bestDist) { bestDist = d; best = o; }
@@ -189,7 +189,9 @@ public sealed class OrderSystem(World w)
         var t = w.Get(e.Order.Target);
         if (t == null || t.Site != null || t.HealthShare >= 1 || w.Hostile(e, t)) { Next(e); return; }
         if (!Reach(e, t, 3)) { if (e.StuckTicks > 200) Next(e); return; }
-        t.Health = MathF.Min(t.MaxHealth, t.Health + t.MaxHealth * w.Data.Rules.RepairPerSecond * World.Dt);
+        float share = w.Data.Rules.RepairPerSecond * (t.RepairTick == w.Tick ? 0.5f : 1);
+        t.RepairTick = w.Tick;
+        t.Health = MathF.Min(t.MaxHealth, t.Health + t.MaxHealth * share * World.Dt);
     }
 
     private void Capture(Entity e)

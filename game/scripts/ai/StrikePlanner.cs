@@ -167,8 +167,9 @@ public sealed class StrikePlanner(ComputerPlayer ai)
     {
         var open = Open().ToList();
         if (open.Count == 0) return null;
-        // the first goals are within reach, the great ones come with the ranks
-        float Score(UpgradeDef u) => Taste(u) * ai.Rng.Range(0.4f, 1.4f) - MathF.Max(0, u.Rank - _me.Rank - 1) * 1.6f;
+        // a missile complex belongs in every long match, so the way there comes first; the great goals come with the ranks
+        bool missiles = ai.Level.UsesOperations && ai.Minutes > 3;
+        float Score(UpgradeDef u) => Taste(u) * ai.Rng.Range(0.4f, 1.4f) - MathF.Max(0, u.Rank - _me.Rank - 1) * 1.6f + (missiles && u.Unlocks.Contains("missile_complex") ? 2.5f : 0);
         return open.MaxBy(Score);
     }
 

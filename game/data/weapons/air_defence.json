@@ -33,6 +33,6 @@
   {
     "id": "site_interceptor", "flight": "interceptor", "needsRadar": true, "name": "Interceptor missile", "damage": "antiAir", "power": 0, "range": 540, "reload": 1.4,
     "projectile": "interceptor", "speed": 440, "hitsGround": false, "hitsSea": false, "hitsAir": true,
-    "intercepts": ["ballistic", "cruise", "rocket"], "interceptChance": 0.8, "effect": "airburst", "sound": "missile_heavy"
+    "intercepts": ["ballistic", "cruise", "rocket"], "interceptChance": 0.9, "effect": "airburst", "sound": "missile_heavy"
   }
 ]

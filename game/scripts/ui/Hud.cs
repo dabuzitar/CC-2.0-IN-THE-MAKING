@@ -31,6 +31,7 @@ public partial class Hud : Control
     private VBoxContainer _side = null!;
     private HBoxContainer _grid = null!;
     private PanelContainer _tip = null!;
+    private LivePicture _livePicture = null!;
     private HBoxContainer _tipBody = null!;
     private Item? _tipItem;
     private Button _satellite = null!;
@@ -100,9 +101,8 @@ public partial class Hud : Control
         planner.OffsetRight = -14; planner.OffsetBottom = -BarHeight - 14;
         planner.Setup(scene, _c);
 
-        var live = new LivePicture();
-        AddChild(live);
-        live.Setup(scene);
+        AddChild(_livePicture = new LivePicture());
+        _livePicture.Setup(scene);
 
         AddChild(Tv = new TvPanel());
         Tv.Setup(scene);
@@ -306,14 +306,21 @@ public partial class Hud : Control
             b.CornerColor = st.Why == "Not enough money" ? Look.Bad : Look.Text;
             b.Refresh();
         }
-        if (_tipItem != null) FillTip();
+        if (_tipItem != null) { FillTip(); PlaceTip(); }
     }
 
     private void ShowTip(Item? item)
     {
         _tipItem = item;
         _tip.Visible = item != null;
-        if (item != null) FillTip();
+        if (item != null) { FillTip(); PlaceTip(); }
+    }
+
+    /// <summary>The explanation stands beside the radar, and moves aside while a live picture is shown there.</summary>
+    private void PlaceTip()
+    {
+        _tip.OffsetLeft = _livePicture.Visible ? _livePicture.OffsetLeft + _livePicture.Size.X + 10 : RadarSize + 22;
+        _tip.OffsetRight = _tip.OffsetLeft;
     }
 
     private string _tipKey = "";

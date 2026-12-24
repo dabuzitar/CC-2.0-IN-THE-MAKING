@@ -85,6 +85,7 @@ public sealed class CombatSystem(World w)
 
     public void Cool(Entity e)
     {
+        if (e.Air?.StrikeWeapon is { Cooldown: > 0 } load) load.Cooldown -= World.Dt;
         foreach (var s in e.Weapons)
         {
             if (s.Cooldown > 0) s.Cooldown -= World.Dt;
