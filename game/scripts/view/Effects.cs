@@ -393,7 +393,7 @@ public partial class Effects : Node3D
             Ribbons.Extend(f.Smoke, f.Pos, 1.6f / MathF.Max(0.4f, _amount));
             _once.Add(new Piece { Pos = f.Pos, Size = f.Size * (0.5f + left), Color = new Vector3(1, 0.55f, 0.2f), Glow = 4.5f * left, Alpha = 1, Image = Glow, Life = 1 });
         }
-        Ribbons.Draw(dt, cam.GlobalPosition, Wind);
+        Ribbons.Draw(dt, Wind);
 
         // far pieces first, so that smoke covers what lies behind it
         int n = _count + _once.Count;

@@ -16,7 +16,7 @@
     "id": "deep_battle", "name": "Deep Battle",
     "description": "Rockets first, tanks second.",
     "likes": {"tank": 1.8, "heavyTank": 1.8, "rocketArtillery": 2.4, "artillery": 1.6},
-    "bonuses": {"guns.cost": -0.06, "armour.health": 0.05}
+    "bonuses": {"guns.cost": -0.03, "armour.health": 0.03}
   },
   {
     "id": "peoples_army", "name": "People's Army",
@@ -27,8 +27,8 @@
   {
     "id": "special_operations", "name": "Special Operations",
     "description": "Small, skilled teams that decide battles. Operations are ready sooner.",
-    "likes": {"specialForces": 2, "attackHeli": 2, "ifv": 1.5, "tank": 1.4, "stealthFighter": 1.5},
-    "bonuses": {"specialForces.cost": -0.3, "specialForces.damage": 0.25, "specialForces.health": 0.25, "attackHeli.cost": -0.1, "operations.cooldown": -0.2}
+    "likes": {"specialForces": 1.6, "attackHeli": 1.8, "ifv": 1.7, "tank": 1.7, "stealthFighter": 1.5},
+    "bonuses": {"specialForces.cost": -0.3, "specialForces.damage": 0.25, "specialForces.health": 0.25, "attackHeli.cost": -0.1, "light.health": 0.1, "operations.cooldown": -0.2}
   },
   {
     "id": "fortress_nation", "name": "Fortress Nation",
@@ -46,7 +46,7 @@
     "id": "drone_warfare", "name": "Drone Warfare",
     "description": "Machines go first, people stay behind.",
     "likes": {"strikeDrone": 2, "reconDrone": 1.2, "rocketArtillery": 1.6, "tank": 1.5, "ifv": 1.4},
-    "bonuses": {"drone.cost": -0.2, "drone.damage": 0.18, "drone.health": 0.12, "airbase.cost": -0.15}
+    "bonuses": {"drone.cost": -0.24, "drone.damage": 0.24, "drone.health": 0.12, "airbase.cost": -0.15}
   },
   {
     "id": "missile_shield", "name": "Missiles and Shields",
@@ -58,13 +58,13 @@
     "id": "hit_and_run", "name": "Hit and Run",
     "description": "Strike, vanish, strike again.",
     "likes": {"scout": 1.8, "antiTankInfantry": 2.2, "rifle": 1.5, "rocketArtillery": 1.5, "tank": 1.4, "ifv": 1.4},
-    "bonuses": {"scout.cost": -0.2, "scout.damage": 0.3, "light.speed": 0.12, "infantry.speed": 0.1, "antiTankInfantry.damage": 0.1}
+    "bonuses": {"scout.cost": -0.2, "scout.damage": 0.3, "light.speed": 0.12, "light.health": 0.08, "infantry.speed": 0.1, "antiTankInfantry.damage": 0.15}
   },
   {
     "id": "rapid_reaction", "name": "Rapid Reaction",
     "description": "Everything on wheels, everything fast.",
     "likes": {"ifv": 2.6, "attackHeli": 1.8, "tank": 1.4, "scout": 1.4},
-    "bonuses": {"light.health": 0.15, "vehicle.speed": 0.12, "vehicle.buildTime": -0.12}
+    "bonuses": {"light.health": 0.2, "light.damage": 0.05, "vehicle.speed": 0.12, "vehicle.buildTime": -0.12}
   },
   {
     "id": "combined_arms", "name": "Combined Arms",
@@ -76,7 +76,7 @@
     "id": "mountain_warfare", "name": "Mountain Warfare",
     "description": "Infantry that no one can dislodge.",
     "likes": {"rifle": 2, "antiTankInfantry": 2.2, "antiAirInfantry": 1.4, "artillery": 1.8},
-    "bonuses": {"infantry.health": 0.2, "infantry.range": 0.06}
+    "bonuses": {"infantry.health": 0.28, "infantry.range": 0.06, "infantry.damage": 0.06}
   },
   {
     "id": "island_guard", "name": "Island Guard",
@@ -88,6 +88,6 @@
     "id": "jungle_warfare", "name": "Jungle Warfare",
     "description": "Patient infantry and light vehicles.",
     "likes": {"rifle": 2.4, "antiTankInfantry": 1.8, "scout": 1.6, "attackHeli": 1.4},
-    "bonuses": {"infantry.damage": 0.12, "infantry.speed": 0.08, "light.cost": -0.06}
+    "bonuses": {"infantry.damage": 0.16, "infantry.health": 0.08, "infantry.speed": 0.08, "light.cost": -0.08}
   }
 ]

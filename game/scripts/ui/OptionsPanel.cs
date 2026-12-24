@@ -56,6 +56,7 @@ public partial class OptionsPanel : ColorRect
         mouse.ItemSelected += i => { s.Mouse = (MouseScheme)(int)i; Changed(); };
         other.AddChild(mouse);
         Check(other, "Television interviews", s.Broadcasts, v => s.Broadcasts = v);
+        Check(other, "Live pictures of strikes (from graphics level Medium)", s.LivePictures, v => s.LivePictures = v);
         Check(other, "Show tips", s.Tips, v => s.Tips = v);
         Slide(other, "Scroll speed", s.ScrollSpeed, 0.4f, 2, v => s.ScrollSpeed = v);
         body.AddChild(Look.Button("Done", () => { s.Save(); close(); }, 20, Look.Accent));

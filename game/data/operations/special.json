@@ -80,8 +80,8 @@
   },
   {
     "id": "sp_sovereign_fund", "name": "Sovereign Fund",
-    "description": "Pays out $2000 from national savings.",
-    "section": "economy", "effect": "warBonds", "target": "none", "cost": 0, "cooldown": 300, "amount": 2000,
+    "description": "Pays out $1500 from national savings.",
+    "section": "economy", "effect": "warBonds", "target": "none", "cost": 0, "cooldown": 460, "amount": 1500,
     "special": true
   },
   {
@@ -93,13 +93,13 @@
   {
     "id": "sp_peace_mandate", "name": "Peace Mandate",
     "description": "The world stands behind you: a large payment from many nations.",
-    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 290, "amount": 1150,
+    "section": "economy", "effect": "foreignAid", "target": "none", "cost": 0, "cooldown": 330, "amount": 1000,
     "special": true
   },
   {
     "id": "sp_eye_in_the_sky", "name": "Eye in the Sky",
     "description": "Live satellite picture for 80 seconds and a jump in intelligence.",
-    "section": "satellite", "effect": "liveFeed", "target": "none", "cost": 900, "cooldown": 190, "seconds": 80,
-    "amount": 25, "special": true
+    "section": "satellite", "effect": "liveFeed", "target": "none", "cost": 500, "cooldown": 170, "seconds": 80,
+    "amount": 30, "special": true
   }
 ]

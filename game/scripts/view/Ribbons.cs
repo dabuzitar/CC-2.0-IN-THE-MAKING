@@ -23,6 +23,7 @@ public partial class Ribbons : MeshInstance3D
     private const int Most = 5000; // points in one frame
     private readonly List<Ribbon> _all = [];
     private readonly Vector3[] _pos = new Vector3[Most * 2];
+    private readonly Vector3[] _way = new Vector3[Most * 2];
     private readonly Color[] _color = new Color[Most * 2];
     private readonly Vector2[] _uv = new Vector2[Most * 2], _age = new Vector2[Most * 2];
     private readonly int[] _index = new int[Most * 6];
@@ -62,7 +63,7 @@ public partial class Ribbons : MeshInstance3D
         r.Knots.Add(knot);
     }
 
-    public void Draw(float dt, Vector3 eye, Vector3 wind)
+    public void Draw(float dt, Vector3 wind)
     {
         int v = 0, k = 0;
         for (int i = _all.Count - 1; i >= 0; i--)
@@ -83,16 +84,18 @@ public partial class Ribbons : MeshInstance3D
             for (int j = 0; j < list.Length; j++)
             {
                 ref readonly var p = ref list[j];
-                Vector3 dir = list[Math.Min(j + 1, list.Length - 1)].Pos - list[Math.Max(j - 1, 0)].Pos, side = dir.Cross(eye - p.Pos);
-                side = side.LengthSquared() > 1e-6f ? side.Normalized() : Vector3.Up;
+                Vector3 way = list[Math.Min(j + 1, list.Length - 1)].Pos - list[Math.Max(j - 1, 0)].Pos;
+                way = way.LengthSquared() > 1e-6f ? way.Normalized() : Vector3.Up;
                 float t = MathF.Min(p.Age, 0.999f), wide = r.Width * (0.35f + 2.1f * MathF.Sqrt(t)) * 0.5f;
                 float begin = Math.Clamp((p.Along - list[0].Along) / (r.Width * 3 + 1), 0, 1);
                 float fade = r.Alpha * MathF.Pow(1 - t, 1.25f) * MathF.Min(1, 0.25f + t * 14) * begin;
                 for (int s = 0; s < 2; s++)
                 {
-                    _pos[v + s] = p.Pos + side * (s == 0 ? -wide : wide);
+                    // both edges start on the middle line; the shader moves them apart, so that every camera sees the full width
+                    _pos[v + s] = p.Pos;
+                    _way[v + s] = way;
                     _color[v + s] = new Color(r.Color.X, r.Color.Y, r.Color.Z, fade);
-                    _uv[v + s] = new Vector2(s, p.Along / r.Width);
+                    _uv[v + s] = new Vector2(s == 0 ? -wide : wide, p.Along / r.Width);
                     // whole part: random number of the ribbon, rest: how strongly the engine still lights the smoke
                     _age[v + s] = new Vector2(t, r.Seed * 2 + 0.25f + r.Heat * MathF.Max(0, 1 - t * r.Life * 3.2f));
                 }
@@ -103,6 +106,7 @@ public partial class Ribbons : MeshInstance3D
         _mesh.ClearSurfaces();
         if (k == 0) return;
         _arrays[(int)Mesh.ArrayType.Vertex] = _pos.AsSpan(0, v);
+        _arrays[(int)Mesh.ArrayType.Normal] = _way.AsSpan(0, v);
         _arrays[(int)Mesh.ArrayType.Color] = _color.AsSpan(0, v);
         _arrays[(int)Mesh.ArrayType.TexUV] = _uv.AsSpan(0, v);
         _arrays[(int)Mesh.ArrayType.TexUV2] = _age.AsSpan(0, v);

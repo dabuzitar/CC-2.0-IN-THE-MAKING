@@ -52,7 +52,8 @@ public sealed partial class UnitRenderer
     private readonly StandardMaterial3D _disc;
     private readonly Random _rng = new(3);
     private Plane[] _frustum = [];
-    private Vector3 _eye;
+    private Vector3 _eye, _secondEye;
+    private Plane[] _secondFrustum = [];
     private float _lod;
     private readonly Dictionary<int, Zone> _zones = [];
     private ulong _frame;
@@ -100,11 +101,17 @@ public sealed partial class UnitRenderer
         return _looks[e.Id] = l;
     }
 
-    private bool InView(Vector3 center, float radius)
+    /// <summary>In the picture of the main camera, or in the small live picture.</summary>
+    private bool InView(Vector3 center, float radius) => Inside(_frustum, center, radius) || _secondFrustum.Length > 0 && Inside(_secondFrustum, center, radius);
+
+    private static bool Inside(Plane[] frustum, Vector3 center, float radius)
     {
-        foreach (var p in _frustum) if (p.DistanceTo(center) > radius) return false;
+        foreach (var p in frustum) if (p.DistanceTo(center) > radius) return false;
         return true;
     }
+
+    /// <summary>Squared distance to the nearer of the two cameras.</summary>
+    private float Far(Vector3 at) => _secondFrustum.Length == 0 ? at.DistanceSquaredTo(_eye) : MathF.Min(at.DistanceSquaredTo(_eye), at.DistanceSquaredTo(_secondEye));
 
     private static Transform3D Turn(Vector3 axis, float angle) => new(new Basis(axis, angle), Vector3.Zero);
     private static float Approach(float v, float to, float step) => Geo.Approach(v, to, step);
@@ -122,12 +129,15 @@ public sealed partial class UnitRenderer
 
     // ----- main drawing ---------------------------------------------------------
 
-    public void Draw(float dt, Camera3D cam)
+    /// <param name="second">Camera of the live picture, if there is one.</param>
+    public void Draw(float dt, Camera3D cam, Camera3D? second)
     {
         _frame++;
         Drawn = 0;
         _eye = cam.GlobalPosition;
         _frustum = [.. cam.GetFrustum()];
+        _secondFrustum = second != null ? [.. second.GetFrustum()] : [];
+        _secondEye = second?.GlobalPosition ?? _eye;
         _batch.Begin();
         foreach (var e in _w.Entities)
         {
@@ -251,7 +261,7 @@ public sealed partial class UnitRenderer
 
     private void DrawParts(Look l, float code, float hurt, float clip, float seed, bool building, EntityDef? def)
     {
-        float squared = l.Root.Origin.DistanceSquaredTo(_eye);
+        float squared = Far(l.Root.Origin);
         bool air = def is { Kind: EntityKind.Jet or EntityKind.Drone };
         for (int i = 0; i < l.Model.Parts.Length; i++)
         {
@@ -347,7 +357,7 @@ public sealed partial class UnitRenderer
 
     private void Figure(Look l, Transform3D root, float swing, float code, float hurt, float seed)
     {
-        float squared = root.Origin.DistanceSquaredTo(_eye) * 2.5f;
+        float squared = Far(root.Origin) * 2.5f;
         var parts = l.Model.Parts;
         for (int i = 0; i < parts.Length; i++)
         {
@@ -640,7 +650,7 @@ public sealed partial class UnitRenderer
                 }
             }
             if (!InView(root.Origin, def.Radius * 2 + 8)) continue;
-            float squared = root.Origin.DistanceSquaredTo(_eye);
+            float squared = Far(root.Origin);
             for (int i = 0; i < w.Local.Length; i++)
             {
                 var part = w.Look.Model.Parts[i];
@@ -727,7 +737,7 @@ public sealed partial class UnitRenderer
             if (!c.Alive || (!_s.SeeAll && fog[_w.Map.IndexOf(c.Pos)] != 2)) continue;
             V2 at = V2.Lerp(c.Prev, c.Pos, _s.Alpha);
             Vector3 pos = at.To3(_w.Map.SurfaceAt(at));
-            float far = pos.DistanceSquaredTo(_eye);
+            float far = Far(pos);
             if (far > (c.Car ? 420 * 420 : 230 * 230) || !InView(pos, 4)) continue;
             string id = c.Car ? Cars[c.Look % Cars.Length] : People[c.Look % People.Length];
             if (!_public.TryGetValue(id, out var l)) { var m = ModelLibrary.Get(id); _public[id] = l = new Look { Model = m, Motions = MotionsOf(m), Global = new Transform3D[m.Parts.Length] }; }

@@ -2,13 +2,21 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
 // Smoke ribbons behind rockets and missiles (see Ribbons.cs).
-//   UV.x = across 0..1, UV.y = length along the ribbon in widths, UV2.x = age 0..1
+//   VERTEX = point on the middle line, NORMAL = direction of the trail
+//   UV.x = distance of this edge from the middle line, UV.y = length along the ribbon in widths, UV2.x = age 0..1
 //   UV2.y = 2 * random number + 0.25 + light of the engine on fresh smoke 0..1
 #include "res://shaders/colour.gdshaderinc"
 uniform vec3 sun_color = vec3(1.0);
 uniform vec3 sky_color = vec3(0.4, 0.5, 0.6);
 
 uniform sampler2D billows : repeat_enable, filter_linear_mipmap_anisotropic; // slope in red and green, height in blue
+
+void vertex() {
+	// turned towards whichever camera is looking
+	vec3 side = cross(NORMAL, CAMERA_POSITION_WORLD - VERTEX);
+	VERTEX += side / max(length(side), 1e-4) * UV.x;
+	UV.x = step(0.0, UV.x);
+}
 
 void fragment() {
 	float x = UV.x * 2.0 - 1.0, age = UV2.x, seed = floor(UV2.y * 0.5), hot = clamp(UV2.y - seed * 2.0 - 0.25, 0.0, 1.0);

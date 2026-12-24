@@ -160,6 +160,9 @@ void fragment() {
 		glow += vec3(0.35, 0.75, 1.0) * line * grid.w * (1.0 - smoothstep(grid.z * 0.4, grid.z, length(p - grid.xy)));
 	}
 
+	// moonlight: pale ground such as sand and snow loses most of its colour and brightness, dark meadows hardly change
+	float pale = smoothstep(0.03, 0.26, dot(color, vec3(0.3, 0.5, 0.2))) * night;
+	color = mix(color, mix(vec3(dot(color, vec3(0.3, 0.5, 0.2))), color, 0.45) * vec3(0.40, 0.43, 0.49), pale);
 	ALBEDO = color;
 	ROUGHNESS = rough;
 	SPECULAR = mix(0.25, 0.5, puddle) * vis;

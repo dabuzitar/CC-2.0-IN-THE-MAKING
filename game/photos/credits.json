@@ -29,6 +29,16 @@
   ],
   "from": "{\"from\": \"land/aa_wheeled/10\"}"
  },
+ "airbase": {
+  "title": "Aerial view of Naval Station Roosevelt Roads, Puerto Rico, on 14 September 1994 (6503455).jpg",
+  "author": "MSgt. Michael J. Boquette, USAF",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Naval_Station_Roosevelt_Roads,_Puerto_Rico,_on_14_September_1994_(6503455).jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"places/airbase/00\"}"
+ },
  "apc": {
   "title": "Allied Spirit I 150126-A-LO967-001.jpg",
   "author": "Spc. Tyler Kingsbury",
@@ -68,6 +78,36 @@
    "PD US Army"
   ],
   "from": "{\"from\": \"land/rockets_heavy/01\"}"
+ },
+ "ballistic_missiles": {
+  "title": "EKV prototype launch (cropped).jpg",
+  "author": "U.S. Department of Defense",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:EKV_prototype_launch_(cropped).jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"places/nuclear_silo/03\"}"
+ },
+ "barracks": {
+  "title": "Defense.gov photo essay 061129-A-3715G-353.jpg",
+  "author": "Sgt. Jim Greenhill",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Defense.gov_photo_essay_061129-A-3715G-353.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"places/barracks/02\"}"
+ },
+ "black_budget": {
+  "title": "NIF target chamber 2.jpg",
+  "author": "Lawrence Livermore National Laboratory, Lawrence Livermore National Security, LLC, and the Department of Energy",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:NIF_target_chamber_2.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"places/research/11\"}"
  },
  "blackout": {
   "title": "Trestle 0001 01.jpg",
@@ -180,6 +220,17 @@
   ],
   "from": "{\"from\": \"sea/carrier_sovereign.east/02\"}"
  },
+ "coastal_battery": {
+  "title": "USS Fitzgerald (DDG-62) fires a Naval Strike Missile, as the first firing of the missile from a U.S. destroyer, during RIMPAC 2024 exercise on 18 July 2024 - 2.jpg",
+  "author": "Petty Officer 2nd Class Jordan Jennings",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:USS_Fitzgerald_(DDG-62)_fires_a_Naval_Strike_Missile,_as_the_first_firing_of_the_missile_from_a_U.S._destroyer,_during_RIMPAC_2024_exercise_on_18_July_2024_-_2.jpg",
+  "tags": [
+   "PD-USGov missing SDC copyright status",
+   "PD US Navy"
+  ],
+  "from": "{\"from\": \"places/coastal_battery/02\"}"
+ },
  "convoy_truck": {
   "title": "Lifeliners demonstrate readiness to deploy 140226-A-LS265-259.jpg",
   "author": "Sgt. Leejay Lockhart",
@@ -261,6 +312,26 @@
   ],
   "from": "{\"crop\": [0.05, 0, 0.95, 0.92], \"from\": \"land/ew_truck/00\"}"
  },
+ "factory": {
+  "title": "Anniston Army Depot builds new ABVs for USMC.jpg",
+  "author": "Jeremy Guthrie, US Army photographer",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Anniston_Army_Depot_builds_new_ABVs_for_USMC.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"places/factory/02\"}"
+ },
+ "fast_radar": {
+  "title": "Northern Strike 15 150729-Z-FN720-011.jpg",
+  "author": "Senior Airman Ryan Zeski",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Northern_Strike_15_150729-Z-FN720-011.jpg",
+  "tags": [
+   "PD US National Guard"
+  ],
+  "from": "{\"from\": \"places/radar/02\"}"
+ },
  "fire": {
   "title": "Ordnance explodes during a simulated napalm delivery for Airshow 1988, Marine Corps Base Quantico.jpg",
   "author": "U.S. Marine Corps",
@@ -280,6 +351,16 @@
    "PD-self"
   ],
   "from": "{\"from\": \"weapons/ghost_signal/03\"}"
+ },
+ "gun_post": {
+  "title": "161013-A-UE529-001 - C-RAM Fire.jpg",
+  "author": "Ben Santos",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:161013-A-UE529-001_-_C-RAM_Fire.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"places/gun_post/00\"}"
  },
  "gun_truck": {
   "title": "United States Navy SEALs 490.jpg",
@@ -612,6 +693,26 @@
   ],
   "from": "{\"from\": \"land/inf_rocket.east/02\"}"
  },
+ "intel_centre": {
+  "title": "Artemis II Science Evaluation Room -- jsc2026e000849.jpg",
+  "author": "NASA Johnson Space Center / James Blair - NASA - JSC",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Artemis_II_Science_Evaluation_Room_--_jsc2026e000849.jpg",
+  "tags": [
+   "PD NASA"
+  ],
+  "from": "{\"crop\": [0, 0, 1, 0.72], \"from\": \"places/satellite_uplink/06\"}"
+ },
+ "interceptor_site": {
+  "title": "FTG-12 GROUND-BASED INTERCEPTOR LAUNCHES FROM VSFB (8162782).jpg",
+  "author": "U.S. Space Force photo by Senior Airman Kadielle Shaw",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:FTG-12_GROUND-BASED_INTERCEPTOR_LAUNCHES_FROM_VSFB_(8162782).jpg",
+  "tags": [
+   "PD US Space Force"
+  ],
+  "from": "{\"crop\": [0.12, 0.08, 0.88, 0.92], \"from\": \"places/interceptor_site/04\", \"light\": 1.15}"
+ },
  "jet_delta": {
   "title": "070723-N-6524M-004.jpg",
   "author": "DoD photo by: Mass Communication Specialist Seaman Brandon Morris",
@@ -703,6 +804,66 @@
   ],
   "from": "{\"crop\": [0.18, 0, 0.92, 0.72], \"from\": \"land/launcher_cruise/01\"}"
  },
+ "logistics": {
+  "title": "Army Reserve Soldiers conduct operations at Port of Long Beach (9084734).jpg",
+  "author": "U.S. Army 79SSC by Maj. Eric Connor",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Army_Reserve_Soldiers_conduct_operations_at_Port_of_Long_Beach_(9084734).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"places/trade/06\"}"
+ },
+ "missile_complex": {
+  "title": "BGM-109G Gryphon - ID DF-ST-84-09187 (cropped).JPEG",
+  "author": "TSGT ROB MARSHALL",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:BGM-109G_Gryphon_-_ID_DF-ST-84-09187_(cropped).JPEG",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"places/missile_complex/03\"}"
+ },
+ "missile_post": {
+  "title": "DA-SC-97-00815.jpg",
+  "author": "Don Teft",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:DA-SC-97-00815.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"places/missile_post/09\"}"
+ },
+ "monument_canal": {
+  "title": "Coast Guard Cutter Forward conducts counter-drug patrol in Eastern Pacific Ocean (9046570).jpg",
+  "author": "U.S. Coast Guard photo by [null Courtesy]",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Coast_Guard_Cutter_Forward_conducts_counter-drug_patrol_in_Eastern_Pacific_Ocean_(9046570).jpg",
+  "tags": [
+   "PD US Coast Guard"
+  ],
+  "from": "{\"from\": \"places/monument_strait/01\"}"
+ },
+ "monument_port": {
+  "title": "Container cranes in Tokyo Bay 2.jpg",
+  "author": "Syced",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Container_cranes_in_Tokyo_Bay_2.jpg",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"from\": \"places/trade/03\", \"light\": 1.12}"
+ },
+ "monument_strait": {
+  "title": "Camaro IV - ENI 02329331 in de Zandvlietsluis.JPG",
+  "author": "Alf van Beem",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Camaro_IV_-_ENI_02329331_in_de_Zandvlietsluis.JPG",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"from\": \"places/monument_strait/03\"}"
+ },
  "mortar_carrier": {
   "title": "12 cm Pz Mw 64-91 - Schweizer Armee - Steel Parade 2006.jpg",
   "author": "Sandstein",
@@ -723,6 +884,56 @@
   ],
   "from": "{\"from\": \"weapons/nuclear/00\"}"
  },
+ "nuclear_programme": {
+  "title": "Peacekeeper Missile silo.jpg",
+  "author": "DoD photo by: SSGT ANDY DUNAWAY",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Peacekeeper_Missile_silo.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"places/nuclear_silo/02\"}"
+ },
+ "nuclear_silo": {
+  "title": "Minuteman II in silo 1980.jpg",
+  "author": "unknown",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Minuteman_II_in_silo_1980.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"places/nuclear_silo/05\"}"
+ },
+ "oil_well": {
+  "title": "2021-02-02 Erste Landbohrung.jpg",
+  "author": "ANPM Timor-Leste",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:2021-02-02_Erste_Landbohrung.jpg",
+  "tags": [
+   "PD-East Timor"
+  ],
+  "from": "{\"from\": \"places/oil_well/00\"}"
+ },
+ "orbital_rods": {
+  "title": "GOES-R Liftoff (30769036690).jpg",
+  "author": "NOAASatellites",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:GOES-R_Liftoff_(30769036690).jpg",
+  "tags": [
+   "PD US NOAA"
+  ],
+  "from": "{\"from\": \"extra2/orbital_rods/00\", \"light\": 1.15}"
+ },
+ "power": {
+  "title": "412 DSP Energy 062 - DPLA - 8b7656d1cd7007ae5b2ae128a13e2b2e.jpg",
+  "author": "Environmental Protection Agency. 12/2/1970",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:412_DSP_Energy_062_-_DPLA_-_8b7656d1cd7007ae5b2ae128a13e2b2e.jpg",
+  "tags": [
+   "PD US EPA"
+  ],
+  "from": "{\"from\": \"places/reactor/06\"}"
+ },
  "precision": {
   "title": "JDAM B-1B Lancer.jpg",
   "author": "U.S. Air Force photo by Airman 1st Class Gustavo Gonzalez",
@@ -733,6 +944,16 @@
   ],
   "from": "{\"from\": \"weapons/precision/01\"}"
  },
+ "radar": {
+  "title": "21st SOPS Det 2 triumphs over Mangkhut (4752220).jpeg",
+  "author": "U.S. Space Force image by Airman William Tracy",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:21st_SOPS_Det_2_triumphs_over_Mangkhut_(4752220).jpeg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"places/radar/06\"}"
+ },
  "radar_hunt": {
   "title": "AGM-88 HARM on F-4G (cropped).jpg",
   "author": "SSGT. SCOTT STEWART",
@@ -742,6 +963,26 @@
    "PD US Military"
   ],
   "from": "{\"from\": \"weapons/radar_hunt/04\"}"
+ },
+ "reactor": {
+  "title": "VogtleCoolingTowers-2.jpg",
+  "author": "VogtleCoolingTowers.jpg : Goodmapd at en.wikipedia derivative work: ChNPP",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:VogtleCoolingTowers-2.jpg",
+  "tags": [
+   "PD-user"
+  ],
+  "from": "{\"from\": \"places/reactor/04\"}"
+ },
+ "research": {
+  "title": "Lawrence Livermore National Laboratory Computing Center’s flagship facility, Building 453, supports critical national missions and science - 1.jpg",
+  "author": "U.S. Department of Energy",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Lawrence_Livermore_National_Laboratory_Computing_Center%E2%80%99s_flagship_facility,_Building_453,_supports_critical_national_missions_and_science_-_1.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"places/research/05\"}"
  },
  "rockets_guided": {
   "title": "41st Field Artillery Brigade conducts maintenance on M270A2 Multiple Launch Rocket System (8802331).jpg",
@@ -812,6 +1053,36 @@
    "PD US Government"
   ],
   "from": "{\"from\": \"land/sam_short/06\"}"
+ },
+ "sam_site": {
+  "title": "Hawk Missile.jpg",
+  "author": "Department of Defense",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Hawk_Missile.jpg",
+  "tags": [
+   "PD US Government"
+  ],
+  "from": "{\"from\": \"places/sam_site/05\"}"
+ },
+ "satellite_network": {
+  "title": "Dawn in the Apollo Valley, Goldstone Deep Space Communications Complex.jpg",
+  "author": "NASA/JPL-Caltech",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Dawn_in_the_Apollo_Valley,_Goldstone_Deep_Space_Communications_Complex.jpg",
+  "tags": [
+   "PD NASA"
+  ],
+  "from": "{\"from\": \"places/satellite_uplink/01\"}"
+ },
+ "satellite_uplink": {
+  "title": "Goldstone Deep Space Communication Complex - GPN-2000-000506.jpg",
+  "author": "NASA",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Goldstone_Deep_Space_Communication_Complex_-_GPN-2000-000506.jpg",
+  "tags": [
+   "PD NASA"
+  ],
+  "from": "{\"from\": \"places/satellite_uplink/02\"}"
  },
  "scatter": {
   "title": "DF-ST-92-07663 (5375899532).jpg",
@@ -885,14 +1156,14 @@
   "from": "{\"colour\": 0.35, \"from\": \"sea/ship_corvette.east/03\"}"
  },
  "ship_destroyer": {
-  "title": "US Navy 090206-N-8157C-016 MH-60S Sea Hawk helicopters from the.jpg",
-  "author": "U.S. Navy photo by Mass Communication Specialist 1st Class Denny Cantrell",
+  "title": "US Navy (USN) Arleigh Burke Class Guided Missile Destroyers USS FITZGERALD (DDG 62) (foreground) and the USN USS JOHN PAUL JONES (DDG 53) underway in formation in preparation to fir - DPLA - 08b35823dccde6d6b119d8d587ed6741.jpeg",
+  "author": "Department of Defense. American Forces Information Service. Defense Visual Information Center. 1994",
   "licence": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:US_Navy_090206-N-8157C-016_MH-60S_Sea_Hawk_helicopters_from_the.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:US_Navy_(USN)_Arleigh_Burke_Class_Guided_Missile_Destroyers_USS_FITZGERALD_(DDG_62)_(foreground)_and_the_USN_USS_JOHN_PAUL_JONES_(DDG_53)_underway_in_formation_in_preparation_to_fir_-_DPLA_-_08b35823dccde6d6b119d8d587ed6741.jpeg",
   "tags": [
-   "PD US Navy"
+   "PD US Military"
   ],
-  "from": "{\"crop\": [0.42, 0.4, 1, 0.98], \"from\": \"extra/ship_destroyer/05\"}"
+  "from": "{\"crop\": [0.3, 0.05, 1, 0.85], \"from\": \"extra2/ship_destroyer/02\"}"
  },
  "ship_destroyer.east": {
   "title": "Destroyer Admiral Panteleyev.jpg",
@@ -914,6 +1185,16 @@
   ],
   "from": "{\"from\": \"extra/ship_frigate/07\"}"
  },
+ "shipyard": {
+  "title": "001111-N-0000D-002 CVN 76 Under Construction.jpg",
+  "author": "U.S. Navy photo",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:001111-N-0000D-002_CVN_76_Under_Construction.jpg",
+  "tags": [
+   "PD US Navy"
+  ],
+  "from": "{\"crop\": [0, 0.36, 0.86, 1], \"from\": \"places/shipyard/00\"}"
+ },
  "siege_gun": {
   "title": "Army-2018-29.jpg",
   "author": "Nickel nitride",
@@ -923,6 +1204,16 @@
    "CC-Zero"
   ],
   "from": "{\"from\": \"land/siege_gun/01\"}"
+ },
+ "signals_network": {
+  "title": "NOAA weather radome.png",
+  "author": "Unidentfied National Oceanic and Atmospheric Administration photographer",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:NOAA_weather_radome.png",
+  "tags": [
+   "PD US NOAA"
+  ],
+  "from": "{\"from\": \"places/radar/07\", \"light\": 1.1}"
  },
  "standoff": {
   "title": "Agm-129 acm (cropped).jpg",
@@ -1074,6 +1365,16 @@
   ],
   "from": "{\"from\": \"land/tank_oldguard/07\"}"
  },
+ "trade": {
+  "title": "Aerial photograph of the Port of Miami Container Port.jpg",
+  "author": "James R. Tourtellotte",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Aerial_photograph_of_the_Port_of_Miami_Container_Port.jpg",
+  "tags": [
+   "PD US DHS"
+  ],
+  "from": "{\"from\": \"places/trade/00\"}"
+ },
  "visitor_craft": {
   "title": "Front 3-4 view of the Avrocar (A-26418-052).jpg",
   "author": "NASA Ames Research Center / NASA",
@@ -1083,5 +1384,15 @@
    "PD NASA"
   ],
   "from": "{\"from\": \"weapons/visitor_craft/06\"}"
+ },
+ "well_fire": {
+  "title": "Fire at rumaila field.jpg",
+  "author": "Pfc. Mary Rose Xenikakis, 22nd Mobile Public Affairs Detatchment",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Fire_at_rumaila_field.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"places/well_fire/00\"}"
  }
 }

@@ -28,6 +28,8 @@ public partial class BattleScene : Node3D
     public UnitRenderer Units = null!;
     public ProjectileView Shots = null!;
     public CameraRig Rig = null!;
+    /// <summary>The camera of the small live picture while it is running.</summary>
+    public Camera3D? SecondCamera;
     public SoundBoard Audio = null!;
 
     /// <summary>0..1 between the last two rule steps.</summary>
@@ -176,7 +178,7 @@ public partial class BattleScene : Node3D
         Sky.Update(dt, Rig.Focus, Rig.Camera.GlobalPosition);
         Hazards(dt);
         Flybys();
-        Units.Draw(dt, Rig.Camera);
+        Units.Draw(dt, Rig.Camera, SecondCamera);
         Flags();
         Scenery.Update(dt, Rig.Camera.GlobalPosition);
         Fx.Update(dt, Rig.Camera);

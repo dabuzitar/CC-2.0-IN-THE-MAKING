@@ -176,14 +176,14 @@ public sealed class ProjectileSystem(World w)
         p.Pos += p.Velocity * speed * World.Dt;
     }
 
+    /// <summary>An interceptor: straight up out of its box, over in a wide curve, then onto the point where the two will meet.</summary>
     private void Hunt(Projectile p)
     {
         Projectile? prey = null;
         foreach (var o in w.Projectiles) if (o.Id == p.TargetProjectile && o.Alive) { prey = o; break; }
         if (prey == null || p.Age > p.Life) { p.Alive = false; w.Events.Add(new SimEvent(SimEventKind.Explosion, p.Owner, 0, p.Pos, p.Pos, "airburst", 1.5f)); return; }
-        Vector3 to = prey.Pos - p.Pos;
-        float left = to.Length(), step = p.Speed * World.Dt;
-        if (left <= step + 2)
+        float speed = p.Speed * MathF.Min(1, 0.3f + p.Age * 0.8f), step = speed * World.Dt, left = Vector3.Distance(prey.Pos, p.Pos);
+        if (left <= step + Vector3.Distance(prey.Pos, prey.Prev) + 2)
         {
             p.Alive = false;
             prey.Hunters--;
@@ -195,8 +195,20 @@ public sealed class ProjectileSystem(World w)
             w.Players[p.Owner].Stats.MissilesStopped++;
             return;
         }
-        p.Velocity = Vector3.Normalize(Vector3.Lerp(p.Velocity, to / left, Math.Clamp(p.Age * 3, 0.1f, 1)));
+        Vector3 meet = prey.Pos + (prey.Pos - prey.Prev) * World.TicksPerSecond * MathF.Min(1.2f, left / (speed + 60));
+        float bend = p.Age < 0.25f ? 0 : left < 70 ? 12 : 1.7f + p.Age * 1.5f;
+        p.Velocity = Turn(p.Velocity, Vector3.Normalize(meet - p.Pos), bend * World.Dt);
         p.Pos += p.Velocity * step;
+    }
+
+    /// <summary>Turns one direction towards another, by no more than the given angle.</summary>
+    private static Vector3 Turn(Vector3 now, Vector3 want, float most)
+    {
+        float along = Math.Clamp(Vector3.Dot(now, want), -1, 1);
+        if (MathF.Acos(along) <= most) return want;
+        Vector3 side = want - now * along;
+        side = side.LengthSquared() < 1e-6f ? Vector3.Normalize(Vector3.Cross(now, new Vector3(0.3f, 0.2f, 0.9f))) : Vector3.Normalize(side);
+        return now * MathF.Cos(most) + side * MathF.Sin(most);
     }
 
     // ----- impact ---------------------------------------------------------

@@ -75,6 +75,7 @@ public sealed class Settings
     public float ScrollSpeed { get; set; } = 1;
     public MouseScheme Mouse { get; set; }
     public bool Broadcasts { get; set; } = true;
+    public bool LivePictures { get; set; } = true;
     public bool Tips { get; set; } = true;
 
     // last match setup

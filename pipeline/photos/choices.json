@@ -29,8 +29,14 @@
  "ballistic": {
   "from": "land/rockets_heavy/01"
  },
+ "ballistic_missiles": {
+  "from": "places/nuclear_silo/03"
+ },
  "barracks": {
   "from": "places/barracks/02"
+ },
+ "black_budget": {
+  "from": "places/research/11"
  },
  "blackout": {
   "from": "weapons/blackout/02",
@@ -62,6 +68,9 @@
  "bomber_manta": {
   "from": "air/bomber_manta/10"
  },
+ "bridge_section": {
+  "from": "places/monument_bridge/03"
+ },
  "builder": {
   "from": "land/builder/02"
  },
@@ -88,6 +97,9 @@
  },
  "carrier_sovereign.east": {
   "from": "sea/carrier_sovereign.east/02"
+ },
+ "coastal_battery": {
+  "from": "places/coastal_battery/02"
  },
  "convoy_truck": {
   "from": "land/hauler/02"
@@ -128,6 +140,9 @@
  "factory": {
   "from": "places/factory/02"
  },
+ "fast_radar": {
+  "from": "places/radar/02"
+ },
  "fire": {
   "from": "extra/fire/02",
   "crop": [
@@ -139,6 +154,9 @@
  },
  "ghost_signal": {
   "from": "weapons/ghost_signal/03"
+ },
+ "gun_post": {
+  "from": "places/gun_post/00"
  },
  "gun_truck": {
   "from": "land/gun_truck/02",
@@ -287,6 +305,25 @@
  "inf_rocket": {
   "from": "land/inf_rocket.east/02"
  },
+ "intel_centre": {
+  "from": "places/satellite_uplink/06",
+  "crop": [
+   0,
+   0,
+   1,
+   0.72
+  ]
+ },
+ "interceptor_site": {
+  "from": "places/interceptor_site/04",
+  "crop": [
+   0.12,
+   0.08,
+   0.88,
+   0.92
+  ],
+  "light": 1.15
+ },
  "jet_delta": {
   "from": "air/jet_delta/09"
  },
@@ -335,9 +372,37 @@
  "logistics": {
   "from": "places/trade/06"
  },
+ "missile_complex": {
+  "from": "places/missile_complex/03"
+ },
+ "missile_post": {
+  "from": "places/missile_post/09"
+ },
+ "monument_bridge": {
+  "from": "places/monument_bridge/03"
+ },
+ "monument_canal": {
+  "from": "places/monument_strait/01"
+ },
+ "monument_pass": {
+  "from": "places/monument_pass/02",
+  "crop": [
+   0,
+   0,
+   0.9,
+   1
+  ],
+  "light": 1.1
+ },
+ "monument_pipeline": {
+  "from": "places/monument_pipeline/00"
+ },
  "monument_port": {
   "from": "places/trade/03",
   "light": 1.12
+ },
+ "monument_strait": {
+  "from": "places/monument_strait/03"
  },
  "mortar_carrier": {
   "from": "land/mortar_carrier/00",
@@ -350,6 +415,12 @@
  },
  "nuclear": {
   "from": "weapons/nuclear/00"
+ },
+ "nuclear_programme": {
+  "from": "places/nuclear_silo/02"
+ },
+ "nuclear_silo": {
+  "from": "places/nuclear_silo/05"
  },
  "oil_well": {
   "from": "places/oil_well/00"
@@ -364,11 +435,17 @@
  "precision": {
   "from": "weapons/precision/01"
  },
+ "radar": {
+  "from": "places/radar/06"
+ },
  "radar_hunt": {
   "from": "weapons/radar_hunt/04"
  },
  "reactor": {
   "from": "places/reactor/04"
+ },
+ "research": {
+  "from": "places/research/05"
  },
  "rockets_guided": {
   "from": "land/rockets_guided/02"
@@ -396,6 +473,15 @@
  },
  "sam_short": {
   "from": "land/sam_short/06"
+ },
+ "sam_site": {
+  "from": "places/sam_site/05"
+ },
+ "satellite_network": {
+  "from": "places/satellite_uplink/01"
+ },
+ "satellite_uplink": {
+  "from": "places/satellite_uplink/02"
  },
  "scatter": {
   "from": "weapons/scatter/04",
@@ -458,6 +544,10 @@
  "siege_gun": {
   "from": "land/siege_gun/01"
  },
+ "signals_network": {
+  "from": "places/radar/07",
+  "light": 1.1
+ },
  "standoff": {
   "from": "weapons/standoff/08"
  },
@@ -472,6 +562,9 @@
  },
  "storm_engine": {
   "from": "weapons/storm_engine/00"
+ },
+ "strongpoint": {
+  "from": "places/strongpoint/02"
  },
  "sub_deepwater": {
   "from": "extra/sub_deepwater/07"

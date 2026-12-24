@@ -100,6 +100,10 @@ public partial class Hud : Control
         planner.OffsetRight = -14; planner.OffsetBottom = -BarHeight - 14;
         planner.Setup(scene, _c);
 
+        var live = new LivePicture();
+        AddChild(live);
+        live.Setup(scene);
+
         AddChild(Tv = new TvPanel());
         Tv.Setup(scene);
 
