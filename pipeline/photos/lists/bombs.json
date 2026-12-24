@@ -1,0 +1,13 @@
+{
+ "iron": ["Mark 82 bombs aircraft loading", "Mark 84 bomb airmen", "Mk 82 general purpose bombs"],
+ "small": ["GBU-39 small diameter bomb", "GBU-39 loading F-15E", "small diameter bomb airmen"],
+ "armour": ["AGM-65 Maverick A-10 load", "AGM-65 Maverick missile", "Hellfire missile loading"],
+ "satnav": ["GBU-31 JDAM loading", "GBU-38 JDAM", "JDAM bomb B-52 airmen"],
+ "deep_heavy": ["GBU-28 bomb", "BLU-113 penetrator", "GBU-24 bunker buster"],
+ "deep_giant": ["GBU-57 Massive Ordnance Penetrator", "Massive Ordnance Penetrator B-2", "GBU-43 Massive Ordnance Air Blast"],
+ "silo_cruise": ["Ground Launched Cruise Missile", "BGM-109G Gryphon launch", "Tomahawk ground launch"],
+ "silo_ballistic": ["Pershing II missile launch", "Pershing missile launch", "Army Tactical Missile System launch"],
+ "icbm": ["Minuteman III launch Vandenberg", "Peacekeeper missile launch", "Titan II launch silo"],
+ "giant_buster": ["B-2 Massive Ordnance Penetrator drop", "bunker buster test explosion", "large bomb test tunnel"],
+ "discovery_scan": ["reconnaissance satellite", "satellite imagery airfield", "satellite in orbit Earth DMSP"]
+}

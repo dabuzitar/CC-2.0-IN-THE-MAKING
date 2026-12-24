@@ -21,6 +21,9 @@ public sealed class Materials
         Aircraft,
         Leaves;
 
+    /// <summary>Photographed surfaces of buildings, in the order that the shader "model" expects.</summary>
+    private static readonly string[] Surfaces = ["cast", "worn", "board", "asphalt", "sheet", "brick", "plaster", "gravel"];
+
     /// <param name="simple">Leaves out fine detail so that weak computers stay fluent.</param>
     public Materials(bool simple)
     {
@@ -35,6 +38,15 @@ public sealed class Materials
         {
             m.SetShaderParameter("camo_tex", Content.Texture("textures/camo")!);
             m.SetShaderParameter("noise_tex", Content.Texture("textures/noise")!);
+        }
+        if (!simple)
+        {
+            var (color, normal) = (Content.Layers("textures/surface/", Surfaces, ""), Content.Layers("textures/surface/", Surfaces, "_n"));
+            foreach (var m in new[] { Building, Site })
+            {
+                m.SetShaderParameter("surface_tex", color);
+                m.SetShaderParameter("surface_nrm", normal);
+            }
         }
         Leaves.SetShaderParameter("leaf_tex", Content.Texture("textures/leaves")!);
         Share("cloud_map", Content.Texture("textures/noise")!);

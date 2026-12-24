@@ -13,6 +13,14 @@ uniform vec3 camo_c[10] : source_color;
 uniform sampler2D camo_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 
+#ifdef WALLS
+#ifndef SIMPLE
+#define SURFACES
+uniform sampler2DArray surface_tex : repeat_enable, filter_linear_mipmap_anisotropic; // colour compared with its average, halved
+uniform sampler2DArray surface_nrm : repeat_enable, filter_linear_mipmap; // direction of the surface, roughness, height
+#endif
+#endif
+
 varying vec3 opos;
 varying vec3 onorm;
 varying vec4 paint;
@@ -62,7 +70,7 @@ void fragment() {
 
 	if (kind > 0.87) {
 		base *= team_color[who];
-	} else if (kind > 0.62 || (kind > 0.12 && kind < 0.37)) {
+	} else if (kind > 0.62 || (kind > 0.22 && kind < 0.37)) {
 		// windows drawn by the shader: a grid of 2.4 x 3.2 m
 		bool curtain = kind > 0.5;
 		if (an.y < 0.6) {
@@ -97,6 +105,30 @@ void fragment() {
 	}
 
 	float relief = 0.0; // height of the drawn detail in metres
+	vec2 slope = vec2(0.0); // direction of a photographed surface
+#ifdef SURFACES
+	{ // the layers are named in Materials.cs, the numbers of the paints in kit.py
+		bool floor_ = an.y > 0.6;
+		float layer = -1.0, size = 4.5;
+		if (kind > 0.02 && kind < 0.055) { layer = 4.0; size = 5.0; }
+		else if ((kind > 0.055 && kind < 0.085) || (kind > 0.122 && kind < 0.137)) { layer = floor_ ? 1.0 : 0.0; size = floor_ ? 7.0 : 4.5; }
+		else if (kind > 0.137 && kind < 0.152) { layer = 2.0; size = 2.4; }
+		else if (kind > 0.152 && kind < 0.167) { layer = 3.0; size = 2.5; }
+		else if (kind > 0.167 && kind < 0.182) { layer = 5.0; size = 1.9; }
+		else if (kind > 0.182 && kind < 0.197) { layer = 6.0; size = 3.2; }
+		else if (kind > 0.197 && kind < 0.215) { layer = 7.0; size = 2.2; }
+		if (layer > -0.5) {
+			vec2 uv = vec2(side.x, -side.y) / size;
+			vec4 shape = texture(surface_nrm, vec3(uv, layer));
+			// a much larger copy keeps the tile from showing and gives big surfaces their stains
+			vec3 stains = texture(surface_tex, vec3(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * side * 0.031 + inst.w, layer > 3.5 && layer < 6.5 ? 1.0 : layer)).rgb;
+			base *= texture(surface_tex, vec3(uv, layer)).rgb * 2.0 * mix(vec3(1.0), stains * 2.0, 0.5);
+			vec2 tip = shape.xy * 2.0 - 1.0;
+			slope = -tip / sqrt(max(0.05, 1.0 - dot(tip, tip)));
+			rough = clamp(rough + (shape.z - 0.5) * 0.7, 0.08, 1.0);
+		}
+	}
+#endif
 #ifndef SIMPLE
 	// surfaces that the shader draws: ribbed metal, concrete, riveted panels
 	if (kind > 0.02 && kind < 0.055) {
@@ -108,7 +140,7 @@ void fragment() {
 		float sheet = hash12(vec2(floor(u / 1.1), floor((an.y > 0.35 ? (an.z > an.x ? opos.z : opos.x) : opos.y) / 5.0)) + floor(inst.w * 40.0));
 		base *= 0.93 + 0.12 * sheet;
 	} else if (kind > 0.055 && kind < 0.085) {
-		vec2 cell = an.y > 0.6 ? side / 4.0 : side / vec2(3.4, 2.2);
+		vec2 cell = an.y > 0.6 ? side / 5.0 : side / vec2(3.4, 2.2);
 		float line = max(groove(cell.x, 0.005), groove(cell.y, 0.007));
 		base *= (0.92 + 0.14 * hash12(floor(cell) + floor(inst.w * 50.0))) * (1.0 - 0.45 * line);
 		relief = -0.02 * line;
@@ -173,6 +205,7 @@ void fragment() {
 	rough = mix(rough, rough * 0.45, wet);
 	base *= 1.0 - wet * 0.25;
 
+	float rim = max(0.0, 1.0 - abs(dot(NORMAL, VIEW))); // a power of a negative number would flood the picture with white
 	if (state == 1) { // switched off by an electronic attack: dark, and here and there an electric arc jumps over it
 		float beat = floor(TIME * 8.0 + inst.w * 5.0);
 		float thread = abs(texture(noise_tex, side * 0.055 + vec2(hash12(vec2(beat, 1.3)), hash12(vec2(beat, 7.9)))).r - 0.5);
@@ -181,9 +214,13 @@ void fragment() {
 		base *= 0.5;
 	} else if (state == 2) { // stealth: only the owner sees it like this
 		base = mix(base, INK(vec3(0.05, 0.16, 0.2)), 0.12);
-		light += vec3(0.05, 0.42, 0.55) * pow(1.0 - abs(dot(NORMAL, VIEW)), 2.2) * 0.9;
+		light += vec3(0.05, 0.42, 0.55) * pow(rim, 2.2) * 0.9;
 	} else if (state == 3) { // extra armour
-		light += vec3(0.15, 0.45, 0.9) * pow(1.0 - abs(dot(NORMAL, VIEW)), 3.0) * (0.6 + 0.3 * sin(TIME * 4.0 + opos.y));
+		light += vec3(0.15, 0.45, 0.9) * pow(rim, 3.0) * (0.6 + 0.3 * sin(TIME * 4.0 + opos.y));
+	} else if (state == 6) { // the target of one of our strikes
+		light += vec3(1.0, 0.13, 0.04) * (0.08 + pow(rim, 1.8) * (0.55 + 0.3 * sin(TIME * 5.0)));
+	} else if (state == 7) { // enemies on the way to it
+		light += vec3(1.0, 0.24, 0.05) * (0.03 + pow(rim, 2.6) * 0.42);
 	} else if (state == 4) { // remembered or old satellite picture
 		base = vec3(dot(base, vec3(0.5))) * vec3(0.86, 1.0, 1.14) + vec3(0.02, 0.026, 0.034); light = vec3(0.0); rough = 1.0; metal = 0.0;
 	}
@@ -195,7 +232,8 @@ void fragment() {
 	{
 		vec3 px = dFdx(VERTEX), py = dFdy(VERTEX), a = cross(py, NORMAL), b = cross(NORMAL, px);
 		float det = dot(px, a);
-		NORMAL = normalize(abs(det) * NORMAL - sign(det) * (dFdx(relief) * a + dFdy(relief) * b));
+		float hx = dFdx(relief) + dot(slope, dFdx(side)), hy = dFdy(relief) + dot(slope, dFdy(side));
+		NORMAL = normalize(abs(det) * NORMAL - sign(det) * (hx * a + hy * b));
 	}
 #endif
 	float s = seen(world.xz);

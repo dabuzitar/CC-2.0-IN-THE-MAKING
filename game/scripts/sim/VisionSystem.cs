@@ -1,31 +1,88 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 
 namespace Meridian.Sim;
 
 /// <summary>
-/// Fog of war plus the intelligence picture.
+/// Who sees what.
 ///
-/// Intelligence on an opponent is a figure from 0 to 100. It decides what the satellite view shows:
-///   level 1 (12+)  outlines of enemy buildings
-///   level 2 (35+)  what each building is, and its power situation
-///   level 3 (60+)  units and defences, refreshed every few seconds
-///   level 4 (85+)  live picture, money and production queues
+///   in sight    every unit and building looks around itself; radar adds aircraft that are far away
+///   given away  whoever shoots or drops a bomb is shown to the side it attacks for a while, wherever it stands
+///   lingering   nothing vanishes in the moment it leaves the edge of sight
+///   from space  a working space centre makes the satellite view a live picture; a discovery scan shows
+///               every enemy on the map for some seconds
+///
+/// Stealth aircraft and submarines are the exception: people may see them, but nothing can aim at them
+/// until they are noticed.
+///
+/// The land itself is known to everybody. Intelligence on an opponent is a figure from 0 to 100:
+///   level 1 (12+)  all enemy buildings are on the map, even without satellites
+///   level 4 (85+)  money and production of the enemy are known as well
 /// </summary>
 public sealed class VisionSystem(World w)
 {
-    private readonly record struct Reveal(int Player, Vector2 Pos, float Radius, int Until);
+    /// <summary>A circle, or a strip from A to B, that a player sees for a while without having anyone there.</summary>
+    private sealed class Light
+    {
+        public int Player,
+            Until;
+        public Vector2 A,
+            B;
+        public float Radius;
+    }
 
-    private readonly List<Reveal> _reveals = [];
+    private const float Linger = 5,
+        AfterShot = 9,
+        Glint = 45,
+        SiteSight = 60;
+
+    private readonly List<Light> _lights = [];
+    private readonly List<(int Player, Vector2 Pos, float Radius)> _glints = [];
+    private readonly List<(Entity Radar, float Reach)> _radars = [];
 
     public bool Visible(int player, Vector2 pos) => w.Players[player].IsNeutral || w.Players[player].Fog[w.Map.IndexOf(pos)] == 2;
 
+    /// <summary>Can this side see the entity well enough to aim at it?</summary>
     public bool CanSee(int player, Entity e) => e.Owner == player || (e.SeenBy & (1u << player)) != 0;
 
-    public void RevealArea(int player, Vector2 pos, float radius, float seconds) =>
-        _reveals.Add(new Reveal(player, pos, radius, w.Tick + (int)(seconds * World.TicksPerSecond)));
+    /// <summary>Is it in the picture at all? A stealth bomber above your head is, although no missile can follow it.</summary>
+    public bool Shown(int player, Entity e) => e.Owner == player || (e.ShownTo & (1u << player)) != 0;
+
+    public void RevealArea(int player, Vector2 pos, float radius, float seconds) => RevealWay(player, pos, pos, radius, seconds);
+
+    /// <summary>Lights up everything within the radius of a line.</summary>
+    public void RevealWay(int player, Vector2 a, Vector2 b, float radius, float seconds)
+    {
+        int until = w.Tick + (int)(seconds * World.TicksPerSecond);
+        foreach (var l in _lights)
+            if (l.Player == player && l.Radius >= radius * 0.9f && Vector2.Distance(l.A, a) < l.Radius * 0.25f && Vector2.Distance(l.B, b) < l.Radius * 0.25f)
+            {
+                l.Until = Math.Max(l.Until, until);
+                return;
+            }
+        _lights.Add(
+            new Light
+            {
+                Player = player,
+                A = a,
+                B = b,
+                Radius = radius,
+                Until = until,
+            }
+        );
+    }
+
+    /// <summary>Whoever attacks gives itself away: the side that is attacked sees it for some seconds, however far away it stands.</summary>
+    public void GiveAway(Entity attacker, int victim)
+    {
+        if (w.Players[victim].IsNeutral || attacker.SpottedUntil.Length == 0)
+            return;
+        int until = w.Tick + (int)(AfterShot * World.TicksPerSecond);
+        foreach (var p in w.Fighters)
+            if (p.Team == w.Players[victim].Team)
+                attacker.SpottedUntil[p.Id] = Math.Max(attacker.SpottedUntil[p.Id], until);
+    }
 
     public void Step()
     {
@@ -39,35 +96,69 @@ public sealed class VisionSystem(World w)
 
     public void Refresh()
     {
-        _reveals.RemoveAll(r => r.Until < w.Tick);
+        _lights.RemoveAll(l => l.Until < w.Tick);
         foreach (var p in w.Fighters)
             Dim(p.Fog);
         _radars.Clear();
         foreach (var e in w.Entities)
-            if (e.Alive && e.Def.RadarRange > 0 && e.Site == null && w.Tick >= e.DisabledUntil)
-                _radars.Add(e);
-        foreach (var e in w.Entities)
         {
-            if (!e.Alive || e.Contained)
+            if (!e.Alive || e.Contained || w.Players[e.Owner] is not { IsNeutral: false } p)
                 continue;
-            var p = w.Players[e.Owner];
-            if (p.IsNeutral)
-                continue;
-            float r = (e.Site != null ? 34 : e.Def.Vision * e.VisionMul) * w.Sight;
+            if (e.Def.RadarRange > 0 && e.Site == null && w.Tick >= e.DisabledUntil)
+                _radars.Add((e, e.Def.RadarRange * e.VisionMul * p.Bonus("radar.range")));
+            float r = (e.Site != null ? SiteSight : e.Def.Vision * e.VisionMul) * w.Sight;
             foreach (var friend in w.Fighters)
                 if (friend.Team == p.Team)
                     Stamp(friend.Fog, e.Pos, r);
         }
-        foreach (var r in _reveals)
-            Stamp(w.Players[r.Player].Fog, r.Pos, r.Radius);
+        foreach (var l in _lights)
+            Stamp(w.Players[l.Player].Fog, l.A, l.B, l.Radius);
         foreach (var e in w.Entities)
             if (e.Alive && e.Def.Stealth && e.Air != null)
                 Expose(e);
+        _glints.Clear();
         foreach (var e in w.Entities)
             if (e.Alive)
-                e.SeenBy = SeenMask(e);
+                Look(e);
+        // the ground around somebody who is only known from its shots or from space is in the picture too
+        foreach (var (player, pos, radius) in _glints)
+            Stamp(w.Players[player].Fog, pos, radius);
         foreach (var p in w.Fighters)
             Remember(p);
+    }
+
+    /// <summary>Finds out who sees this entity at the moment.</summary>
+    private void Look(Entity e)
+    {
+        int cell = w.Map.IndexOf(w.Map.Clamp(e.Pos)),
+            team = w.Players[e.Owner].Team;
+        bool jet = e.Air != null,
+            hidden = (e.Def.Stealth || e.Def.Kind == EntityKind.Submarine) && w.Tick > e.RevealedUntil && (!jet || e.IsAirborne);
+        uint seen = 0,
+            shown = 0;
+        foreach (var p in w.Fighters)
+        {
+            uint bit = 1u << p.Id;
+            if (team == p.Team)
+            {
+                seen |= bit;
+                shown |= bit;
+                continue;
+            }
+            bool near = p.Fog[cell] == 2,
+                found = hidden ? near && !jet && Detected(p, e.Pos) : near || w.Tick < p.ScanUntil || e.IsAirborne && OnRadar(p, e.Pos);
+            if (found)
+                e.SpottedUntil[p.Id] = Math.Max(e.SpottedUntil[p.Id], w.Tick + (int)(Linger * World.TicksPerSecond));
+            bool known = found || w.Tick < e.SpottedUntil[p.Id];
+            if (found || known && !hidden)
+                seen |= bit;
+            if (known || near && jet)
+                shown |= bit;
+            if (known && !near && !e.IsAirborne && e.Owner != w.NeutralId)
+                _glints.Add((p.Id, e.Pos, Glint + e.Def.Radius));
+        }
+        e.SeenBy = seen;
+        e.ShownTo = shown;
     }
 
     /// <summary>
@@ -96,7 +187,9 @@ public sealed class VisionSystem(World w)
             w.Notice(e.Owner, "stealth_noticed", e.Pos, w.Players[e.Owner].NameOf(e.Def));
     }
 
-    /// <summary>Everything seen until now becomes "seen before": 2 turns into 1, many fields at a time.</summary>
+    // ----- the picture of the ground --------------------------------------------
+
+    /// <summary>What was in sight until now no longer is: 2 turns into 1, many fields at a time.</summary>
     private static void Dim(byte[] fog)
     {
         var one = Vector<byte>.One;
@@ -107,18 +200,16 @@ public sealed class VisionSystem(World w)
             fog[i] = Math.Min(fog[i], (byte)1);
     }
 
-    private readonly List<Entity> _radars = [];
-
     private void Stamp(byte[] fog, Vector2 pos, float radius)
     {
         const float cell = GameMap.Cell;
-        int w0 = w.Map.W,
-            h0 = w.Map.H;
+        int wide = w.Map.W,
+            high = w.Map.H;
         float cx = pos.X / cell,
             cy = pos.Y / cell,
             r = radius / cell;
         int y0 = Math.Max(0, (int)(cy - r)),
-            y1 = Math.Min(h0 - 1, (int)(cy + r));
+            y1 = Math.Min(high - 1, (int)(cy + r));
         for (int y = y0; y <= y1; y++)
         {
             float dy = y + 0.5f - cy,
@@ -127,73 +218,71 @@ public sealed class VisionSystem(World w)
                 continue;
             half = MathF.Sqrt(half);
             int x0 = Math.Max(0, (int)(cx - half)),
-                x1 = Math.Min(w0 - 1, (int)(cx + half));
-            for (int x = x0; x <= x1; x++)
-                fog[y * w0 + x] = 2;
+                x1 = Math.Min(wide - 1, (int)(cx + half));
+            if (x1 >= x0)
+                Array.Fill(fog, (byte)2, y * wide + x0, x1 - x0 + 1);
         }
     }
 
-    private uint SeenMask(Entity e)
+    /// <summary>A strip with round ends.</summary>
+    private void Stamp(byte[] fog, Vector2 a, Vector2 b, float radius)
     {
-        uint mask = 0;
-        int cell = w.Map.IndexOf(w.Map.Clamp(e.Pos));
-        bool jet = e.Air != null,
-            hidden = (e.Def.Stealth || e.Def.Kind == EntityKind.Submarine) && w.Tick > e.RevealedUntil && (!jet || e.IsAirborne);
-        foreach (var p in w.Fighters)
-        {
-            uint bit = 1u << p.Id;
-            if (w.Players[e.Owner].Team == p.Team)
-            {
-                mask |= bit;
-                continue;
-            }
-            bool seen = p.Fog[cell] == 2;
-            // tall buildings and aircraft can be noticed at the edge of sight
-            if (!seen && e.IsAirborne && !hidden)
-                seen = OnRadar(p, e.Pos);
-            if (seen && hidden)
-                seen = !jet && Detected(p, e.Pos);
-            if (seen)
-                mask |= bit;
-        }
-        return mask;
+        int steps = (int)MathF.Ceiling(Vector2.Distance(a, b) / (radius * 0.6f));
+        for (int i = 0; i <= steps; i++)
+            Stamp(fog, steps == 0 ? a : Vector2.Lerp(a, b, i / (float)steps), radius);
     }
+
+    // ----- radar and stations ---------------------------------------------------
 
     private bool OnRadar(Player p, Vector2 pos)
     {
         if (w.Tick < p.RadarJammedUntil || p.Blackout)
             return false;
-        foreach (var e in _radars)
-            if (e.Alive && w.Players[e.Owner].Team == p.Team && Vector2.Distance(e.Pos, pos) < e.Def.RadarRange * e.VisionMul)
+        foreach (var (e, reach) in _radars)
+            if (w.Players[e.Owner].Team == p.Team && Vector2.DistanceSquared(e.Pos, pos) < reach * reach)
                 return true;
         return false;
     }
 
+    private bool[] _radarWorks = [],
+        _spaceWorks = [];
+    private int _checked = -1;
+
     /// <summary>A working radar station of this side, which long-range air defence needs to see far.</summary>
     public bool RadarWorks(int player)
     {
-        if (_radarTick != w.Tick / 10 || _radar.Length == 0)
-        {
-            _radarTick = w.Tick / 10;
-            _radar = new bool[w.Players.Count];
-            foreach (var e in w.Entities)
-            {
-                if (!e.Alive || e.Def.Role != Role.Radar || e.Site != null || w.Tick < e.DisabledUntil)
-                    continue;
-                var o = w.Players[e.Owner];
-                if (o.Blackout || w.Tick < o.RadarJammedUntil)
-                    continue;
-                foreach (var q in w.Players)
-                    if (q.Team == o.Team)
-                        _radar[q.Id] = true;
-            }
-        }
-        return _radar[player];
+        CheckStations();
+        return _radarWorks[player];
     }
 
-    private bool[] _radar = [];
-    private int _radarTick = -1;
+    /// <summary>A working space centre of this side: its satellites send live pictures.</summary>
+    public bool SatellitesWork(int player)
+    {
+        CheckStations();
+        return _spaceWorks[player] && w.Tick >= w.Players[player].SatelliteJamUntil;
+    }
 
+    private void CheckStations()
+    {
+        if (_checked == w.Tick / 10 && _radarWorks.Length > 0)
+            return;
+        _checked = w.Tick / 10;
+        _radarWorks = new bool[w.Players.Count];
+        _spaceWorks = new bool[w.Players.Count];
+        foreach (var e in w.Entities)
+        {
+            if (!e.Alive || e.Def.Role is not (Role.Radar or Role.SatelliteUplink) || e.Site != null || w.Tick < e.DisabledUntil)
+                continue;
+            var o = w.Players[e.Owner];
+            if (o.Blackout || e.Def.Role == Role.Radar && w.Tick < o.RadarJammedUntil)
+                continue;
+            foreach (var q in w.Players)
+                if (q.Team == o.Team)
+                    (e.Def.Role == Role.Radar ? _radarWorks : _spaceWorks)[q.Id] = true;
+        }
+    }
+
+    /// <summary>Finds submarines and hidden soldiers.</summary>
     private bool Detected(Player p, Vector2 pos)
     {
         foreach (var e in w.Grid.Near(pos, 200))
@@ -208,20 +297,42 @@ public sealed class VisionSystem(World w)
         return false;
     }
 
-    /// <summary>Buildings stay on the map as last seen, until the spot is seen again without them.</summary>
+    // ----- memory ---------------------------------------------------------------
+
+    /// <summary>Seconds that the last known place of an enemy unit stays on the map.</summary>
+    public const float ContactSeconds = 45;
+
+    /// <summary>
+    /// Buildings stay on the map as last seen, until the spot is seen again without them.
+    /// Units leave a mark where they were last seen.
+    /// </summary>
     private void Remember(Player p)
     {
         foreach (var e in w.Entities)
-            if (e.Alive && e.Def.IsBuilding && w.Hostile(p.Id, e.Owner) && (CanSee(p.Id, e) || p.IntelLevel(e.Owner) >= 1))
+        {
+            if (!e.Alive || !w.Hostile(p.Id, e.Owner))
+                continue;
+            bool seen = CanSee(p.Id, e);
+            if (e.Def.IsBuilding && (seen || p.IntelLevel(e.Owner) >= 1))
                 p.Known[e.Id] = new Ghost(e.Def.Id, e.Owner, e.Pos, e.Facing, w.Tick);
-        List<int>? gone = null;
+            else if (seen && !e.Contained)
+                p.Contacts[e.Id] = new Ghost(e.Def.Id, e.Owner, e.Pos, e.Facing, w.Tick);
+        }
+        _gone.Clear();
         foreach (var (id, g) in p.Known)
             if (w.Get(id) == null && (Visible(p.Id, g.Pos) || p.IntelLevel(g.Owner) >= 2))
-                (gone ??= []).Add(id);
-        if (gone != null)
-            foreach (int id in gone)
-                p.Known.Remove(id);
+                _gone.Add(id);
+        foreach (int id in _gone)
+            p.Known.Remove(id);
+        _gone.Clear();
+        foreach (var (id, g) in p.Contacts)
+            if (w.Tick - g.Tick > ContactSeconds * World.TicksPerSecond || w.Tick != g.Tick && Visible(p.Id, g.Pos))
+                _gone.Add(id);
+        foreach (int id in _gone)
+            p.Contacts.Remove(id);
     }
+
+    private readonly List<int> _gone = [];
 
     // ----- intelligence ---------------------------------------------------
 
@@ -246,9 +357,8 @@ public sealed class VisionSystem(World w)
                 if (e.Alive && e.Owner == o.Id && e.Def.IsBuilding && CanSee(p.Id, e))
                     seen++;
             add += MathF.Min(seen, 8) * 0.03f;
-            float ceiling = 100;
             float decay = p.Intel[o.Id] > 30 ? 0.045f / p.Bonus("intel.gain") : 0.01f;
-            p.Intel[o.Id] = Math.Clamp(p.Intel[o.Id] + add - decay, 0, ceiling);
+            p.Intel[o.Id] = Math.Clamp(p.Intel[o.Id] + add - decay, 0, 100);
         }
     }
 
@@ -259,21 +369,16 @@ public sealed class VisionSystem(World w)
                 p.Intel[o.Id] = Math.Clamp(p.Intel[o.Id] + amount, 0, 100);
     }
 
-    /// <summary>What the satellite view may show of an entity: 0 nothing, 1 outline, 2 building, 3 recent picture, 4 live.</summary>
+    /// <summary>What the satellite view shows of an entity: 0 nothing, 1 as last seen, 2 a neutral building, 4 live.</summary>
     public int SatelliteDetail(int player, Entity e)
     {
-        if (e.Owner == player || CanSee(player, e))
+        if (Shown(player, e))
             return 4;
-        var p = w.Players[player];
-        if (w.Players[e.Owner].IsNeutral)
+        if (e.Owner == w.NeutralId)
             return 2;
-        if (!w.Owns(player, Role.SatelliteUplink) || w.Tick < p.SatelliteJamUntil || p.Blackout)
-            return p.Known.ContainsKey(e.Id) ? 1 : 0;
-        int level = w.Tick < p.LiveFeedUntil ? 4 : p.IntelLevel(e.Owner);
-        if (e.Def.IsBuilding)
-            return Math.Min(level, 4);
-        return e.Def.Stealth ? 0
-            : level >= 3 ? level
-            : 0;
+        if (!SatellitesWork(player))
+            return w.Players[player].Known.ContainsKey(e.Id) ? 1 : 0;
+        // nobody can hide from a satellite, except below the water and in a stealth aircraft
+        return e.IsAirborne && e.Def.Stealth || e.Def.Kind == EntityKind.Submarine ? 0 : 4;
     }
 }

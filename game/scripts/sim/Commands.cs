@@ -32,6 +32,13 @@ public enum CommandKind
     Answer,
     Surrender,
     Guard,
+    CancelResearch,
+
+    /// <summary>Protects the circle around Pos with a radius of Number metres. Target: an existing area that gets these units, another place or size.</summary>
+    Secure,
+
+    /// <summary>Gives up the secured area Target.</summary>
+    Release,
 }
 
 /// <summary>
@@ -57,6 +64,8 @@ public sealed class CommandSystem(World w)
         var p = w.Players[c.Player];
         if (p.Defeated)
             return;
+        if (Moves(c.Kind))
+            ForUnits(c, w.Guards.Leave);
         switch (c.Kind)
         {
             case CommandKind.Move or CommandKind.AttackMove:
@@ -154,6 +163,9 @@ public sealed class CommandSystem(World w)
             case CommandKind.Research:
                 w.Production.Research(p, c.Id);
                 break;
+            case CommandKind.CancelResearch:
+                w.Production.CancelResearch(p, c.Id);
+                break;
             case CommandKind.Operation:
                 w.Strategic.RunOperation(p, c.Id, c.Pos, c.Pos2);
                 break;
@@ -174,6 +186,12 @@ public sealed class CommandSystem(World w)
                         Give(e, new Order(OrderKind.Move, w.Map.Clamp(e.Pos + w.Rng.InCircle(16))), false);
                 });
                 break;
+            case CommandKind.Secure:
+                w.Guards.Secure(c.Player, c.Target, c.Units, c.Pos, c.Number);
+                break;
+            case CommandKind.Release:
+                w.Guards.Release(c.Player, c.Target);
+                break;
             case CommandKind.Answer:
                 w.Politics.Answer(p, c.Number);
                 break;
@@ -182,6 +200,24 @@ public sealed class CommandSystem(World w)
                 break;
         }
     }
+
+    /// <summary>Orders that take a unit away from the area it secures.</summary>
+    private static bool Moves(CommandKind k) =>
+        k
+            is CommandKind.Move
+                or CommandKind.AttackMove
+                or CommandKind.Attack
+                or CommandKind.AttackGround
+                or CommandKind.Guard
+                or CommandKind.Stop
+                or CommandKind.Hold
+                or CommandKind.Harvest
+                or CommandKind.AssistBuild
+                or CommandKind.Repair
+                or CommandKind.Capture
+                or CommandKind.Enter
+                or CommandKind.ReturnToBase
+                or CommandKind.Scatter;
 
     private void ForUnits(Command c, Action<Entity> act)
     {
@@ -228,6 +264,11 @@ public sealed class CommandSystem(World w)
             return;
         }
 
+        // whoever expects a fight on the way arrives together: nobody drives much faster than the slowest vehicle
+        float pace =
+            kind == OrderKind.AttackMove
+                ? units.Where(u => u.Def.Kind != EntityKind.Infantry && !u.Def.IsAir).Select(u => u.Def.Speed * u.SpeedMul * 1.12f).DefaultIfEmpty(0).Min()
+                : 0;
         Vector2 mean = Vector2.Zero;
         foreach (var u in units)
             mean += u.Pos;
@@ -247,7 +288,7 @@ public sealed class CommandSystem(World w)
             for (int k = 0; k < row.Count; k++)
             {
                 Vector2 slot = c.Pos + side * ((k - (row.Count - 1) / 2f) * gap) - dir * back;
-                Give(row[k], new Order(kind, w.Map.Clamp(slot), 0, units.Count >= 4 ? "group" : "", c.Pos), c.Queue);
+                Give(row[k], new Order(kind, w.Map.Clamp(slot), 0, units.Count >= 4 ? "group" : "", c.Pos, pace), c.Queue);
             }
             back += gap;
         }

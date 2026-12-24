@@ -82,6 +82,9 @@ public sealed class OrderSystem(World w)
             case OrderKind.Guard:
                 Guard(e);
                 break;
+            case OrderKind.Secure:
+                w.Guards.Stand(e);
+                break;
             case OrderKind.Build:
                 Build(e);
                 break;

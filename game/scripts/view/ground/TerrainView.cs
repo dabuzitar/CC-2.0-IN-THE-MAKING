@@ -31,8 +31,8 @@ public partial class TerrainView : Node3D
         paint.Share("map_size", new Vector2(_map.SizeX, _map.SizeY));
 
         string[] layers = [.. biome.Ground.Take(4), "asphalt", "paving"];
-        Soil.SetShaderParameter("ground_tex", Layers(layers, ""));
-        Soil.SetShaderParameter("ground_nrm", Layers(layers, "_n"));
+        Soil.SetShaderParameter("ground_tex", Content.Layers("textures/ground/", layers, ""));
+        Soil.SetShaderParameter("ground_nrm", Content.Layers("textures/ground/", layers, "_n"));
         Soil.SetShaderParameter("tint", Color.FromHtml(biome.Tint));
         Soil.SetShaderParameter("splat", ImageTexture.CreateFromImage(_maps.Soil()));
         Soil.SetShaderParameter("road_map", ImageTexture.CreateFromImage(_maps.Roads()));
@@ -42,7 +42,7 @@ public partial class TerrainView : Node3D
 
         Traces = new GroundTraces(_map.SizeX, _map.SizeY, Soil, q.Level >= 3 ? 200 : 64);
         AddChild(_mesh = new GroundMesh { Name = "Ground" });
-        _mesh.Setup(_map, Soil, 130 + 70 * q.Level);
+        _mesh.Setup(_map, Soil, 130 + 70 * q.Level, MathF.Max(0, biome.Hills - 4) * 75);
         AddChild(_bridges = new BridgeView { Name = "Bridges" });
         _bridges.Setup(_map, paint.Model);
 
@@ -70,23 +70,6 @@ public partial class TerrainView : Node3D
                     CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
                 }
             );
-    }
-
-    private static Texture2DArray Layers(string[] names, string ending)
-    {
-        var images = new Godot.Collections.Array<Image>();
-        foreach (string n in names)
-        {
-            var img = Content.LoadImage($"textures/ground/{n}{ending}") ?? Image.CreateEmpty(512, 512, false, Image.Format.Rgba8);
-            img.Convert(Image.Format.Rgba8);
-            if (img.GetWidth() != 512 || img.GetHeight() != 512)
-                img.Resize(512, 512, Image.Interpolation.Lanczos);
-            img.GenerateMipmaps();
-            images.Add(img);
-        }
-        var array = new Texture2DArray();
-        array.CreateFromImages(images);
-        return array;
     }
 
     /// <summary>Tilled fields around the cities. Fresh snow covers them.</summary>

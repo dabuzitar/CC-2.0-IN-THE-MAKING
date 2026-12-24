@@ -139,6 +139,8 @@ public sealed class Catalogue
 
         public override void Click(bool many)
         {
+            if (State().Locked && Shortcut.Take(k._s, k._c, Def.Id))
+                return;
             if (Def.IsBuilding)
             {
                 string why = k.W.Production.WhyNot(k.P, Def);
@@ -215,12 +217,10 @@ public sealed class Catalogue
         public override void Click(bool many)
         {
             string why = k.W.Strategic.WhyNot(k.P, Def);
-            if (why != "")
-            {
+            if (why == "")
+                k._c.StartOperation(Def);
+            else if (!why.StartsWith("Needs") || !Shortcut.Take(k._s, k._c, Def.Id))
                 k.W.Notice(k.P.Id, why == "Not enough money" ? "no_money" : "not_available", k.P.Home, why);
-                return;
-            }
-            k._c.StartOperation(Def);
         }
 
         public override string Facts() =>
@@ -236,8 +236,9 @@ public sealed class Catalogue
         public override ItemState State()
         {
             string why = k.W.Strategic.WhyNot(k.P, Def);
+            int price = k.W.Strategic.LeastPrice(k.P, Def);
             if (why.StartsWith("Needs"))
-                return new ItemState(false, true, why, -1, 0, Def.Cost, false);
+                return new ItemState(false, true, why, -1, 0, price, false);
             int able = k.W.Strategic.Carriers(k.P, Def).Count();
             bool owns = able > 0 || k.W.Of(k.P.Id).Any(e => e.Def.Strikes.Contains(Def.Id) || e.Def.Super != null && e.Def.Super.Fits(Def.Id));
             float progress = -1;
@@ -247,7 +248,7 @@ public sealed class Catalogue
             else if (Def.Method == StrikeMethod.Silo && able == 0)
                 foreach (var e in k.W.Of(k.P.Id))
                     if (e.Super is { } sup && e.Def.Super!.Fits(Def.Id) && e.Site == null)
-                        progress = MathF.Max(progress, sup.Charge);
+                        progress = MathF.Max(progress, sup.Charge / Def.Charge);
             string need =
                 "Needs "
                 + string.Join(
@@ -267,12 +268,19 @@ public sealed class Catalogue
                     : why,
                 progress,
                 able,
-                Def.Cost,
+                price,
                 k._c.Plan.Strike == Def
             );
         }
 
-        public override void Click(bool many) => k._c.StartStrike(Def);
+        public override void Click(bool many)
+        {
+            if (!State().Locked || !Shortcut.Take(k._s, k._c, Def.Id))
+                k._c.StartStrike(Def);
+        }
+
+        public override string Facts() =>
+            Def.Method == StrikeMethod.Aircraft && Def.Cost > 0 ? $"${Def.Cost} for each {(Def.Label.EndsWith('s') ? "round" : "bomb")}" : "";
 
         public override string Good() => "Best against: " + char.ToLowerInvariant(Def.BestAgainst[0]) + Def.BestAgainst[1..];
     }

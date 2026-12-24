@@ -99,7 +99,7 @@
   {
     "id": "sp_eye_in_the_sky", "name": "Eye in the Sky",
     "description": "Live satellite picture for 90 seconds and a jump in intelligence.",
-    "section": "satellite", "effect": "liveFeed", "target": "none", "cost": 350, "cooldown": 160, "seconds": 90,
+    "section": "satellite", "effect": "discover", "target": "none", "cost": 350, "cooldown": 160, "seconds": 90,
     "amount": 30, "special": true
   }
 ]

@@ -25,11 +25,17 @@ public sealed class Airfields(World w)
 
     /// <summary>Half the length of the runway of an air base, and the lines of runway, taxiway and stands beside its middle.</summary>
     private const float HalfRunway = 184,
-        RunwayLine = -44,
-        TaxiLine = -7,
-        StandLine = 30,
+        RunwayLine = -58,
+        TaxiLine = -20,
+        StandLine = 16,
         FirstStand = -160,
         StandWidth = 37;
+
+    /// <summary>Where paved links lead from the runway of an air base to its taxiway.</summary>
+    private static readonly float[] Links = [44, 112, 170];
+
+    /// <summary>The next link in front of an aircraft that has landed.</summary>
+    public static float NextLink(float along) => Links.FirstOrDefault(x => x > along + 14, Links[^1]);
 
     public static Plan Of(Entity b)
     {

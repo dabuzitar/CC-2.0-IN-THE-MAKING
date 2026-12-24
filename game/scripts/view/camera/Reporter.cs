@@ -54,6 +54,8 @@ public sealed class Reporter
 
     private Report? Missile(Projectile p)
     {
+        if (p.Owner == _s.Me && p.Age < 1.5f && Big(p) && _s.World.Get(p.Source) is { Super: not null })
+            return Launch(p);
         // an interceptor of the player: the picture follows the missile it is after
         if (p.TargetProjectile != 0)
             return p.Owner == _s.Me && _s.World.Projectiles.Find(o => o.Id == p.TargetProjectile && o.Alive) is { } prey && Big(prey)
@@ -77,6 +79,26 @@ public sealed class Reporter
     private static float Left(Projectile p) =>
         p.Def.Projectile == ProjectileKind.Cruise ? V2.Distance(new V2(p.Pos.X, p.Pos.Z), p.Aim) / MathF.Max(1, p.Speed) : p.Life - p.Age;
 
+    /// <summary>One of our missiles leaves its silo. The camera stands beside the base and looks after it.</summary>
+    private Report Launch(Projectile p)
+    {
+        Vector3 pad = p.Start.To3(),
+            way = (p.Aim - new V2(p.Start.X, p.Start.Z)).To3().Normalized(),
+            stand = pad - way * 38 + way.Cross(Vector3.Up) * 82;
+        stand.Y = _s.World.Map.SurfaceAt(_s.World.Map.Clamp(stand.ToSim())) + 7;
+        double end = _s.Clock + 7;
+        return new Report
+        {
+            Key = p.Id + (1L << 40),
+            Title = "MISSILE LAUNCH",
+            Weight = 3,
+            Stay = 0.2f,
+            Status = () => $"{p.Def.Name}: on its way",
+            Ride = Rides.With(_s, p),
+            Where = () => p.Alive && _s.Clock < end ? new Framing(p.Prev.To3().Lerp(p.Pos.To3(), _s.Alpha), p.Pos.To3() - p.Prev.To3(), 0, false, stand) : null,
+        };
+    }
+
     private Report Follow(Projectile p, string title, int weight)
     {
         bool nuclear = p.Def.Damage == DamageType.Nuclear;
@@ -88,6 +110,7 @@ public sealed class Reporter
             Close = 75,
             Wide = nuclear ? 420 + p.Def.Splash * 2.2f : 90 + p.Def.Splash * 4,
             Stay = nuclear ? 11 : 4.5f,
+            Ride = Rides.With(_s, p),
             Status = () =>
                 p.Alive ? $"{p.Def.Name}: impact in {MathF.Ceiling(Left(p))} s"
                 : V2.Distance(new V2(p.Pos.X, p.Pos.Z), p.Aim) > 60 ? "Missile stopped"
@@ -136,6 +159,7 @@ public sealed class Reporter
             Close = e.Def.Radius * 4.4f + 6,
             Wide = nuclear ? 420 + weapon.Def.Splash * 2.2f : 130 + a.RowLength * 0.6f + weapon.Def.Splash * 3,
             Stay = nuclear ? 12 : 8,
+            Ride = Rides.With(_s, e),
             Status = () =>
                 t is { Alive: false } ? $"{goal}: destroyed"
                 : released == 0 ? $"{e.Def.Name}: {weapon.Def.Name} on {goal}"

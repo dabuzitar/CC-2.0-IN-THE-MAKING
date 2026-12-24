@@ -230,13 +230,10 @@ public sealed partial class UnitRenderer
     {
         if (_s.SeeAll || e.Owner == _s.Me)
             return true;
-        var me = _s.Player;
         // cities and landmarks are on every map, so everybody knows where they are
         if (e.Owner == _w.NeutralId)
-            return e.Def.IsBuilding || me.Fog[_w.Map.IndexOf(e.Pos)] >= 1;
-        if ((e.SeenBy & (1u << _s.Me)) != 0)
             return true;
-        return _s.SatelliteView && _w.Vision.SatelliteDetail(_s.Me, e) >= (e.Def.IsBuilding ? 2 : 3);
+        return _w.Vision.Shown(_s.Me, e) || _s.SatelliteView && _w.Vision.SatelliteDetail(_s.Me, e) >= 2;
     }
 
     // ----- main drawing ---------------------------------------------------------
@@ -358,10 +355,7 @@ public sealed partial class UnitRenderer
             off ? 1
             : _w.Tick < e.FortifiedUntil ? 3
             : e.Owner == _s.Me && def.Stealth && _w.Tick >= e.RevealedUntil && e.Air is not { Phase: AirPhase.Parked or AirPhase.Taxi or AirPhase.TaxiIn } ? 2
-            : unlit ? 5
-            : 0;
-        if (_s.SatelliteView && e.Owner != _s.Me && e.Owner != _w.NeutralId && (e.SeenBy & (1u << _s.Me)) == 0)
-            state = _w.Vision.SatelliteDetail(_s.Me, e) >= 4 ? 0 : 4;
+            : _s.Sights.StateOf(e.Id, unlit ? 5 : 0);
         if (def.Kind == EntityKind.Infantry)
         {
             if (e.Riding)
@@ -388,11 +382,13 @@ public sealed partial class UnitRenderer
     private int OwnerOf(Entity e) => _zones.TryGetValue(e.Id, out var z) && z.Owner >= 0 ? z.Owner : e.Owner;
 
     /// <summary>Three stages of detail: complete, simple, and hardly more than an outline for the satellite view.</summary>
-    private Mesh? Shape(ModelPart part, float squared)
+    private Mesh? Shape(ModelPart part, float squared, bool building = false)
     {
-        if (_lod > 0 && squared <= _lod * _lod)
+        // there are few buildings, and their windows can be seen from further away
+        float near = building ? _lod * 2.2f : _lod;
+        if (_lod > 0 && squared <= near * near)
             return part.Mesh;
-        float edge = MathF.Max(600, _lod * 2.5f);
+        float edge = MathF.Max(700, near * 2.5f);
         return squared <= edge * edge ? part.Simple : ModelLibrary.Tiny(part.Simple!);
     }
 
@@ -405,7 +401,7 @@ public sealed partial class UnitRenderer
             var part = l.Model.Parts[i];
             if (part.Mesh == null || l.Global[i].Basis.X == Vector3.Zero)
                 continue;
-            if (Shape(part, squared) is not { } mesh)
+            if (Shape(part, squared, def is { IsBuilding: true }) is not { } mesh)
                 continue;
             if (l.Motions[i] == Motion.RotorDisc)
             {
@@ -482,7 +478,7 @@ public sealed partial class UnitRenderer
                         * (l.Motions[i] is Motion.Cargo or Motion.RotorDisc ? Hidden : model.Parts[i].Rest);
             }
             l.Frame = _frame;
-            DrawParts(l, g.Owner + 16 * 4, 0, 1000, l.Seed, false, null);
+            DrawParts(l, g.Owner + 16 * _s.Sights.StateOf(id, 4), 0, 1000, l.Seed, false, null);
         }
     }
 

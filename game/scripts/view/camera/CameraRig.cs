@@ -37,7 +37,7 @@ public partial class CameraRig : Node3D
     /// <summary>From here a satellite sees the whole map.</summary>
     public float Orbit => MathF.Max(_map.SizeY, _map.SizeX * 0.58f) * 1.9f;
 
-    /// <summary>Straight down from orbit. The lowest height depends on intelligence about the area below.</summary>
+    /// <summary>Straight down from orbit. Without satellites of our own the picture stays far away.</summary>
     public bool Satellite { get; private set; }
     public float SatelliteFloor = 560;
     private float _satDist = 900,
@@ -110,7 +110,7 @@ public partial class CameraRig : Node3D
         }
         if (Satellite)
         {
-            _satDist = Math.Clamp(_satDist * MathF.Pow(0.82f, steps), 150, Orbit);
+            _satDist = Math.Clamp(_satDist * MathF.Pow(0.82f, steps), MathF.Min(_satDist, SatelliteFloor), Orbit);
             if (towards is { } there && steps > 0)
                 GlideTo(_wantFocus.Lerp(there, 0.3f).ToSim(), false);
             return;
@@ -169,6 +169,9 @@ public partial class CameraRig : Node3D
 
     /// <summary>The camera is behind an aircraft at the moment.</summary>
     public bool Riding => _ride != null;
+
+    /// <summary>Where the thing is that the camera flies along with.</summary>
+    public Vector3 RideAt => _rideAt;
 
     /// <summary>Follows something that flies until it is gone or the player goes elsewhere.</summary>
     public void Board(Func<Ride?> ride)

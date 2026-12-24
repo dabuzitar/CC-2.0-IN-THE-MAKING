@@ -146,7 +146,7 @@ public sealed class CombatSystem(World w)
         }
         float look = e.Order.Kind switch
         {
-            OrderKind.AttackMove or OrderKind.Guard => MathF.Max(reach, e.Def.Vision * 0.95f),
+            OrderKind.AttackMove or OrderKind.Guard or OrderKind.Secure => MathF.Max(reach, MathF.Min(e.Def.Vision * 0.6f, 150)),
             OrderKind.Idle when !e.Def.IsBuilding && !e.Contained => reach + 25,
             _ => reach,
         };
@@ -179,7 +179,7 @@ public sealed class CombatSystem(World w)
             if (t.Id == e.LastHitBy && w.Tick - e.LastHitTick < 80)
                 score += 5;
             if (t.IncomingDamage > t.Health)
-                score -= 9;
+                score -= 14; // others have already dealt with it
             if (t.Id == e.Target)
                 score += 2.5f;
             if (score > bestScore)
@@ -188,7 +188,7 @@ public sealed class CombatSystem(World w)
                 best = t;
             }
         }
-        e.Target = best?.Id ?? current?.Id ?? 0;
+        e.Target = best?.Id ?? current?.Id ?? (e.Order.Kind == OrderKind.Secure ? w.Guards.Assign(e) : 0);
     }
 
     private void Engage(Entity e)
@@ -268,8 +268,10 @@ public sealed class CombatSystem(World w)
         }
         if (e.Air != null)
             e.Exposure += e.Def.Stealth ? 90 : 0; // the bomb bay is open for a moment
-        else if (e.Def.Stealth)
-            e.RevealedUntil = w.Tick + 70;
+        else if (e.Def.Stealth || e.Def.Kind == EntityKind.Submarine)
+            e.RevealedUntil = w.Tick + 120;
+        if (t != null && w.Hostile(e, t))
+            w.Vision.GiveAway(e, t.Owner);
         w.Shots.Fire(e, s.Def, t, aim, from, s.Mount.Turret ? e.Turret : e.Facing);
         return true;
     }
@@ -307,7 +309,9 @@ public sealed class CombatSystem(World w)
             if (s.Def.Intercepts.Length == 0 || s.Cooldown > 0 || !s.HasAmmo)
                 continue;
             Projectile? best = null;
-            float bestDist = RangeOf(e, s.Def);
+            float reach = RangeOf(e, s.Def),
+                bestDist = reach,
+                early = w.Players[e.Owner].Bonus("intercept.sight");
             foreach (var p in w.Projectiles)
             {
                 if (!p.Alive || !w.Hostile(e.Owner, p.Owner) || Array.IndexOf(s.Def.Intercepts, p.Def.Projectile) < 0)
@@ -316,11 +320,18 @@ public sealed class CombatSystem(World w)
                     continue;
                 var at = new Vector2(p.Pos.X, p.Pos.Z);
                 float d = Vector2.Distance(at, e.Pos);
-                // rockets on their way up are out of reach, and those that fall somewhere else are left alone;
-                // a cruise missile between the hills is only seen when it is near
-                if (d > bestDist || (p.Def.Projectile == ProjectileKind.Ballistic && p.Age < p.Boost) || Vector2.Distance(p.Aim, e.Pos) > bestDist * 1.2f + 150)
+                if (d > bestDist)
                     continue;
-                if (p.Def.Projectile == ProjectileKind.Cruise && d > 750 || p.Def.Projectile == ProjectileKind.Bomb && d > 400)
+                bool ok = p.Def.Projectile switch
+                {
+                    // small or low targets are found late; early-warning radar finds them much sooner
+                    ProjectileKind.Cruise => d < 1500 * early,
+                    ProjectileKind.Bomb => d < 700 * early,
+                    // rockets on their way up are out of reach, and those that fall somewhere else are left alone
+                    ProjectileKind.Ballistic => p.Age >= p.Boost && Vector2.Distance(p.Aim, e.Pos) < reach * 1.2f + 150,
+                    _ => Vector2.Distance(p.Aim, e.Pos) < reach * 1.2f + 150,
+                };
+                if (!ok)
                     continue;
                 bestDist = d;
                 best = p;

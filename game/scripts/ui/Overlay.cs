@@ -9,7 +9,10 @@ using V2 = System.Numerics.Vector2;
 
 namespace Meridian.Ui;
 
-/// <summary>Health bars, selection rings, order lines, targets, objectives and place names drawn on top of the battlefield.</summary>
+/// <summary>
+/// Health bars, selection rings, order lines, targets, objectives and place names drawn on top of the battlefield.
+/// Strikes, enemies and secured areas have files of their own.
+/// </summary>
 public partial class Overlay : Control
 {
     private BattleScene _s = null!;
@@ -31,6 +34,7 @@ public partial class Overlay : Control
         MouseFilter = MouseFilterEnum.Ignore;
         ProcessMode = ProcessModeEnum.Always;
         _c.Ordered += (p, color) => _clicks.Add((p, color, Now));
+        _s.Happened += Listen;
         _c.Refused += why =>
         {
             _refusal = why;
@@ -54,6 +58,9 @@ public partial class Overlay : Control
             Resources();
         Zones();
         Lines();
+        Strikes();
+        Areas();
+        Enemies();
         foreach (var e in w.Entities)
         {
             if (
@@ -121,24 +128,31 @@ public partial class Overlay : Control
     {
         if (!_p.To(Seen(e) + Vector3.Up * MathF.Min(e.Def.Height, 16) * 0.45f, out var c, out float k))
             return;
-        float half = Math.Clamp(e.Def.Radius * k * 1.05f, 17, 190),
-            arm = MathF.Max(7, half * 0.32f),
+        float half = Math.Clamp(e.Def.Radius * k, 16, 180),
             beat = 3 * MathF.Abs(MathF.Sin((float)Now * 4));
-        half += beat;
-        foreach (var color in new[] { new Color(0, 0, 0, 0.6f), new Color(1, 0.27f, 0.2f) })
-        {
-            float width = color.R == 0 ? 5 : 2.5f;
-            foreach (var (x, y) in new[] { (-1, -1), (1, -1), (-1, 1), (1, 1) })
-            {
-                Vector2 q = c + new Vector2(x * half, y * half * 0.82f);
-                DrawPolyline([q - new Vector2(x * arm, 0), q, q - new Vector2(0, y * arm)], color, width, true);
-            }
-        }
+        Corners(c, half + beat, PreyColor, 1);
     }
 
     private readonly List<Rect2> _labels = [];
 
     /// <summary>A name in a dark box, moved up when another one is in the way. Returns the box.</summary>
+    /// <summary>A name with a dark outline that moves up when another label is in the way, and stays away when there is no room.</summary>
+    private void Named(Vector2 at, string text, int size, Color color)
+    {
+        float w = Look.Bold.GetStringSize(text, HorizontalAlignment.Left, -1, size).X;
+        var box = new Rect2(at.X - w / 2, at.Y - size, w, size + 3);
+        for (int i = 0; i < 4; i++)
+        {
+            if (!_labels.Any(u => u.Intersects(box)))
+            {
+                _labels.Add(box);
+                Shadowed(box.Position + new Vector2(w / 2, size), text, size, color);
+                return;
+            }
+            box.Position -= new Vector2(0, size + 4);
+        }
+    }
+
     private Rect2 Tag(Vector2 at, string text, Color color, int size, float alpha = 1)
     {
         float w = Look.Bold.GetStringSize(text, HorizontalAlignment.Left, -1, size).X + 24,
@@ -206,7 +220,7 @@ public partial class Overlay : Control
     /// <summary>Flag, crosshair and shield above the objectives, and an arrow at the edge of the screen when one is in danger.</summary>
     private void Markers()
     {
-        var view = new Rect2(30, 76, Size.X - 60, Size.Y - Hud.BarHeight - 106);
+        var view = Stage;
         foreach (var g in _goals.All)
         {
             if (g.Pos == default)
@@ -224,13 +238,8 @@ public partial class Overlay : Control
             }
             if (!g.Alarm)
                 continue;
-            // behind the camera or outside: the direction on the ground, turned like the camera
-            V2 d = pos - new V2(_s.Rig.Focus.X, _s.Rig.Focus.Z);
-            Vector2 way = new Vector2(d.X, d.Y).Rotated(_s.Rig.Satellite ? 0 : _s.Rig.Yaw).Normalized(),
-                mid = view.GetCenter();
-            float t = MathF.Min(view.Size.X / 2 / MathF.Max(0.001f, MathF.Abs(way.X)), view.Size.Y / 2 / MathF.Max(0.001f, MathF.Abs(way.Y)));
-            Vector2 at = mid + way * t,
-                side = way.Orthogonal();
+            var (at, way) = Edge(pos);
+            Vector2 side = way.Orthogonal();
             var color = Goals.ColorOf(g.Kind);
             DrawCircle(at - way * 8, 15 * beat, new Color(0.02f, 0.035f, 0.05f, 0.72f));
             DrawColoredPolygon([at + way * 20, at + way * 8 + side * 9, at + way * 8 - side * 9], color);
@@ -428,7 +437,7 @@ public partial class Overlay : Control
             {
                 Tool.Place => _c.PlaceProblem != "" ? _c.PlaceProblem : "Click to build  ·  R turns  ·  right button cancels",
                 Tool.AttackMove => "Attack everything on the way",
-                Tool.Guard => "Guard this place or unit",
+                Tool.Secure => SecureHint(),
                 Tool.Rally => "New units gather here",
                 Tool.Sell => "Sell which building?",
                 Tool.Repair => "Repair what?",
@@ -491,6 +500,8 @@ public partial class Overlay : Control
                 Deed.Build => "help to build",
                 Deed.Harvest => "gather raw materials",
                 Deed.Rally => "new units gather here",
+                Deed.Area => "select this area",
+                Deed.Secure => "help to protect this area",
                 _ => "",
             };
         }

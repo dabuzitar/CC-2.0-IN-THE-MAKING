@@ -425,30 +425,156 @@ def guided_bomb(m, n):
     m.mark("tail", (-1.8, 0, 0))
 
 
-@model("shot_deep_bomb")
-def deep_bomb(m, n):
-    """Two and a half tons of hardened steel, long and narrow, for bunkers deep in the rock."""
-    r = 0.20
+@model("shot_sat_bomb")
+def sat_bomb(m, n):
+    """One ton that steers itself by satellite: a girdle with four narrow strakes and a tail with moving fins."""
+    r = 0.229
+    bomb_body(m, 3.3, r, "bomb_grey", tail=0.62, seg=22)
+    m.cyl(0.05, 0.12, (1.68, 0, 0), "steel", "x", seg=10, r2=0.03)
+    ring(m, 0.98, r * 0.985, "band_yellow", 0.06)
+    ring(m, 0.86, r * 0.99, "band_yellow", 0.06)
+    # the girdle around the belly holds the strakes
+    for x in (0.62, 0.14, -0.34):
+        ring(m, x, r * 1.012, "round_grey", 0.045, 22)
+    for a in (35, 145, 215, 325):
+        y, z = math.cos(math.radians(a)), math.sin(math.radians(a))
+        m.prism(
+            [(0.78, r * 0.98), (0.60, r + 0.085), (-0.44, r + 0.085), (-0.52, r * 0.98)],
+            0.018,
+            (0, 0, 0),
+            "round_grey",
+            bevel=0,
+            rot=(a - 90, 0, 0),
+        )
+    # tail kit: a smooth cone that carries the antenna, and four fins
+    m.hull([(-1.02, 0.172, 0.172, 0.172, 0), (-1.30, 0.158, 0.158, 0.158, 0), (-1.95, 0.13, 0.13, 0.13, 0)], "round_grey", seg=20, fine=2)
+    ring(m, -1.06, 0.176, "steel", 0.03, 20)
+    fins(m, -1.64, 0.13, 0.24, 0.42, 0.45, 0.5, color="round_grey", t=0.018)
+    m.cyl(0.045, 0.02, (-1.18, 0, 0.165), "white", seg=10)
+    m.mark("tail", (-1.95, 0, 0))
+
+
+@model("shot_small_bomb")
+def small_bomb(m, n):
+    """Slim glider with wings that swing out into a diamond; eight of them fit where one large bomb used to hang."""
     m.hull(
         [
-            (2.85, 0.02, 0.02, 0.02, 0),
-            (2.7, 0.08, 0.08, 0.08, 0),
-            (2.2, 0.16, 0.16, 0.16, 0),
-            (1.5, r, r, r, 0),
-            (-1.9, r, r, r, 0),
-            (-2.4, 0.16, 0.16, 0.16, 0),
+            (0.90, 0.012, 0.012, 0.012, 0),
+            (0.82, 0.045, 0.045, 0.045, 0),
+            (0.60, 0.085, 0.085, 0.080, 0, 2.2),
+            (0.30, 0.095, 0.095, 0.090, 0, 2.6),
+            (-0.62, 0.095, 0.095, 0.090, 0, 2.6),
+            (-0.80, 0.078, 0.078, 0.076, 0, 2.2),
+            (-0.90, 0.060, 0.060, 0.060, 0),
+        ],
+        "round_grey",
+        seg=18,
+        fine=2,
+    )
+    ring(m, 0.52, 0.090, "band_yellow", 0.035)
+    # wing box on the back, front pair swept back, rear pair swept forward, joined at the tips
+    m.box((0.62, 0.11, 0.05), (-0.08, 0, 0.115), "bomb_grey", bevel=0.015)
+    for front, back, tip in ((0.20, 0.11, -0.09), (-0.30, -0.38, -0.10)):
+        m.wing((front, back, 0.03, 0.145), (tip, tip - 0.06, 0.66, 0.145), "bomb_grey", thick=0.02)
+    fins(m, -0.78, 0.065, 0.11, 0.14, 0.15, 0.75, color="bomb_grey", t=0.012)
+    m.mark("tail", (-0.92, 0, 0))
+
+
+@model("shot_deep_bomb")
+def deep_bomb(m, n):
+    """One ton with a thick steel nose instead of a fuse: goes through two metres of concrete before it explodes."""
+    r = 0.185
+    m.hull(
+        [
+            (1.32, 0.03, 0.03, 0.03, 0),
+            (1.24, 0.09, 0.09, 0.09, 0),
+            (0.92, 0.155, 0.155, 0.155, 0),
+            (0.45, r, r, r, 0),
+            (-0.95, r, r, r, 0),
+            (-1.15, 0.165, 0.165, 0.165, 0),
         ],
         "bomb_grey",
         seg=22,
         fine=2,
     )
-    ring(m, 1.2, r, "band_yellow", 0.06)
-    ring(m, 0.95, r, "band_yellow", 0.06)
-    ring(m, -0.9, r, "steel", 0.08)
-    fins(m, -2.05, r, 0.30, 0.62, 0.5, 0.45, color="bomb", t=0.02)
-    fins(m, 0.1, r, 0.16, 1.0, 0.8, 0.15, color="bomb", t=0.02)
-    m.box((0.7, 0.012, 0.1), (0.4, r * 1.01, 0), "band_black", bevel=0, mirror=True)
-    m.mark("tail", (-2.5, 0, 0))
+    ring(m, 0.32, r, "band_yellow", 0.05)
+    ring(m, 0.20, r, "band_yellow", 0.05)
+    # seeker with a small ring tail in front, large wings behind
+    tube(m, 1.24, 1.74, 0.075, "round_grey", 14)
+    m.ball(0.082, (1.79, 0, 0), "glass", scale=(1.3, 1, 1), seg=12)
+    fins(m, 1.46, 0.07, 0.20, 0.26, 0.35, 0.55, color="round_grey", t=0.014)
+    tube(m, -1.95, -1.10, 0.135, "round_grey", 16)
+    fins(m, -1.56, 0.13, 0.44, 0.74, 0.42, 0.38, color="round_grey", t=0.018)
+    m.mark("tail", (-1.98, 0, 0))
+
+
+@model("shot_deep_bomb_heavy")
+def deep_bomb_heavy(m, n):
+    """Two and a half tons, made from the barrel of a heavy gun: very long, very narrow, for shelters thirty metres down."""
+    r = 0.185
+    m.hull(
+        [
+            (2.35, 0.03, 0.03, 0.03, 0),
+            (2.24, 0.085, 0.085, 0.085, 0),
+            (1.80, 0.150, 0.150, 0.150, 0),
+            (1.15, r, r, r, 0),
+            (-1.85, r, r, r, 0),
+            (-2.05, 0.165, 0.165, 0.165, 0),
+        ],
+        "bomb",
+        seg=24,
+        fine=2,
+    )
+    for x in (0.95, 0.80):
+        ring(m, x, r, "band_yellow", 0.06, 24)
+    for x in (0.35, -0.55, -1.45):
+        ring(m, x, r * 1.01, "steel", 0.05, 24)
+    m.box((0.95, 0.014, 0.085), (-0.10, r * 1.005, 0), "band_yellow", bevel=0, mirror=True)
+    tube(m, 2.24, 2.78, 0.085, "bomb_grey", 16)
+    m.ball(0.092, (2.84, 0, 0), "glass", scale=(1.3, 1, 1), seg=14)
+    fins(m, 2.48, 0.08, 0.22, 0.28, 0.35, 0.55, color="bomb_grey", t=0.016)
+    tube(m, -2.95, -2.0, 0.145, "bomb_grey", 18)
+    fins(m, -2.48, 0.14, 0.50, 0.82, 0.40, 0.42, color="bomb_grey", t=0.02)
+    m.mark("tail", (-2.98, 0, 0))
+
+
+@model("shot_deep_bomb_giant")
+def deep_bomb_giant(m, n):
+    """Fourteen tons, six metres long. Only the flying wing can lift it, and no bunker is deep enough."""
+    r = 0.40
+    m.hull(
+        [
+            (3.10, 0.04, 0.04, 0.04, 0),
+            (3.00, 0.13, 0.13, 0.13, 0),
+            (2.62, 0.26, 0.26, 0.26, 0),
+            (1.95, 0.365, 0.365, 0.365, 0),
+            (1.20, r, r, r, 0),
+            (-2.10, r, r, r, 0),
+            (-2.75, 0.33, 0.33, 0.33, 0),
+            (-3.10, 0.24, 0.24, 0.24, 0),
+        ],
+        "round_grey",
+        seg=30,
+        fine=2,
+    )
+    for x in (1.10, 0.88):
+        ring(m, x, r, "band_yellow", 0.09, 30)
+    for x in (0.30, -0.80, -1.90):
+        ring(m, x, r * 1.006, "steel", 0.05, 30)
+    m.hull([(3.11, 0.042, 0.042, 0.042, 0), (3.0, 0.134, 0.134, 0.134, 0), (2.78, 0.212, 0.212, 0.212, 0)], "bomb", seg=26, fine=2)
+    # short wings in the middle and four grids that steer it through its long fall
+    fins(m, 0.10, r, 0.34, 1.35, 0.42, 0.42, color="bomb_grey", t=0.05)
+    for k in range(4):
+        a = 45 + 90 * k
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        for i in range(5):  # upright bars of the grid
+            u = r * 0.72 + 0.12 * i
+            m.box((0.16, 0.42, 0.016), (-2.72, -s * u, c * u), "bomb_grey", bevel=0, rot=(a, 0, 0))
+        for v in (-0.21, -0.105, 0, 0.105, 0.21):  # bars across
+            u = r * 0.72 + 0.24
+            m.box((0.16, 0.016, 0.50), (-2.72, -s * u + c * v, c * u + s * v), "bomb_grey", bevel=0, rot=(a, 0, 0))
+    m.box((1.5, 0.014, 0.15), (-0.55, r * 1.004, 0), "band_black", bevel=0, mirror=True)
+    m.mark("tail", (-3.12, 0, 0))
 
 
 @model("shot_fire_bomb")

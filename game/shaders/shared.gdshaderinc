@@ -1,31 +1,30 @@
 #include "res://shaders/colour.gdshaderinc"
 // Settings that every surface in the battle shares. Set from Materials.cs.
-uniform sampler2D fog_map : repeat_disable, filter_linear, hint_default_white; // 0 never seen, 0.5 seen before, 1 in sight
+uniform sampler2D fog_map : repeat_disable, filter_linear, hint_default_white; // up to 0.5 not in sight, 1 in sight
 uniform sampler2D cloud_map : repeat_enable, filter_linear_mipmap, hint_default_black;
 uniform vec2 map_size = vec2(672.0);
 uniform float fog_of_war = 0.0;   // 0 off, 1 on
-uniform float satellite = 0.0;    // 0 normal view, 1 satellite picture
+uniform float satellite = 0.0;    // 0 normal view, 1 live satellite picture: the whole map is as clear as what stands in sight
 uniform float cloud_shadow = 0.0;
 uniform float night = 0.0;        // 0 day, 1 night: lamps and windows
 uniform float wet = 0.0;
 uniform float snow_cover = 0.0; // fresh snow on the ground
 uniform float snow_on_things = 0.0; // on roofs, trees and vehicles; in cold countries also below a clear sky
 
-// How bright a place is for the player: a dark map picture where never explored, dimmed where not in sight.
+// How bright a place is for the player: the land is known everywhere and only a little dimmer where nobody is looking.
 // "screen" is true in the light renderer, which works with screen colours and would otherwise get too dark.
 #define seen(p) seen_in(p, OUTPUT_IS_SRGB)
 float seen_in(vec2 p, bool screen) {
 	float f = texture(fog_map, p / map_size).r;
-	float s = screen ? mix(0.50, 0.70, smoothstep(0.05, 0.45, f)) : mix(0.24, 0.50, smoothstep(0.05, 0.45, f));
-	s = mix(s, 1.0, smoothstep(0.55, 0.95, f));
-	return mix(1.0, mix(s, max(s, screen ? 0.78 : 0.62), satellite), fog_of_war);
+	float s = mix(screen ? 0.80 : 0.62, 1.0, smoothstep(0.55, 0.95, f));
+	return mix(1.0, mix(s, 1.0, satellite), fog_of_war);
 }
 
-// Places nobody has looked at yet have the cool colours of an old map picture. s = result of seen().
+// Places out of sight are a little paler and cooler. s = result of seen().
 #define veil(c, s) veil_in(c, s, OUTPUT_IS_SRGB)
 vec3 veil_in(vec3 c, float s, bool screen) {
-	float k = 1.0 - (screen ? smoothstep(0.51, 0.66, s) : smoothstep(0.25, 0.44, s));
-	return mix(c, vec3(dot(c, vec3(0.32, 0.54, 0.14))) * vec3(0.72, 0.98, 1.34), k * 0.74);
+	float k = 1.0 - smoothstep(screen ? 0.80 : 0.62, 1.0, s);
+	return mix(c, vec3(dot(c, vec3(0.32, 0.54, 0.14))) * vec3(0.88, 1.0, 1.12), k * 0.38);
 }
 
 float cloud(vec2 p, float time) {

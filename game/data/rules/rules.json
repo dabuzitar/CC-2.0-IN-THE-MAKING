@@ -15,8 +15,8 @@
   "harvestLoadSeconds": 9, "harvestUnloadSeconds": 3,
 
   // Command rank (opens special operations) and veteran crews
-  "experiencePerKillValue": 0.01, "experiencePerBuildValue": 0.005, "experiencePerResearch": 12, "experiencePerZone": 18, "experiencePerConvoy": 4,
-  "rankThresholds": [0, 90, 280, 600, 1050],
+  "experiencePerKillValue": 0.01, "experiencePerBuildValue": 0.005, "experiencePerResearch": 6, "experiencePerZone": 18, "experiencePerConvoy": 4,
+  "rankThresholds": [0, 60, 180, 400, 750],
   "rankNames": ["Colonel", "Brigadier", "Major General", "Lieutenant General", "Marshal"],
   "veterancyThresholds": [1.5, 4, 9],
   "veterancyBonus": 0.15,

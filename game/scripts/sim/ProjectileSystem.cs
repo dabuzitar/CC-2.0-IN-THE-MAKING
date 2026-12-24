@@ -198,10 +198,13 @@ public sealed class ProjectileSystem(World w)
                 break;
         }
         if (t != null)
-            t.IncomingDamage += damage * w.DamageFactor(d.Damage, t.Def.Armor);
+            t.IncomingDamage += Expected(d, t, damage);
         w.Projectiles.Add(p);
         return p;
     }
+
+    /// <summary>What a hit will take from its target, so that others can choose a different one in the meantime.</summary>
+    private float Expected(WeaponDef d, Entity t, float damage) => d.Ends(t.Def) ? t.MaxHealth : damage * w.DamageFactor(d.Damage, t.Def.Armor);
 
     /// <summary>A flat shot that arrives after the given time.</summary>
     private static void Shoot(Projectile p, Vector3 end, float seconds)
@@ -518,7 +521,7 @@ public sealed class ProjectileSystem(World w)
             p.Aim = Flat(goal) + w.Rng.InCircle(air ? 25 : 12);
             p.AimHeight = air ? goal.Y - 12 : GroundAt(p.Aim);
             if (t != null)
-                t.IncomingDamage = MathF.Max(0, t.IncomingDamage - p.Damage * w.DamageFactor(d.Damage, t.Def.Armor));
+                t.IncomingDamage = MathF.Max(0, t.IncomingDamage - Expected(d, t, p.Damage));
             return;
         }
 
@@ -561,6 +564,14 @@ public sealed class ProjectileSystem(World w)
             d.Fuse > 0 ? d.Fuse
             : air ? 5 + t!.Def.Radius * 0.6f
             : 1.5f + (t?.Def.IsBuilding == true ? 2 : 0);
+        if (!air && t != null && gap <= 14 && Protects(t))
+        {
+            // a small charge meets the missile a few metres in front of the armour
+            t.IncomingDamage = MathF.Max(0, t.IncomingDamage - Expected(d, t, p.Damage));
+            p.Alive = false;
+            w.Events.Add(new SimEvent(SimEventKind.Intercept, t.Owner, t.Id, t.Center, Vector3.Lerp(p.Pos, next, 0.5f), d.Id, 1));
+            return;
+        }
         if (gap <= fuse)
         {
             p.Pos = air ? Vector3.Lerp(p.Pos, next, when) : goal;
@@ -576,6 +587,19 @@ public sealed class ProjectileSystem(World w)
         }
         else if (p.Age >= p.Life || (p.BurntOut && p.Speed < 70))
             Impact(p); // destroys itself
+    }
+
+    /// <summary>Active protection of a tank: stops one missile, then needs some seconds.</summary>
+    private bool Protects(Entity t)
+    {
+        float seconds =
+            t.Def.Protection > 0 ? t.Def.Protection
+            : w.Players[t.Owner].Bonus(t.Def, "protection") > 1 ? 16
+            : 0;
+        if (seconds <= 0 || w.Tick < t.ShieldReadyAt || w.Tick < t.DisabledUntil)
+            return false;
+        t.ShieldReadyAt = w.Tick + (int)(seconds * World.TicksPerSecond);
+        return true;
     }
 
     /// <summary>A small jet aeroplane without a pilot: hugs the ground, looks ahead, and dives at the end.</summary>
@@ -741,7 +765,7 @@ public sealed class ProjectileSystem(World w)
         p.Alive = false;
         var t = w.Get(p.Target);
         if (t != null)
-            t.IncomingDamage = MathF.Max(0, t.IncomingDamage - p.Damage * w.DamageFactor(p.Def.Damage, t.Def.Armor));
+            t.IncomingDamage = MathF.Max(0, t.IncomingDamage - Expected(p.Def, t, p.Damage));
         Vector2 at = Flat(p.Pos);
         bool direct = t != null && t.GapTo(at) < 2.5f + p.Def.Fuse && (!t.IsAirborne || MathF.Abs(p.Pos.Y - t.Center.Y) < 9 + t.Def.Radius);
         if (!direct)
@@ -783,7 +807,16 @@ public sealed class ProjectileSystem(World w)
             )
         );
         if (direct != null)
-            w.Damage(direct, damage, d.Damage, owner, source);
+            w.Damage(
+                direct,
+                d.Ends(direct.Def) ? MathF.Max(damage, direct.MaxHealth * 2 / w.DamageFactor(d.Damage, direct.Def.Armor)) : damage,
+                d.Damage,
+                owner,
+                source
+            );
+        // whoever fires far beyond the horizon sees where it lands
+        if (d.Splash >= 9 && !w.Players[owner].IsNeutral)
+            w.Vision.RevealArea(owner, at, 70 + d.Splash * 2.5f, 6);
         if (d.Splash > 0)
             w.Blast(at, height, d.Splash, damage, d.Damage, owner, source, direct?.Id ?? 0, d.Splash >= 9);
         if (d.Disable > 0)

@@ -131,7 +131,7 @@ public static class ModelLibrary
                 Parent = parent,
                 Rest = local,
                 Mesh = mesh,
-                Simple = Simplify(mesh),
+                Simple = MeshThinner.Thin(mesh, 0.0007f, 0.4f),
             };
             if (mesh.SurfaceGetMaterial(0) is { ResourceName: not "model" } own && own.ResourceName != "")
                 part.Own = own;
@@ -165,7 +165,7 @@ public static class ModelLibrary
     private static readonly Dictionary<(ulong, bool), Mesh?> Small = [];
 
     /// <summary>
-    /// The shape for far away: about every sixth leaf card, enlarged so that the crown stays dense, or a strongly simplified solid.
+    /// The shape for far away: about every sixth leaf card, enlarged so that the crown stays dense, or only the large pieces of a solid.
     /// Null when nothing worth drawing is left.
     /// </summary>
     /// <param name="farthest">Keeps only a handful of leaf cards, for the view from high above.</param>
@@ -192,7 +192,7 @@ public static class ModelLibrary
             cards = idx.AsSpan(i, 6).ToArray().Distinct().Count() == 4;
         if (!cards)
         {
-            var small = Simplify(Simplify(mesh));
+            var small = MeshThinner.Thin(mesh, 0.006f, 0.15f);
             var size = mesh.GetAabb().Size;
             return MathF.Min(size.X, size.Z) < 1.4f && size.Y > 1.5f ? null : small;
         }
@@ -211,53 +211,6 @@ public static class ModelLibrary
         }
         arrays[(int)Mesh.ArrayType.Vertex] = pos;
         arrays[(int)Mesh.ArrayType.Index] = keep.ToArray();
-        var result = new ArrayMesh();
-        result.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        result.SurfaceSetMaterial(0, mesh.SurfaceGetMaterial(0));
-        return result;
-    }
-
-    private static Mesh Simplify(Mesh mesh)
-    {
-        if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() != 1)
-            return mesh;
-        var arrays = source.SurfaceGetArrays(0);
-        var index = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-        if (index.Length < 900)
-            return mesh;
-        // the panels in the colour of the owner stay as they are, a little raised, so that they can still be seen from far away
-        var paint = arrays[(int)Mesh.ArrayType.Color].AsColorArray();
-        List<int> panels = [],
-            others = [];
-        for (int i = 0; i + 2 < index.Length; i += 3)
-            (paint.Length > 0 && paint[index[i]].A > 0.87f ? panels : others).AddRange([index[i], index[i + 1], index[i + 2]]);
-        if (panels.Count > 0)
-        {
-            var (at, up) = (arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Normal].AsVector3Array());
-            foreach (int v in panels.Distinct())
-                at[v] += up[v] * 0.05f;
-            arrays[(int)Mesh.ArrayType.Vertex] = at;
-        }
-        arrays[(int)Mesh.ArrayType.Index] = others.ToArray();
-        if (others.Count < 900)
-            return mesh;
-        var importer = new ImporterMesh();
-        importer.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
-        importer.GenerateLods(60, 25, []);
-        int[]? best = null;
-        int full = arrays[(int)Mesh.ArrayType.Index].AsInt32Array().Length;
-        for (int i = 0; i < importer.GetSurfaceLodCount(0); i++)
-        {
-            var idx = importer.GetSurfaceLodIndices(0, i);
-            if (idx.Length < full * 0.1f && best != null)
-                break;
-            best = idx;
-            if (idx.Length < full * 0.3f)
-                break;
-        }
-        if (best == null)
-            return mesh;
-        arrays[(int)Mesh.ArrayType.Index] = (int[])[.. best, .. panels];
         var result = new ArrayMesh();
         result.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         result.SurfaceSetMaterial(0, mesh.SurfaceGetMaterial(0));

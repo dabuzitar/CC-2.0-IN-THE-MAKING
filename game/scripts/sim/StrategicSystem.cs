@@ -23,9 +23,12 @@ public sealed class StrategicSystem(World w)
             var p = w.Players[e.Owner];
             if (e.Super.Ready || p.Blackout)
                 continue;
+            float before = e.Super.Charge;
             e.Super.Charge += World.Dt / e.Def.Super!.ChargeSeconds * p.Bonus("strategic.charge");
             if (e.Super.Ready)
                 w.Notice(p.Id, "super_ready", e.Pos, e.Def.Name);
+            else if (w.Data.Strikes[e.Def.Super.Strike].Charge is var first && before < first && e.Super.Charge >= first)
+                w.Notice(p.Id, "missile_ready", e.Pos, e.Def.Name);
         }
         for (int i = _later.Count - 1; i >= 0; i--)
         {
@@ -63,7 +66,7 @@ public sealed class StrategicSystem(World w)
                 StrikeMethod.Launcher => e.Def.Strikes.Contains(s.Id)
                     && !e.Contained
                     && e.Weapons.Any(x => x.Def.Id == s.Weapon && x.HasAmmo && x.Cooldown <= 0),
-                _ => e.Super is { Ready: true } && e.Def.Super!.Fits(s.Id),
+                _ => e.Super != null && e.Super.Can(s) && e.Def.Super!.Fits(s.Id),
             };
             if (can)
                 yield return e;
@@ -160,15 +163,20 @@ public sealed class StrategicSystem(World w)
                     break;
                 case StrikeMethod.Silo:
                 {
-                    e.Super!.Charge = 0;
+                    e.Super!.Charge = MathF.Max(0, e.Super.Charge - s.Charge);
+                    float closed = w.Tick < e.Super.OpenUntil ? 0 : LidSeconds;
+                    e.Super.OpenUntil = w.Tick + (int)((closed + s.Rounds * 1.3f + 4) * World.TicksPerSecond);
+                    var prey = s.Pattern == StrikePattern.Point ? w.Get(target != 0 ? target : PickNear(p, weapon, aim, s.Radius, n)) : null;
                     for (int k = 0; k < Math.Max(1, s.Rounds); k++)
                     {
                         Vector2 spot = s.Rounds > 1 ? w.Map.Clamp(aim + w.Rng.InCircle(s.Radius)) : aim;
                         var silo = e;
-                        After(k * 1.3f + 0.1f, () =>
+                        After(closed + k * 1.3f + 0.1f, () =>
                         {
+                            if (!silo.Alive)
+                                return;
                             var from = new Vector3(silo.Pos.X, silo.Alt + 3, silo.Pos.Y);
-                            w.Shots.Launch(weapon, p.Id, silo.Id, from, null, spot, weapon.Power * p.Bonus("strategic.damage"), 100);
+                            w.Shots.Launch(weapon, p.Id, silo.Id, from, prey, prey?.Pos ?? spot, weapon.Power * p.Bonus("strategic.damage"), 100);
                             w.Events.Add(new SimEvent(SimEventKind.Launch, p.Id, silo.Id, from, new Vector3(spot.X, 0, spot.Y), weapon.Id, weapon.Splash));
                         });
                     }
@@ -178,6 +186,15 @@ public sealed class StrategicSystem(World w)
             }
             n++;
         }
+        w.Watches.Follow(
+            p.Id,
+            s.Id,
+            chosen[0].Pos,
+            pos,
+            s.Pattern == StrikePattern.Line ? pos2 : pos,
+            MathF.Max(s.Radius, weapon.Splash) * 1.6f + 60,
+            [.. chosen.Select(e => e.Id)]
+        );
         w.Events.Add(new SimEvent(SimEventKind.Operation, p.Id, chosen[0].Id, new Vector3(pos.X, 0, pos.Y), new Vector3(pos2.X, 0, pos2.Y), s.Id, s.Radius));
     }
 
@@ -191,13 +208,24 @@ public sealed class StrategicSystem(World w)
         int ready = p.StrikeReadyAt.GetValueOrDefault(s.Id);
         if (ready > w.Tick)
             return $"Ready in {(ready - w.Tick) / World.TicksPerSecond + 1} s";
-        // the smallest number of rounds that anything here could take along
-        int least =
-            s.Method == StrikeMethod.Aircraft
-                ? w.Of(p.Id).Where(e => e.Def.Loads.ContainsKey(s.Id)).Select(e => PriceOf(e.Def, s)).DefaultIfEmpty(s.Cost).Min()
-                : s.Cost * Math.Max(1, s.Rounds);
-        return p.Money < least ? "Not enough money" : "";
+        if (s.Method == StrikeMethod.Silo && Silo(p, s) is { } silo && !silo.Super!.Can(s))
+            return $"Loading: {(int)MathF.Ceiling(LoadTime(silo, s))} s";
+        return p.Money < LeastPrice(p, s) ? "Not enough money" : "";
     }
+
+    /// <summary>The cheapest way to carry out this strike: the smallest load that one of our aircraft takes along.</summary>
+    public int LeastPrice(Player p, StrikeDef s) =>
+        s.Method == StrikeMethod.Aircraft
+            ? w.Of(p.Id).Where(e => e.Def.Loads.ContainsKey(s.Id)).Select(e => PriceOf(e.Def, s)).DefaultIfEmpty(s.Cost).Min()
+            : s.Cost * Math.Max(1, s.Rounds);
+
+    /// <summary>The silo of this player that has the most missiles of a kind in stock.</summary>
+    public Entity? Silo(Player p, StrikeDef s) =>
+        w.Of(p.Id).Where(e => e.Super != null && e.Site == null && e.Def.Super!.Fits(s.Id)).MaxBy(e => e.Super!.Charge);
+
+    /// <summary>Seconds until a silo has enough in stock for a strike.</summary>
+    public float LoadTime(Entity silo, StrikeDef s) =>
+        MathF.Max(0, s.Charge - silo.Super!.Charge) * silo.Def.Super!.ChargeSeconds / w.Players[silo.Owner].Bonus("strategic.charge");
 
     /// <summary>Hands every aircraft its own target when several are sent to one area.</summary>
     private int PickNear(Player p, WeaponDef d, Vector2 pos, float radius, int index)
@@ -260,6 +288,9 @@ public sealed class StrategicSystem(World w)
         var foes = w.Fighters.Where(f => f.Team != p.Team && !f.Defeated).ToList();
         var foe = foes.OrderByDescending(f => p.Intel[f.Id]).FirstOrDefault();
         w.Events.Add(new SimEvent(SimEventKind.Operation, p.Id, 0, new Vector3(pos.X, 0, pos.Y), new Vector3(pos2.X, 0, pos2.Y), o.Id, o.Radius));
+        // whoever sends something to a place wants to see what happens there
+        if (o.Target != OperationTarget.None && o.Effect != OperationEffect.Reveal)
+            w.Watches.Follow(p.Id, o.Id, pos, pos, o.Target == OperationTarget.Line ? pos2 : pos, o.Radius * 1.6f, [], o.Seconds + 28);
 
         switch (o.Effect)
         {
@@ -267,8 +298,10 @@ public sealed class StrategicSystem(World w)
                 w.Vision.RevealArea(p.Id, pos, o.Radius * w.Weather.SatelliteQuality, o.Seconds);
                 w.Vision.AddIntel(p, o.Amount);
                 break;
-            case OperationEffect.LiveFeed:
-                p.LiveFeedUntil = until;
+            case OperationEffect.Discover:
+                foreach (var f in w.Fighters)
+                    if (f.Team == p.Team)
+                        f.ScanUntil = until;
                 w.Vision.AddIntel(p, o.Amount);
                 break;
             case OperationEffect.StealPlans:
@@ -412,6 +445,8 @@ public sealed class StrategicSystem(World w)
 
     // Aircraft from abroad: height above the ground in metres, metres per second,
     // and the seconds they need from the edge of the picture to the target.
+    private const float LidSeconds = 1.9f; // until the lids of a silo stand open
+
     public const float RaidHeight = 116,
         RaidSpeed = 200,
         RaidLead = 7,

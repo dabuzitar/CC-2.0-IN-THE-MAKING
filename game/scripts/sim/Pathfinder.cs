@@ -62,7 +62,8 @@ public sealed class Pathfinder
     private readonly Dictionary<(int, MoveClass), FlowField> _fields = [];
     private readonly Atlas _land,
         _sea;
-    private readonly List<int> _chain = [];
+    private readonly List<int> _chain = [],
+        _way = [];
     private int _search,
         _mark;
 
@@ -251,6 +252,19 @@ public sealed class Pathfinder
         }
     }
 
+    /// <summary>A straight line without obstacles, and without worse ground than that. Otherwise a short cut would leave the road or lead through a marsh.</summary>
+    public bool Even(Vector2 a, Vector2 b, MoveClass m, float worst)
+    {
+        if (!_map.ClearLine(a, b, m, m == MoveClass.Foot ? 0.8f : 2f))
+            return false;
+        Vector2 d = b - a;
+        int n = (int)(d.Length() / (GameMap.Cell * 0.6f)) + 1;
+        for (int i = 1; i <= n; i++)
+            if (_map.CostOf(_map.IndexOf(a + d * i / n), m) > worst + 0.12f)
+                return false;
+        return true;
+    }
+
     /// <summary>Drops corners that can be walked straight past.</summary>
     private List<Vector2> Smooth(Vector2 from, List<Vector2> cells, MoveClass m)
     {
@@ -259,9 +273,13 @@ public sealed class Pathfinder
         int i = 0;
         while (i < cells.Count)
         {
-            int far = i;
-            for (int j = Math.Min(cells.Count - 1, i + 14); j > i; j -= j - i > 6 ? 2 : 1)
-                if (_map.ClearLine(at, cells[j], m, m == MoveClass.Foot ? 0.8f : 2f))
+            int far = i,
+                end = Math.Min(cells.Count - 1, i + 14);
+            float worst = _map.CostOf(_map.IndexOf(at), m);
+            for (int j = i; j <= end; j++)
+                worst = MathF.Max(worst, _map.CostOf(_map.IndexOf(cells[j]), m));
+            for (int j = end; j > i; j -= j - i > 6 ? 2 : 1)
+                if (Even(at, cells[j], m, worst))
                 {
                     far = j;
                     break;
@@ -376,30 +394,63 @@ public sealed class Pathfinder
         }
     }
 
-    /// <summary>Direction to walk from this position, or zero when the field does not reach it.</summary>
-    public Vector2 Follow(FlowField f, Vector2 pos)
+    /// <summary>The furthest point on the way that can be reached in a straight line. False when the field does not cover this place.</summary>
+    /// <param name="worst">Cost of the worst ground on the way to it.</param>
+    public bool Ahead(FlowField f, Vector2 pos, out Vector2 aim, out float worst)
     {
+        const int Far = 14; // cells
+        aim = pos;
+        worst = _map.CostOf(_map.IndexOf(pos), f.Move);
         if (f.Dirty)
             Fill(f);
         var (x, y) = _map.CellOf(pos);
         if (f.Tiles[y / B * _map.BlocksX + x / B] is not { } own)
-            return Vector2.Zero;
-        float here = own[InTile(x, y)],
-            best = here;
-        Vector2 dir = Vector2.Zero;
-        foreach (var (dx, dy, _) in Steps)
+            return false;
+        float here = own[InTile(x, y)];
+        _way.Clear();
+        while (_way.Count < Far && here > 0)
         {
-            int nx = x + dx,
-                ny = y + dy;
-            if (!_map.Inside(nx, ny) || f.Tiles[ny / B * _map.BlocksX + nx / B] is not { } tile)
-                continue;
-            float d = tile[InTile(nx, ny)];
-            if (d >= best || !(here == float.MaxValue || CanStep(x, y, dx, dy, f.Move)))
-                continue;
-            best = d;
-            dir = _map.Center(nx, ny) - pos;
+            float best = here;
+            int bx = -1,
+                by = -1;
+            foreach (var (dx, dy, _) in Steps)
+            {
+                int nx = x + dx,
+                    ny = y + dy;
+                if (!_map.Inside(nx, ny) || f.Tiles[ny / B * _map.BlocksX + nx / B] is not { } tile)
+                    continue;
+                float d = tile[InTile(nx, ny)];
+                if (d >= best || !(here == float.MaxValue || CanStep(x, y, dx, dy, f.Move)))
+                    continue;
+                best = d;
+                (bx, by) = (nx, ny);
+            }
+            if (bx < 0)
+                break;
+            (x, y, here) = (bx, by, best);
+            _way.Add(_map.Index(x, y));
+            worst = MathF.Max(worst, _map.CostOf(_way[^1], f.Move));
         }
-        return Geo.Normalize(dir);
+        if (_way.Count == 0)
+            return false;
+        for (int i = _way.Count - 1; i > 0; i -= i > 6 ? 2 : 1)
+            if (Even(pos, _map.Center(_way[i]), f.Move, worst))
+            {
+                aim = _map.Center(_way[i]);
+                return true;
+            }
+        aim = _map.Center(_way[0]);
+        return true;
+    }
+
+    /// <summary>True when a place is clearly nearer to the destination of the field than another one.</summary>
+    public bool Onwards(FlowField f, Vector2 from, Vector2 to) => Left(f, to) < Left(f, from) - 0.6f * Vector2.Distance(from, to) / GameMap.Cell;
+
+    /// <summary>Cost of the way that is left from here.</summary>
+    private float Left(FlowField f, Vector2 pos)
+    {
+        var (x, y) = _map.CellOf(pos);
+        return f.Tiles[y / B * _map.BlocksX + x / B] is { } tile ? tile[InTile(x, y)] : float.MaxValue;
     }
 
     // ----- questions ------------------------------------------------------

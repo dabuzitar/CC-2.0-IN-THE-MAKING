@@ -46,6 +46,7 @@ public sealed class AirSystem
         a.Home = Homeward.Inbound;
         a.Timer = 0;
         a.DropsLeft = 0;
+        a.Dodges = 0;
         if (o.Kind != OrderKind.Strike && a.Phase == AirPhase.Parked)
             Unload(e, a);
         if (o.Kind is OrderKind.Idle or OrderKind.Hold or OrderKind.ReturnToBase && e.Flying)
@@ -244,7 +245,7 @@ public sealed class AirSystem
         if (!Flies(e.Order.Kind))
         {
             a.Phase = AirPhase.TaxiIn;
-            a.Corner = 1;
+            a.Corner = 2;
             return;
         }
         var p = Airfields.Of(b);
@@ -394,6 +395,9 @@ public sealed class AirSystem
         }
         if (w.Tick - e.ThreatTick > 3 || a.Leg == Leg.RunIn || e.Def.Flight!.MaxG < 4)
             return false;
+        // whoever turns away from every missile never arrives: after two of them the pilot presses on
+        if (a.Leg == Leg.Transit && a.Dodges++ >= 2)
+            return false;
         // turns so that the missile has to come from the side
         Vector2 threat = e.ThreatFrom - e.Pos;
         a.DodgeSide = e.Forward.X * threat.Y - e.Forward.Y * threat.X > 0 ? -1 : 1;
@@ -513,6 +517,9 @@ public sealed class AirSystem
             Done(e);
     }
 
+    /// <summary>Radius of the circles that an aircraft flies on patrol.</summary>
+    public static float PatrolRadius(EntityDef d) => d.Flight!.MaxG > 4 ? 780 : 1300;
+
     /// <summary>Wide circles around a place. Whatever hostile comes near is attacked.</summary>
     private void Patrol(Entity e, AirPart a)
     {
@@ -532,11 +539,11 @@ public sealed class AirSystem
         if (a.Leg != Leg.None)
             a.Leg = Leg.None;
         e.Target = 0;
-        bool agile = e.Def.Flight!.MaxG > 4;
         float near = Vector2.Distance(e.Pos, e.Order.Pos),
-            speed = near > 1500 ? e.Def.Speed : MathF.Max(FlightModel.StallSpeed(e.Def.Flight, e.Flight!.Mass) * 1.9f, 0);
+            speed = near > 1500 ? e.Def.Speed : MathF.Max(FlightModel.StallSpeed(e.Def.Flight!, e.Flight!.Mass) * 1.9f, 0);
         // aircraft on the same patrol keep to different heights
-        Pilot.Circle(e, e.Order.Pos, agile ? 780 : 1300, e.Flight!.Turn, e.Def.Altitude + e.Id % 4 * 11, speed);
+        Vector2 centre = e.Order.Pos2 != default ? e.Order.Pos2 : e.Order.Pos;
+        Pilot.Circle(e, centre, PatrolRadius(e.Def), e.Flight!.Turn, e.Def.Altitude + e.Id % 4 * 11, speed);
 
         if ((w.Tick + e.Id) % 8 != 0)
             return;
@@ -765,10 +772,18 @@ public sealed class AirSystem
         Vector2 stand = Airfields.StandOf(e, b);
         float along = Vector2.Dot(e.Pos - p.Pos, p.Forward),
             place = Vector2.Dot(stand - p.Pos, p.Forward);
-        if (!p.Ship && a.Corner < 2)
+        if (!p.Ship && a.Corner < 3)
         {
-            Vector2 to = a.Corner == 0 ? p.Point(MathF.Min(along + 22, p.Half - 4), p.Taxiway) : p.Point(place, p.Taxiway);
-            if (Roll(e, to, TaxiSpeed, 9))
+            // along the runway to the next link, over it to the taxiway, and back to the stand
+            if (a.Corner == 0)
+                a.Link = Airfields.NextLink(along);
+            bool there = a.Corner switch
+            {
+                0 => Roll(e, p.Point(a.Link - 9, p.Runway), TaxiSpeed, 6) || along > a.Link - 12,
+                1 => Roll(e, p.Point(a.Link, p.Taxiway - 7), TaxiSpeed * 0.8f, 9),
+                _ => Roll(e, p.Point(place, p.Taxiway), TaxiSpeed, 9),
+            };
+            if (there)
                 a.Corner++;
             return;
         }

@@ -13,7 +13,7 @@
     "projectile": "missile", "splash": 7, "speed": 290, "effect": "medium", "sound": "missile_heavy"
   },
   {
-    "id": "ship_sam", "flight": "sam_long", "name": "Fleet air-defence missile", "damage": "antiAir", "power": 175, "range": 1700, "reload": 3.4,
+    "id": "ship_sam", "flight": "sam_long", "name": "Fleet air-defence missile", "damage": "antiAir", "power": 190, "range": 2000, "reload": 3.4,
     "projectile": "missile", "splash": 6, "speed": 1200, "hitsGround": false, "hitsSea": false, "hitsAir": true,
     "intercepts": ["cruise", "missile", "ballistic"], "interceptChance": 0.5, "effect": "airburst", "sound": "missile_heavy"
   },

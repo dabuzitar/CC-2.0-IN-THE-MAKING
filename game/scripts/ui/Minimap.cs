@@ -97,8 +97,8 @@ public partial class Minimap : Control
                     ? (byte)0
                     : fog[i] switch
                     {
-                        0 => (byte)150,
-                        1 => (byte)74,
+                        0 => (byte)96,
+                        1 => (byte)44,
                         _ => (byte)0,
                     };
             _fogImage.SetData(_s.World.Map.W, _s.World.Map.H, false, Image.Format.La8, _fogBytes);
@@ -190,11 +190,33 @@ public partial class Minimap : Control
         }
 
         bool jammed = w.Tick < _s.Player.RadarJammedUntil && !_s.SeeAll;
+        foreach (var a in w.Guards.All)
+            if (a.Owner == _s.Me)
+            {
+                var c = a.Intruders.Count > 0 ? Look.Bad : new Color("#5fb6ff");
+                DrawCircle(At(a.Pos), a.Radius, c with { A = 0.13f });
+                DrawArc(At(a.Pos), a.Radius, 0, Mathf.Tau, 28, c, (a.Id == _c.Area ? 2.4f : 1.4f) * px, true);
+            }
+        foreach (var way in _s.Sights.Ways)
+        {
+            DrawDashedLine(At(way.From), At(way.To), new Color("#ff9550"), 1.6f * px, 7 * px);
+            DrawArc(At(way.To), MathF.Max(way.Reach, 5 * px), 0, Mathf.Tau, 20, Look.Bad, 1.8f * px, true);
+        }
         if (!jammed)
         {
             foreach (var (id, g) in _s.Player.Known)
                 if (w.Get(id) is not { } live || !_s.Units.Shown(live))
                     DrawRect(Dot(At(g.Pos), 4 * px), _s.TeamColor(g.Owner).Darkened(0.35f));
+            // units that have left our sight fade away slowly
+            foreach (var (id, g) in _s.Player.Contacts)
+                if (w.Get(id) is not { } live || !_s.Units.Shown(live))
+                    DrawRect(
+                        Dot(At(g.Pos), 3 * px),
+                        _s.TeamColor(g.Owner) with
+                        {
+                            A = Math.Clamp(0.8f * (1 - (w.Tick - g.Tick) / (VisionSystem.ContactSeconds * World.TicksPerSecond)), 0, 1),
+                        }
+                    );
             foreach (var e in w.Entities)
             {
                 if (!e.Alive || e.Contained || w.Players[e.Owner].IsNeutral || e.Def.Expendable || !_s.Units.Shown(e))

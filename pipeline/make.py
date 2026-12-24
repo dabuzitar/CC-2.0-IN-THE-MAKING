@@ -6,6 +6,7 @@ One command for every step that produces game files. Nothing opens a window.
     python pipeline/make.py icons                  photos of all models (engine)  -> game/icons
     python pipeline/make.py glyphs                 symbols of operations, strikes ..., mouse pointers -> game/icons
     python pipeline/make.py photos [id ...]        real photographs, chosen in photos/choices.json -> game/photos (needs the internet)
+    python pipeline/make.py surfaces               photographed concrete, brick, metal ... for buildings (free, ambientCG.com)  -> game/textures/surface
     python pipeline/make.py effects [name ...]     explosions, fire and smoke as fluid simulation  -> game/textures/fx (hours)
     python pipeline/make.py flags [country ...]    flags, described in flags/flags.txt -> game/flags
     python pipeline/make.py globe                  the changed world map               -> game/globe
@@ -71,6 +72,16 @@ def models(names):
 
 def textures(names):
     return subprocess.run([sys.executable, os.path.join(ROOT, "pipeline/textures/make_textures.py"), *names]).returncode == 0
+
+
+def surfaces(names):
+    """Photographed concrete, brick, metal ... for buildings; loads the free originals when they are missing."""
+    return (
+        subprocess.run(
+            [sys.executable, "-I", os.path.join(ROOT, "pipeline/textures/make_surfaces.py"), os.path.join(ROOT, "tools/surfaces"), os.path.join(ROOT, "game/textures/surface")]
+        ).returncode
+        == 0
+    )
 
 
 def engine(args, timeout=240, size="640x360"):
@@ -278,12 +289,13 @@ def test(names):
 
 
 def everything(names):
-    return all(step([]) for step in (textures, models, icons, glyphs, flags, globe, portraits, sounds, music))
+    return all(step([]) for step in (textures, surfaces, models, icons, glyphs, flags, globe, portraits, sounds, music))
 
 
 STEPS = {
     "models": models,
     "textures": textures,
+    "surfaces": surfaces,
     "icons": icons,
     "glyphs": glyphs,
     "flags": flags,

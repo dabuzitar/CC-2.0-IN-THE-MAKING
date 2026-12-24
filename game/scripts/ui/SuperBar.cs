@@ -129,17 +129,15 @@ public partial class SuperBar : VBoxContainer
                     e.Def.Id,
                     P.NameOf(e.Def),
                     true,
-                    "Click here or on the building, then click the target. Right-click cancels.",
+                    "Click here or on the building, choose the missile, then click the target. Right-click cancels.",
                     () => State(e),
                     () =>
                     {
-                        if (e.Site == null && e.Super!.Ready)
+                        _c.Select([e.Id]);
+                        if (e.Site == null && _c.Stock(e).Ready)
                             _c.AimWith(e);
                         else
-                        {
-                            _c.Select([e.Id]);
                             _s.Rig.JumpTo(e.Pos, false);
-                        }
                     }
                 )
             );
@@ -174,7 +172,7 @@ public partial class SuperBar : VBoxContainer
             );
         foreach (
             var o in W.Data.Operations.Values.Where(o =>
-                W.Allowed(o.Group) && (W.Data.LockedBy.ContainsKey(o.Id) ? P.Knows(W.Data, o.Id) : o.Id == P.Country.Special)
+                o.Id != SkyBar.Scan && W.Allowed(o.Group) && (W.Data.LockedBy.ContainsKey(o.Id) ? P.Knows(W.Data, o.Id) : o.Id == P.Country.Special)
             )
         )
             list.Add(
@@ -189,7 +187,9 @@ public partial class SuperBar : VBoxContainer
                         string why = W.Strategic.WhyNot(P, o);
                         int left = P.OperationReadyAt.GetValueOrDefault(o.Id) - W.Tick;
                         return new Status(
-                            left > 0 ? 1 - left / (W.Strategic.CooldownOf(P, o) * World.TicksPerSecond) : 1,
+                            why.StartsWith("Needs") ? -1
+                                : left > 0 ? 1 - left / (W.Strategic.CooldownOf(P, o) * World.TicksPerSecond)
+                                : 1,
                             why != "" ? why : $"READY  ·  ${W.Strategic.CostOf(P, o)}",
                             why == ""
                         );
@@ -199,7 +199,7 @@ public partial class SuperBar : VBoxContainer
                         string why = W.Strategic.WhyNot(P, o);
                         if (why == "")
                             _c.StartOperation(o);
-                        else
+                        else if (!why.StartsWith("Needs") || !Shortcut.Take(_s, _c, o.Id))
                             W.Notice(P.Id, "not_available", P.Home, why);
                     }
                 )
@@ -227,7 +227,7 @@ public partial class SuperBar : VBoxContainer
                         string why = W.Production.WhyNot(P, d);
                         if (why == "")
                             _c.StartPlacing(d);
-                        else
+                        else if (!why.StartsWith("Needs") || !Shortcut.Take(_s, _c, d.Id))
                             W.Notice(P.Id, why == "Not enough money" ? "no_money" : "not_available", P.Home, why);
                     }
                 )
@@ -247,7 +247,7 @@ public partial class SuperBar : VBoxContainer
                             : new Status(-1, "State unknown", false),
                     () =>
                     {
-                        if (W.Owns(P.Id, Role.SatelliteUplink) && !P.Blackout && !_s.SatelliteView)
+                        if (W.Vision.SatellitesWork(P.Id) && !_s.SatelliteView)
                             _s.SetSatellite(true);
                         _s.Rig.JumpTo(t.Pos, false);
                     }
@@ -263,10 +263,21 @@ public partial class SuperBar : VBoxContainer
             return new Status(e.Site.Progress, $"Under construction, {(int)(e.Site.Progress * 100)}%", false);
         if (W.Tick < e.DisabledUntil)
             return new Status(e.Super!.Charge, "Switched off by an attack", false);
+        if (e.Owner == P.Id)
+        {
+            var (text, ready) = _c.Stock(e);
+            return new Status(e.Super!.Charge, ready ? text.ToUpperInvariant() : text, ready);
+        }
         if (e.Super!.Ready)
-            return new Status(1, e.Owner == P.Id ? "READY: CHOOSE A TARGET" : "READY TO LAUNCH", true);
+            return new Status(1, "READY TO LAUNCH", true);
         float left = (1 - e.Super.Charge) * e.Def.Super!.ChargeSeconds / MathF.Max(0.1f, owner.Bonus("strategic.charge"));
-        return new Status(e.Super.Charge, owner.Blackout ? "Stopped: no electricity" : $"Ready in {Look.Clock(left)}", false);
+        return new Status(
+            e.Super.Charge,
+            owner.Blackout ? "Stopped: no electricity"
+                : e.Super.Charge >= W.Data.Strikes[e.Def.Super.Strike].Charge ? "One missile is loaded"
+                : $"Full in {Look.Clock(left)}",
+            false
+        );
     }
 }
 

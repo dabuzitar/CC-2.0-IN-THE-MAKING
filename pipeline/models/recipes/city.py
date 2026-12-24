@@ -7,7 +7,7 @@ paint get their windows from the model shader, so they stay cheap and light up a
 import math
 import kit
 from kit import model, paint
-from recipe_buildings import ac, container, flagpole, lattice, parapet, shed, windows, tank_v
+from architecture import ac, container, flagpole, lattice, parapet, shed, windows, tank_v
 
 FACADE, GLASS = 0.25, 0.75
 STYLES = {

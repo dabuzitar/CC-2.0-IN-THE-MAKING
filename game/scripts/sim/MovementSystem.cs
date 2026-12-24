@@ -4,19 +4,13 @@ using System.Numerics;
 
 namespace Meridian.Sim;
 
-/// <summary>Moves everything that needs no runway: soldiers, vehicles, ships, helicopters and drones.</summary>
+/// <summary>Moves everything that needs no runway. <see cref="Driving"/> does it for wheels, tracks, legs and keels; helicopters and drones follow here.</summary>
 public sealed class MovementSystem(World w)
 {
     private const int PathsPerStep = 8,
         WorkPerStep = 22000;
-
-    /// <summary>Units with a long way ahead and no enemy near march faster.</summary>
-    private const float MarchFrom = 300;
-
-    /// <summary>Soldiers with a longer way than this ride in a lorry, m/s.</summary>
-    private const float RideFrom = 260,
-        LorrySpeed = 19;
     private readonly Queue<int> _waiting = new();
+    private readonly Driving _driving = new(w);
 
     /// <param name="groupCentre">Set when many units go to the same place; they then share one route map.</param>
     public void GoTo(Entity e, Vector2 goal, float stopAt, Vector2? groupCentre = null)
@@ -30,6 +24,7 @@ public sealed class MovementSystem(World w)
         if (similar)
             return;
         e.LastCheckPos = e.Pos;
+        e.Closest = float.MaxValue;
         if (e.Def.Move is MoveClass.Hover or MoveClass.Wing)
         {
             e.Path = null;
@@ -40,13 +35,16 @@ public sealed class MovementSystem(World w)
         {
             e.Field = field;
             e.Path = null;
+            e.AimTick = 0;
             return;
         }
         RequestPath(e);
     }
 
-    private void RequestPath(Entity e)
+    /// <summary>Asks for a route of its own; it arrives within the next steps.</summary>
+    public void RequestPath(Entity e)
     {
+        e.Field = null;
         if (e.WaitingForPath)
             return;
         e.WaitingForPath = true;
@@ -61,7 +59,16 @@ public sealed class MovementSystem(World w)
         e.StuckTicks = 0;
     }
 
-    private void Arrive(Entity e)
+    /// <summary>Nothing stands between here and the goal.</summary>
+    public void Straight(Entity e)
+    {
+        e.Field = null;
+        e.Path = [e.Goal];
+        e.PathStep = 0;
+        e.MapVersion = w.Map.Version;
+    }
+
+    public void Arrive(Entity e)
     {
         e.HasGoal = false;
         e.Path = null;
@@ -102,170 +109,11 @@ public sealed class MovementSystem(World w)
             else if (e.Def.Move == MoveClass.Wing)
                 Soar(e);
             else
-                Drive(e);
+                _driving.Step(e);
         }
         foreach (var e in w.Entities)
             if (e.Alive && !e.Def.IsBuilding && !e.Contained && e.Air == null && e.Def.Move != MoveClass.Wing)
                 KeepApart(e);
-    }
-
-    // ----- ground and sea -------------------------------------------------
-
-    private void Drive(Entity e)
-    {
-        Vector2 dir = Vector2.Zero;
-        float left = 0;
-        if (e.HasGoal)
-        {
-            left = Vector2.Distance(e.Pos, e.Goal);
-            if (left <= MathF.Max(e.StopAt, 0.6f))
-                Arrive(e);
-            else
-                dir = Heading(e, left);
-            CheckStuck(e, left);
-        }
-
-        var d = e.Def;
-        Ride(e, dir != Vector2.Zero ? left : 0);
-        float top = 0;
-        if (dir != Vector2.Zero)
-        {
-            float ground = 1f / w.Map.CostOf(w.Map.IndexOf(e.Pos), d.Move);
-            top = (e.Riding ? LorrySpeed : d.Speed) * e.SpeedMul * w.Weather.GroundSpeed * Math.Clamp(ground, 0.45f, 1.3f);
-            if (w.Tick < e.BoostUntil)
-                top *= 1.35f;
-            if (left > MarchFrom * 0.5f && Marching(e, left))
-                top *=
-                    d.Kind == EntityKind.Infantry ? 1.2f
-                    : d.IsNaval ? 1.35f
-                    : 1.28f;
-            float want = Geo.Angle(dir),
-                off = MathF.Abs(Geo.Wrap(want - e.Facing));
-            float turn = (e.Riding ? 100 : d.TurnRate) * (MathF.PI / 180) * World.Dt * (d.Move == MoveClass.Foot && !e.Riding ? 4 : 1);
-            e.Facing = Geo.TurnTowards(e.Facing, want, turn);
-            if (d.Move != MoveClass.Foot || e.Riding)
-                top *= off > 1.2f ? (d.Move == MoveClass.Tracked ? 0f : 0.25f) : MathF.Cos(off);
-            top = MathF.Min(top, MathF.Sqrt(2 * d.Acceleration * MathF.Max(left - e.StopAt * 0.9f, 0.05f)) + 0.6f);
-        }
-        float gain = e.Riding ? 3.4f : d.Acceleration;
-        e.Speed = Geo.Approach(e.Speed, top, gain * (top < e.Speed ? 2.2f : 1) * World.Dt);
-        if (e.Speed > 0.02f)
-        {
-            Vector2 step = Geo.Dir(e.Facing) * (e.Speed * World.Dt),
-                next = e.Pos + step;
-            if (w.Map.Passable(next, d.Move) || !w.Map.Passable(e.Pos, d.Move))
-                e.Pos = w.Map.Clamp(next);
-            else if (w.Map.Passable(new Vector2(next.X, e.Pos.Y), d.Move))
-            {
-                e.Pos.X = next.X;
-                e.Speed *= 0.8f;
-            }
-            else if (w.Map.Passable(new Vector2(e.Pos.X, next.Y), d.Move))
-            {
-                e.Pos.Y = next.Y;
-                e.Speed *= 0.8f;
-            }
-            else
-                e.Speed = 0;
-        }
-        float surface = d.IsNaval ? (d.Kind == EntityKind.Submarine ? -2.6f : 0) : w.Map.SurfaceAt(e.Pos);
-        e.Alt += (surface - e.Alt) * 0.5f;
-        if (e.Target == 0)
-            e.Turret = Geo.TurnTowards(e.Turret, e.Facing, 2.2f * World.Dt);
-    }
-
-    /// <summary>Soldiers do not walk for kilometres: with a long way ahead and no enemy near they climb into a lorry.</summary>
-    private void Ride(Entity e, float left)
-    {
-        if (e.Def.Kind != EntityKind.Infantry)
-            return;
-        bool calm = e.Target == 0 && w.Tick - e.LastHitTick > 100 && w.Map.Kind[w.Map.IndexOf(e.Pos)] is not (Ground.Cliff or Ground.Shallow);
-        e.Riding = calm && (left > RideFrom || (e.Riding && left > 45));
-    }
-
-    /// <summary>Column of march: far from the goal, not fighting and not under fire.</summary>
-    private bool Marching(Entity e, float left)
-    {
-        if (e.Harvest != null)
-            return false;
-        bool calm = e.Target == 0 && w.Tick - e.LastHitTick > 120;
-        e.Marching = calm && (left > MarchFrom || e.Marching);
-        return e.Marching;
-    }
-
-    private Vector2 Heading(Entity e, float left)
-    {
-        if (e.Field != null)
-        {
-            if (left < 70 && w.Map.ClearLine(e.Pos, e.Goal, e.Def.Move))
-            {
-                e.Field = null;
-                e.Path = [e.Goal];
-                e.PathStep = 0;
-                e.MapVersion = w.Map.Version;
-            }
-            else
-            {
-                if (w.Tick % 10 == 0 && e.Field.Stale(w.Map))
-                    e.Field = w.Paths.GetField(w.Map.Center(e.Field.Target), e.Def.Move, w.Tick, e.Pos) ?? e.Field;
-                Vector2 f = w.Paths.Follow(e.Field, e.Pos);
-                if (f != Vector2.Zero)
-                    return f;
-                e.Field = null;
-                RequestPath(e);
-                return Vector2.Zero;
-            }
-        }
-        if (e.Path == null)
-        {
-            RequestPath(e);
-            return Vector2.Zero;
-        }
-        if (e.MapVersion != w.Map.Version && (w.Tick + e.Id) % 15 == 0)
-        {
-            e.MapVersion = w.Map.Version;
-            // look a few corners ahead: a blown bridge should not be a surprise on its bank
-            Vector2 at = e.Pos;
-            for (int k = e.PathStep; k < Math.Min(e.Path.Count, e.PathStep + 12); at = e.Path[k++])
-                if (!w.Map.ClearLine(at, e.Path[k], e.Def.Move, 0.5f))
-                {
-                    RequestPath(e);
-                    break;
-                }
-        }
-        while (e.PathStep < e.Path.Count)
-        {
-            Vector2 to = e.Path[e.PathStep] - e.Pos;
-            bool last = e.PathStep == e.Path.Count - 1;
-            if (to.LengthSquared() > (last ? 0.6f : 13f))
-                return Geo.Normalize(to);
-            e.PathStep++;
-        }
-        Arrive(e);
-        return Vector2.Zero;
-    }
-
-    private void CheckStuck(Entity e, float left)
-    {
-        if ((w.Tick + e.Id) % 20 != 0 || !e.HasGoal)
-            return;
-        if (Vector2.DistanceSquared(e.Pos, e.LastCheckPos) < 1.2f)
-        {
-            e.StuckTicks += 20;
-            if (e.StuckTicks >= 40 && left < 18 + e.Def.Radius * 2)
-                Arrive(e);
-            else if (e.StuckTicks >= 240)
-                Arrive(e);
-            else if (e.StuckTicks % 60 == 0)
-            {
-                e.Field = null;
-                e.Pos = w.Map.Passable(e.Pos, e.Def.Move) ? e.Pos : w.Map.Center(Math.Max(0, w.Map.NearestPassable(e.Pos, e.Def.Move)));
-                RequestPath(e);
-            }
-        }
-        else
-            e.StuckTicks = Math.Max(0, e.StuckTicks - 40);
-        e.LastCheckPos = e.Pos;
     }
 
     // ----- helicopters and drones -----------------------------------------
@@ -370,39 +218,43 @@ public sealed class MovementSystem(World w)
 
     // ----- spacing --------------------------------------------------------
 
+    /// <summary>
+    /// Nobody stands inside somebody else. Whoever moves looks at everyone near; those that stand only look at each other now and then.
+    /// </summary>
     private void KeepApart(Entity e)
     {
-        bool air = e.Def.Move == MoveClass.Hover;
+        bool air = e.Def.Move == MoveClass.Hover,
+            moves = e.HasGoal || e.Speed > 0.05f;
+        if (!moves && (w.Tick + e.Id) % 8 != 0)
+            return;
         foreach (var o in w.Grid.Near(e.Pos, e.Def.Radius * 1.4f + (e.Def.IsNaval ? 56 : 9)))
         {
-            if (
-                o.Id <= e.Id
-                || !o.Alive
-                || o.Def.IsBuilding
-                || o.Contained
-                || o.Air != null
-                || o.Def.Move == MoveClass.Wing
-                || (o.Def.Move == MoveClass.Hover) != air
-            )
+            if (o == e || !o.Alive || o.Def.IsBuilding || o.Air != null || o.Def.Move == MoveClass.Wing || (o.Def.Move == MoveClass.Hover) != air)
+                continue;
+            // every pair only once
+            bool also = o.HasGoal || o.Speed > 0.05f;
+            if (moves == also ? o.Id < e.Id : also)
                 continue;
             // a ship under a bridge does not touch the traffic on it
             if (o.Def.IsNaval != e.Def.IsNaval)
                 continue;
             Vector2 gap = o.Pos - e.Pos;
             float dist = gap.Length();
-            if (dist >= (e.Def.Radius + o.Def.Radius) * 1.45f || dist >= (Reach(e, gap, dist) + Reach(o, gap, dist)) * 0.94f)
+            if (dist >= (e.Def.Radius + o.Def.Radius) * 1.45f)
                 continue;
-            float min = (Reach(e, gap, dist) + Reach(o, gap, dist)) * 0.94f;
+            float min = (Reach(e, gap, dist) + Reach(o, gap, dist)) * 0.92f;
+            if (dist >= min)
+                continue;
             if (!air && TryCrush(e, o, dist))
                 continue;
             if (!e.Alive)
                 return;
-            Vector2 push = (dist > 0.01f ? gap / dist : Geo.Dir(e.Id)) * (min - dist);
+            Vector2 push = (dist > 0.01f ? gap / dist : Geo.Dir(e.Id)) * MathF.Min(min - dist, 1.2f);
             float weightE = Weight(e),
                 weightO = Weight(o),
                 sum = weightE + weightO;
-            Nudge(e, -push * (weightO / sum) * 0.55f);
-            Nudge(o, push * (weightE / sum) * 0.55f);
+            Nudge(e, -push * (weightO / sum) * 0.35f);
+            Nudge(o, push * (weightE / sum) * 0.35f);
         }
     }
 
@@ -424,7 +276,7 @@ public sealed class MovementSystem(World w)
         * e.Def.Radius
         * (
             e.HasGoal ? 1.6f
-            : e.Order.Kind == OrderKind.Hold ? 4
+            : e.Order.Kind is OrderKind.Hold or OrderKind.Secure ? 4
             : 1
         );
 

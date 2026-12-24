@@ -4,41 +4,41 @@
     "id": "builder", "name": "Construction Rig",
     "description": "Puts up new buildings and repairs damaged ones.",
     "kind": "vehicle", "role": "builder", "section": "economy", "cost": 1000, "buildTime": 9, "health": 520,
-    "armor": "light", "speed": 16, "radius": 3.2, "height": 3.6, "vision": 110, "acceleration": 4, "move": "tracked",
+    "armor": "light", "speed": 16, "radius": 3.2, "height": 3.6, "vision": 210, "acceleration": 4, "move": "tracked",
     "turnRate": 120, "canBuild": true, "canRepair": true
   },
   {
     "id": "hauler", "name": "Hauler",
     "description": "Carries raw materials from the fields to a logistics hub.",
     "kind": "vehicle", "role": "harvester", "section": "economy", "cost": 600, "buildTime": 7, "health": 430,
-    "armor": "light", "speed": 22, "radius": 3.0, "height": 3.4, "vision": 110, "acceleration": 4, "move": "wheeled",
+    "armor": "light", "speed": 22, "radius": 3.0, "height": 3.4, "vision": 210, "acceleration": 4, "move": "wheeled",
     "turnRate": 120, "carry": 260
   },
   {
     "id": "hauler_heavy", "name": "Heavy Hauler",
     "description": "Slow and strong, with a very large load.",
     "kind": "vehicle", "role": "harvester", "section": "economy", "cost": 800, "buildTime": 9, "health": 720,
-    "armor": "heavy", "speed": 18, "radius": 3.5, "height": 3.8, "vision": 110, "acceleration": 3.4, "move": "wheeled",
+    "armor": "heavy", "speed": 18, "radius": 3.5, "height": 3.8, "vision": 210, "acceleration": 3.4, "move": "wheeled",
     "turnRate": 120, "carry": 370
   },
   {
     "id": "hauler_light", "name": "Light Hauler",
     "description": "Small, quick and cheap.",
     "kind": "vehicle", "role": "harvester", "section": "economy", "cost": 420, "buildTime": 5, "health": 260,
-    "armor": "light", "speed": 27, "radius": 2.6, "height": 2.8, "vision": 110, "acceleration": 4.6, "move": "wheeled",
+    "armor": "light", "speed": 27, "radius": 2.6, "height": 2.8, "vision": 210, "acceleration": 4.6, "move": "wheeled",
     "turnRate": 120, "carry": 185
   },
   {
     "id": "ew_truck", "name": "Whisper Jamming Truck",
     "description": "Confuses enemy missiles near it and spots hidden units.",
     "kind": "vehicle", "role": "electronic", "section": "intelligence", "cost": 1200, "buildTime": 11, "health": 380,
-    "armor": "light", "speed": 21, "radius": 3.0, "height": 4.2, "vision": 170, "acceleration": 3.6, "move": "wheeled",
+    "armor": "light", "speed": 21, "radius": 3.0, "height": 4.2, "vision": 320, "acceleration": 3.6, "move": "wheeled",
     "turnRate": 120, "jamRange": 100, "detectRange": 150, "intelPerMinute": 6, "requires": ["intelCentre"]
   },
   {
     "id": "convoy_truck", "name": "Trade Lorry",
     "description": "Drives to the trade route and brings money home. Protect it.",
     "kind": "vehicle", "role": "convoy", "section": "economy", "cost": 300, "health": 420, "armor": "light",
-    "speed": 24, "move": "wheeled", "turnRate": 150, "acceleration": 3.4, "radius": 3.2, "height": 3.6, "vision": 80
+    "speed": 24, "move": "wheeled", "turnRate": 150, "acceleration": 3.4, "radius": 3.2, "height": 3.6, "vision": 150
   }
 ]

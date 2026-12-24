@@ -40,9 +40,13 @@ public sealed class MapGenerator
 
     public static GameMap Create(CountryDef country, BiomeDef biome, string size, int players, int seed)
     {
+        // every country has its own land, even with the same number
+        int own = 0;
+        foreach (char c in country.Id)
+            own = (own * 31 + c) % 1000003;
         for (int attempt = 0; ; attempt++)
         {
-            var g = new MapGenerator(country, biome, Sizes.GetValueOrDefault(size, 640), players, seed + attempt * 7919);
+            var g = new MapGenerator(country, biome, Sizes.GetValueOrDefault(size, 640), players, seed + attempt * 7919 + own);
             g.Build();
             g._map.Flaw = g.Flaw();
             g._map.Attempts = attempt + 1;
@@ -119,16 +123,16 @@ public sealed class MapGenerator
     private void Build()
     {
         string layout = _biome.Layouts.Length > 0 ? _biome.Layouts[_rng.Range(0, _biome.Layouts.Length)] : "river";
-        if (_country.Coastal && layout is "plain" or "pass" && _rng.Chance(0.35f))
-            layout = "strait";
-        if (!_country.Coastal && layout is "strait" or "coast")
-            layout = _rng.Chance(0.5f) ? "pass" : "river";
+        // countries without a coast get great lakes and a wide river instead of a strait
+        if (!_country.Coastal && layout is "strait" or "coast" or "islands")
+            layout = _rng.Chance(0.5f) ? "plain" : "river";
         if (_players > 2 && layout is "strait" or "coast" or "river")
             layout = "lake";
         _map.Layout = layout;
+        _tall = layout is "strait" or "islands" or "river";
 
         PlaceStarts();
-        PlaceHarbours(layout);
+        PlaceHarbours();
         ShapeTerrain(layout);
         PlaceRoute(layout);
         PlaceCities(layout);
@@ -140,53 +144,96 @@ public sealed class MapGenerator
 
     private void PlaceStarts()
     {
-        float inset = BaseRadius + 60 + Size * 0.035f;
-        var p = new Vector2(inset + _rng.Range(0f, Size * 0.02f), inset + _rng.Range(0f, Size * 0.03f));
+        float inset = BaseRadius + 60 + Size * 0.035f + _rng.Range(0f, Size * 0.025f);
+        var p = new Vector2(inset);
         var copies = Copies(p);
         for (int i = 0; i < Math.Max(2, _players); i++)
             _map.Starts.Add(copies[i]);
     }
 
-    private readonly List<(Vector2 A, Vector2 B)> _channels = [];
+    /// <summary>Arms of the sea: from where to where, and half their width.</summary>
+    private readonly List<(Vector2 A, Vector2 B, float Half)> _channels = [];
 
-    /// <summary>On maps with a sea every base gets a bay close by, joined to the open water by a channel along the edge.</summary>
-    private void PlaceHarbours(string layout)
+    /// <summary>The bridges are high enough for warships.</summary>
+    private bool _tall;
+
+    private void Join(float half, params Vector2[] way)
     {
-        if (layout is not ("strait" or "coast" or "islands"))
-            return;
+        for (int i = 0; i + 1 < way.Length; i++)
+            _channels.Add((way[i], way[i + 1], half));
+    }
+
+    /// <summary>
+    /// Every map has a sea, and every base a bay close by. In a duel there are two seas, one on either side of the land;
+    /// both of them reach from one base to the other. In bigger matches the sea runs all around the land.
+    /// </summary>
+    private void PlaceHarbours()
+    {
+        const float bend = 105;
         Vector2 s = _map.Starts[0],
             bay = s + new Vector2(BaseRadius + 180, -70);
-        Vector2 bend = new(Size * 0.6f, Size * 0.055f),
-            mouth = new(Size - 90, 90);
-        Vector2[][] ways = [Copies(bay), Copies(bend), Copies(mouth)];
-        for (int i = 0; i < _map.Starts.Count; i++)
+        if (_players > 2)
         {
-            _map.Harbours.Add(ways[0][i]);
-            _channels.Add((ways[0][i], ways[1][i]));
-            _channels.Add((ways[1][i], ways[2][i]));
+            Vector2[][] way =
+            [
+                Copies(bay),
+                Copies(new Vector2(Size * 0.6f, Size * 0.055f)),
+                Copies(new Vector2(Size - 90, 90)),
+                Copies(new Vector2(Size - 90, bay.X)),
+            ];
+            int n = _map.Starts.Count;
+            for (int i = 0; i < n; i++)
+            {
+                _map.Harbours.Add(way[0][i]);
+                Join(bend, way[0][i], way[1][i], way[2][i], way[3][i], way[0][(i + 1) % n]);
+            }
+            return;
         }
+        float wide = 40 + Size * 0.045f;
+        Vector2 arm = new(bay.X + 230, Size * 0.012f);
+        // the same place seen from the enemy's base, on the same sea; and the same place on the other sea
+        Vector2 Enemy(Vector2 q) => new(Size - q.Y, Size - q.X);
+        Vector2 Other(Vector2 q) => new(Size - q.X, Size - q.Y);
+        _map.Harbours.AddRange([bay, Enemy(bay), Other(Enemy(bay)), Other(bay)]);
+        foreach (var on in new Func<Vector2, Vector2>[] { q => q, Other })
+        {
+            Join(bend, on(bay), on(arm));
+            Join(wide, on(arm), on(new Vector2(Size, 0)), on(Enemy(arm)));
+            Join(bend, on(Enemy(arm)), on(Enemy(bay)));
+        }
+    }
+
+    /// <summary>Metres to the shore of the seas along the edges; negative out on the water.</summary>
+    private float Shore(Vector2 p, float corner, float wobble)
+    {
+        float d =
+            _players <= 2
+                ? MathF.Min(Vector2.Distance(p, new(Size, 0)), Vector2.Distance(p, new(0, Size))) - Size * corner - wobble * 1.6f
+                : MathF.Min(MathF.Min(p.X, p.Y), MathF.Min(Size - p.X, Size - p.Y)) - Size * 0.05f - wobble;
+        foreach (var (a, b, half) in _channels)
+            d = MathF.Min(d, Geo.SegmentDistance(p, a, b) - half - wobble * (half > 120 ? 1.5f : 0.35f));
+        return d;
     }
 
     /// <summary>Distance from the diagonal that separates the two sides.</summary>
     private float FrontLine(Vector2 p) => (p.X + p.Y - Size) / MathF.Sqrt(2);
 
-    /// <summary>How mountainous a spot is, 0..1. High ranges are barriers with passes between them.</summary>
-    private float Mountain(Vector2 p)
-    {
-        float region = Smooth((Fair(p, 1300, 6, 2) + 0.12f + (_biome.Hills - 6) * 0.05f) * 2.4f);
-        if (region <= 0)
-            return 0;
-        float ridge = 1 - MathF.Abs(Fair(p, 760, 4, 3)) * 2.3f;
-        return Math.Clamp((ridge - 0.42f) / 0.58f, 0, 1) * region;
-    }
-
+    /// <summary>
+    /// The battlefield is level country: broad, gentle waves of a few metres, streams that can be waded, and the sea.
+    /// Mountains only stand on the horizon, beyond the border.
+    /// </summary>
     private void ShapeTerrain(string layout)
     {
         int n1 = _map.Row;
-        float hills = _biome.Hills,
-            peak = 60 + hills * 9;
-        _map.HasSea = layout is "strait" or "coast" or "islands";
-        if (_map.HasSea)
+        float swell = 1.4f + MathF.Min(_biome.Hills, 14) * 0.12f,
+            corner = layout switch
+            {
+                "coast" => 0.44f,
+                "plain" or "pass" => 0.25f,
+                _ => 0.17f,
+            };
+        _map.HasSea = true;
+        if (_tall)
             _map.DeckHeight = 22;
         // the second half of a duel map is the first half turned around, so only one of them has to be computed
         int rows = _players <= 2 ? n1 / 2 + 1 : n1;
@@ -195,18 +242,8 @@ public sealed class MapGenerator
             for (int x = 0; x < n1; x++)
             {
                 var p = new Vector2(x, y) * GameMap.Step;
-                // rolling country, never low enough to flood
-                float roll = Fair(p, 760, 0) * hills * 3 + Fair(p, 190, 1, 3) * hills * 0.9f;
-                float h = 8 + (roll > 0 ? roll : roll * 0.32f);
-                float m = Mountain(p);
-                if (m > 0)
-                {
-                    // crests and gullies, as rain and ice carve them
-                    float crest = 1 - MathF.Abs(Fair(p, 260, 7, 4)) * 2.1f;
-                    h += MathF.Pow(m, 1.2f) * peak * (0.52f + 0.62f * crest + Fair(p, 70, 1, 3) * 0.20f);
-                }
-                float wobble = Fair(p, 400, 2, 3) * 80,
-                    high = m; // how far up in the mountains
+                float h = 7.6f + Math.Clamp(Fair(p, 900, 0, 3) * swell * 1.6f, -1.7f, 4) + Fair(p, 210, 1, 2) * 0.35f;
+                float wobble = Fair(p, 400, 2, 3) * 80;
 
                 switch (layout)
                 {
@@ -219,15 +256,8 @@ public sealed class MapGenerator
                     case "river":
                     {
                         float bend = MathF.Sin((p.X - p.Y) / Size * 7.5f) * 150;
-                        float d = MathF.Abs(FrontLine(p) + (_players <= 2 ? OddBend(p, bend) * Smooth(MathF.Abs(p.X - p.Y) / 420) : 0)) - 40 - wobble * 0.12f;
-                        h = Math.Min(h, Lerp(-7.5f, h, Smooth(d / 72)));
-                        break;
-                    }
-                    case "coast":
-                    {
-                        // sea in the two corners that hold no base
-                        float d = MathF.Min(Vector2.Distance(p, new(Size, 0)), Vector2.Distance(p, new(0, Size))) - Size * 0.33f - wobble * 1.6f;
-                        h = Math.Min(h, Lerp(-15, h, Smooth(d / 120)));
+                        float d = MathF.Abs(FrontLine(p) + (_players <= 2 ? OddBend(p, bend) * Smooth(MathF.Abs(p.X - p.Y) / 420) : 0)) - 72 - wobble * 0.12f;
+                        h = Math.Min(h, Lerp(-12, h, Smooth(d / 72)));
                         break;
                     }
                     case "lake":
@@ -246,32 +276,19 @@ public sealed class MapGenerator
                         h = Lerp(-15, h, Smooth(land * 1.6f));
                         break;
                     }
-                    case "pass":
-                    {
-                        float ridge = Smooth(1 - MathF.Abs(FrontLine(p) + wobble * 0.7f * MathF.Sign(p.X - p.Y)) / 250f);
-                        float gap = MathF.Min(MathF.Abs(p.X - p.Y), MathF.Min(MathF.Abs(MathF.Abs(p.X - p.Y) - Size * 0.46f), Size)) / 160f;
-                        h += ridge * Smooth(gap - 0.5f) * (90 + hills * 6.5f) * (1 + Fair(p, 100, 7, 4) * 0.5f);
-                        high = MathF.Max(high, ridge);
-                        break;
-                    }
                 }
 
-                // small streams wander through the open country; every vehicle can wade through them.
-                // Their valley is wider where the land is higher, and it runs out towards the mountains.
-                if (layout is "plain" or "pass" or "river" or "lake")
+                // small streams wander through the open country; every vehicle can wade through them
+                if (layout is not ("strait" or "islands"))
                 {
-                    float s = MathF.Abs(Fair(p, 1250, 3, 2)),
-                        valley = 0.016f + MathF.Max(0, h) * 0.0034f;
-                    if (s < 0.005f + valley)
-                        h = MathF.Min(h, Lerp(Lerp(-1.1f, h, Smooth(high * 5)), h, Smooth((s - 0.005f) / valley)));
+                    float s = MathF.Abs(Fair(p, 1250, 3, 2));
+                    if (s < 0.034f)
+                        h = MathF.Min(h, Lerp(-1.1f, h, Smooth((s - 0.004f) / 0.03f)));
                 }
 
-                foreach (var (a, b) in _channels)
-                {
-                    float d = Geo.SegmentDistance(p, a, b) - 105 - wobble * 0.35f;
-                    if (d < 90)
-                        h = Math.Min(h, Lerp(-14, h, Smooth(d / 90)));
-                }
+                float sea = Shore(p, corner, wobble);
+                if (sea < 110)
+                    h = Math.Min(h, Lerp(-14, h, Smooth(sea / 110)));
 
                 foreach (var s in _map.Starts)
                     h = Lerp(6, h, Smooth((Vector2.Distance(p, s) - BaseRadius) / 190));
@@ -357,7 +374,7 @@ public sealed class MapGenerator
                 : layout == "lake" ? 105
                 : 0;
             if (island > 0)
-                Flatten(mid, island, _map.DeckHeight + 0.6f, _map.HasSea ? 100 : 48);
+                Flatten(mid, island, _map.DeckHeight + 0.6f, _tall ? 100 : 48);
             float reach =
                 layout == "strait" ? 370
                 : layout == "lake" ? Size * 0.1f + 230
@@ -373,7 +390,7 @@ public sealed class MapGenerator
             }
         }
         else
-            Flatten(mid, 110, layout == "pass" ? 11 : 8, 110);
+            Flatten(mid, 110, 8, 110);
         _map.Zones.Add(
             new Zone
             {
@@ -393,7 +410,7 @@ public sealed class MapGenerator
     private const float DeckHalf = 12.4f;
 
     /// <summary>Length of the slope that leads up to a bridge, width of its sides, and how far the bank reaches out below the deck.</summary>
-    private (float Long, float Wide, float Under) Ramp => _map.HasSea ? (190, 48, 40) : (46, 16, 12);
+    private (float Long, float Wide, float Under) Ramp => _tall ? (190, 48, 40) : (46, 16, 12);
 
     /// <summary>Lays a passable strip over water and ramps its ends down to the banks.</summary>
     private void Bridge(Vector2 center, Vector2 dir, float reach)
@@ -411,7 +428,7 @@ public sealed class MapGenerator
                 _map.Kind[i] = Ground.Bridge;
         }
         // every stretch over water becomes sections: short ones over a river, long ones where ships pass between the piers
-        float span = _map.HasSea ? 104 : 48;
+        float span = _tall ? 104 : 48;
         var decks = new List<(float From, float To)>();
         for (float t = -reach; t < reach; t++)
         {
@@ -483,7 +500,7 @@ public sealed class MapGenerator
             if (across <= DeckHalf + 0.1f && along >= length / -2 - (near > 0 ? 12 : 0) && along < length / 2 + (far > 0 ? 12 : 0))
                 s.Cells.Add(_map.Index(x, y));
             if (
-                _map.HasSea
+                _tall
                 && along > length / -2 + MathF.Max(near, 9)
                 && along < length / 2 - MathF.Max(far, 9)
                 && _map.NaturalKind(_map.Index(x, y)) == Ground.Water
@@ -567,20 +584,18 @@ public sealed class MapGenerator
                 float others = spots.Count == 0 ? 1300 : spots.Min(o => Vector2.Distance(o.Pos, p) - CityRadius(o.Blocks) - radius);
                 if (others < 320)
                     continue;
-                if (_channels.Any(c => Geo.SegmentDistance(p, c.A, c.B) < radius * 0.7f + 95))
+                if (_channels.Any(c => Geo.SegmentDistance(p, c.A, c.B) < radius * 0.7f + c.Half))
                     continue;
-                float wet = 0,
-                    steep = 0;
+                float wet = 0;
                 for (int q = 0; q < 24; q++)
                 {
                     float h = _map.HeightAt(p + Geo.Dir(q * 2.4f) * radius * MathF.Sqrt((q + 0.5f) / 24));
                     if (h < 1.6f)
                         wet++;
-                    steep += MathF.Max(0, h - 32) / 24;
                 }
-                if (wet > (layout is "strait" or "river" or "coast" or "islands" ? 7 : 3))
+                if (wet > (layout is "strait" or "river" or "islands" ? 7 : 4))
                     continue;
-                float score = MathF.Min(others, 1400) + MathF.Min(bases, 1200) * 0.8f - steep * 34 - wet * 44 + _rng.Range(0f, 200f);
+                float score = MathF.Min(others, 1400) + MathF.Min(bases, 1200) * 0.8f - wet * 44 + _rng.Range(0f, 200f);
                 if (score > best)
                 {
                     best = score;
@@ -607,7 +622,7 @@ public sealed class MapGenerator
                 LevelCity(pos, radius, mean);
             }
             else if (capital)
-                LevelCity(pos, radius, layout == "pass" ? 11 : 8);
+                LevelCity(pos, radius, 8);
             int people = BuildCity(pos, blocks, pos == mid);
             if (people == 0)
                 continue;
@@ -963,13 +978,12 @@ public sealed class MapGenerator
                 continue;
             if (_map.Zones.Any(z => z.IsRoute && Vector2.Distance(z.Pos, p) < 40) || NearRoad(p))
                 continue;
-            // dense woods with clear edges, single trees in between; high up they thin out
-            float wood = Math.Clamp(Fractal(p, 340, 6, 4) * 3.4f + 0.42f, 0, 1),
-                high = Math.Clamp((_map.HeightAt(p) - 62) / 40, 0, 1);
+            // dense woods with clear edges, single trees in between
+            float wood = Math.Clamp(Fractal(p, 340, 6, 4) * 3.4f + 0.42f, 0, 1);
             float forest = 0.10f + wood * wood * (3 - 2 * wood) * 0.95f;
-            if (g == Ground.Land && _map.HeightAt(p) > 1.9f && _rng.Next() < forest * _biome.Trees * (1 - high))
+            if (g == Ground.Land && _map.HeightAt(p) > 1.9f && _rng.Next() < forest * _biome.Trees)
                 _map.Props.Add(new Prop((byte)(_rng.Chance(0.22f) ? PropKind.Bush : PropKind.Tree), p, _rng.Range(0f, 6.28f), _rng.Range(0.75f, 1.35f)));
-            else if (_rng.Chance(_biome.Rocks * (g == Ground.Cliff ? 0.4f : 0.05f + high * 0.2f)))
+            else if (_rng.Chance(_biome.Rocks * (g == Ground.Cliff ? 0.4f : 0.05f)))
                 _map.Props.Add(new Prop((byte)PropKind.Rock, p, _rng.Range(0f, 6.28f), _rng.Range(0.6f, 2.1f)));
         }
     }
@@ -1034,6 +1048,13 @@ public sealed class MapGenerator
     // ----- checks ---------------------------------------------------------
 
     /// <summary>What makes the map unusable, or empty.</summary>
+    /// <summary>Harbours that have to be joined by water: all of them, or in a duel the two on the same sea.</summary>
+    private IEnumerable<(Vector2 A, Vector2 B)> Seas()
+    {
+        var all = _map.Harbours;
+        return _players > 2 ? all.Select(h => (all[0], h)) : [(all[0], all[1]), (all[2], all[3])];
+    }
+
     private string Flaw()
     {
         var finder = new Pathfinder(_map);
@@ -1045,7 +1066,7 @@ public sealed class MapGenerator
             : !_map.Fields.All(f => finder.Connected(s, f.Pos, MoveClass.Wheeled)) ? "no way to a field"
             : !_map.OilWells.All(o => finder.Connected(s, o, MoveClass.Foot)) ? "no way to an oil well"
             : !_map.Zones.All(z => finder.Connected(s, z.Pos, MoveClass.Tracked)) ? "no way to a city"
-            : !_map.Harbours.All(h => finder.Connected(_map.Harbours[0], h, MoveClass.Ship)) ? "no way between the harbours"
+            : !Seas().All(h => finder.Connected(h.A, h.B, MoveClass.Ship)) ? "no way between the harbours"
             : "";
     }
 }

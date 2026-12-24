@@ -42,8 +42,9 @@ public sealed partial class UnitRenderer
             };
             l.Elevation = Approach(l.Elevation, want, dt * 1.1f);
         }
-        bool open = e.Super is { } sup && (sup.Ready || l.Recoil > 0);
-        l.Door = Approach(l.Door, open ? 1 : 0, dt * 0.5f);
+        // the lids of a silo open for a launch, and already while the player aims with it
+        bool open = e.Super is { } sup && (_w.Tick < sup.OpenUntil || (e.Owner == _s.Me && _s.Sights.Planned?.From == e.Pos));
+        l.Door = Approach(l.Door, open ? 1 : 0, dt * 0.55f);
         bool busy = e.Factory is { Queue.Count: > 0 } || e.Order.Kind == OrderKind.Build && moved < 0.5f;
 
         var parts = l.Model.Parts;

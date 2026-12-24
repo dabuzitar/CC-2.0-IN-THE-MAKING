@@ -205,8 +205,20 @@ public sealed class StrikePlanner(ComputerPlayer ai)
 
     private void FireSilos()
     {
-        var silo = ai.Buildings.FirstOrDefault(b => b.Super is { Ready: true } && b.Site == null);
-        if (silo == null)
+        // the strongest missile that is researched, loaded and affordable; gliders when the enemy can shoot missiles down
+        bool shield = ai.KnownBuildings().Any(k => k.Def.Role == Role.InterceptorSite);
+        Entity? silo = null;
+        StrikeDef? strike = null;
+        foreach (var b in ai.Buildings.Where(b => b.Super != null && b.Site == null))
+        {
+            var best = b
+                .Def.Super!.Also.Append(b.Def.Super.Strike)
+                .Select(id => _w.Data.Strikes[id])
+                .FirstOrDefault(s => _w.Allowed(s.Group) && _me.Knows(_w.Data, s.Id) && (s.Id != "hypersonic" || shield));
+            if (best != null && b.Super!.Can(best) && (best.Cost == 0 || ai.CanSpend(best.Cost * best.Rounds, 800)))
+                (silo, strike) = (b, best);
+        }
+        if (silo == null || strike == null)
         {
             _siloReadySince = 0;
             return;
@@ -214,14 +226,6 @@ public sealed class StrikePlanner(ComputerPlayer ai)
         if (_siloReadySince == 0)
             _siloReadySince = _w.Tick;
         if (_w.Tick - _siloReadySince < 200 * (1.5f - ai.Level.Aggression))
-            return;
-        // the strongest warhead that is researched and affordable; gliders when the enemy can shoot missiles down
-        bool shield = ai.KnownBuildings().Any(k => k.Def.Role == Role.InterceptorSite);
-        var strike = silo
-            .Def.Super!.Also.Append(silo.Def.Super.Strike)
-            .Select(id => _w.Data.Strikes[id])
-            .FirstOrDefault(s => _w.Strategic.WhyNot(_me, s) == "" && (s.Cost == 0 || ai.CanSpend(s.Cost * s.Rounds, 800)) && (s.Id != "hypersonic" || shield));
-        if (strike == null)
             return;
         var targets = ai.KnownBuildings().Select(k => (k.Id, k.G, k.Def, Value: ValueOf(k.Def))).ToList();
         if (targets.Count < 2)
@@ -245,7 +249,7 @@ public sealed class StrikePlanner(ComputerPlayer ai)
     /// </summary>
     private void Research()
     {
-        if (_me.Researching != null || ai.Have(Role.Research, false) == 0)
+        if (_me.Researching != null || _me.ResearchList.Count > 0 || ai.Have(Role.Research, false) == 0)
             return;
         if (_goal == null || _me.Has(_goal.Id))
             _goal = PickGoal();
@@ -303,7 +307,7 @@ public sealed class StrikePlanner(ComputerPlayer ai)
         // a missile complex belongs in every long match, so the way there comes first; the great goals come with the ranks
         bool missiles = ai.Level.UsesOperations && ai.Minutes > 3;
         float Score(UpgradeDef u) =>
-            Taste(u) * ai.Rng.Range(0.4f, 1.4f) - MathF.Max(0, u.Rank - _me.Rank - 1) * 1.6f + (missiles && u.Unlocks.Contains("missile_complex") ? 2.5f : 0);
+            Taste(u) * ai.Rng.Range(0.4f, 1.4f) - MathF.Max(0, u.Rank - _me.Rank - 1) * 1.6f + (missiles && u.Unlocks.Contains("silo_ballistic") ? 2.5f : 0);
         return open.MaxBy(Score);
     }
 
@@ -353,7 +357,9 @@ public sealed class StrikePlanner(ComputerPlayer ai)
                 return attacked ? At(_me.Home) : null;
             case OperationEffect.Conscript:
                 return attacked || rich ? At(_me.Home) : null;
-            case OperationEffect.LiveFeed or OperationEffect.JamRadar or OperationEffect.Blackout or OperationEffect.Overdrive:
+            case OperationEffect.Discover:
+                return ai.KnownBuildings().Count() < 8 || ai.Rng.Chance(0.1f) ? At(_me.Home) : null;
+            case OperationEffect.JamRadar or OperationEffect.Blackout or OperationEffect.Overdrive:
                 return rich && ai.Rng.Chance(0.12f) ? At(_me.Home) : null;
             case OperationEffect.Reveal:
                 return ai.Rng.Chance(0.25f) ? At(_w.Map.Clamp(ai.FoeBase + ai.Rng.InCircle(220))) : null;

@@ -4,6 +4,7 @@
 //             spread  every bomb takes its own target       area  no exact target needed
 //   cost      price of one round. How many rounds an aircraft carries is written in data/units/jets.json (loads)
 //   spacing   greatest distance between two bombs of a row
+//   charge    silos: share of the missiles in stock that one launch takes (1 = the whole silo)
 [
   {
     "id": "iron", "name": "Iron Bombs",
@@ -27,35 +28,35 @@
     "radius": 32, "spacing": 48, "cost": 30
   },
   {
-    "id": "precision", "name": "Laser-Guided Bombs",
+    "id": "precision", "name": "Laser-Guided Bombs", "short": "Laser Bombs",
     "description": "500-pound bombs that follow a laser beam onto one target.",
     "bestAgainst": "Single buildings and defences",
     "method": "aircraft", "pattern": "point", "weapon": "bomb_laser", "group": "aircraft",
     "radius": 30, "cost": 30
   },
   {
-    "id": "small", "name": "Small Gliding Bombs",
+    "id": "small", "name": "Small Gliding Bombs", "short": "Small Bombs",
     "description": "Light bombs with folding wings. Each one finds its own target inside the circle.",
     "bestAgainst": "Many small targets: guns, launchers, parked vehicles",
     "method": "aircraft", "pattern": "spread", "weapon": "bomb_small", "group": "aircraft",
     "radius": 130, "cost": 35
   },
   {
-    "id": "armour", "name": "Anti-Armour Missiles",
+    "id": "armour", "name": "Anti-Armour Missiles", "short": "Anti-Armour",
     "description": "Heavy guided missiles, each for its own vehicle or gun inside the circle.",
     "bestAgainst": "Tanks and gun posts",
     "method": "aircraft", "pattern": "spread", "weapon": "missile_armour", "group": "aircraft",
     "radius": 110, "cost": 40
   },
   {
-    "id": "satnav", "name": "Satellite-Guided Bombs",
+    "id": "satnav", "name": "Satellite-Guided Bombs", "short": "Satellite Bombs",
     "description": "2000-pound bombs that find their targets in any weather. Each one takes its own building inside the circle.",
     "bestAgainst": "Large buildings",
     "method": "aircraft", "pattern": "spread", "weapon": "bomb_satnav", "group": "aircraft",
     "radius": 150, "cost": 80
   },
   {
-    "id": "radar_hunt", "name": "Radar-Hunting Missiles",
+    "id": "radar_hunt", "name": "Radar-Hunting Missiles", "short": "Radar Hunters",
     "description": "Two very fast missiles that fly down the beam of a radar.",
     "bestAgainst": "Air-defence batteries and radars",
     "method": "aircraft", "pattern": "point", "weapon": "missile_radar", "group": "aircraft",
@@ -69,7 +70,7 @@
     "radius": 60, "cost": 110
   },
   {
-    "id": "standoff", "name": "Cruise Missiles from the Air",
+    "id": "standoff", "name": "Cruise Missiles from the Air", "short": "Cruise Missiles",
     "description": "Low-flying missiles, launched long before the first defences.",
     "bestAgainst": "Defended bases",
     "method": "aircraft", "pattern": "spread", "weapon": "missile_standoff", "group": "aircraft",
@@ -83,28 +84,28 @@
     "radius": 26, "cost": 240
   },
   {
-    "id": "blackout", "name": "Blackout Bomb",
+    "id": "blackout", "name": "Blackout Bomb", "short": "Blackout",
     "description": "Switches off vehicles, defences and power in a wide circle.",
     "bestAgainst": "Defences, just before an attack",
     "method": "aircraft", "pattern": "point", "weapon": "bomb_blackout", "group": "aircraft",
     "radius": 62, "cost": 300
   },
   {
-    "id": "deep_heavy", "name": "Heavy Bunker Buster",
+    "id": "deep_heavy", "name": "Heavy Bunker Buster", "short": "Heavy Buster",
     "description": "5000 pounds, made from old gun barrels. One is enough for almost any building.",
     "bestAgainst": "Silos, factories and air bases",
     "method": "aircraft", "pattern": "point", "weapon": "bomb_deep_heavy", "group": "aircraft",
     "radius": 26, "cost": 650
   },
   {
-    "id": "deep_giant", "name": "Giant Bunker Buster",
+    "id": "deep_giant", "name": "Giant Bunker Buster", "short": "Giant Buster",
     "description": "30,000 pounds. The heaviest bomb there is goes 60 metres deep, and the ground above it rises.",
     "bestAgainst": "Headquarters and everything under the ground",
     "method": "aircraft", "pattern": "point", "weapon": "bomb_deep_giant", "group": "aircraft",
     "radius": 48, "cost": 1800
   },
   {
-    "id": "tac_nuke", "name": "Tactical Nuclear Bomb",
+    "id": "tac_nuke", "name": "Tactical Nuclear Bomb", "short": "Nuclear Bomb",
     "description": "A small nuclear bomb on a parachute, so that the aircraft has time to get away.",
     "bestAgainst": "Several buildings close together",
     "method": "aircraft", "pattern": "point", "weapon": "bomb_nuclear", "group": "nuclear",
@@ -132,28 +133,49 @@
     "radius": 20
   },
   {
-    "id": "salvo", "name": "Strategic Salvo",
-    "description": "Six ballistic missiles from the missile complex.",
-    "bestAgainst": "A whole quarter of a base",
-    "method": "silo", "pattern": "area", "weapon": "silo_missile", "group": "longRange", "alarm": true,
-    "rounds": 6, "radius": 85
+    "id": "silo_cruise", "name": "Cruise Missile", "short": "Cruise Missile",
+    "description": "One low-flying missile straight from your silo. Radar finds it late.",
+    "bestAgainst": "A single important building",
+    "method": "silo", "pattern": "point", "weapon": "silo_cruise_missile", "group": "longRange",
+    "rounds": 1, "radius": 24, "cost": 200, "charge": 0.34
   },
   {
-    "id": "nuclear", "name": "Nuclear Strike",
+    "id": "silo_ballistic", "name": "Ballistic Missile", "short": "Ballistic",
+    "description": "One heavy missile straight from your silo. It comes down at four times the speed of sound.",
+    "bestAgainst": "Dense parts of a base",
+    "method": "silo", "pattern": "area", "weapon": "silo_missile", "group": "longRange", "alarm": true,
+    "rounds": 1, "radius": 30, "cost": 350, "charge": 0.5
+  },
+  {
+    "id": "salvo", "name": "Missile Salvo", "short": "Salvo of Six",
+    "description": "Six ballistic missiles one after the other. Needs a full silo.",
+    "bestAgainst": "A whole quarter of a base",
+    "method": "silo", "pattern": "area", "weapon": "silo_missile", "group": "longRange", "alarm": true,
+    "rounds": 6, "radius": 85, "cost": 150
+  },
+  {
+    "id": "icbm", "name": "ICBM",
+    "description": "One intercontinental missile with a very heavy ordinary warhead.",
+    "bestAgainst": "Headquarters, factories and silos",
+    "method": "silo", "pattern": "area", "weapon": "silo_icbm", "group": "longRange", "alarm": true,
+    "rounds": 1, "radius": 55, "cost": 800, "charge": 0.5
+  },
+  {
+    "id": "nuclear", "name": "Nuclear Strike", "short": "Nuclear",
     "description": "One warhead. Nothing in the centre survives, and the world will not forget it.",
     "bestAgainst": "Everything",
     "method": "silo", "pattern": "area", "weapon": "silo_nuclear", "group": "nuclear", "alarm": true,
-    "rounds": 1, "radius": 175
+    "rounds": 1, "radius": 175, "cost": 1500
   },
   {
-    "id": "hypersonic", "name": "Hypersonic Strike",
+    "id": "hypersonic", "name": "Hypersonic Strike", "short": "Hypersonic",
     "description": "Three gliders so fast that nothing can shoot them down.",
     "bestAgainst": "Silos and command buildings behind strong air defence",
     "method": "silo", "pattern": "area", "weapon": "silo_glider", "group": "longRange", "alarm": true,
     "rounds": 3, "radius": 26, "cost": 400
   },
   {
-    "id": "hydrogen", "name": "Hydrogen Bomb",
+    "id": "hydrogen", "name": "Hydrogen Bomb", "short": "Hydrogen Bomb",
     "description": "The most powerful weapon there is. One warhead wipes out a whole base or city.",
     "bestAgainst": "Everything within a very wide circle",
     "method": "silo", "pattern": "area", "weapon": "silo_hydrogen", "group": "nuclear", "alarm": true,

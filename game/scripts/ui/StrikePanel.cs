@@ -90,7 +90,7 @@ public partial class StrikePanel : PanelContainer
             : "Click anywhere on the map and it is on its way. Shift: plan another one afterwards.";
         _launch.Visible = plan.HasTarget || why != "" && !why.StartsWith("Click");
         _launch.Disabled = why != "";
-        _launch.Text = why == "" ? "LAUNCH   (Enter)" : why;
+        _launch.Text = why == "" ? "LAUNCH" + (plan.Price > 0 ? $"  ·  {Look.Money(plan.Price)}" : "") + "   (Enter)" : why;
         _launch.AddThemeFontSizeOverride("font_size", why == "" ? 19 : 14);
         ResetSize();
     }
@@ -98,7 +98,11 @@ public partial class StrikePanel : PanelContainer
     /// <summary>One line per base and aircraft type.</summary>
     private void Carriers(StrikePlan plan, StrikeDef d)
     {
-        var groups = plan.Able.GroupBy(e => (Unit: e.Def.Id, Base: e.Air?.BaseId ?? 0)).OrderBy(g => g.Key.Base).ToList();
+        var groups = plan
+            .Able.GroupBy(e => (Unit: e.Def.Id, Base: e.Air?.BaseId ?? 0))
+            .OrderBy(g => g.Key.Base)
+            .ThenBy(g => StrategicSystem.PriceOf(g.First().Def, d))
+            .ToList();
         string now = string.Join("|", groups.Select(g => $"{g.Key}{g.Count()}{g.Count(e => plan.Chosen.Contains(e.Id))}"));
         if (now == _able && _carriers.GetChildCount() > 0)
             return;
@@ -111,7 +115,7 @@ public partial class StrikePanel : PanelContainer
         if (groups.Count == 0)
             _carriers.AddChild(
                 Look.Paragraph(
-                    d.Method == StrikeMethod.Silo ? "The silo is still charging."
+                    d.Method == StrikeMethod.Silo ? "The missile is still being loaded."
                         : d.Method == StrikeMethod.Launcher ? "No launcher is loaded."
                         : "Nothing is ready. Aircraft must stand rearmed at their base.",
                     14,
@@ -127,15 +131,13 @@ public partial class StrikePanel : PanelContainer
             var name = Look.Label(_s.Player.NameOf(g.First().Def), 15, null, true);
             name.ClipText = true;
             text.AddChild(name.Grow());
-            text.AddChild(
-                Look.Label(
-                    names.TryGetValue(g.Key.Base, out var home) ? home
-                        : d.Method == StrikeMethod.Silo ? "Charged"
-                        : "In the field",
-                    13,
-                    Look.Dim
-                )
-            );
+            string home =
+                names.TryGetValue(g.Key.Base, out var place) ? place
+                : d.Method == StrikeMethod.Silo ? "Loaded"
+                : "In the field";
+            int rounds = StrategicSystem.RoundsOf(g.First().Def, d),
+                price = StrategicSystem.PriceOf(g.First().Def, d);
+            text.AddChild(Look.Label($"{home}  ·  {rounds} x" + (price > 0 ? $"  ·  ${price}" : ""), 13, Look.Dim));
             row.AddChild(text);
             int chosen = g.Count(e => plan.Chosen.Contains(e.Id));
             row.AddChild(

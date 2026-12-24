@@ -6,7 +6,7 @@
     "id": "heli_dragonfly", "name": "Dragonfly Attack Helicopter",
     "description": "Hunts tanks from behind the hills.",
     "kind": "helicopter", "role": "attackHeli", "section": "offence", "group": "aircraft", "cost": 1600, "buildTime": 14,
-    "health": 460, "armor": "air", "evasion": 0.12, "vision": 230,
+    "health": 460, "armor": "air", "evasion": 0.12, "vision": 440,
     "move": "hover", "speed": 70, "acceleration": 5.6, "turnRate": 85, "altitude": 45, "radius": 7.5, "height": 5.4, "modelScale": 1.8,
     "weapons": [{"weapon": "heli_gun"}, {"weapon": "heli_missile"}]
   },
@@ -14,7 +14,7 @@
     "id": "heli_gryphon", "name": "Gryphon Assault Helicopter",
     "description": "Armoured, with rocket pods for whole groups of targets.",
     "kind": "helicopter", "role": "attackHeli", "section": "offence", "group": "aircraft", "cost": 1700, "buildTime": 15,
-    "health": 620, "armor": "air", "evasion": 0.06, "vision": 230,
+    "health": 620, "armor": "air", "evasion": 0.06, "vision": 440,
     "move": "hover", "speed": 74, "acceleration": 4.8, "turnRate": 70, "altitude": 45, "radius": 8.5, "height": 6, "modelScale": 1.85,
     "weapons": [{"weapon": "heli_gun"}, {"weapon": "heli_rockets"}, {"weapon": "heli_missile"}]
   },
@@ -22,7 +22,7 @@
     "id": "heli_gadfly", "name": "Gadfly Light Helicopter",
     "description": "Small and cheap scout helicopter with a chin gun and rockets.",
     "kind": "helicopter", "role": "attackHeli", "section": "offence", "group": "aircraft", "cost": 1000, "buildTime": 9,
-    "health": 300, "armor": "air", "evasion": 0.18, "vision": 250,
+    "health": 300, "armor": "air", "evasion": 0.18, "vision": 480,
     "move": "hover", "speed": 66, "acceleration": 6.8, "turnRate": 110, "altitude": 36, "radius": 5, "height": 3.4, "modelScale": 1.25,
     "weapons": [{"weapon": "heli_gun"}, {"weapon": "heli_rockets"}]
   },
@@ -30,7 +30,7 @@
     "id": "heli_stork", "name": "Stork Transport Helicopter",
     "description": "Carries eight teams over water and mountains.",
     "kind": "helicopter", "role": "transportHeli", "section": "offence", "group": "aircraft", "cost": 1000, "buildTime": 9,
-    "health": 540, "armor": "air", "vision": 200, "seats": 8,
+    "health": 540, "armor": "air", "vision": 380, "seats": 8,
     "move": "hover", "speed": 72, "acceleration": 4.4, "turnRate": 60, "altitude": 48, "radius": 11, "height": 6.5, "modelScale": 2.0,
     "weapons": [{"weapon": "heavy_mg"}]
   },
@@ -38,7 +38,7 @@
     "id": "drone_albatross", "name": "Albatross Recon Drone",
     "description": "Circles high above on long wings and sees far, including hidden units.",
     "kind": "drone", "role": "reconDrone", "section": "intelligence", "group": "drones", "cost": 520, "buildTime": 6, "requires": ["radar"],
-    "health": 170, "armor": "air", "evasion": 0.3, "vision": 620, "detectRange": 260, "intelPerMinute": 4,
+    "health": 170, "armor": "air", "evasion": 0.3, "vision": 1100, "detectRange": 260, "intelPerMinute": 4,
     "move": "wing", "speed": 85, "altitude": 150, "radius": 9, "height": 5, "modelScale": 3.0,
     "flight": {"mass": 10000, "payload": 1300, "wing": 63, "thrust": 34, "lift": 1.3, "drag": 0.016, "waveDrag": 0.05, "induced": 0.0155, "maxG": 2.2, "roll": 30, "limit": 130}
   },
@@ -46,7 +46,7 @@
     "id": "drone_kite", "name": "Kite Strike Drone",
     "description": "Light armed drone with a propeller. Circles over its target. Losing one costs no crew.",
     "kind": "drone", "role": "strikeDrone", "section": "offence", "group": "drones", "cost": 620, "buildTime": 8.5, "requires": ["radar"],
-    "health": 230, "armor": "air", "evasion": 0.2, "vision": 330,
+    "health": 230, "armor": "air", "evasion": 0.2, "vision": 600,
     "move": "wing", "speed": 42, "altitude": 95, "radius": 5.5, "height": 2.6, "modelScale": 1.35,
     "flight": {"mass": 620, "payload": 150, "wing": 9, "thrust": 1.7, "shaft": 75, "lift": 1.5, "drag": 0.036, "waveDrag": 0.05, "induced": 0.026, "maxG": 2, "roll": 70, "limit": 62},
     "weapons": [{"weapon": "drone_missile"}]
@@ -55,7 +55,7 @@
     "id": "drone_condor", "name": "Condor Strike Drone",
     "description": "Large armed drone with stronger missiles. Circles over its target.",
     "kind": "drone", "role": "strikeDrone", "section": "offence", "group": "drones", "cost": 950, "buildTime": 12, "requires": ["radar"],
-    "health": 350, "armor": "air", "evasion": 0.16, "vision": 380,
+    "health": 350, "armor": "air", "evasion": 0.16, "vision": 700,
     "move": "wing", "speed": 72, "altitude": 115, "radius": 8, "height": 3.6, "modelScale": 1.8,
     "flight": {"mass": 3700, "payload": 1360, "wing": 24, "thrust": 9.5, "shaft": 671, "lift": 1.5, "drag": 0.027, "waveDrag": 0.05, "induced": 0.021, "maxG": 2, "roll": 50, "limit": 120},
     "weapons": [{"weapon": "drone_missile_heavy"}]
@@ -64,7 +64,7 @@
     "id": "drone_swarm", "name": "Thornbug Swarm Drone",
     "description": "Flies into its target and explodes.",
     "kind": "drone", "role": "swarmDrone", "section": "offence", "group": "drones", "cost": 120, "buildTime": 1.5,
-    "health": 34, "armor": "air", "evasion": 0.35, "expendable": true, "vision": 110,
+    "health": 34, "armor": "air", "evasion": 0.35, "expendable": true, "vision": 210,
     "move": "hover", "speed": 62, "acceleration": 26, "turnRate": 150, "altitude": 34, "radius": 1.2, "height": 0.8, "modelScale": 1.2,
     "weapons": [{"weapon": "drone_charge"}]
   },
@@ -72,7 +72,7 @@
     "id": "visitor_craft", "name": "Visitor",
     "description": "Nobody will tell you where it came from. Very fast, unseen by radar, and its beam burns through anything.",
     "kind": "drone", "role": "secret", "section": "offence", "group": "drones", "cost": 5200, "buildTime": 40, "requires": ["research", "airbase"], "limit": 2,
-    "health": 1500, "armor": "air", "evasion": 0.55, "stealth": true, "vision": 360,
+    "health": 1500, "armor": "air", "evasion": 0.55, "stealth": true, "vision": 680,
     "move": "hover", "speed": 190, "acceleration": 70, "turnRate": 240, "altitude": 60, "radius": 9, "height": 5, "modelScale": 1.8,
     "weapons": [{"weapon": "visitor_beam"}]
   }

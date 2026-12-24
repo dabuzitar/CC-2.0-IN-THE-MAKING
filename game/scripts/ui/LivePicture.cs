@@ -26,7 +26,7 @@ public partial class LivePicture : PanelContainer
         SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
         GrowVertical = GrowDirection.Begin;
         OffsetLeft = 6;
-        OffsetBottom = -Hud.RadarSize - 14;
+        OffsetBottom = -Hud.RadarSize - Hud.SkyHeight - 18;
         OffsetTop = OffsetBottom;
         AddThemeStyleboxOverride("panel", Look.Box(Look.Back, Look.Edge, 1, 4, 6));
         var all = Look.Column(4);
@@ -52,7 +52,7 @@ public partial class LivePicture : PanelContainer
             StretchMode = TextureRect.StretchModeEnum.Scale,
             MouseFilter = MouseFilterEnum.Stop,
             MouseDefaultCursorShape = CursorShape.PointingHand,
-            TooltipText = "Click to look there",
+            TooltipText = "Click to fly along or to look there",
         };
         picture.GuiInput += e =>
         {
@@ -110,11 +110,15 @@ public partial class LivePicture : PanelContainer
         Visible = false;
     }
 
-    private bool InMainView(Vector3 at) => !_s.SatelliteView && V2.Distance(_s.Rig.Focus.ToSim(), at.ToSim()) < 25 + _s.Rig.Distance * 0.6f;
+    private bool InMainView(Vector3 at) =>
+        _s.Rig.Riding ? _s.Rig.RideAt.DistanceTo(at) < 260 : !_s.SatelliteView && V2.Distance(_s.Rig.Focus.ToSim(), at.ToSim()) < 25 + _s.Rig.Distance * 0.6f;
 
     private void GoThere()
     {
         _s.SetSatellite(false);
-        _s.Rig.JumpTo(_camera.At.ToSim(), false);
+        if (_camera.Report?.Ride is { } ride && ride() != null)
+            _s.Rig.Board(ride);
+        else
+            _s.Rig.JumpTo(_camera.At.ToSim(), false);
     }
 }

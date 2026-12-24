@@ -80,6 +80,9 @@ public sealed class Player
     public byte[] Fog = [];
     public float[] Intel = [];
     public readonly Dictionary<int, Ghost> Known = [];
+
+    /// <summary>Where enemy units were last seen.</summary>
+    public readonly Dictionary<int, Ghost> Contacts = [];
     public readonly HashSet<string> Arsenal = [];
     public readonly HashSet<string> Upgrades = [];
     public readonly Dictionary<string, int> OperationReadyAt = [];
@@ -87,13 +90,19 @@ public sealed class Player
     public int NextConvoy;
     public readonly IncomeReport Income = new();
     public readonly MatchStats Stats = new();
+
+    /// <summary>The project that is running, how far it is and what was paid for it.</summary>
     public string? Researching;
     public float ResearchProgress;
+    public int ResearchPaid;
+
+    /// <summary>Projects that follow, in this order. Each one is paid when it starts.</summary>
+    public readonly List<string> ResearchList = [];
 
     public int DealUntil,
         RadarJammedUntil,
         GridDownUntil,
-        LiveFeedUntil,
+        ScanUntil,
         SatelliteJamUntil,
         CounterIntelUntil,
         OverdriveUntil;

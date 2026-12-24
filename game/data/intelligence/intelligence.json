@@ -3,7 +3,7 @@
   {
     "id": "global_eyes", "name": "Global Satellite Network",
     "description": "Satellites watch everything. Satellite operations are cheaper and faster.",
-    "passive": 3, "favoured": ["satellite_pass", "live_feed"], "bonuses": {"satelliteUplink.cost": -0.2, "intel.gain": 0.1}
+    "passive": 3, "favoured": ["satellite_pass", "discovery_scan"], "bonuses": {"satelliteUplink.cost": -0.2, "intel.gain": 0.1}
   },
   {
     "id": "human_network", "name": "Network of Agents",

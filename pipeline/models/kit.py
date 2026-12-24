@@ -5,7 +5,9 @@ Directions: +X is forward, +Z is up, 1 unit is 1 metre.
 Every face carries its material in vertex data, so all models share one material in the game:
   colour RGB   base colour (sRGB numbers, as in a paint program)
   colour A     0 = plain, 0.04 = ribbed sheet metal, 0.07 = concrete with joints, 0.10 = small panels (aircraft, missiles),
-               0.115 = large plates (ships), 0.25 = wall with windows, 0.5 = camouflage of the army, 0.75 = glass wall, 1 = team colour
+               0.115 = large plates (ships), 0.25 = wall with windows, 0.5 = camouflage of the army, 0.75 = glass wall, 1 = team colour,
+               photographed surfaces of buildings: 0.13 = concrete, 0.145 = concrete with the marks of boards, 0.16 = asphalt,
+               0.175 = brick, 0.19 = plaster, 0.205 = gravel
   UV 1         metallic, roughness
   UV 2         glow, ambient shadow
 """
@@ -16,6 +18,7 @@ from mathutils import Vector, Matrix, Euler
 from mathutils.bvhtree import BVHTree
 
 PLAIN, SHEET, BLOCK, PANEL, PLATE, CAMO, TEAM = 0.0, 0.04, 0.07, 0.10, 0.115, 0.5, 1.0
+CAST, BOARD, ASPHALT, BRICK, PLASTER, GRAVEL = 0.13, 0.145, 0.16, 0.175, 0.19, 0.205
 # name: (red, green, blue, kind, metallic, roughness, glow)
 PAINT = {
     "camo": (0.78, 0.78, 0.78, CAMO, 0.05, 0.62, 0),
@@ -37,9 +40,9 @@ PAINT = {
     "screen": (0.25, 0.75, 1, PLAIN, 0, 0.3, 1.4),
     "engine": (1, 0.45, 0.12, PLAIN, 0, 0.5, 2.6),
     "window": (0.10, 0.14, 0.19, PLAIN, 0.45, 0.12, 0.5),
-    "concrete": (0.56, 0.55, 0.52, PLAIN, 0, 0.86, 0),
-    "concrete2": (0.43, 0.43, 0.42, PLAIN, 0, 0.88, 0),
-    "asphalt": (0.17, 0.17, 0.18, PLAIN, 0, 0.92, 0),
+    "concrete": (0.56, 0.55, 0.52, CAST, 0, 0.86, 0),
+    "concrete2": (0.43, 0.43, 0.42, CAST, 0, 0.88, 0),
+    "asphalt": (0.17, 0.17, 0.18, ASPHALT, 0, 0.92, 0),
     "line": (0.86, 0.86, 0.82, PLAIN, 0, 0.7, 0),
     "yellow": (0.89, 0.66, 0.10, PLAIN, 0, 0.6, 0),
     "hazard": (0.84, 0.36, 0.08, PLAIN, 0, 0.6, 0),
@@ -49,7 +52,7 @@ PAINT = {
     "navy2": (0.28, 0.32, 0.36, PLAIN, 0.2, 0.6, 0),
     "wood": (0.36, 0.24, 0.14, PLAIN, 0, 0.82, 0),
     "sandbag": (0.55, 0.47, 0.33, PLAIN, 0, 0.95, 0),
-    "brick": (0.47, 0.25, 0.18, PLAIN, 0, 0.88, 0),
+    "brick": (0.47, 0.25, 0.18, BRICK, 0, 0.88, 0),
     "rust": (0.40, 0.22, 0.12, PLAIN, 0.3, 0.8, 0),
     "skin": (0.66, 0.47, 0.35, PLAIN, 0, 0.65, 0),
     "boot": (0.09, 0.08, 0.07, PLAIN, 0, 0.8, 0),
@@ -109,9 +112,17 @@ PAINT = {
     "slab_dark": (0.42, 0.42, 0.41, BLOCK, 0, 0.9, 0),
     "slab_tan": (0.66, 0.59, 0.47, BLOCK, 0, 0.9, 0),
     "apron": (0.55, 0.545, 0.525, BLOCK, 0, 0.92, 0),
-    "tarmac": (0.20, 0.20, 0.205, PLAIN, 0, 0.93, 0),
-    "roofing": (0.30, 0.30, 0.30, BLOCK, 0, 0.95, 0),
-    "gravel": (0.47, 0.45, 0.41, PLAIN, 0, 0.98, 0),
+    "tarmac": (0.235, 0.235, 0.24, ASPHALT, 0, 0.93, 0),
+    "tarmac_new": (0.165, 0.165, 0.17, ASPHALT, 0, 0.92, 0),
+    "roofing": (0.30, 0.30, 0.30, CAST, 0, 0.95, 0),
+    "roof_gravel": (0.46, 0.45, 0.43, GRAVEL, 0, 0.98, 0),
+    "gravel": (0.47, 0.45, 0.41, GRAVEL, 0, 0.98, 0),
+    "bunker": (0.55, 0.54, 0.50, BOARD, 0, 0.92, 0),
+    "bunker_dark": (0.40, 0.40, 0.375, BOARD, 0, 0.94, 0),
+    "plaster_white": (0.80, 0.79, 0.75, PLASTER, 0, 0.85, 0),
+    "plaster_sand": (0.72, 0.64, 0.50, PLASTER, 0, 0.88, 0),
+    "plaster_grey": (0.58, 0.59, 0.58, PLASTER, 0, 0.86, 0),
+    "plaster_olive": (0.42, 0.43, 0.33, PLASTER, 0, 0.88, 0),
     "earth": (0.36, 0.29, 0.21, PLAIN, 0, 1.0, 0),
     "turf": (0.27, 0.33, 0.16, PLAIN, 0, 0.98, 0),
     "pipe": (0.62, 0.64, 0.65, PLAIN, 0.7, 0.35, 0),
@@ -124,11 +135,17 @@ PAINT = {
     "curtain_bronze": (0.28, 0.22, 0.15, 0.75, 0.55, 0.18, 0),
     "net_green": (0.25, 0.30, 0.17, PLAIN, 0, 0.98, 0),
     "net_tan": (0.50, 0.43, 0.29, PLAIN, 0, 0.98, 0),
-    "brick_red": (0.45, 0.25, 0.19, BLOCK, 0, 0.9, 0),
+    "brick_red": (0.50, 0.27, 0.20, BRICK, 0, 0.9, 0),
+    "brick_pale": (0.62, 0.53, 0.42, BRICK, 0, 0.9, 0),
+    "brick_dark": (0.33, 0.21, 0.17, BRICK, 0, 0.9, 0),
     "box_red": (0.45, 0.16, 0.12, SHEET, 0.25, 0.6, 0),
     "box_green": (0.18, 0.32, 0.24, SHEET, 0.25, 0.6, 0),
     "box_orange": (0.66, 0.34, 0.12, SHEET, 0.25, 0.6, 0),
     "box_grey": (0.50, 0.52, 0.53, SHEET, 0.25, 0.6, 0),
+    "stain": (0.44, 0.43, 0.41, CAST, 0, 0.7, 0),
+    "paint_red": (0.50, 0.05, 0.035, PLAIN, 0.2, 0.38, 0),
+    "paint_white": (0.80, 0.81, 0.80, PLAIN, 0.1, 0.42, 0),
+    "skylight": (0.62, 0.68, 0.70, PLAIN, 0.1, 0.25, 0.5),
     "oil": (0.025, 0.022, 0.02, PLAIN, 0.4, 0.10, 0),
     "coal": (0.06, 0.06, 0.062, PLAIN, 0, 0.9, 0),
     "steam_white": (0.88, 0.89, 0.88, PLAIN, 0, 0.6, 0),

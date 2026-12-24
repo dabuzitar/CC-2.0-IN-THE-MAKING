@@ -1,21 +1,21 @@
 // Weapons against aircraft, rockets and missiles.
 [
   {
-    "id": "aa_guns_tracked", "name": "Radar-aimed twin guns", "damage": "antiAir", "power": 19, "range": 330, "reload": 0.85,
+    "id": "aa_guns_tracked", "name": "Radar-aimed twin guns", "damage": "antiAir", "power": 21, "range": 380, "reload": 0.85,
     "projectile": "bullet", "burst": 6, "burstDelay": 0.06, "hitsAir": true, "effect": "spark_big", "sound": "aa_gun"
   },
   {
-    "id": "aa_guns_wheeled", "name": "Light air-defence guns", "damage": "antiAir", "power": 15, "range": 300, "reload": 0.8,
+    "id": "aa_guns_wheeled", "name": "Light air-defence guns", "damage": "antiAir", "power": 16, "range": 340, "reload": 0.8,
     "projectile": "bullet", "burst": 6, "burstDelay": 0.06, "hitsAir": true, "effect": "spark_big", "sound": "aa_gun"
   },
   {
-    "id": "sam_short", "flight": "sam_short", "name": "Short-range air-defence missile", "damage": "antiAir", "power": 150, "range": 900,
+    "id": "sam_short", "flight": "sam_short", "name": "Short-range air-defence missile", "damage": "antiAir", "power": 170, "range": 1150,
     "reload": 3.4, "projectile": "missile", "splash": 5, "burst": 2, "burstDelay": 0.5, "speed": 850, "hitsGround": false,
     "hitsSea": false, "hitsAir": true, "intercepts": ["cruise"], "interceptChance": 0.4, "effect": "airburst",
     "sound": "missile"
   },
   {
-    "id": "sam_long", "flight": "sam_long", "needsRadar": true, "name": "Long-range air-defence missile", "damage": "antiAir", "power": 240, "range": 2000,
+    "id": "sam_long", "flight": "sam_long", "needsRadar": true, "name": "Long-range air-defence missile", "damage": "antiAir", "power": 275, "range": 2450,
     "reload": 5.0, "projectile": "missile", "splash": 7, "burst": 2, "burstDelay": 0.7, "speed": 1400, "hitsGround": false,
     "hitsSea": false, "hitsAir": true, "fireOnMove": false, "intercepts": ["cruise", "ballistic"], "interceptChance": 0.5,
     "effect": "airburst", "sound": "missile_heavy"
@@ -26,12 +26,12 @@
     "interceptChance": 0.42, "effect": "spark", "sound": "aa_gun"
   },
   {
-    "id": "site_sam", "flight": "sam_long", "needsRadar": true, "name": "Battery missile", "damage": "antiAir", "power": 195, "range": 1700, "reload": 3.4,
+    "id": "site_sam", "flight": "sam_long", "needsRadar": true, "name": "Battery missile", "damage": "antiAir", "power": 240, "range": 2050, "reload": 3.4,
     "projectile": "missile", "splash": 7, "burst": 2, "burstDelay": 0.6, "speed": 1200, "hitsGround": false, "hitsSea": false,
     "hitsAir": true, "intercepts": ["cruise"], "interceptChance": 0.55, "effect": "airburst", "sound": "missile_heavy"
   },
   {
-    "id": "site_interceptor", "flight": "interceptor", "needsRadar": true, "name": "Interceptor missile", "damage": "antiAir", "power": 0, "range": 3400, "reload": 1.4,
+    "id": "site_interceptor", "flight": "interceptor", "needsRadar": true, "name": "Interceptor missile", "damage": "antiAir", "power": 0, "range": 3800, "reload": 1.4,
     "projectile": "interceptor", "speed": 2000, "hitsGround": false, "hitsSea": false, "hitsAir": true,
     "intercepts": ["ballistic", "cruise", "rocket"], "interceptChance": 0.9, "effect": "airburst", "sound": "missile_heavy"
   }

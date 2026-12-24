@@ -8,7 +8,10 @@ using Meridian.View;
 
 namespace Meridian.Ui;
 
-/// <summary>Lower right corner: photograph, state, queue and orders of whatever is selected, friend or foe.</summary>
+/// <summary>
+/// Lower right corner: photograph, state, queue and orders of whatever is selected, friend or foe.
+/// Bombs, missiles and secured areas have files of their own.
+/// </summary>
 public partial class SelectionCard : VBoxContainer
 {
     private BattleScene _s = null!;
@@ -43,10 +46,12 @@ public partial class SelectionCard : VBoxContainer
         var one = _c.Selected.Count == 1 ? _s.World.Get(_c.Selected[0]) : null;
         return string.Join(",", _c.Selected.Take(40))
             + Settings.Now.Mouse
+            + _s.Player.Upgrades.Count
+            + (_s.World.Guards.Get(_c.Area) is { } area ? $"|{area.Id}:{string.Join(",", area.Units)}" : "")
             + (
                 one == null
                     ? ""
-                    : $"|{one.Owner}{one.Site == null}{one.Super?.Ready}{one.Cargo?.Count}{(one.Factory is { Queue.Count: > 0 } f ? string.Join(",", f.Queue.Select(q => q.Def.Id)) : "")}{(one.Super != null ? _s.Player.Upgrades.Count + (_c.Tool == Tool.Strike ? _c.Plan.Strike?.Id : "") : "")}"
+                    : $"|{one.Owner}{one.Site == null}{one.Cargo?.Count}{(one.Factory is { Queue.Count: > 0 } f ? string.Join(",", f.Queue.Select(q => q.Def.Id)) : "")}"
             );
     }
 
@@ -55,6 +60,13 @@ public partial class SelectionCard : VBoxContainer
         this.Empty();
         _live.Clear();
         _key = Key();
+        if (_s.World.Guards.Get(_c.Area) is { } area)
+        {
+            Area(area);
+            foreach (var a in _live)
+                a();
+            return;
+        }
         var units = _c.Units.ToList();
         if (units.Count == 0)
         {
@@ -106,13 +118,13 @@ public partial class SelectionCard : VBoxContainer
         (
             Settings.Now.Mouse switch
             {
-                MouseScheme.LeftAttacks => new[] { ("Right button", "select, or send units there"), ("Left button", "attack what you point at") },
+                MouseScheme.LeftAttacks => new[] { ("Right button", "select"), ("Left button", "attack what you point at, or go there") },
                 MouseScheme.LeftOrders => [("Left button", "select, move and attack"), ("Right button", "let go")],
                 _ => [("Left button", "select"), ("Right button", "move and attack")],
             }
         ).Concat([
-            ("Drag left", "select a group  ·  twice: all of a kind"),
-            ("Q  ·  W", "whole army  ·  all aircraft"),
+            ("Drag", "select a group  ·  click twice: all of a kind"),
+            ("Q  ·  W  ·  G", "whole army  ·  all aircraft  ·  secure an area"),
             ("Space  ·  Tab", "last alarm  ·  satellite view"),
         ]);
 
@@ -120,9 +132,14 @@ public partial class SelectionCard : VBoxContainer
     {
         var (w, data) = (_s.World, _s.World.Data);
         var owner = w.Players[e.Owner];
-        bool mine = e.Owner == _s.Me;
+        bool mine = e.Owner == _s.Me,
+            arms = mine && e.Site == null && (e.Super != null || e.Def.Loads.Count > 0);
         var row = Look.Row(12);
-        row.AddChild(Look.Framed(Look.Photo(e.Def.Id, owner.IsNeutral ? null : owner.Country), 156, 104, owner.IsNeutral ? Look.Edge : _s.TeamColor(e.Owner)));
+        // bombs and missiles need the room below
+        var (wide, high) = arms ? (111, 74) : (156, 104);
+        row.AddChild(
+            Look.Framed(Look.Photo(e.Def.Id, owner.IsNeutral ? null : owner.Country), wide, high, owner.IsNeutral ? Look.Edge : _s.TeamColor(e.Owner))
+        );
         var text = Look.Column(2).Grow();
         var name = Look.Paragraph(owner.NameOf(e.Def), 19, 230);
         name.AddThemeFontOverride("font", Look.Bold);
@@ -172,9 +189,12 @@ public partial class SelectionCard : VBoxContainer
                 parts.Add(power);
             facts.Text = string.Join("  ·  ", parts);
         });
-        if (mine && e.Super != null && e.Site == null)
+        if (arms)
         {
-            Warheads(e);
+            if (e.Super != null)
+                Missiles(e);
+            else
+                Loads([e]);
             return;
         }
         if (mine && e.Factory is { Queue.Count: > 0 } f)
@@ -210,45 +230,6 @@ public partial class SelectionCard : VBoxContainer
         AddChild(line);
     }
 
-    /// <summary>A silo: clock and choice of the warhead. A click on one aims at once.</summary>
-    private void Warheads(Entity e)
-    {
-        var charge = TopBar.Meter(Wide - 6, new Color("#ff5a3c"));
-        AddChild(charge);
-        _live.Add(() => charge.Value = e.Super!.Charge);
-        var line = Look.Row(6);
-        foreach (string id in e.Def.Super!.Also.Prepend(e.Def.Super.Strike))
-        {
-            if (!_s.World.Data.Strikes.TryGetValue(id, out var d) || !_s.World.Allowed(d.Group))
-                continue;
-            var b = IconButton.Of(132, 58);
-            b.Icon = Look.Photo(id);
-            b.Title = d.Name;
-            b.Tint = new Color("#ff5a3c");
-            b.Clicked = () =>
-            {
-                if (!e.Super!.Ready)
-                    _s.World.Notice(_s.Me, "not_available", e.Pos, "Not ready yet");
-                else
-                    _c.AimWith(e, id);
-            };
-            b.TooltipText = d.Description;
-            _live.Add(() =>
-            {
-                string why = _s.World.Strategic.WhyNot(_s.Player, d);
-                b.Locked = why.StartsWith("Needs");
-                b.Enabled = why == "" && e.Super!.Ready;
-                b.Corner = d.Cost > 0 ? "$" + d.Cost : "";
-                b.CornerColor = why == "Not enough money" ? Look.Bad : Look.Text;
-                b.Active = _c.Tool == Tool.Strike && _c.Plan.Only == e.Id && _c.Plan.Strike == d;
-                b.Progress = e.Super!.Ready ? -1 : e.Super.Charge;
-                b.Refresh();
-            });
-            line.AddChild(b);
-        }
-        AddChild(line);
-    }
-
     private string Doing(Entity e)
     {
         var w = _s.World;
@@ -261,9 +242,7 @@ public partial class SelectionCard : VBoxContainer
                 : e.Factory is { Queue.Count: > 0 } q ? $"Building {_s.Player.NameOf(q.Queue[0].Def)}, {(int)(q.Queue[0].Progress * 100)}%"
                 : e.Def.Power < 0 && _s.Player.Blackout ? "Blackout: switched off"
                 : e.Def.Power < 0 && _s.Player.LowPower ? "Slow: not enough electricity"
-                : e.Super is { } s
-                    ? s.Ready ? "READY: click a target"
-                        : $"Charging, {(int)(s.Charge * 100)}%"
+                : e.Super != null ? _c.Stock(e).Text
                 : "Working";
         if (e.Convoy is { } convoy)
             return convoy.Phase switch
@@ -273,7 +252,7 @@ public partial class SelectionCard : VBoxContainer
                 _ => "Bringing the money home",
             };
         if (e.Air is { } air && air.Phase == AirPhase.Parked)
-            return air.Rearm > 0 ? $"Rearming, {air.Rearm:0} s" : "Ready at the base";
+            return air.Rearm > 0 ? $"Rearming, {air.Rearm:0} s" : "Ready: choose a load, then the target";
         if (e.Harvest is { } h && e.Order.Kind is OrderKind.Harvest or OrderKind.Idle)
             return h.Phase switch
             {
@@ -296,6 +275,7 @@ public partial class SelectionCard : VBoxContainer
             OrderKind.Strike => "Flying a strike",
             OrderKind.ReturnToBase => "Returning to base",
             OrderKind.Guard => "Guarding",
+            OrderKind.Secure => "Securing an area",
             _ => e.Target != 0 ? "In combat" : "Waiting for orders",
         };
     }
@@ -303,6 +283,11 @@ public partial class SelectionCard : VBoxContainer
     private void Many(List<Entity> units)
     {
         AddChild(Look.Label($"{units.Count} SELECTED", 12, Look.Accent, true));
+        if (units.All(u => u.Owner == _s.Me && u.Def.Loads.Count > 0))
+        {
+            Loads(units);
+            return;
+        }
         var grid = new GridContainer { Columns = 6, MouseFilter = MouseFilterEnum.Ignore };
         grid.AddThemeConstantOverride("h_separation", 4);
         grid.AddThemeConstantOverride("v_separation", 4);
@@ -338,7 +323,7 @@ public partial class SelectionCard : VBoxContainer
     {
         var row = Look.Row(4);
         AddChild(row);
-        void Add(string glyph, string tip, Action act, string key = "")
+        IconButton Add(string glyph, string tip, Action act, string key = "")
         {
             var b = IconButton.Of(43, 38);
             b.Icon = Look.Icon("glyph_" + glyph);
@@ -346,6 +331,27 @@ public partial class SelectionCard : VBoxContainer
             b.TooltipText = tip;
             b.Clicked = act;
             row.AddChild(b);
+            return b;
+        }
+        if (units is [var one] && (one.Flight != null || one.Super != null))
+        {
+            // an aircraft itself, or the missile that has just left this silo
+            Func<Ride?>? Ride() =>
+                one.Super == null ? Rides.With(_s, one)
+                : _s.World.Projectiles.FindLast(p => p.Alive && p.Source == one.Id) is { } missile ? Rides.With(_s, missile)
+                : null;
+            var watch = Add("watch", one.Super == null ? "Fly along with it (Esc: back)" : "Fly along with the missile (Esc: back)", () =>
+            {
+                if (Ride() is not { } ride || ride() == null)
+                    return;
+                _s.SetSatellite(false);
+                _s.Rig.Board(ride);
+            });
+            _live.Add(() =>
+            {
+                watch.Enabled = Ride()?.Invoke() != null;
+                watch.Refresh();
+            });
         }
         if (units.All(u => u.Owner == _s.Me && u.Convoy == null))
         {
@@ -355,9 +361,9 @@ public partial class SelectionCard : VBoxContainer
                 Add("attack", "Advance and fight everything on the way (A)", () => _c.Use(Tool.AttackMove), "A");
             if (mobile)
             {
+                Add("defence", "Secure an area: draw a circle, and they protect everything inside (G)", () => _c.Use(Tool.Secure), "G");
                 Add("stop", "Stop (S)", () => _c.Simple(CommandKind.Stop), "S");
                 Add("hold", "Hold position (H)", () => _c.Simple(CommandKind.Hold), "H");
-                Add("guard", "Guard a place or unit (G)", () => _c.Use(Tool.Guard), "G");
                 Add("scatter_units", "Scatter (X)", () => _c.Simple(CommandKind.Scatter), "X");
             }
             if (units.Any(u => u.Air != null))

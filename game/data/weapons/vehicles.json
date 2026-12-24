@@ -13,8 +13,8 @@
     "projectile": "bullet", "burst": 4, "burstDelay": 0.11, "effect": "spark_big", "sound": "autocannon"
   },
   {
-    "id": "vehicle_missile", "flight": "antitank", "name": "Vehicle missile", "damage": "antiTank", "power": 115, "range": 165, "reload": 5.5,
-    "projectile": "missile", "splash": 2, "speed": 280, "effect": "small", "sound": "missile"
+    "id": "vehicle_missile", "flight": "antitank", "name": "Vehicle missile", "damage": "antiTank", "power": 220, "range": 240, "reload": 7,
+    "projectile": "missile", "splash": 2, "speed": 280, "effect": "small", "sound": "missile", "destroys": ["light", "heavy"]
   },
   {
     "id": "cannon_citadel", "name": "120 mm smooth cannon", "damage": "shell", "power": 102, "range": 108, "reload": 2.1,

@@ -86,7 +86,7 @@
     "damage": "antiTank", "power": 240, "splash": 4,
     "range": 900, "reload": 0.9,
     "projectile": "missile", "speed": 340, "thrust": 160, "mass": 300, "turn": 18,
-    "effect": "medium", "sound": "missile"
+    "effect": "medium", "sound": "missile", "destroys": ["light", "heavy"]
   },
   {
     "id": "missile_radar", "flight": "radar_hunter", "name": "Radar-hunting missile",

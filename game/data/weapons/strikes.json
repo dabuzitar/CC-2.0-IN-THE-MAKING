@@ -8,6 +8,20 @@
     "effect": "huge", "sound": "launch"
   },
   {
+    "id": "silo_cruise_missile", "flight": "cruise", "name": "Cruise missile",
+    "damage": "bomb", "power": 1150, "splash": 20, "crater": 2,
+    "range": 9000, "reload": 1, "evasion": 0.1,
+    "projectile": "cruise", "speed": 250, "turn": 8, "height": 26,
+    "effect": "huge", "sound": "launch"
+  },
+  {
+    "id": "silo_icbm", "flight": "icbm", "name": "Intercontinental missile",
+    "damage": "bomb", "power": 2600, "splash": 56, "crater": 5,
+    "range": 9000, "reload": 1, "evasion": 0.65,
+    "projectile": "ballistic", "mass": 35000,
+    "effect": "huge", "sound": "launch"
+  },
+  {
     "id": "silo_nuclear", "flight": "icbm", "name": "Strategic nuclear warhead",
     "damage": "nuclear", "power": 5200, "splash": 175, "crater": 9, "hazardSeconds": 40, "hazardDamage": 14,
     "range": 9000, "reload": 1, "evasion": 0.76,

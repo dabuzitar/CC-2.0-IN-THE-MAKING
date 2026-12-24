@@ -65,24 +65,9 @@ public sealed class ProductionSystem(World w)
             if (e.Alive && e.Factory is { Queue.Count: > 0 } && e.Site == null && w.Tick >= e.DisabledUntil)
                 Produce(e, e.Factory);
 
-        foreach (var p in w.Players)
-        {
-            if (p.Researching == null)
-                continue;
-            var u = w.Data.Upgrades[p.Researching];
-            if (!w.Owns(p.Id, Role.Research))
-                continue;
-            p.ResearchProgress += World.Dt / u.Time * Pace(p);
-            if (p.ResearchProgress < 1)
-                continue;
-            p.Researching = null;
-            p.Upgrades.Add(u.Id);
-            p.AddBonuses(u.Bonuses);
-            foreach (var e in w.Of(p.Id))
-                w.ApplyBonuses(e, p);
-            w.Politics.GiveExperience(p, w.Data.Rules.ExperiencePerResearch);
-            w.Notice(p.Id, "research_done", p.Home, u.Name);
-        }
+        foreach (var p in w.Fighters)
+            if (p.Researching != null || p.ResearchList.Count > 0)
+                Study(p);
         if (w.Tick % 20 == 0)
             RepairAuras();
     }
@@ -256,38 +241,100 @@ public sealed class ProductionSystem(World w)
             )
         );
 
-    /// <summary>Empty when the project can start now, otherwise the reason in plain words.</summary>
+    /// <summary>Works on the running project; when it is finished, the next one of the list starts as soon as it can be paid.</summary>
+    private void Study(Player p)
+    {
+        if (!w.Owns(p.Id, Role.Research))
+            return;
+        if (p.Researching == null)
+        {
+            var next = w.Data.Upgrades[p.ResearchList[0]];
+            if (!p.Pay(next.Cost))
+                return;
+            p.ResearchList.RemoveAt(0);
+            (p.Researching, p.ResearchProgress, p.ResearchPaid) = (next.Id, 0, next.Cost);
+        }
+        var u = w.Data.Upgrades[p.Researching];
+        p.ResearchProgress += World.Dt / u.Time * Pace(p);
+        if (p.ResearchProgress < 1)
+            return;
+        p.Researching = null;
+        Learn(p, u);
+        w.Politics.GiveExperience(p, w.Data.Rules.ExperiencePerResearch);
+        w.Notice(p.Id, "research_done", p.Home, u.Name);
+    }
+
+    /// <summary>From now on the results of this project belong to the player.</summary>
+    public void Learn(Player p, UpgradeDef u)
+    {
+        p.Upgrades.Add(u.Id);
+        p.AddBonuses(u.Bonuses);
+        foreach (var e in w.Of(p.Id))
+            w.ApplyBonuses(e, p);
+    }
+
+    public static bool Ordered(Player p, string project) => p.Researching == project || p.ResearchList.Contains(project);
+
+    /// <summary>A project and everything that has to be finished before it, in the right order. Leaves out what is done or already ordered.</summary>
+    public List<UpgradeDef> Chain(Player p, UpgradeDef u)
+    {
+        var list = new List<UpgradeDef>();
+        void Add(UpgradeDef x)
+        {
+            if (p.Upgrades.Contains(x.Id) || Ordered(p, x.Id) || list.Contains(x))
+                return;
+            foreach (string n in x.Needs)
+                if (w.Data.Upgrades[n] is var need && Useful(p, need))
+                    Add(need);
+            list.Add(x);
+        }
+        Add(u);
+        return list;
+    }
+
+    /// <summary>Empty when the project can be ordered now, otherwise the reason in plain words.</summary>
     public string WhyNot(Player p, UpgradeDef u)
     {
         if (p.Upgrades.Contains(u.Id))
             return "Already finished";
+        if (Ordered(p, u.Id))
+            return "Already ordered";
         if (!w.Allowed(u.Group))
             return "Switched off in this match";
-        foreach (string n in u.Needs)
-            if (!p.Upgrades.Contains(n) && Useful(p, w.Data.Upgrades[n]))
-                return "Needs project: " + w.Data.Upgrades[n].Name;
-        if (p.Rank < u.Rank)
-            return $"Needs rank: {w.Politics.RankName(u.Rank)}";
-        if (!w.Owns(p.Id, Role.Research))
-            return "Needs " + (w.FindDef(p, Role.Research)?.Name ?? "a research building");
-        if (p.Researching != null)
-            return "Another project is running";
-        return p.Money < u.Cost ? "Not enough money" : "";
+        foreach (var x in Chain(p, u))
+            if (p.Rank < x.Rank)
+                return $"Needs rank: {w.Politics.RankName(x.Rank)}";
+        return w.Owns(p.Id, Role.Research) ? "" : "Needs " + (w.FindDef(p, Role.Research)?.Name ?? "a research building");
     }
 
+    /// <summary>Puts a project on the list, together with everything it needs.</summary>
     public void Research(Player p, string id)
     {
         if (!w.Data.Upgrades.TryGetValue(id, out var u))
             return;
         string why = WhyNot(p, u);
-        if (why != "")
+        if (why == "")
+            p.ResearchList.AddRange(Chain(p, u).Select(x => x.Id));
+        else
+            w.Notice(p.Id, "not_available", p.Home, why);
+    }
+
+    /// <summary>Takes a project from the list, and with it everything that was waiting for it. Money comes back in full.</summary>
+    public void CancelResearch(Player p, string id)
+    {
+        if (p.Researching == id)
         {
-            w.Notice(p.Id, why == "Not enough money" ? "no_money" : "not_available", p.Home, why);
-            return;
+            p.Money += p.ResearchPaid;
+            p.Stats.MoneySpent -= p.ResearchPaid;
+            p.Researching = null;
         }
-        p.Pay(u.Cost);
-        p.Researching = id;
-        p.ResearchProgress = 0;
+        else if (!p.ResearchList.Remove(id))
+            return;
+        while (
+            p.ResearchList.FirstOrDefault(x => w.Data.Upgrades[x].Needs.Any(n => !p.Upgrades.Contains(n) && !Ordered(p, n) && Useful(p, w.Data.Upgrades[n])))
+                is { } orphan
+        )
+            p.ResearchList.Remove(orphan);
     }
 
     // ----- construction ---------------------------------------------------
@@ -319,8 +366,6 @@ public sealed class ProductionSystem(World w)
             var g = w.Map.Kind[i];
             if (!inside)
                 continue;
-            if (p.Fog[i] == 0)
-                return "Unexplored ground";
             if (navy ? g is Ground.Cliff or Ground.Bridge : g is Ground.Water or Ground.Shallow or Ground.Cliff or Ground.Bridge)
                 return "Bad ground";
             float h = w.Map.HeightAt(w.Map.Center(x, y));

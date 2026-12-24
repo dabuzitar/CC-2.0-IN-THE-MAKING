@@ -7,7 +7,10 @@ using Meridian.View;
 
 namespace Meridian.Ui;
 
-/// <summary>The research tree: eight branches, what each project opens, and the command rank it needs. The battle waits while it is open.</summary>
+/// <summary>
+/// The research tree. One click orders a project together with everything it needs; the list is worked off by itself
+/// as soon as there is money. The battle waits while the screen is open.
+/// </summary>
 public partial class ResearchScreen : ColorRect
 {
     private const float TileW = 212,
@@ -31,7 +34,8 @@ public partial class ResearchScreen : ColorRect
     private Action<EntityDef> _build = null!;
     private Label _hint = null!;
     private HBoxContainer _ranks = null!,
-        _detail = null!;
+        _detail = null!,
+        _list = null!;
     private Button _missing = null!;
     private readonly List<ProjectTile> _tiles = [];
     private string _shown = "";
@@ -106,6 +110,7 @@ public partial class ResearchScreen : ColorRect
                             MouseFilter = MouseFilterEnum.Stop,
                         };
                         tile.Clicked = () => Start(u);
+                        tile.RightClicked = () => Stop(u);
                         tile.Hovered = () => Detail(u, color);
                         places[u.Id] = tile;
                         _tiles.Add(tile);
@@ -125,7 +130,10 @@ public partial class ResearchScreen : ColorRect
         }
         var foot = Look.Panel(new Color(0.03f, 0.05f, 0.07f, 0.95f), null, 12, 4);
         foot.CustomMinimumSize = new Vector2(0, 128);
-        foot.AddChild(_detail = Look.Row(16));
+        var strip = Look.Row(16);
+        foot.AddChild(strip);
+        strip.AddChild(_detail = Look.Row(16).Grow());
+        strip.AddChild(_list = Look.Row(5));
         all.AddChild(foot);
         Refresh();
         Detail(
@@ -139,6 +147,7 @@ public partial class ResearchScreen : ColorRect
     /// <summary>Its own photograph, or that of the first weapon it opens.</summary>
     private Texture2D? PhotoOf(UpgradeDef u) =>
         App.Content.Photo(u.Id)
+        ?? (u.Photo != "" ? App.Content.Photo(u.Photo) : null)
         ?? u.Unlocks.Where(id => P.Arsenal.Contains(id) || W.Data.Strikes.ContainsKey(id) || W.Data.Operations.ContainsKey(id))
             .Select(id => W.Data.Operations.TryGetValue(id, out var o) ? Catalogue.PhotoOf(o) : Look.Photo(id, P.Country))
             .FirstOrDefault(t => t != null)
@@ -156,6 +165,16 @@ public partial class ResearchScreen : ColorRect
         Detail(u, Look.Accent);
     }
 
+    private void Stop(UpgradeDef u)
+    {
+        if (!ProductionSystem.Ordered(P, u.Id))
+            return;
+        _s.Audio.Ui("click", -6);
+        W.Commander.Execute(new Command(CommandKind.CancelResearch, P.Id) { Id = u.Id });
+        Refresh();
+        Detail(u, Look.Accent);
+    }
+
     public override void _Process(double delta) => Refresh();
 
     public override void _UnhandledKeyInput(InputEvent e)
@@ -168,31 +187,35 @@ public partial class ResearchScreen : ColorRect
 
     private void Refresh()
     {
-        string now = $"{P.Upgrades.Count}|{P.Researching}|{P.ResearchProgress:0.00}|{P.Rank}|{(int)P.Money}|{W.Owns(P.Id, Role.Research)}|{(int)P.Experience}";
+        string now =
+            $"{P.Upgrades.Count}|{P.Researching}|{P.ResearchProgress:0.00}|{string.Join(",", P.ResearchList)}|{P.Rank}|{(int)P.Money}|{W.Owns(P.Id, Role.Research)}|{(int)P.Experience}";
         if (now == _shown)
             return;
         _shown = now;
         bool building = W.Owns(P.Id, Role.Research);
         _missing.Visible = !building;
-        _hint.Text =
-            !building ? $"You need a {W.FindDef(P, Role.Research)?.Name ?? "research building"} first."
-            : P.Researching is { } id ? $"In progress: {W.Data.Upgrades[id].Name}, {(int)(P.ResearchProgress * 100)}%   ·   {Look.Money(P.Money)} available"
-            : $"Choose a project. One at a time.   ·   {Look.Money(P.Money)} available";
+        _hint.Text = !building
+            ? $"You need a {W.FindDef(P, Role.Research)?.Name ?? "research building"} first."
+            : $"Click what you want. Everything it needs is researched with it.   ·   {Look.Money(P.Money)} available";
         foreach (var t in _tiles)
         {
             string why = W.Production.WhyNot(P, t.Project);
             t.State =
                 P.Has(t.Project.Id) ? ProjectState.Done
                 : P.Researching == t.Project.Id ? ProjectState.Running
-                : why == "" ? ProjectState.Open
-                : why is "Not enough money" or "Another project is running" ? ProjectState.Soon
+                : P.ResearchList.Contains(t.Project.Id) ? ProjectState.Ordered
+                : why == "" || !building && !why.StartsWith("Needs rank") ? ProjectState.Open
                 : ProjectState.Locked;
             t.Progress = P.ResearchProgress;
+            t.Place = P.ResearchList.IndexOf(t.Project.Id) + (P.Researching != null ? 2 : 1);
             t.Why = why;
+            var chain = W.Production.Chain(P, t.Project);
+            (t.Price, t.Seconds, t.Steps) = (chain.Sum(u => u.Cost), chain.Sum(u => u.Time), chain.Count);
             t.QueueRedraw();
         }
         foreach (var t in _tiles)
             (t.GetParent() as BranchField)?.QueueRedraw();
+        ShowList();
         _ranks.Empty();
         for (int r = 1; r <= W.Data.Rules.RankThresholds.Length; r++)
             _ranks.AddChild(
@@ -209,34 +232,71 @@ public partial class ResearchScreen : ColorRect
             );
     }
 
+    /// <summary>What is being researched and what comes next. A click takes it off the list.</summary>
+    private void ShowList()
+    {
+        _list.Empty();
+        var ids = P.ResearchList.ToList();
+        if (P.Researching is { } running)
+            ids.Insert(0, running);
+        if (ids.Count == 0)
+            return;
+        var name = Look.Column(2);
+        name.AddChild(Look.Label("IN PROGRESS", 13, Look.Accent, true, HorizontalAlignment.Right));
+        name.AddChild(Look.Label("A click takes\nit off the list", 12, Look.Dim, false, HorizontalAlignment.Right));
+        _list.AddChild(name);
+        for (int i = 0; i < Math.Min(ids.Count, 6); i++)
+        {
+            var u = W.Data.Upgrades[ids[i]];
+            var b = IconButton.Of(104, 96);
+            b.Icon = PhotoOf(u);
+            b.Title = u.Name;
+            b.Corner =
+                P.Researching == u.Id ? $"{(int)(P.ResearchProgress * 100)}%"
+                : i == 0 && P.Money < u.Cost ? "needs money"
+                : "";
+            b.CornerColor = P.Researching == u.Id ? Look.Accent : Look.Warn;
+            b.Badge = P.Researching == u.Id ? "" : (i + 1).ToString();
+            b.Progress = P.Researching == u.Id ? P.ResearchProgress : -1;
+            b.Clicked = b.RightClicked = () => Stop(u);
+            b.TooltipText = "Click to take it off the list. The money comes back.";
+            _list.AddChild(b);
+        }
+    }
+
     /// <summary>The lower strip: what the project does, what it opens, what is missing.</summary>
     private void Detail(UpgradeDef u, Color color)
     {
         _detail.Empty();
         _detail.AddChild(Look.Framed(PhotoOf(u), 156, 100, color));
         var text = Look.Column(3);
-        text.CustomMinimumSize = new Vector2(620, 0);
+        text.CustomMinimumSize = new Vector2(520, 0);
         text.AddChild(Look.Label(u.Name, 21, color.Lightened(0.3f), true));
-        text.AddChild(Look.Paragraph(u.Description, 15, 620));
-        string why = P.Researching == u.Id ? "" : W.Production.WhyNot(P, u);
+        text.AddChild(Look.Paragraph(u.Description, 15, 520));
+        string why = W.Production.WhyNot(P, u);
+        var chain = W.Production.Chain(P, u);
+        bool ordered = ProductionSystem.Ordered(P, u.Id);
         text.AddChild(
             Look.Label(
                 P.Has(u.Id) ? "Finished"
                     : P.Researching == u.Id ? "In progress"
-                    : $"{Look.Money(u.Cost)}   ·   {u.Time:0} seconds" + (why is "" or "Already finished" ? "" : "   ·   " + why),
+                    : ordered ? "On the list. Right-click to cancel."
+                    : $"{Look.Money(chain.Sum(x => x.Cost))}   ·   {chain.Sum(x => x.Time):0} seconds" + (why == "" ? "" : "   ·   " + why),
                 14,
-                P.Has(u.Id) ? Look.Good
+                P.Has(u.Id) || ordered ? Look.Good
                     : why == "" ? Look.Text
                     : Look.Bad,
                 true
             )
         );
+        if (chain.Count > 1)
+            text.AddChild(Look.Label("Together with: " + string.Join(", ", chain.Where(x => x != u).Select(x => x.Name)), 13, Look.Dim));
         _detail.AddChild(text);
         var opens = u.Unlocks.Where(id => P.Arsenal.Contains(id) || W.Data.Operations.ContainsKey(id) || W.Data.Strikes.ContainsKey(id)).ToList();
         if (opens.Count == 0)
             return;
         _detail.AddChild(Look.Label("OPENS", 13, Look.Dim, true));
-        foreach (string id in opens.Take(6))
+        foreach (string id in opens.Take(P.ResearchList.Count > 1 ? 3 : 4))
         {
             var box = Look.Column(2);
             box.AddChild(Look.Framed(W.Data.Operations.TryGetValue(id, out var op) ? Catalogue.PhotoOf(op) : Look.Photo(id, P.Country), 118, 66, Look.Edge));
@@ -260,8 +320,8 @@ public partial class ResearchScreen : ColorRect
 public enum ProjectState
 {
     Locked,
-    Soon,
     Open,
+    Ordered,
     Running,
     Done,
 }
@@ -293,7 +353,16 @@ public partial class ProjectTile : Control
     public ProjectState State;
     public float Progress;
     public string Why = "";
+
+    /// <summary>Its number on the list, from 1.</summary>
+    public int Place;
+
+    /// <summary>Price, time and number of projects, together with everything that has to be finished before.</summary>
+    public int Price,
+        Steps;
+    public float Seconds;
     public Action? Clicked,
+        RightClicked,
         Hovered;
     private bool _over;
 
@@ -314,24 +383,18 @@ public partial class ProjectTile : Control
 
     public override void _GuiInput(InputEvent e)
     {
-        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left } m)
-        {
-            AcceptEvent();
-            if (!m.Pressed)
-                Clicked?.Invoke();
-        }
+        if (e is not InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } m)
+            return;
+        AcceptEvent();
+        if (!m.Pressed)
+            (m.ButtonIndex == MouseButton.Left ? Clicked : RightClicked)?.Invoke();
     }
 
     public override void _Draw()
     {
         Vector2 s = Size;
         var all = new Rect2(Vector2.Zero, s);
-        float light = State switch
-        {
-            ProjectState.Locked => 0.8f,
-            ProjectState.Soon => 0.9f,
-            _ => 1,
-        };
+        float light = State == ProjectState.Locked ? 0.8f : 1;
         DrawRect(all, new Color(0.045f, 0.065f, 0.085f));
         var frame = new Rect2(0, 0, 84, s.Y);
         if (Photo != null)
@@ -365,25 +428,24 @@ public partial class ProjectTile : Control
         {
             ProjectState.Done => ("Finished", Look.Good),
             ProjectState.Running => ($"{(int)(Progress * 100)}%", Look.Accent),
-            ProjectState.Open => ($"${Project.Cost}  ·  {Project.Time:0} s", Look.Accent),
-            ProjectState.Soon => ($"${Project.Cost}  ·  {Project.Time:0} s", Why == "Not enough money" ? Look.Bad : Look.Dim),
-            _ when Why.StartsWith("Needs project: ") => ("First: " + Why[15..], new Color(0.74f, 0.64f, 0.55f)),
+            ProjectState.Ordered => ($"No. {Place} on the list", Look.Accent),
+            ProjectState.Open => ($"${Price}  ·  {Seconds:0} s", Steps > 1 ? Tint.Lightened(0.25f) : Look.Text),
             _ when Why.StartsWith("Needs rank: ") => ("Rank: " + Why[12..], new Color(0.74f, 0.64f, 0.55f)),
-            _ => ($"${Project.Cost}  ·  {Project.Time:0} s", Look.Dim),
+            _ => ($"${Price}  ·  {Seconds:0} s", Look.Dim),
         };
         int small = 13;
         while (small > 11 && Look.Font.GetStringSize(note, HorizontalAlignment.Left, -1, small).X > width)
             small--;
-        if (note.StartsWith("First: ") && second == "" && Look.Font.GetStringSize(note, HorizontalAlignment.Left, -1, small).X > width)
-        {
-            // a long name goes on a line of its own
-            DrawString(Look.Font, new Vector2(x, s.Y - 24), "First:", HorizontalAlignment.Left, width, 12, color);
-            note = note[7..];
-            small = 12;
-        }
         DrawString(Look.Font, new Vector2(x, s.Y - 9), note, HorizontalAlignment.Left, width, small, color);
         if (State == ProjectState.Running)
             DrawRect(new Rect2(0, s.Y - 4, s.X * Progress, 4), Look.Accent);
+        if (State == ProjectState.Open && Steps > 1)
+        {
+            // so many projects are ordered with one click
+            string steps = $"+{Steps - 1}";
+            DrawRect(new Rect2(2, 2, 25, 17), new Color(0, 0, 0, 0.7f));
+            DrawString(Look.Bold, new Vector2(2, 15), steps, HorizontalAlignment.Center, 25, 13, Tint.Lightened(0.3f));
+        }
         if (State == ProjectState.Done)
         {
             DrawCircle(new Vector2(70, 14), 10, new Color(0, 0, 0, 0.7f));
@@ -396,12 +458,12 @@ public partial class ProjectTile : Control
             State switch
             {
                 ProjectState.Done => Look.Good.Darkened(0.35f),
-                ProjectState.Running => Look.Accent,
+                ProjectState.Running or ProjectState.Ordered => Look.Accent,
                 ProjectState.Open => _over ? Colors.White : Tint,
                 _ => _over ? Tint : new Color(0.17f, 0.25f, 0.31f),
             },
             false,
-            State is ProjectState.Open or ProjectState.Running ? 2 : 1
+            State is ProjectState.Open or ProjectState.Ordered or ProjectState.Running ? 2 : 1
         );
     }
 }

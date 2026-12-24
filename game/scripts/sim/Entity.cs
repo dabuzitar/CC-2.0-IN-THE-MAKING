@@ -20,9 +20,13 @@ public enum OrderKind
     Strike,
     ReturnToBase,
     Guard,
+
+    /// <summary>Holds a post in a secured area.</summary>
+    Secure,
 }
 
-public readonly record struct Order(OrderKind Kind, Vector2 Pos = default, int Target = 0, string Id = "", Vector2 Pos2 = default)
+/// <param name="Pace">Greatest speed on the way, so that a group stays together. 0 = as fast as possible.</param>
+public readonly record struct Order(OrderKind Kind, Vector2 Pos = default, int Target = 0, string Id = "", Vector2 Pos2 = default, float Pace = 0)
 {
     public static readonly Order Idle = new(OrderKind.Idle);
 }
@@ -173,12 +177,14 @@ public sealed class AirPart
     public float Airtime,
         Hurry;
 
-    /// <summary>Hard turn away from a missile: seconds left and direction.</summary>
+    /// <summary>Hard turn away from a missile: seconds left and direction. On the way to the target a pilot only does it a few times.</summary>
     public float Dodge;
+    public int Dodges;
     public int DodgeSide = 1;
 
-    /// <summary>Corner of the way between stand and runway.</summary>
+    /// <summary>Corner of the way between stand and runway, and where the paved link lies that it takes off the runway.</summary>
     public int Corner;
+    public float Link;
 
     /// <summary>Way home: fast inbound, a hard turn above the field that burns off speed, then the landing pattern.</summary>
     public Homeward Home;
@@ -243,8 +249,15 @@ public sealed class ConvoyPart
 
 public sealed class SuperPart
 {
+    /// <summary>Missiles in stock: every launch takes a share of it, and it fills up again by itself.</summary>
     public float Charge;
     public bool Ready => Charge >= 1;
+
+    /// <summary>The lids stand open until this step: they open before a launch and close after it.</summary>
+    public int OpenUntil;
+
+    /// <summary>Enough in stock for this strike.</summary>
+    public bool Can(StrikeDef s) => Charge >= s.Charge - 0.001f;
 }
 
 public sealed class Entity
@@ -295,6 +308,29 @@ public sealed class Entity
     public int StuckTicks;
     public Vector2 LastCheckPos;
 
+    /// <summary>The least distance to the goal so far, and when that was.</summary>
+    public float Closest;
+    public int ClosestTick;
+
+    // driving
+    /// <summary>The point on a shared route that it steers for, and the tick when it looks for the next one.</summary>
+    public Vector2 Aim;
+    public int AimTick;
+
+    /// <summary>How quickly it turns at the moment, rad/s.</summary>
+    public float Yaw;
+
+    /// <summary>Angle by which it steers around somebody, and the speed that whoever drives in front allows.</summary>
+    public float Sidestep,
+        Headway = float.MaxValue;
+    public bool Reverse;
+
+    /// <summary>When it was last asked to step aside.</summary>
+    public int AskedTick = -9999;
+
+    /// <summary>The secured area that it protects, or 0.</summary>
+    public int AreaId;
+
     /// <summary>On a long march, away from any enemy.</summary>
     public bool Marching;
 
@@ -337,8 +373,15 @@ public sealed class Entity
     public float CaptureProgress;
     public int CapturingBy = -1;
 
-    /// <summary>Bit per player: can that player see this entity right now?</summary>
-    public uint SeenBy;
+    /// <summary>Bit per player: can that player see this entity well enough to aim at it, and is it in the picture at all?</summary>
+    public uint SeenBy,
+        ShownTo;
+
+    /// <summary>For every player the tick until which this entity stays in the picture after it was seen or has attacked.</summary>
+    public int[] SpottedUntil = [];
+
+    /// <summary>Active protection: from this tick on it can stop the next missile.</summary>
+    public int ShieldReadyAt;
 
     /// <summary>How many shots are already on their way, to avoid wasting ammunition.</summary>
     public float IncomingDamage;

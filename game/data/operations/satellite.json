@@ -6,10 +6,10 @@
     "amount": 6, "group": "satellites", "requires": ["satelliteUplink"]
   },
   {
-    "id": "live_feed", "name": "Live Feed",
-    "description": "Full satellite picture of the enemy base for 35 seconds, whatever your intelligence.",
-    "section": "satellite", "effect": "liveFeed", "target": "none", "cost": 1000, "cooldown": 170, "seconds": 35,
-    "amount": 8, "rank": 2, "group": "satellites", "requires": ["satelliteUplink"]
+    "id": "discovery_scan", "name": "Discovery Scan",
+    "description": "Shows every enemy on the whole map for 20 seconds. Again every 60 seconds.",
+    "section": "satellite", "effect": "discover", "target": "none", "cost": 0, "cooldown": 60, "seconds": 20,
+    "amount": 3, "group": "satellites", "requires": ["satelliteUplink"]
   },
   {
     "id": "satellite_jam", "name": "Blind Their Satellites",

@@ -8,7 +8,8 @@ namespace Meridian.View;
 /// <param name="Way">Direction of flight.</param>
 /// <param name="Target">0 = close to the missile, 1 = wide view of the target.</param>
 /// <param name="Chase">Flies right behind an aircraft instead of looking down on it.</param>
-public readonly record struct Framing(Vector3 At, Vector3 Way, float Target, bool Chase = false);
+/// <param name="Stand">The camera stands still at this place and only turns.</param>
+public readonly record struct Framing(Vector3 At, Vector3 Way, float Target, bool Chase = false, Vector3? Stand = null);
 
 /// <summary>One thing worth a live picture. The reporter fills it in.</summary>
 public sealed class Report
@@ -25,6 +26,9 @@ public sealed class Report
     public Func<Framing?> Where = () => null;
     public Func<string>? Status;
 
+    /// <summary>What the main camera can fly along with when the picture is clicked.</summary>
+    public Func<Ride?>? Ride;
+
     /// <summary>Metres between camera and missile, and between camera and target.</summary>
     public float Close = 62,
         Wide = 90;
@@ -40,6 +44,7 @@ public partial class LiveCamera : SubViewport
         _way = Vector3.Right;
     private float _over;
     private bool _chase;
+    private Vector3? _stand;
     private int _frame;
     private Camera3D _camera = null!;
     private BattleScene _s = null!;
@@ -75,6 +80,7 @@ public partial class LiveCamera : SubViewport
         _over = 0;
         _way = Flat(scene.Way) ?? _way;
         _chase = scene.Chase;
+        _stand = scene.Stand;
         _offset = Offset(scene.Target);
         At = scene.At;
         _s.SecondCamera = _camera;
@@ -124,6 +130,15 @@ public partial class LiveCamera : SubViewport
 
     private void Place()
     {
+        if (_stand is { } stand)
+        {
+            // like a reporter with a long lens: the further away it gets, the closer the picture
+            float far = MathF.Max(1, stand.DistanceTo(At));
+            _camera.Fov = Math.Clamp(Mathf.RadToDeg(2 * MathF.Atan(38 / far)), 7, 46);
+            _camera.LookAtFromPosition(stand, At, Vector3.Up);
+            return;
+        }
+        _camera.Fov = 42;
         Vector3 eye = At + _offset;
         eye.Y = MathF.Max(eye.Y, _s.World.Map.SurfaceAt(_s.World.Map.Clamp(eye.ToSim(), 0)) + (_chase ? 4 : 12));
         _camera.LookAtFromPosition(eye, _chase ? At + _way * Report!.Close * 0.6f : At, Vector3.Up);

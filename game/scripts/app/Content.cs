@@ -70,6 +70,24 @@ public static class Content
         return img.IsEmpty() ? null : img;
     }
 
+    /// <summary>Several pictures of 512 x 512 dots that a shader uses as one texture with layers.</summary>
+    public static Texture2DArray Layers(string folder, string[] names, string ending)
+    {
+        var images = new Godot.Collections.Array<Image>();
+        foreach (string n in names)
+        {
+            var img = LoadImage(folder + n + ending) ?? Image.CreateEmpty(512, 512, false, Image.Format.Rgba8);
+            img.Convert(Image.Format.Rgba8);
+            if (img.GetWidth() != 512 || img.GetHeight() != 512)
+                img.Resize(512, 512, Image.Interpolation.Lanczos);
+            img.GenerateMipmaps();
+            images.Add(img);
+        }
+        var array = new Texture2DArray();
+        array.CreateFromImages(images);
+        return array;
+    }
+
     /// <summary>Loads a texture once and keeps it. The name has no file ending.</summary>
     public static ImageTexture? Texture(string relative, bool mipmaps = true)
     {

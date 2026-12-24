@@ -39,10 +39,10 @@
   },
   {
     "id": "heli_missile", "flight": "laser_missile", "name": "Helicopter anti-armour missile",
-    "damage": "antiTank", "power": 115, "splash": 2.5,
-    "range": 340, "reload": 3.2,
+    "damage": "antiTank", "power": 220, "splash": 2.5,
+    "range": 420, "reload": 3.2,
     "projectile": "missile", "speed": 330, "thrust": 160, "mass": 48, "turn": 16,
-    "effect": "small", "sound": "missile"
+    "effect": "small", "sound": "missile", "destroys": ["light", "heavy"]
   },
   {
     "id": "heli_rockets", "flight": "rocket", "name": "Rocket pods",
@@ -53,17 +53,17 @@
   },
   {
     "id": "drone_missile", "flight": "laser_missile", "name": "Light drone missile",
-    "damage": "antiTank", "power": 105, "splash": 3,
-    "range": 300, "reload": 4.6,
+    "damage": "antiTank", "power": 180, "splash": 3,
+    "range": 340, "reload": 5,
     "projectile": "missile", "speed": 230, "thrust": 130, "mass": 22, "turn": 16,
-    "effect": "small", "sound": "missile"
+    "effect": "small", "sound": "missile", "destroys": ["light", "heavy"]
   },
   {
     "id": "drone_missile_heavy", "flight": "laser_missile", "name": "Drone missile",
-    "damage": "antiTank", "power": 150, "splash": 4,
-    "range": 420, "reload": 4.4,
+    "damage": "antiTank", "power": 240, "splash": 4,
+    "range": 460, "reload": 4.4,
     "projectile": "missile", "speed": 330, "thrust": 160, "mass": 48, "turn": 16,
-    "effect": "small", "sound": "missile"
+    "effect": "small", "sound": "missile", "destroys": ["light", "heavy"]
   },
   {
     "id": "drone_charge", "name": "Flying charge",

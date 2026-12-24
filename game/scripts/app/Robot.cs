@@ -41,6 +41,7 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
             HandleInputLocally = true,
         };
         host.AddChild(_view);
+        _view.NotifyMouseEntered(); // otherwise mouse movements without a button are not passed on
         RenderingServer.ViewportSetMeasureRenderTime(_view.GetViewportRid(), true);
         Settings.Now.AutoLevel = int.Parse(A("level", "4"));
         Settings.Now.Computer = Hardware.Fingerprint;
@@ -202,6 +203,13 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
                 break;
             case "intel":
                 Scene!.Player.Intel[1] = F(a);
+                break;
+            // charge:<share> fills all our silos
+            case "charge":
+                foreach (var e in Scene!.World.Entities)
+                    if (e.Super != null && e.Owner == Scene.Me)
+                        e.Super.Charge = F(a);
+                await Frame(2);
                 break;
             case "know":
                 foreach (string u in Scene!.World.Data.Upgrades.Keys)

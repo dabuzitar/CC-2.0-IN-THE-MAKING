@@ -40,9 +40,11 @@ public partial class GroundMesh : Node3D
     private readonly float[] _reach = new float[Steps.Length];
 
     /// <param name="fine">Up to this distance the ground is drawn with every height point.</param>
-    public void Setup(GameMap map, Material soil, float fine)
+    /// <param name="mountains">Height of the mountains on the horizon in metres, 0 for none.</param>
+    public void Setup(GameMap map, Material soil, float fine, float mountains)
     {
         _map = map;
+        _horizon = mountains;
         (_reach[0], _reach[1], _reach[2], _reach[3]) = (fine, fine * 2.6f, fine * 9, float.MaxValue);
         for (int y = 0; y < map.H; y += Span)
         for (int x = 0; x < map.W; x += Span)
@@ -164,7 +166,38 @@ public partial class GroundMesh : Node3D
         return i > last ? 2 * last - i : i;
     }
 
-    private float Corner(int x, int y) => _map.Heights[Mirror(y, _map.Rows - 1) * _map.Row + Mirror(x, _map.Row - 1)];
+    /// <summary>Height of the ground, also far beyond the border: open sea where the border lies in the water, otherwise level land and then mountains.</summary>
+    private float Corner(int x, int y)
+    {
+        float h = _map.Heights[Mirror(y, _map.Rows - 1) * _map.Row + Mirror(x, _map.Row - 1)];
+        int ix = Math.Clamp(x, 0, _map.Row - 1),
+            iy = Math.Clamp(y, 0, _map.Rows - 1);
+        float out2 = (x - ix) * (float)(x - ix) + (y - iy) * (float)(y - iy);
+        if (out2 <= 0)
+            return h;
+        float far = MathF.Sqrt(out2) * GameMap.Step;
+        // the coast does not run on in a straight line
+        int bend = (int)(MathF.Sin(far / 260) * MathF.Min(far * 0.22f, 190) / GameMap.Step);
+        float border = _map.Heights[Math.Clamp(iy + bend, 0, _map.Rows - 1) * _map.Row + Math.Clamp(ix + bend, 0, _map.Row - 1)],
+            sea = Math.Clamp((1.5f - border) / 6, 0, 1) * Math.Clamp(far / 60, 0, 1);
+        if (_horizon > 0 && far > 1500)
+        {
+            float px = x * GameMap.Step,
+                py = y * GameMap.Step,
+                ridge = 1 - MathF.Abs(_rough.GetNoise2D(px, py)) * 2.2f;
+            h += MathF.Max(0, ridge) * (0.55f + 0.45f * _rough.GetNoise2D(py * 3 + 900, px * 3)) * _horizon * Mathf.SmoothStep(1500, 4200, far);
+        }
+        return Mathf.Lerp(h, -16, sea);
+    }
+
+    private float _horizon;
+    private readonly FastNoiseLite _rough = new()
+    {
+        Seed = 11,
+        NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth,
+        Frequency = 1f / 2600,
+        FractalOctaves = 4,
+    };
 
     /// <summary>
     /// Height for a shape with squares of this size. Far land has squares wider than a stream. There the ground stays

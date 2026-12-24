@@ -17,7 +17,7 @@
     "projectile": "bullet", "burst": 3, "burstDelay": 0.09, "effect": "spark", "sound": "silenced"
   },
   {
-    "id": "raider_launcher", "flight": "grenade_rocket", "name": "Folding rocket launcher", "damage": "antiTank", "power": 64, "range": 76, "reload": 5.0,
+    "id": "raider_launcher", "flight": "grenade_rocket", "name": "Folding rocket launcher", "damage": "antiTank", "power": 170, "range": 90, "reload": 5.0,
     "projectile": "rocket", "splash": 2, "speed": 200, "spread": 2, "effect": "small", "sound": "rocket"
   },
   {
@@ -30,15 +30,15 @@
     "sound": "charge"
   },
   {
-    "id": "shoulder_rocket", "flight": "grenade_rocket", "name": "Shoulder rocket", "damage": "antiTank", "power": 76, "range": 82, "reload": 3.3,
+    "id": "shoulder_rocket", "flight": "grenade_rocket", "name": "Shoulder rocket", "damage": "antiTank", "power": 205, "range": 95, "reload": 4,
     "projectile": "rocket", "splash": 2.2, "speed": 220, "spread": 2, "effect": "small", "sound": "rocket"
   },
   {
-    "id": "guided_team_missile", "flight": "antitank", "name": "Guided anti-armour missile", "damage": "antiTank", "power": 98, "range": 150,
-    "reload": 3.8, "projectile": "missile", "splash": 2, "speed": 170, "effect": "small", "sound": "missile"
+    "id": "guided_team_missile", "flight": "antitank", "name": "Guided anti-armour missile", "damage": "antiTank", "power": 220, "range": 270,
+    "reload": 6.5, "projectile": "missile", "splash": 2, "speed": 200, "effect": "small", "sound": "missile", "destroys": ["light", "heavy"]
   },
   {
-    "id": "shoulder_sam", "flight": "manpad", "name": "Shoulder air-defence missile", "damage": "antiAir", "power": 95, "range": 850,
+    "id": "shoulder_sam", "flight": "manpad", "name": "Shoulder air-defence missile", "damage": "antiAir", "power": 105, "range": 900,
     "reload": 3.0, "projectile": "missile", "splash": 3, "speed": 700, "hitsGround": false, "hitsSea": false,
     "hitsAir": true, "effect": "airburst", "sound": "missile"
   }

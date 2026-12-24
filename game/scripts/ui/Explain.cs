@@ -44,11 +44,13 @@ public static class Explain
         foreach (
             var weapon in d
                 .Weapons.Select(m => data.Weapons[m.Weapon])
-                .Concat(d.Strikes.Where(id => id is "precision" or "carpet" or "sea").Select(id => data.Weapons[data.Strikes[id].Weapon]))
+                .Concat(d.Strikes.Where(id => id is "precision" or "iron" or "sea").Select(id => data.Weapons[data.Strikes[id].Weapon]))
         )
         {
             if (weapon.Intercepts.Length > 0)
                 return weapon.HitsAir ? "Shoots down missiles and aircraft" : "Shoots down missiles";
+            if (weapon.Destroys.Contains(ArmorClass.Heavy))
+                return "One missile destroys one tank";
             foreach (var (armor, factor) in data.Rules.DamageTable[weapon.Damage])
             {
                 bool hits =

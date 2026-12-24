@@ -256,6 +256,9 @@ public sealed class WeaponDef
     public float HazardSeconds { get; set; }
     public float HazardDamage { get; set; }
 
+    /// <summary>One direct hit destroys units with this armour, however strong they are.</summary>
+    public ArmorClass[] Destroys { get; set; } = [];
+
     /// <summary>How hard this projectile is to shoot down (0 easy, 1 impossible).</summary>
     public float Evasion { get; set; }
 
@@ -298,6 +301,9 @@ public sealed class WeaponDef
 
     /// <summary>Metres above ground or water that a cruise missile keeps.</summary>
     public float Height { get; set; } = 28;
+
+    /// <summary>One direct hit is enough for this target.</summary>
+    public bool Ends(EntityDef t) => Destroys.Length > 0 && !t.IsBuilding && System.Array.IndexOf(Destroys, t.Armor) >= 0;
 }
 
 public sealed class MountDef
@@ -319,10 +325,13 @@ public sealed class MountDef
 
 public sealed class SuperWeaponDef
 {
+    /// <summary>The first missile of this silo.</summary>
     public string Strike { get; set; } = "";
 
-    /// <summary>Other warheads the player may choose once they are researched.</summary>
+    /// <summary>Stronger ones the player may choose once they are researched, the strongest first.</summary>
     public string[] Also { get; set; } = [];
+
+    /// <summary>Seconds until an empty silo is full.</summary>
     public float ChargeSeconds { get; set; } = 240;
 
     public bool Fits(string strike) => Strike == strike || System.Array.IndexOf(Also, strike) >= 0;
@@ -379,6 +388,9 @@ public sealed class EntityDef
 
     /// <summary>Range at which aircraft show up even without line of sight.</summary>
     public float RadarRange { get; set; }
+
+    /// <summary>Shoots down guided missiles just before they hit, once in so many seconds. 0 = only after research.</summary>
+    public float Protection { get; set; }
 
     /// <summary>Radius in which hostile guided weapons lose accuracy.</summary>
     public float JamRange { get; set; }
@@ -455,6 +467,10 @@ public sealed class StrikeDef
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
     public string BestAgainst { get; set; } = "";
+
+    /// <summary>Short name for narrow buttons; empty = the full name.</summary>
+    public string Short { get; set; } = "";
+    public string Label => Short != "" ? Short : Name;
     public StrikeMethod Method { get; set; }
     public StrikePattern Pattern { get; set; }
     public RuleGroup Group { get; set; }
@@ -473,6 +489,9 @@ public sealed class StrikeDef
     /// <summary>Price of one round.</summary>
     public int Cost { get; set; }
 
+    /// <summary>Silos: share of the missiles in stock that one launch takes. 1 = everything.</summary>
+    public float Charge { get; set; } = 1;
+
     /// <summary>Seconds before the same strike can be ordered again.</summary>
     public float Cooldown { get; set; }
 }
@@ -487,7 +506,9 @@ public enum OperationTarget
 public enum OperationEffect
 {
     Reveal,
-    LiveFeed,
+
+    /// <summary>Shows every enemy on the whole map for some seconds.</summary>
+    Discover,
     StealMoney,
     StealPlans,
     Blackout,
@@ -565,6 +586,9 @@ public sealed class UpgradeDef : BonusDef
 
     /// <summary>Command rank that is needed.</summary>
     public int Rank { get; set; } = 1;
+
+    /// <summary>Whose photograph it shows when it has none of its own.</summary>
+    public string Photo { get; set; } = "";
 
     /// <summary>Ids of units, buildings, strikes and operations that only work after this project.</summary>
     public string[] Unlocks { get; set; } = [];

@@ -15,6 +15,7 @@ public partial class Hud : Control
 {
     public const int BarHeight = 236,
         RadarSize = 296,
+        SkyHeight = 44,
         CardWidth = 442;
 
     private BattleScene _s = null!;
@@ -37,7 +38,8 @@ public partial class Hud : Control
     private LivePicture _livePicture = null!;
     private HBoxContainer _tipBody = null!;
     private Item? _tipItem;
-    private Button _satellite = null!;
+    private SkyBar _sky = null!;
+    private Button _tree = null!;
     private Control? _window;
     private ResearchScreen? _research;
     private readonly List<Action> _live = [];
@@ -118,6 +120,7 @@ public partial class Hud : Control
         _c.Changed += OnSelection;
         _c.SectionWanted += s => Open(s);
         _c.ResearchWanted += Research;
+        _c.ScanWanted += _sky.Find;
         _c.MenuWanted += PauseMenu;
         scene.Happened += OnEvent;
         Resized += Fit;
@@ -194,12 +197,12 @@ public partial class Hud : Control
             _tabs[s] = b;
             tabs.AddChild(b.Grow());
         }
-        var tree = Look.Button("RESEARCH", Research, 15, new Color("#d08bff"));
-        tree.Icon = Look.Icon("glyph_rank");
-        tree.AddThemeConstantOverride("icon_max_width", 30);
-        tree.TooltipText = "The research tree: new weapons, better weapons and secret projects (F6)";
-        tree.CustomMinimumSize = new Vector2(150, 34);
-        tabs.AddChild(tree);
+        _tree = Look.Button("RESEARCH", Research, 15, new Color("#d08bff"));
+        _tree.Icon = Look.Icon("glyph_rank");
+        _tree.AddThemeConstantOverride("icon_max_width", 30);
+        _tree.TooltipText = "New weapons, better weapons and secret projects (F6)";
+        _tree.CustomMinimumSize = new Vector2(168, 34);
+        tabs.AddChild(_tree);
         var content = Look.Row(10).Grow(true, true);
         middle.AddChild(content);
         _side = Look.Column(1);
@@ -233,16 +236,13 @@ public partial class Hud : Control
         frame.OffsetBottom = -6;
         frame.AddChild(_map = new Minimap());
         _map.Setup(_s, _c, Goals);
-        _satellite = Look.Button("", () => _s.SetSatellite(!_s.SatelliteView), 14);
-        _satellite.Icon = Look.Icon("glyph_satellite");
-        _satellite.AddThemeConstantOverride("icon_max_width", 34);
-        _satellite.TooltipText = "Satellite view (Tab)";
-        AddChild(_satellite);
-        _satellite.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
-        _satellite.OffsetLeft = 12;
-        _satellite.OffsetTop = -RadarSize;
-        _satellite.OffsetRight = 68;
-        _satellite.OffsetBottom = -RadarSize + 34;
+        AddChild(_sky = new SkyBar());
+        _sky.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomLeft);
+        _sky.OffsetLeft = 6;
+        _sky.OffsetTop = -RadarSize - 10 - SkyHeight;
+        _sky.OffsetRight = RadarSize + 6;
+        _sky.OffsetBottom = -RadarSize - 10;
+        _sky.Setup(_s, _c);
     }
 
     private void BuildTip()
@@ -444,7 +444,9 @@ public partial class Hud : Control
         if (facts != "")
             text.AddChild(Look.Paragraph(facts, 14, 560, Look.Dim));
         if (st.Why != "")
-            text.AddChild(Look.Label(st.Why, 15, st.Why is "In progress" or "Finished" ? Look.Good : Look.Bad, true));
+            text.AddChild(Look.Label(st.Why, 15, Look.Bad, true));
+        if (st.Locked && Shortcut.Offer(_s, item.Id) is { Length: > 0 } offer)
+            text.AddChild(Look.Label(offer, 15, Look.Accent, true));
         _tip.ResetSize();
         _tip.OffsetBottom = -BarHeight - 10;
         _tip.OffsetTop = _tip.OffsetBottom;
@@ -547,7 +549,7 @@ public partial class Hud : Control
                             $"{foe.Country.Name}: {p.IntelLevel(foe.Id) switch { 0 => "nothing", 1 => "rough picture", 2 => "buildings", 3 => "buildings and units", _ => "everything, live" }}";
                     });
                 }
-                _side.AddChild(Look.Paragraph("More knowledge lets satellites zoom in closer and shows more on the radar.", 12, 192, Look.Dim));
+                _side.AddChild(Look.Paragraph("The more we know, the more of the enemy stays on the radar.", 12, 192, Look.Dim));
                 break;
             case Section.Defence:
                 _side.AddChild(Look.Label("READY FOR DEFENCE", 12, Look.Of(Section.Defence), true));
@@ -562,13 +564,11 @@ public partial class Hud : Control
                 _side.AddChild(state);
                 _live.Add(() =>
                     state.Text =
-                        !w.Owns(p.Id, Role.SatelliteUplink) ? "Build a Satellite Ground Station to see enemy bases from orbit."
-                        : w.Tick < p.SatelliteJamUntil ? "Our satellites are blinded!"
-                        : p.Blackout ? "No electricity for the ground station."
-                        : "Connected. How close you can zoom depends on your intelligence."
+                        !w.Owns(p.Id, Role.SatelliteUplink) ? "Build a Space Centre. From orbit you then see every enemy base, unit and city live."
+                        : w.Tick < p.SatelliteJamUntil ? "The enemy has blinded our satellites for a while!"
+                        : p.Blackout ? "No electricity for the Space Centre."
+                        : "Connected. Press Tab, or the button above the radar: everything on the map is shown live."
                 );
-                var view = Look.Button("SATELLITE VIEW  (Tab)", () => _s.SetSatellite(!_s.SatelliteView), 14, Look.Of(Section.Satellite));
-                _side.AddChild(view);
                 break;
         }
         foreach (var a in _live)
@@ -609,29 +609,12 @@ public partial class Hud : Control
         _slow = 0.3;
         foreach (var a in _live)
             a();
-        bool uplink = _s.World.Owns(_s.Me, Role.SatelliteUplink);
-        _satellite.Disabled = !uplink && !_s.SatelliteView;
-        _satellite.TooltipText = _satellite.Disabled ? "Needs a Satellite Ground Station" : "Satellite view (Tab)";
+        var p = _s.Player;
+        _tree.Text = p.Researching != null ? $"RESEARCH {(int)(p.ResearchProgress * 100)}%" : "RESEARCH";
     }
 
-    /// <summary>The better our intelligence about the owner of a place, the closer the satellite may look.</summary>
-    private void SatelliteFloor()
-    {
-        var (w, p) = (_s.World, _s.Player);
-        var focus = _s.Rig.Focus.ToSim();
-        if (_s.SeeAll || w.Vision.Visible(p.Id, focus))
-        {
-            _s.Rig.SatelliteFloor = 60;
-            return;
-        }
-        var near = w.Fighters.Where(f => f.Team != p.Team).OrderBy(f => V2.Distance(f.Home, focus)).FirstOrDefault();
-        int level =
-            !w.Owns(p.Id, Role.SatelliteUplink) || p.Blackout || w.Tick < p.SatelliteJamUntil ? 0
-            : w.Tick < p.LiveFeedUntil ? 4
-            : near == null ? 0
-            : p.IntelLevel(near.Id);
-        _s.Rig.SatelliteFloor = new[] { 900f, 620, 400, 240, 90 }[level];
-    }
+    /// <summary>With a working Space Centre the satellite looks at everything from close up, without one only at places we can see anyway.</summary>
+    private void SatelliteFloor() => _s.Rig.SatelliteFloor = _s.Live || _s.World.Vision.Visible(_s.Me, _s.Rig.Focus.ToSim()) ? 90 : 560;
 
     /// <summary>Opens or closes the research tree. The battle waits meanwhile.</summary>
     public void Research()

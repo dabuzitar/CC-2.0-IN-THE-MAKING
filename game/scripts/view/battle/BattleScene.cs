@@ -33,6 +33,7 @@ public partial class BattleScene : Node3D
     public Camera3D? SecondCamera;
     public SoundBoard Audio = null!;
     public Flyovers Flyovers = null!;
+    public Sights Sights = null!;
 
     /// <summary>0..1 between the last two rule steps.</summary>
     public float Alpha { get; private set; }
@@ -83,6 +84,7 @@ public partial class BattleScene : Node3D
         Rig.Setup(world.Map, world.Players[me].Home);
         Shots = new ProjectileView(this);
         Units = new UnitRenderer(this);
+        Sights = new Sights(this);
         Paint.SetArmies(world.Players, TeamColor);
 
         Night = world.Settings.Time switch
@@ -227,8 +229,10 @@ public partial class BattleScene : Node3D
                 run();
             }
         Rig.Update(real);
+        Sights.Update(real);
         RefreshFog(false);
         BlendFog(real);
+        LivePicture();
         Sky.Update(dt, Rig.Focus, Rig.Camera.GlobalPosition);
         Hazards(dt);
         Flybys();
@@ -277,8 +281,21 @@ public partial class BattleScene : Node3D
     {
         SatelliteView = on;
         Rig.SetSatellite(on);
-        Paint.Share("satellite", on ? 1f : 0f);
         Sky.FromOrbit(on);
+        LivePicture();
+    }
+
+    /// <summary>Our satellites are looking at this moment: everything on the map is seen from above as it is right now.</summary>
+    public bool Live => SatelliteView && (SeeAll || World.Vision.SatellitesWork(Me));
+
+    private bool _live;
+
+    private void LivePicture()
+    {
+        if (Live == _live)
+            return;
+        _live = Live;
+        Paint.Share("satellite", _live ? 1f : 0f);
     }
 
     /// <summary>Brings ground and plants up to date after the rules ran without being watched.</summary>

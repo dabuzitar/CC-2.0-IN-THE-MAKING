@@ -14,6 +14,9 @@ using Meridian.Sim;
 //   dotnet run -c Release --project tests -- mirror doctrine      (or artillery, economy, intelligence, special, arsenal)
 //   dotnet run -c Release --project tests -- launches             (when do the big missiles fly?)
 //   dotnet run -c Release --project tests -- strikes              (what does every strike do to an undefended base?)
+//   dotnet run -c Release --project tests -- march [units]        (does an army drive straight, smoothly and without pushing?)
+//   dotnet run -c Release --project tests -- guard                (does a secured area hold? posts, intruders, return, jets in turns)
+//   dotnet run -c Release --project tests -- sky [rounds] [jets|missiles] [tech]  (what gets through the air defence of a base, with or without research?)
 //   dotnet run -c Release --project tests -- operations           (what changes after every special operation?)
 //   dotnet run -c Release --project tests -- flight [unit] [file] (do aircraft obey the laws of flight? writes the track of one unit to a file)
 //   dotnet run -c Release --project tests -- arena [unit]         (what each unit is worth for its price)
@@ -52,7 +55,7 @@ switch (Arg(0, "check"))
     case "sides":
         return Sides(int.Parse(Arg(1, "240")), int.Parse(Arg(2, "9000")));
     case "sky":
-        return Sky(int.Parse(Arg(1, "8")));
+        return Sky(int.Parse(Arg(1, "8")), Arg(2, ""), Arg(3, "") == "tech");
     case "idle":
         return Idle(int.Parse(Arg(1, "6")));
     case "launches":
@@ -61,6 +64,10 @@ switch (Arg(0, "check"))
         return Flight(Arg(1, ""), Arg(2, ""), Arg(3, ""), Arg(4, "medium"));
     case "strikes":
         return Strikes();
+    case "march":
+        return March(int.Parse(Arg(1, "60")));
+    case "guard":
+        return GuardTest();
     case "operations":
         return Operations();
     case "mirror":
@@ -157,17 +164,19 @@ void Single()
 void Maps()
 {
     string[] places = ["averica", "polavia", "japora", "indara", "aegyra", "brazura", "chilena_alta", "norveig", "rusovia", "danmere", "thaimara"];
-    if (args.Length > 1)
+    if (args.Length > 1 && args[1] != "all")
         places = [args[1]];
-    var jobs = places
-        .Where(data.Countries.ContainsKey)
-        .SelectMany(p => (args.Length > 2 ? new[] { args[2] } : new[] { "small", "medium", "large" }).Select(s => (p, s)))
-        .ToList();
+    string[] sizes = args.Length > 2 && args[2] != "all" ? [args[2]] : ["small", "medium", "large"];
+    int players = int.Parse(Arg(3, "2"));
+    string pictures = Arg(4, "");
+    var jobs = places.Where(data.Countries.ContainsKey).SelectMany(p => sizes.Select(s => (p, s))).ToList();
     var lines = new ConcurrentBag<string>();
     Parallel.ForEach(jobs, parallel, j =>
     {
         var clock = Stopwatch.StartNew();
-        var m = MapGenerator.Create(data.Countries[j.p], data.Biomes[data.Countries[j.p].Biome], j.s, 2, 77);
+        var m = MapGenerator.Create(data.Countries[j.p], data.Biomes[data.Countries[j.p].Biome], j.s, players, 77);
+        if (pictures != "")
+            Paint(m, Path.Combine(pictures, $"{j.p}_{j.s}_{players}.ppm"));
         lines.Add(
             $"{j.p, -13} {j.s, -7} {m.Layout, -8} {m.W}x{m.H}, bases {Vector2.Distance(m.Starts[0], m.Starts[1]):0} m apart, trees {m.Props.Count(p => p.Kind == 0)}, bushes {m.Props.Count(p => p.Kind == 1)}, rocks {m.Props.Count(p => p.Kind == 2)}, houses {m.CityBuildings.Count}, zones {m.Zones.Count} ({string.Join(" ", m.Zones.Select(z => $"{z.Extent:0}"))}), roads {m.Roads.Count}, bridges {m.Bridges.Count}, heights {m.Heights.Min():0} to {m.Heights.Max():0} m, {clock.ElapsedMilliseconds} ms, attempts {m.Attempts}{(m.Flaw == "" ? "" : ", WRONG: " + m.Flaw)}"
         );
@@ -177,13 +186,308 @@ void Maps()
 }
 
 // Every class of ship sails from its own harbour to the enemy's, and back below the bridge in the middle.
+/// <summary>A plan of a map as a picture: water, land, roads, houses, woods, bases, harbours, fields and wells.</summary>
+void Paint(GameMap m, string file)
+{
+    var rgb = new byte[m.W * m.H * 3];
+    void Dot(int x, int y, int r, int g, int b)
+    {
+        if (!m.Inside(x, y))
+            return;
+        int i = m.Index(x, y) * 3;
+        (rgb[i], rgb[i + 1], rgb[i + 2]) = ((byte)r, (byte)g, (byte)b);
+    }
+    for (int i = 0; i < m.W * m.H; i++)
+    {
+        int light = (int)Math.Clamp(m.HeightAt(m.Center(i)) * 5, -40, 90);
+        var (r, g, b) = m.Kind[i] switch
+        {
+            Ground.Water => (24, 70, 120),
+            Ground.Shallow => (70, 140, 170),
+            Ground.Beach => (214, 196, 140),
+            Ground.Cliff => (90, 80, 76),
+            Ground.Road => (60, 60, 64),
+            Ground.Bridge => (230, 90, 60),
+            Ground.Urban => (170, 165, 160),
+            _ => (80 + light, 120 + light, 60 + light / 2),
+        };
+        Dot(i % m.W, i / m.W, r, g, b);
+    }
+    foreach (var t in m.Props.Where(t => t.Kind == 0))
+        Dot((int)(t.Pos.X / GameMap.Cell), (int)(t.Pos.Y / GameMap.Cell), 30, 70, 30);
+    void Disc(Vector2 at, int size, int r, int g, int b)
+    {
+        for (int y = -size; y <= size; y++)
+        for (int x = -size; x <= size; x++)
+            if (x * x + y * y <= size * size)
+                Dot((int)(at.X / GameMap.Cell) + x, (int)(at.Y / GameMap.Cell) + y, r, g, b);
+    }
+    foreach (var s in m.Starts)
+        Disc(s, 8, 255, 40, 40);
+    foreach (var h in m.Harbours)
+        Disc(h, 5, 255, 255, 255);
+    foreach (var f in m.Fields)
+        Disc(f.Pos, 2, 255, 220, 0);
+    foreach (var o in m.OilWells)
+        Disc(o, 2, 10, 10, 10);
+    using var file2 = File.Create(file);
+    file2.Write(System.Text.Encoding.ASCII.GetBytes($"P6 {m.W} {m.H} 255\n"));
+    file2.Write(rgb);
+}
+
+// An army crosses the land, drives into a town and comes back. How straight is its way, how often do vehicles touch each other,
+// how much do they slide sideways, and how sharply do they turn?
+int March(int count)
+{
+    var lines = new ConcurrentBag<string>();
+    string[] mix =
+    [
+        "tank_citadel",
+        "tank_granit",
+        "ifv_tracked",
+        "ifv_wheeled",
+        "scout_car",
+        "inf_rifle",
+        "inf_rifle",
+        "inf_guided",
+        "aa_wheeled",
+        "howitzer_tracked",
+        "tank_civet",
+        "heavy_rampart",
+        "inf_rifle",
+        "rockets_light",
+        "apc",
+    ];
+    Parallel.ForEach(new[] { "averica", "japora", "aegyra", "polavia" }, new ParallelOptions { MaxDegreeOfParallelism = 4 }, place =>
+    {
+        var settings = Settings(place, "rusovia", "easy", "easy", "medium", 3, place);
+        foreach (var p in settings.Players)
+            p.Computer = false;
+        var w = Match.Create(data, settings);
+        Vector2 home = w.Map.Starts[0],
+            out_ = Geo.Normalize(new Vector2(w.Map.SizeX, w.Map.SizeY) / 2 - home);
+        var town = w.Map.Zones.Where(z => z.IsCity).OrderBy(z => Vector2.Distance(z.Pos, home)).First();
+        var army = new List<Entity>();
+        for (int i = 0; i < count; i++)
+        {
+            var def = data.Entities[mix[i % mix.Length]];
+            var spot = w.Movement.FreeSpotNear(home + out_ * 210 + Geo.Dir(i * 2.4f) * MathF.Sqrt(i) * 9, def.Move, 0);
+            var e = w.Create(def, 0, spot, Geo.Angle(out_));
+            e.Health = e.MaxHealth = 1e9f;
+            army.Add(e);
+        }
+        w.Step();
+        Vector2 far = w.Map.Center(w.Map.NearestPassable(home + out_ * 2300, MoveClass.Tracked));
+        foreach (var (name, goal) in new[] { ("across the land", far), ("into the town", town.Pos), ("home", home + out_ * 200) })
+        {
+            w.Commands.Enqueue(new Command(CommandKind.Move, 0) { Units = [.. army.Select(e => e.Id)], Pos = goal });
+            var from = army.ToDictionary(e => e.Id, e => e.Pos);
+            var way = army.ToDictionary(e => e.Id, _ => 0f);
+            var pace = army.ToDictionary(e => e.Id, e => e.Speed);
+            var last = army.ToDictionary(e => e.Id, e => (e.Pos, e.Facing));
+            double slide = 0,
+                turned = 0,
+                sharp = 0,
+                moved = 0,
+                touch = 0,
+                brake = 0,
+                still = 0,
+                samples = 0;
+            float start = w.Time,
+                most = 0;
+            var there = new List<float>();
+            var arrived = new Dictionary<int, float>();
+            var clock = new Stopwatch();
+            while (w.Time < start + 300 && there.Count < army.Count)
+            {
+                clock.Start();
+                w.Step();
+                clock.Stop();
+                w.Events.Clear();
+                there.Clear();
+                foreach (var e in army)
+                {
+                    var (pos, facing) = last[e.Id];
+                    Vector2 step = e.Pos - pos;
+                    float len = step.Length();
+                    way[e.Id] += len;
+                    if (e.Order.Kind == OrderKind.Idle)
+                    {
+                        there.Add(w.Time - start);
+                        arrived.TryAdd(e.Id, w.Time - start);
+                    }
+                    else
+                    {
+                        samples++;
+                        if (len < 0.02f)
+                            still++;
+                    }
+                    if (e.Def.Kind != EntityKind.Infantry)
+                    {
+                        moved += len;
+                        slide += MathF.Abs(step.X * e.Forward.Y - step.Y * e.Forward.X);
+                        float turn = MathF.Abs(Geo.Wrap(e.Facing - facing));
+                        turned += turn;
+                        float side = turn * len * 400; // sideways acceleration in m/s2
+                        if (side > 6)
+                            sharp++;
+                        most = MathF.Max(most, side);
+                        if (pace[e.Id] - e.Speed > 0.55f)
+                            brake++;
+                    }
+                    pace[e.Id] = e.Speed;
+                    last[e.Id] = (e.Pos, e.Facing);
+                }
+                if (w.Tick % 10 == 0)
+                    for (int i = 0; i < army.Count; i++)
+                    for (int k = i + 1; k < army.Count; k++)
+                        if (Vector2.Distance(army[i].Pos, army[k].Pos) < (army[i].Def.Radius + army[k].Def.Radius) * 0.72f)
+                            touch += 0.5;
+            }
+            foreach (var e in army.Where(e => e.Order.Kind != OrderKind.Idle).Take(Arg(2, "") == "who" ? 6 : 0))
+                lines.Add(
+                    $"{place, -8} {name, -16}   missing {e.Def.Id} at {e.Pos.X:0},{e.Pos.Y:0}, {Vector2.Distance(e.Pos, e.Goal):0.0} m left, speed {e.Speed:0.0}, turning {e.Yaw:0.00}, "
+                        + $"aside {e.Sidestep:0.00}, headway {(e.Headway > 99 ? 99 : e.Headway):0.0}, {(e.Reverse ? "reverse, " : "")}{(e.HasGoal ? "" : "no goal, ")}{(e.Field != null ? "shared way" : e.Path != null ? $"corner {e.PathStep} of {e.Path.Count}" : "no way")}, stuck {e.StuckTicks}"
+                );
+            if (Arg(2, "") == "who" && army.FirstOrDefault(e => e.Order.Kind != OrderKind.Idle) is { } lost)
+                for (int i = 0; i < 120; i++)
+                {
+                    w.Step();
+                    if (i % 4 == 0)
+                        lines.Add(
+                            $"{place, -8} {name, -16}   track {i, 4} {lost.Def.Id} at {lost.Pos.X:0.0},{lost.Pos.Y:0.0} faces {lost.Facing:0.00} speed {lost.Speed:0.0} yaw {lost.Yaw:0.00} aims {lost.Aim.X:0},{lost.Aim.Y:0} tick {lost.AimTick - w.Tick}"
+                        );
+                }
+            float took = w.Time - start,
+                shortest = army.Average(e => Vector2.Distance(from[e.Id], e.Pos));
+            lines.Add(
+                $"{place, -8} {name, -16} {there.Count, 3}/{army.Count} there after {took, 4:0} s (half of them {arrived.Values.Order().ElementAtOrDefault(army.Count / 2):0} s), way {way.Values.Average() / shortest:0.00}x as long as a straight line, "
+                    + $"slides {slide / moved * 100, 4:0.0}%, turns {turned / moved * 57.3 * 100, 5:0} deg per 100 m, {sharp / 20, 5:0.0} s above 6 m/s2 (most {most:0}), "
+                    + $"touching {touch, 5:0} s, stands still {still / Math.Max(samples, 1) * 100, 4:0.0}%, {clock.Elapsed.TotalMilliseconds / (took * 20):0.000} ms per step"
+            );
+        }
+    });
+    foreach (string l in lines.OrderBy(l => l))
+        Console.WriteLine(l);
+    return 0;
+}
+
+// A mixed group secures a circle between the bases. Three times an enemy group comes from another side.
+int GuardTest()
+{
+    int faults = 0;
+    var lines = new ConcurrentBag<string>();
+    Parallel.ForEach(new[] { "averica", "japora", "polavia", "brazura" }, new ParallelOptions { MaxDegreeOfParallelism = 4 }, place =>
+    {
+        var settings = Settings(place, "rusovia", "easy", "easy", "medium", 3, place);
+        foreach (var p in settings.Players)
+            p.Computer = false;
+        var w = Match.Create(data, settings);
+        Vector2 home = w.Map.Starts[0],
+            out_ = Geo.Normalize(new Vector2(w.Map.SizeX, w.Map.SizeY) / 2 - home);
+        w.Create(data.Entities["power"], 0, home - out_ * 120, 0);
+        w.Create(data.Entities["radar"], 0, home - out_ * 190, 0);
+        var field = w.Create(data.Entities["airbase"], 0, home + new Vector2(20, 260), 0);
+        Vector2 spot = w.Map.Center(w.Map.NearestPassable(home + out_ * 700, MoveClass.Tracked));
+        var group = new List<Entity>();
+        foreach (
+            var (id, n) in new[]
+            {
+                ("inf_rifle", 8),
+                ("inf_guided", 3),
+                ("tank_citadel", 4),
+                ("ifv_tracked", 2),
+                ("aa_tracked", 2),
+                ("howitzer_tracked", 2),
+                ("heli_dragonfly", 1),
+                ("jet_stormcrow", 3),
+                ("inf_engineer", 1),
+            }
+        )
+            for (int i = 0; i < n; i++)
+            {
+                var def = data.Entities[id];
+                var e = w.Create(def, 0, def.NeedsAirbase ? field.Pos : w.Movement.FreeSpotNear(home + out_ * 200 + Geo.Dir(group.Count) * 30, def.Move, 0), 0);
+                if (def.NeedsAirbase)
+                    w.Air.Fields.Assign(e, field);
+                group.Add(e);
+            }
+        w.Step();
+        w.Commands.Enqueue(
+            new Command(CommandKind.Secure, 0)
+            {
+                Units = [.. group.Select(e => e.Id)],
+                Pos = spot,
+                Number = 0,
+            }
+        );
+        int flying = 0,
+            steps = 0;
+        void Run(float seconds)
+        {
+            for (float end = w.Time + seconds; w.Time < end; steps++)
+            {
+                w.Step();
+                w.Events.Clear();
+                flying += group.Count(e => e.Alive && e.Air != null && e.Flying);
+            }
+        }
+        Run(150);
+        var a = w.Guards.All.FirstOrDefault();
+        if (a == null)
+        {
+            lines.Add($"{place}: NO AREA");
+            Interlocked.Increment(ref faults);
+            return;
+        }
+        string AtPost()
+        {
+            var ground = group.Where(e => e.Alive && e.Air == null && !e.Def.IsAir).ToList();
+            int there = ground.Count(e => Vector2.Distance(e.Pos, a.Posts.GetValueOrDefault(e.Id)) < 12),
+                inside = ground.Count(e => Vector2.Distance(e.Pos, a.Pos) < a.Radius);
+            if (there < ground.Count * 0.85f)
+                Interlocked.Increment(ref faults);
+            return $"{there}/{ground.Count} at their posts ({inside} inside the circle)";
+        }
+        lines.Add($"{place, -8} 0  radius {a.Radius:0} m, after 150 s {AtPost()}, jets in the air {flying / (float)steps:0.0} on average");
+        for (int wave = 1; wave <= 3; wave++)
+        {
+            Vector2 side = Geo.Dir(Geo.Angle(out_) + wave * 2.1f);
+            var foes = new List<Entity>();
+            foreach (var (id, n) in new[] { ("inf_rifle", 4), ("tank_granit", 2), ("scout_car", 1) })
+                for (int i = 0; i < n; i++)
+                {
+                    var def = data.Entities[id];
+                    foes.Add(w.Create(def, 1, w.Movement.FreeSpotNear(w.Map.Clamp(a.Pos + side * 520 + Geo.Dir(foes.Count) * 15, 30), def.Move, 0), 0));
+                }
+            w.Step();
+            w.Commands.Enqueue(new Command(CommandKind.AttackMove, 1) { Units = [.. foes.Select(e => e.Id)], Pos = a.Pos });
+            float from = w.Time;
+            while (w.Time < from + 200 && foes.Any(e => e.Alive))
+                Run(1);
+            int dead = foes.Count(e => !e.Alive),
+                left = group.Count(e => e.Alive);
+            float took = w.Time - from;
+            Run(60);
+            if (dead < foes.Count)
+                Interlocked.Increment(ref faults);
+            lines.Add($"{place, -8} {wave}  {dead}/{foes.Count} intruders dead after {took:0} s, {left}/{group.Count} guards alive, a minute later {AtPost()}");
+        }
+    });
+    foreach (string l in lines.Order())
+        Console.WriteLine(l);
+    Console.WriteLine($"{faults} faults");
+    return faults == 0 ? 0 : 1;
+}
+
 int Ships()
 {
     var lines = new ConcurrentBag<string>();
     int faults = 0;
     Parallel.ForEach(new[] { "small", "medium", "large" }, parallel, size =>
     {
-        var settings = Settings("japora", "rusovia", "easy", "easy", size, 5, "japora");
+        // the place that is asked for, or one with a strait; ships must arrive on any map
+        var settings = Settings("japora", "rusovia", "easy", "easy", size, 5, Arg(1, "japora"));
         foreach (var p in settings.Players)
             p.Computer = false;
         var w = Match.Create(data, settings);
@@ -828,7 +1132,7 @@ int Operations()
             Most("enemy radar jammed", foe.RadarJammedUntil > w.Tick ? 1 : 0);
             Most("enemy satellites blind", foe.SatelliteJamUntil > w.Tick ? 1 : 0);
             Most("enemy without power", foe.Blackout ? 1 : 0);
-            Most("live feed", me.LiveFeedUntil > w.Tick ? 1 : 0);
+            Most("scan", me.ScanUntil > w.Tick ? 1 : 0);
             Most("counter-intelligence", me.CounterIntelUntil > w.Tick ? 1 : 0);
             Most("trade deal", me.DealUntil > w.Tick ? 1 : 0);
             Most("production boost", me.OverdriveUntil > w.Tick ? 1 : 0);
@@ -1161,7 +1465,7 @@ int Arena(string only)
 }
 
 // Air raids and missile attacks on a defended base: who comes home, and how far out are missiles stopped?
-int Sky(int rounds)
+int Sky(int rounds, string part, bool tech)
 {
     // a base with radar, three missile sites, an interceptor site, guns and a mobile battery; nobody gives it orders
     (World W, Entity Target) Defended(int seed, bool radar = true)
@@ -1193,15 +1497,21 @@ int Sky(int rounds)
         Put("gun_post", 210, -50);
         Put("sam_long", 250, 0);
         Put("aa_tracked", 140, 70);
+        if (tech)
+            foreach (string id in new[] { "fast_radar", "missile_shield" })
+                w.Production.Learn(w.Players[1], data.Upgrades[id]);
         return (w, Put("factory", 50, -110));
     }
-    var raids = data.Entities.Values.Where(d => d.NeedsAirbase && d.Weapons.Any(x => data.Weapons[x.Weapon].HitsGround)).ToList();
+    var raids = data.Entities.Values.Where(d => part != "missiles" && d.NeedsAirbase && d.Weapons.Any(x => data.Weapons[x.Weapon].HitsGround)).ToList();
     var lines = new ConcurrentDictionary<string, string>();
     Parallel.ForEach(raids, parallel, d =>
     {
         int sent = 0,
             home = 0;
         float harm = 0;
+        var fell = new List<float>();
+        int released = 0,
+            stopped = 0;
         for (int r = 0; r < rounds; r++)
         {
             var (w, target) = Defended(r + 1);
@@ -1214,6 +1524,13 @@ int Sky(int rounds)
             for (int t = 0; t < 20 * 240; t++)
             {
                 w.Step();
+                foreach (var e in w.Events)
+                    if (e.Kind == SimEventKind.Death && jets.Any(j => j.Id == e.Entity))
+                        fell.Add(Vector2.Distance(new(e.From.X, e.From.Z), target.Pos));
+                    else if (e.Kind == SimEventKind.Shot && data.Weapons[e.Id].Projectile != ProjectileKind.Bullet && jets.Any(j => j.Id == e.Entity))
+                        released++;
+                    else if (e.Kind == SimEventKind.Intercept && e.Size > 0)
+                        stopped++;
                 w.Events.Clear();
                 if (t > 200 && jets.All(j => !j.Alive || j.Air!.Phase == AirPhase.Parked))
                     break;
@@ -1223,12 +1540,14 @@ int Sky(int rounds)
             harm += target.Alive ? 1 - target.HealthShare : 1;
         }
         lines[d.Id] =
-            $"{d.Id, -20} {(d.Stealth ? "stealth" : ""), -8} {home * 100 / Math.Max(1, sent), 3}% come home, target destroyed to {harm / rounds * 100:0}%";
+            $"{d.Id, -20} {(d.Stealth ? "stealth" : ""), -8} {home * 100 / Math.Max(1, sent), 3}% come home, {released / (float)rounds, 4:0.0} rounds released, {stopped / (float)rounds, 4:0.0} stopped, target destroyed to {harm / rounds * 100, 3:0}%, shot down {(fell.Count > 0 ? fell.Average() : 0), 5:0} m from the target (nearest quarter {(fell.Count > 0 ? fell.Order().ElementAt(fell.Count / 4) : 0):0})";
     });
     foreach (var l in lines.OrderBy(l => l.Key))
         Console.WriteLine(l.Value);
 
     lines.Clear();
+    if (part == "jets")
+        return 0;
     Parallel.ForEach(
         new[] { "cruise_missile", "ballistic_missile", "silo_missile", "silo_nuclear", "silo_hydrogen", "silo_glider", "missile_standoff" }.SelectMany(m =>
             new[] { (m, true), (m, false) }

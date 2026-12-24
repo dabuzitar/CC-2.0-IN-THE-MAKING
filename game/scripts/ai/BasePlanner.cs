@@ -216,7 +216,8 @@ public sealed class BasePlanner(ComputerPlayer ai)
     {
         Vector2? best = null;
         foreach (var h in _w.Map.Harbours)
-            if (Vector2.Distance(h, home) < 950 && (best == null || Vector2.Distance(h, home) < Vector2.Distance(best.Value, home)))
+            // of two bays at the same distance the first one: it lies on the same sea as the enemy's first one
+            if (Vector2.Distance(h, home) < 950 && (best == null || Vector2.Distance(h, home) < Vector2.Distance(best.Value, home) - 20))
                 best = h;
         return best;
     }

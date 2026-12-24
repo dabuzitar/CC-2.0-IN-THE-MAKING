@@ -75,6 +75,8 @@ public sealed class World
     public readonly EconomySystem Economy;
     public readonly VisionSystem Vision;
     public readonly StrategicSystem Strategic;
+    public readonly WatchSystem Watches;
+    public readonly GuardSystem Guards;
     public readonly CitySystem City;
     public readonly PoliticsSystem Politics;
 
@@ -91,7 +93,9 @@ public sealed class World
 
     /// <summary>How far everyone sees in this weather and light.</summary>
     public float Sight => MathF.Max(0.45f, Weather.Vision * (Settings.Time == "night" ? 0.88f : 1));
-    public IEnumerable<Player> Fighters => Players.Where(p => !p.IsNeutral);
+
+    /// <summary>All players without the neutral one.</summary>
+    public Player[] Fighters { get; private set; } = [];
 
     public World(GameData data, MatchSettings settings)
     {
@@ -119,6 +123,8 @@ public sealed class World
         Economy = new EconomySystem(this);
         Vision = new VisionSystem(this);
         Strategic = new StrategicSystem(this);
+        Watches = new WatchSystem(this);
+        Guards = new GuardSystem(this);
         City = new CitySystem(this);
         Politics = new PoliticsSystem(this);
 
@@ -164,9 +170,12 @@ public sealed class World
         );
         foreach (var p in Players)
         {
+            // everybody has a map of the land; what stands and drives there has to be seen
             p.Fog = new byte[Map.W * Map.H];
+            Array.Fill(p.Fog, (byte)1);
             p.Intel = new float[Players.Count];
         }
+        Fighters = [.. Players.Where(p => !p.IsNeutral)];
     }
 
     private void CreateNeutrals()
@@ -246,6 +255,7 @@ public sealed class World
             Turret = facing,
             PrevTurret = facing,
             Anchor = pos,
+            SpottedUntil = new int[Players.Count],
         };
         ApplyBonuses(e, p);
         e.Health = e.MaxHealth;
@@ -384,7 +394,11 @@ public sealed class World
         if (byEntity != 0)
             e.LastHitBy = byEntity;
         if (Hostile(byPlayer, e.Owner))
+        {
             Politics.OnAttacked(e);
+            if (Get(byEntity) is { } attacker)
+                Vision.GiveAway(attacker, e.Owner);
+        }
         if (e.Owner == NeutralId)
             City.OnBuildingHit(e, byPlayer);
         if (e.Health <= 0)
@@ -606,11 +620,13 @@ public sealed class World
 
         Production.Step();
         Economy.Step();
+        Guards.Step();
         Orders.Step();
         Air.Step();
         Movement.Step();
         Combat.Step();
         Shots.Step();
+        Watches.Step();
         Vision.Step();
         City.Step();
         Strategic.Step();
