@@ -48,6 +48,7 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
             Settings.Now.AutoLevel = 0;
         if (args.TryGetValue("mouse", out string? scheme))
             Settings.Now.Mouse = Enum.Parse<MouseScheme>(scheme, true);
+        Settings.Now.Music = F(A("music", "0.45"));
         _view.AddChild(_game = new Game());
         while (_game.Data == null || _game.Screen == null)
             await Frame();
