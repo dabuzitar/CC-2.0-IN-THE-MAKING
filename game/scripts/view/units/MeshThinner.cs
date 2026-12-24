@@ -7,12 +7,15 @@ namespace Meridian.View;
 
 /// <summary>
 /// Shapes for the distance. Our models are put together from many separate pieces: the walls of a hall, a pipe, a railing.
-/// Small pieces are left out, the large ones stay exactly as they are, so nothing loses its walls or its outline.
+/// Only pieces too small to be seen are left out. Blocks lose their rounded edges and become plain boxes, round things get
+/// fewer sides, and everything else stays exactly as it is. So nothing loses its walls, its wings or its outline.
 /// </summary>
 public static class MeshThinner
 {
-    /// <summary>Round pieces with more triangles than this are made coarser as well.</summary>
-    private const int Round = 260;
+    /// <summary>A piece that fills this share of the box around it is a block.</summary>
+    private const float Block = 0.88f;
+
+    private static readonly Vector3[] Sides = [Vector3.Right, Vector3.Left, Vector3.Up, Vector3.Down, Vector3.Back, Vector3.Forward];
 
     private sealed class Piece
     {
@@ -22,8 +25,8 @@ public static class MeshThinner
     }
 
     /// <param name="smallest">Pieces whose surface is a smaller share of the whole box around the model are left out.</param>
-    /// <param name="most">Share of the triangles that may remain; more small pieces go until this is reached.</param>
-    public static Mesh Thin(Mesh mesh, float smallest, float most)
+    /// <param name="round">Pieces with more triangles than this are made coarser.</param>
+    public static Mesh Thin(Mesh mesh, float smallest, int round)
     {
         if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() != 1)
             return mesh;
@@ -34,24 +37,123 @@ public static class MeshThinner
         var pieces = Pieces(arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Color].AsColorArray(), index);
         Vector3 box = mesh.GetAabb().Size;
         float whole = 2 * (box.X * box.Y + box.Y * box.Z + box.Z * box.X);
-        var keep = new List<int>();
-        var round = new List<int>();
-        // panels in the colour of the owner always stay: they show from far away whose unit it is
-        foreach (var p in pieces.OrderByDescending(p => p.Painted).ThenByDescending(p => p.Area))
+        var shape = new Shape(arrays);
+        var smooth = new List<int>();
+        foreach (var p in pieces)
         {
-            if (!p.Painted && (p.Area < whole * smallest || keep.Count + round.Count > index.Length * most))
+            // panels in the colour of the owner always stay: they show from far away whose unit it is
+            if (!p.Painted && p.Area < whole * smallest)
                 continue;
-            (p.Corners.Count > Round * 3 ? round : keep).AddRange(p.Corners);
+            if (p.Corners.Count > 36 && shape.AddBlock(p))
+                continue;
+            if (p.Corners.Count > round * 3)
+                smooth.AddRange(p.Corners);
+            else
+                shape.Add(p.Corners);
         }
-        if (round.Count > 0)
-            keep.AddRange(Coarser(arrays, round, 0.45f));
-        if (keep.Count == 0 || keep.Count > index.Length * 0.93f)
+        if (smooth.Count > 0)
+            shape.Add(Coarser(arrays, smooth, 0.45f));
+        if (shape.Count == 0 || shape.Count > index.Length * 0.93f)
             return mesh;
-        arrays[(int)Mesh.ArrayType.Index] = keep.ToArray();
-        var result = new ArrayMesh();
-        result.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-        result.SurfaceSetMaterial(0, mesh.SurfaceGetMaterial(0));
-        return result;
+        return shape.Build(mesh.SurfaceGetMaterial(0));
+    }
+
+    /// <summary>The new mesh. It only holds the corners that are really used, which saves memory on small graphics cards.</summary>
+    private sealed class Shape(Godot.Collections.Array from)
+    {
+        private readonly Vector3[] _at = from[(int)Mesh.ArrayType.Vertex].AsVector3Array(),
+            _normal = from[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        private readonly Color[] _paint = from[(int)Mesh.ArrayType.Color].AsColorArray();
+        private readonly Vector2[] _uv = from[(int)Mesh.ArrayType.TexUV].AsVector2Array(),
+            _shade = from[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
+        private readonly Dictionary<int, int> _known = [];
+        private readonly List<Vector3> _places = [],
+            _normals = [];
+        private readonly List<Color> _paints = [];
+        private readonly List<Vector2> _uvs = [],
+            _shades = [];
+        private readonly List<int> _index = [];
+
+        public int Count => _index.Count;
+
+        private int Corner(int like, Vector3 at, Vector3 normal)
+        {
+            _places.Add(at);
+            _normals.Add(normal);
+            if (_paint.Length > 0)
+                _paints.Add(_paint[like]);
+            if (_uv.Length > 0)
+                _uvs.Add(_uv[like]);
+            if (_shade.Length > 0)
+                _shades.Add(_shade[like]);
+            return _places.Count - 1;
+        }
+
+        public void Add(IEnumerable<int> corners)
+        {
+            foreach (int i in corners)
+            {
+                if (!_known.TryGetValue(i, out int k))
+                    _known[i] = k = Corner(i, _at[i], _normal[i]);
+                _index.Add(k);
+            }
+        }
+
+        /// <summary>Puts a plain box in place of a block; every side keeps its own paint. False if the piece has another shape.</summary>
+        public bool AddBlock(Piece p)
+        {
+            Vector3 low = _at[p.Corners[0]],
+                high = low;
+            foreach (int i in p.Corners)
+                (low, high) = (low.Min(_at[i]), high.Max(_at[i]));
+            Vector3 size = high - low;
+            float box = 2 * (size.X * size.Y + size.Y * size.Z + size.Z * size.X);
+            if (MathF.Min(size.X, MathF.Min(size.Y, size.Z)) < 0.02f || p.Area < box * Block)
+                return false;
+            foreach (Vector3 side in Sides)
+            {
+                // the largest triangle on this side shows its paint; an open side stays open
+                (int like, float most) = (-1, 0);
+                for (int i = 0; i + 2 < p.Corners.Count; i += 3)
+                {
+                    Vector3 cross = (_at[p.Corners[i + 1]] - _at[p.Corners[i]]).Cross(_at[p.Corners[i + 2]] - _at[p.Corners[i]]);
+                    float area = MathF.Abs(cross.Dot(side));
+                    if (_normal[p.Corners[i]].Dot(side) > 0.9f && area > most && area > cross.Length() * 0.9f)
+                        (like, most) = (p.Corners[i], area);
+                }
+                if (like < 0)
+                    continue;
+                Vector3 middle = (low + high) / 2 + side * size / 2,
+                    u = (side.Y != 0 ? Vector3.Right : Vector3.Up) * size / 2,
+                    v = side.Cross(u.Normalized()) * size / 2;
+                int a = Corner(like, middle - u - v, side),
+                    b = Corner(like, middle + u - v, side),
+                    c = Corner(like, middle + u + v, side),
+                    d = Corner(like, middle - u + v, side);
+                // the front of a triangle is clockwise
+                _index.AddRange([a, c, b, a, d, c]);
+            }
+            return true;
+        }
+
+        public Mesh Build(Material material)
+        {
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = _places.ToArray();
+            arrays[(int)Mesh.ArrayType.Normal] = _normals.ToArray();
+            if (_paints.Count > 0)
+                arrays[(int)Mesh.ArrayType.Color] = _paints.ToArray();
+            if (_uvs.Count > 0)
+                arrays[(int)Mesh.ArrayType.TexUV] = _uvs.ToArray();
+            if (_shades.Count > 0)
+                arrays[(int)Mesh.ArrayType.TexUV2] = _shades.ToArray();
+            arrays[(int)Mesh.ArrayType.Index] = _index.ToArray();
+            var result = new ArrayMesh();
+            result.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            result.SurfaceSetMaterial(0, material);
+            return result;
+        }
     }
 
     /// <summary>Triangles that touch each other belong to one piece.</summary>

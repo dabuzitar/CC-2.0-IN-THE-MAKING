@@ -41,6 +41,13 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
             HandleInputLocally = true,
             AudioListenerEnable3D = true, // like the main window; without it no sound that has a place could be recorded
         };
+        if (args.TryGetValue("ui", out string? ui))
+        {
+            // the interface as large as in a real window of this size
+            Vector2 size = _view.Size;
+            _view.Size2DOverride = (Vector2I)(size / MathF.Min(size.X / 1920, size.Y / 1080) / F(ui)).Round();
+            _view.Size2DOverrideStretch = true;
+        }
         host.AddChild(_view);
         _view.NotifyMouseEntered(); // otherwise mouse movements without a button are not passed on
         RenderingServer.ViewportSetMeasureRenderTime(_view.GetViewportRid(), true);

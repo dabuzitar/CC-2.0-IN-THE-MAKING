@@ -49,6 +49,7 @@ public partial class ResearchScreen : ColorRect
         MouseFilter = MouseFilterEnum.Stop;
         ProcessMode = ProcessModeEnum.Always;
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        Look.FitInto(this, 1884, 1030);
         var all = Look.Column(8);
         AddChild(all);
         all.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

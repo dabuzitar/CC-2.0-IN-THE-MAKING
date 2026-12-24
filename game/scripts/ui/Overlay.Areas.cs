@@ -24,16 +24,21 @@ public partial class Overlay
             var color = a.Intruders.Count > 0 ? AreaAlarm : AreaColor;
             Border(a.Pos, a.Radius, color with { A = chosen || over ? 1 : 0.62f });
             if (chosen)
+            {
                 foreach (var (id, post) in a.Posts)
                     if (_s.World.Get(id) is { } e && V2.Distance(e.Pos, post) > 12)
                         Line(Seen(e), On(post), color with { A = 0.3f });
+                foreach (int id in a.Units)
+                    if (_s.World.Get(id) is { Flying: true, Air: not null, Order.Kind: OrderKind.Guard } jet)
+                        Round(jet, color);
+            }
             if (!ShieldAt(a, out var c))
                 continue;
             float size = (over ? 25 : 22) + (a.Intruders.Count > 0 ? 2.5f * MathF.Abs(MathF.Sin((float)Now * 6)) : 0);
             Shield(c, size, color, chosen);
             Shadowed(
                 c + new Vector2(0, size + 17),
-                a.Intruders.Count > 0 ? $"{a.Intruders.Count} intruders!" : $"{a.Units.Count} on guard",
+                a.Intruders.Count > 0 ? (a.Intruders.Count == 1 ? "Intruder!" : $"{a.Intruders.Count} intruders!") : $"{a.Units.Count} on guard",
                 13,
                 color.Lightened(0.4f)
             );
@@ -54,6 +59,21 @@ public partial class Overlay
                     HarbourSign(h, 17);
                     Shadowed(h + new Vector2(0, 38), "Good harbour", 13, Look.Text);
                 }
+    }
+
+    /// <summary>The wide circle that a jet flies above the area, with a mark on the jet itself.</summary>
+    private void Round(Entity jet, Color color)
+    {
+        const int n = 72;
+        float radius = AirSystem.PatrolRadius(jet.Def);
+        for (int i = 0; i < n; i += 2)
+            if (
+                _p.To((jet.Order.Pos2 + Geo.Dir(i * Mathf.Tau / n) * radius).To3(jet.Alt), out var p)
+                && _p.To((jet.Order.Pos2 + Geo.Dir((i + 1) * Mathf.Tau / n) * radius).To3(jet.Alt), out var q)
+                && (_p.OnScreen(p, 20) || _p.OnScreen(q, 20))
+            )
+                DrawLine(p, q, color.Lightened(0.25f) with { A = 0.75f }, 2.2f, true);
+        Ring(Seen(jet), jet.Def.Radius * 1.4f, color with { A = 0.9f }, 1.6f);
     }
 
     /// <summary>Place of the shield on the screen; the mouse uses the same place.</summary>

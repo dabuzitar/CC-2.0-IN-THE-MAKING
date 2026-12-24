@@ -92,7 +92,10 @@ public sealed class RoadBuilder
                 i > 0
                 && end + 1 < points.Count
                 && (
-                    !InTown(points[i - 1]) && !InTown(points[end + 1]) && Vector2.Distance(line[0], line[^1]) < Shortcut
+                    !InTown(points[i - 1])
+                        && !InTown(points[end + 1])
+                        && Vector2.Distance(line[0], line[^1]) < Shortcut
+                        && Along(line[0], line[^1], Shortcut * 8) < float.MaxValue
                     || Along(line[0], line[^1], (line.Count - 1) * Sample * Detour) < float.MaxValue
                 );
             if (!shortcut)
@@ -277,7 +280,7 @@ public sealed class RoadBuilder
                 continue;
             int x = cell % _map.W,
                 y = cell / _map.W;
-            if (Vector2.Distance(_map.Center(x, y), to) < Joined)
+            if (Vector2.Distance(_map.Center(x, y), to) < GameMap.Cell * 1.1f)
                 return so;
             for (int dy = -1; dy <= 1; dy++)
             for (int dx = -1; dx <= 1; dx++)

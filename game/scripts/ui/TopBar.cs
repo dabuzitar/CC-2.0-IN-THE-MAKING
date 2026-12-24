@@ -122,6 +122,7 @@ public partial class TopBar : PanelContainer
         if ((_wait -= delta) > 0)
             return;
         _wait = 0.3;
+        _rank.CustomMinimumSize = new Vector2(GetViewportRect().Size.X < Hud.Comfortable ? 150 : 226, 34);
         _income.Text = $"+{(int)p.Income.Total:N0}/min";
         _income.AddThemeColorOverride("font_color", p.Income.TradeProblem != "" ? Look.Warn : Look.Dim);
         _income.TooltipText = p.Income.TradeProblem;

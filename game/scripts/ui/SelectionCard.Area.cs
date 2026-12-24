@@ -21,10 +21,14 @@ public partial class SelectionCard
         text.AddChild(facts);
         _live.Add(() =>
         {
-            state.Text = a.Intruders.Count == 0 ? "All quiet" : $"{a.Intruders.Count} intruders: our units attack them";
+            state.Text =
+                a.Intruders.Count == 0 ? "All quiet"
+                : a.Intruders.Count == 1 ? "An intruder: our units attack"
+                : $"{a.Intruders.Count} intruders: our units attack them";
             state.AddThemeColorOverride("font_color", a.Intruders.Count == 0 ? Look.Good : Look.Bad);
-            int jets = a.Units.Count(id => _s.World.Get(id) is { Air: not null });
-            facts.Text = $"{a.Radius:0} m around the shield" + (jets > 0 ? "  ·  jets take turns above it" : "");
+            var jets = a.Units.Select(_s.World.Get).OfType<Entity>().Where(e => e.Air != null).ToList();
+            int above = jets.Count(e => e.Flying && e.Order.Kind == OrderKind.Guard);
+            facts.Text = $"{a.Radius:0} m around the shield" + (jets.Count > 0 ? $"  ·  {above} of {jets.Count} jets in the air" : "");
         });
 
         var grid = new GridContainer { Columns = 6, MouseFilter = MouseFilterEnum.Ignore };

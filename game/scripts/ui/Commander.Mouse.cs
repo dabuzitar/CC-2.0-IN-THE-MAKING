@@ -192,8 +192,12 @@ public partial class Commander
     {
         var pro = new Projector(_s.Rig.Camera);
         foreach (var a in _w.Guards.All)
-            if (a.Owner == _s.Me && pro.To(a.Pos.To3(MathF.Max(0, _w.Map.SurfaceAt(a.Pos)) + 6), out var c) && c.DistanceTo(mouse) < 27)
-                return a.Id;
+            if (
+                a.Owner == _s.Me
+                && pro.To(a.Pos.To3(MathF.Max(0, _w.Map.SurfaceAt(a.Pos)) + 6), out var c)
+                && new Rect2(c - new Vector2(34, 27), 68, 68).HasPoint(mouse)
+            )
+                return a.Id; // the line below the shield counts as well
         return 0;
     }
 

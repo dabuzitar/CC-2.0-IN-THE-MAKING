@@ -131,7 +131,7 @@ public static class ModelLibrary
                 Parent = parent,
                 Rest = local,
                 Mesh = mesh,
-                Simple = MeshThinner.Thin(mesh, 0.0007f, 0.4f),
+                Simple = MeshThinner.Thin(mesh, 0.0007f, 260),
             };
             if (mesh.SurfaceGetMaterial(0) is { ResourceName: not "model" } own && own.ResourceName != "")
                 part.Own = own;
@@ -165,7 +165,7 @@ public static class ModelLibrary
     private static readonly Dictionary<(ulong, bool), Mesh?> Small = [];
 
     /// <summary>
-    /// The shape for far away: about every sixth leaf card, enlarged so that the crown stays dense, or only the large pieces of a solid.
+    /// The shape for far away: about every sixth leaf card, enlarged so that the crown stays dense, or a solid without its small pieces.
     /// Null when nothing worth drawing is left.
     /// </summary>
     /// <param name="farthest">Keeps only a handful of leaf cards, for the view from high above.</param>
@@ -192,7 +192,7 @@ public static class ModelLibrary
             cards = idx.AsSpan(i, 6).ToArray().Distinct().Count() == 4;
         if (!cards)
         {
-            var small = MeshThinner.Thin(mesh, 0.006f, 0.15f);
+            var small = MeshThinner.Thin(mesh, 0.0018f, 90);
             var size = mesh.GetAabb().Size;
             return MathF.Min(size.X, size.Z) < 1.4f && size.Y > 1.5f ? null : small;
         }

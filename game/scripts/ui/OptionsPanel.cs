@@ -52,7 +52,8 @@ public partial class OptionsPanel : ColorRect
         Check(graphics, "Lower details when the game gets slow", s.AdaptDetail, v => s.AdaptDetail = v);
         Check(graphics, "Show frame rate", s.ShowFrameRate, v => s.ShowFrameRate = v);
         Slide(graphics, "Camera shake", s.ScreenShake, 0, 1.5f, v => s.ScreenShake = v);
-        Slide(graphics, "Size of the interface", s.InterfaceScale, 0.8f, 1.3f, v => s.InterfaceScale = v);
+        if (GetViewport() is Window window)
+            Slide(graphics, "Size of the interface", s.InterfaceScale, 0.8f, Launcher.LargestInterface(window), v => s.InterfaceScale = v);
 
         var other = Look.Column(8);
         columns.AddChild(other);

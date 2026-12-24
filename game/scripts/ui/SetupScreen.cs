@@ -70,6 +70,7 @@ public partial class SetupScreen : Node
         _ui = new Control { Theme = Look.Theme(), MouseFilter = Control.MouseFilterEnum.Pass };
         AddChild(_ui);
         _ui.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        Look.FitInto(_ui, 1760, 1046);
         _ui.GuiInput += OnGlobe;
 
         var title = Look.Label("SKIRMISH", 38, null, true);
@@ -544,7 +545,7 @@ public partial class SetupScreen : Node
 
     private void OnGlobe(InputEvent e)
     {
-        switch (e)
+        switch (e.XformedBy(Transform2D.Identity.Scaled(_ui.Scale))) // the planet fills the window, however small the interface is
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } m:
                 if (m.Pressed)

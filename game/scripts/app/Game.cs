@@ -22,6 +22,7 @@ public partial class Game : Node
     {
         try
         {
+            Launcher.Repair();
             AddChild(Music = new Music());
             Launcher.ApplyAll(GetWindow());
             Data = await Task.Run(Content.LoadData);
@@ -69,6 +70,7 @@ public partial class Game : Node
 
     public void Menu()
     {
+        Launcher.Loading(false);
         Music.Play("menu");
         Show(new MainMenu()).Setup(this);
     }
@@ -84,6 +86,7 @@ public partial class Game : Node
         try
         {
             _last = settings;
+            Launcher.Loading(true);
             settings.Broadcasts = Settings.Now.Broadcasts;
             var loading = Show(new LoadingScreen());
             loading.Setup(Data, settings);
@@ -145,7 +148,12 @@ public partial class DetailKeeper : Node
 
     public override void _Process(double delta)
     {
-        if (!Settings.Now.AdaptDetail || (_time += delta) < 4)
+        double before = _time;
+        if ((_time += delta) < 4)
+            return;
+        if (before < 4)
+            Launcher.Loading(false);
+        if (!Settings.Now.AdaptDetail)
             return;
         // a short hiccup does not count, only a lasting slow-down
         _slow = delta > 1 / 38.0 ? _slow + delta : Math.Max(0, _slow - delta * 2);

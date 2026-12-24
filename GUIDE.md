@@ -21,6 +21,10 @@ Start the game: `build\IronMeridian.exe`. It opens in full screen, measures the 
 
 Options has two other schemes: "left does everything" (like the old classics) and "left selects, right gives orders" (like most newer games).
 
+## The screen
+
+At the bottom are five sections, also on the keys `F1` to `F5`: **Offensive**, **Defensive**, **Economy**, **Intelligence** and **Satellites**, and next to them **Research**. On the right edge are your super weapons with the time until they are ready; click one, then the target. The radar is at the bottom left, the selected units at the bottom right.
+
 ## A match in five steps
 
 1. **Skirmish**: choose your country, the opponent, easy / medium / hard, map, weather and time of day. Weapon groups such as nuclear weapons can be switched off here.
@@ -28,6 +32,8 @@ Options has two other schemes: "left does everything" (like the old classics) an
 3. **Earn**: put oil pumps on oil wells, take cities with soldiers and hold the trade route in the middle. The list at the top left always shows what to **take**, **attack** and **protect** and what it is worth. A click on a line jumps there.
 4. **Research**: a project takes 6 to 24 seconds. Click any project, however far away: the Research Institute works through everything it needs before it, one after the other.
 5. **Win**: destroy every building of the enemy.
+
+Destroying enemies, finishing buildings and research, taking cities and bringing convoys home raise your **rank**. A higher rank opens stronger weapons.
 
 Watch the power bar at the top. With too little electricity everything is built more slowly, and below 75 percent radar, defences and silos switch off.
 
@@ -39,11 +45,15 @@ Offensive > Strikes opens the strike planner:
 2. Pick the aircraft and the air base.
 3. Click the target and press Enter.
 
-Everything on the way and at the target lights up: enemies, buildings, air defence and how far it reaches. While the strike is on its way you see the bombs and what they destroy, and the film window shows the moment of the hit. Ride along with a jet or a bomb with a click on that window.
+Everything on the way and at the target lights up: enemies, buildings, air defence and how far it reaches. While the strike is on its way you see the bombs and what they destroy.
+
+A small **live picture** above the radar shows strikes, interceptions and missiles that happen somewhere else. Click it to fly along with that jet or missile, or to look at that place. The cross closes it, and Options can switch it off.
+
+Everything can be bombed: units, bridges, oil wells, whole cities. When civilians die, world opinion falls, and that costs trade.
 
 Aircraft fly like aircraft: they need a runway, they climb, bank and circle, and never stand still in the air. Above Mach 1 you see the cone of vapour and hear the double bang when it reaches you.
 
-**Bunker busters** go through concrete: the deep bomb for normal buildings, the heavy one (F-15 class jets and the flying wing) for silos and headquarters, the giant one only in the flying wing.
+**Bunker busters** go through concrete: the deep bomb for normal buildings, the heavy one (Northwind, Highland and Manta Wing) for silos and headquarters, the giant one only in the Manta Wing.
 
 ## Missile silos
 
@@ -62,7 +72,7 @@ Click a silo (or its picture on the right edge), choose the missile, then the ta
 
 ## Secure an area
 
-Select soldiers, vehicles or aircraft, press `G`, click the middle of the area and drag to make the circle bigger. A shield marks the middle. The units spread out inside, aircraft take turns patrolling, everybody attacks whatever comes in and returns to their post afterwards. Click the shield to see who is there, to change the size or to end it. Send more units there by clicking the shield with them.
+Select soldiers, vehicles or aircraft, press `G`, click the middle of the area and drag to make the circle bigger. A shield marks the middle. The units spread out inside, aircraft take turns circling above it, everybody attacks whatever comes in and returns to their post afterwards. Click the shield to see who is there, to change the size or to end it. Send more units there by clicking the shield with them.
 
 ## Against tanks
 

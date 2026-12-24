@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using Godot;
+using Meridian.Ui;
 
 namespace Meridian.App;
 
@@ -38,7 +39,7 @@ public static class Launcher
         Engine.MaxFps = s.FrameLimit;
         if (view is Window window)
         {
-            window.ContentScaleFactor = Math.Clamp(s.InterfaceScale, 0.7f, 1.5f);
+            window.ContentScaleFactor = Math.Clamp(s.InterfaceScale, 0.7f, LargestInterface(window));
             if (Settings.Hidden)
                 return; // tests never touch the screen
             var mode = s.Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Maximized;
@@ -48,6 +49,46 @@ public static class Launcher
             if (DisplayServer.WindowGetVsyncMode() != sync)
                 DisplayServer.WindowSetVsyncMode(sync);
         }
+    }
+
+    private const string Mark = "user://loading_battle";
+
+    /// <summary>
+    /// The engine keeps finished shaders in a cache. If a file in it is damaged, for example by a power cut, every battle would crash
+    /// while loading. So a mark is set during loading; if it is still there at the next start, the cache is thrown away and made again.
+    /// </summary>
+    public static void Loading(bool on)
+    {
+        if (on)
+            using (var file = Godot.FileAccess.Open(Mark, Godot.FileAccess.ModeFlags.Write))
+                file?.StoreString("loading");
+        else if (Godot.FileAccess.FileExists(Mark))
+            DirAccess.RemoveAbsolute(Mark);
+    }
+
+    public static void Repair()
+    {
+        if (!Godot.FileAccess.FileExists(Mark))
+            return;
+        Loading(false);
+        try
+        {
+            System.IO.Directory.Delete(ProjectSettings.GlobalizePath("user://shader_cache"), true);
+            GD.Print("the last battle did not load, so the shader cache is made again");
+        }
+        catch (System.IO.IOException e)
+        {
+            GD.Print("shader cache: " + e.Message);
+        }
+    }
+
+    /// <summary>How much larger the interface can be in this window before the bars at the edges no longer fit.</summary>
+    public static float LargestInterface(Window window)
+    {
+        // the engine fits 1920 x 1080 into the window and adds room on the longer side
+        Vector2 size = window.Size;
+        Vector2 room = size / MathF.Max(0.01f, MathF.Min(size.X / 1920, size.Y / 1080));
+        return Math.Clamp(MathF.Min(room.X / Hud.Narrowest, room.Y / Hud.Lowest), 1, 1.5f);
     }
 
     /// <summary>Creates the sound channels on first use and sets their volumes.</summary>

@@ -16,7 +16,10 @@ public partial class Hud : Control
     public const int BarHeight = 236,
         RadarSize = 296,
         SkyHeight = 44,
-        CardWidth = 442;
+        CardWidth = 442,
+        Comfortable = 1710, // with less room the letters of the bars get smaller
+        Narrowest = 1540, // and with less than this they no longer fit
+        Lowest = 860;
 
     private BattleScene _s = null!;
     private Commander _c = null!;
@@ -330,6 +333,16 @@ public partial class Hud : Control
     /// <summary>Makes the buttons narrower when a page is wider than the space for it, so that nothing hides behind the right panel.</summary>
     private void Fit()
     {
+        bool narrow = GetViewportRect().Size.X < Comfortable;
+        foreach (var b in _tabs.Values.Append(_tree))
+        {
+            b.AddThemeFontSizeOverride("font_size", narrow ? 13 : 15);
+            b.AddThemeConstantOverride("icon_max_width", narrow ? 22 : 32);
+            foreach (string state in new[] { "normal", "hover", "pressed", "hover_pressed" })
+                if (b.GetThemeStylebox(state) is StyleBoxFlat box)
+                    box.ContentMarginLeft = box.ContentMarginRight = narrow ? 7 : 14;
+        }
+        _tree.CustomMinimumSize = new Vector2(narrow ? 130 : 168, 34);
         var grids = _grid.GetChildren().Select(box => box.GetChild(1)).OfType<GridContainer>().ToList();
         if (grids.Count == 0)
             return;

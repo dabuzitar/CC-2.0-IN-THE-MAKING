@@ -180,6 +180,23 @@ public static class Look
         return true;
     }
 
+    /// <summary>A screen that needs this much room is drawn smaller where a window (or a larger interface) leaves less.</summary>
+    public static void FitInto(Control screen, float width, float height)
+    {
+        Fit();
+        screen.GetViewport().SizeChanged += Fit;
+        screen.TreeExiting += () => screen.GetViewport().SizeChanged -= Fit;
+
+        void Fit()
+        {
+            Vector2 room = screen.GetViewportRect().Size;
+            float k = MathF.Min(1, MathF.Min(room.X / width, room.Y / height));
+            screen.Scale = new Vector2(k, k);
+            Vector2 more = room / k - room;
+            (screen.OffsetRight, screen.OffsetBottom) = (more.X, more.Y);
+        }
+    }
+
     public static VBoxContainer Column(int gap = 6)
     {
         var c = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
