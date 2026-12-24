@@ -49,8 +49,16 @@ void fragment() {
 	vec2 side = an.y > 0.6 ? opos.xz : (an.x > an.z ? opos.zy : opos.xy);
 	vec3 base = paint.rgb;
 	float metal = surf.x, rough = surf.y, glow = surf.z, ao = surf.w;
-	vec3 light = base * glow * (glow > 1.0 ? 1.0 : night);
+	float powered = state == 1 || state == 5 ? 0.0 : 1.0; // 5: the whole base has no electricity
+	vec3 light = base * glow * (glow > 1.0 ? 1.0 : night) * powered;
 	float kind = paint.a;
+#ifdef WALLS
+	if (glow > 0.45 && glow < 0.55 && rough < 0.13) { // window panes: at night some rooms are lit
+		vec3 room = floor(opos / vec3(4.1, 3.0, 4.1) + 0.35);
+		float r = hash12(room.xz * 1.7 + room.y * 5.3 + floor(inst.w * 60.0));
+		light = vec3(1.0, 0.72, 0.38) * step(0.5, r) * (0.5 + 0.55 * fract(r * 7.0)) * night * powered;
+	}
+#endif
 
 	if (kind > 0.87) {
 		base *= team_color[who];
@@ -69,7 +77,7 @@ void fragment() {
 			base = mix(base * (curtain ? 0.55 : 1.0), glass, win);
 			rough = mix(rough, 0.12, win); metal = mix(metal, 0.6, win);
 			float lit = step(0.62, hash12(id * 1.7 + inst.w * 37.0));
-			light += win * lit * night * mix(vec3(1.0, 0.72, 0.36), vec3(0.75, 0.88, 1.0), step(0.82, r)) * (0.5 + 0.7 * r);
+			light += win * lit * night * powered * mix(vec3(1.0, 0.72, 0.36), vec3(0.75, 0.88, 1.0), step(0.82, r)) * (0.5 + 0.7 * r);
 		} else if (curtain) base = INK(vec3(0.16));
 	} else if (kind > 0.37) {
 		vec3 c = camo_a[who];
@@ -165,9 +173,12 @@ void fragment() {
 	rough = mix(rough, rough * 0.45, wet);
 	base *= 1.0 - wet * 0.25;
 
-	if (state == 1) { // switched off by an electronic attack
-		light = vec3(0.15, 0.5, 1.0) * step(0.93, hash12(floor(side * 5.0) + floor(TIME * 14.0))) * 2.0;
-		base *= 0.55;
+	if (state == 1) { // switched off by an electronic attack: dark, and here and there an electric arc jumps over it
+		float beat = floor(TIME * 8.0 + inst.w * 5.0);
+		float thread = abs(texture(noise_tex, side * 0.055 + vec2(hash12(vec2(beat, 1.3)), hash12(vec2(beat, 7.9)))).r - 0.5);
+		float place = smoothstep(0.60, 0.72, texture(noise_tex, side * 0.021 + vec2(hash12(vec2(beat, 3.1)), 0.4)).g);
+		light = vec3(0.30, 0.62, 1.0) * (smoothstep(0.016, 0.0, thread) * 3.2 + smoothstep(0.10, 0.0, thread) * 0.30) * place;
+		base *= 0.5;
 	} else if (state == 2) { // stealth: only the owner sees it like this
 		base = mix(base, INK(vec3(0.05, 0.16, 0.2)), 0.12);
 		light += vec3(0.05, 0.42, 0.55) * pow(1.0 - abs(dot(NORMAL, VIEW)), 2.2) * 0.9;

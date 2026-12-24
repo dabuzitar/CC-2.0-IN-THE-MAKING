@@ -39,8 +39,8 @@
   {
     "id": "sea_control", "name": "Sea Control",
     "description": "Fleets rule the coasts, and their aircraft and marines fight on land.",
-    "likes": {"destroyer": 2.6, "missileBoat": 2, "submarine": 2, "carrier": 1.6, "fighter": 1.5, "attackJet": 1.4, "tank": 1.4, "ifv": 1.4, "rifle": 1.2},
-    "bonuses": {"navy.cost": -0.12, "navy.health": 0.1, "jet.cost": -0.1, "infantry.health": 0.15, "light.cost": -0.08, "tank.cost": -0.04}
+    "likes": {"destroyer": 2.2, "missileBoat": 1.8, "submarine": 1.6, "carrier": 1.4, "fighter": 1.5, "attackJet": 1.4, "tank": 1.6, "ifv": 1.5, "rifle": 1.2},
+    "bonuses": {"navy.cost": -0.2, "navy.health": 0.15, "jet.cost": -0.1, "infantry.health": 0.15, "light.cost": -0.08, "tank.cost": -0.04}
   },
   {
     "id": "drone_warfare", "name": "Drone Warfare",

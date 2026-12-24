@@ -582,6 +582,10 @@ int Launches(int matches)
     foreach (string level in new[] { "medium", "hard" })
     {
         var lines = new ConcurrentBag<(float Built, float Fired, float End, int Count, int Stopped)>();
+        int silos = 0,
+            lost = 0;
+        // seconds: loading, loading without electricity, loaded and waiting
+        var spent = new long[3];
         Parallel.For(0, matches, parallel, i =>
         {
             string[] foes = ["rusovia", "sinovia", "polavia", "britavia", "indara", "turkara"];
@@ -599,6 +603,7 @@ int Launches(int matches)
             );
             float built = 0,
                 fired = 0;
+            var known = new Dictionary<int, bool>();
             while (!w.Over && w.Tick < 20 * 60 * 40)
             {
                 w.Step();
@@ -607,9 +612,23 @@ int Launches(int matches)
                     continue;
                 if (built == 0 && w.Entities.Any(e => e.Def.Super != null && e.Site == null))
                     built = w.Time / 60;
+                foreach (var e in w.Entities.Where(e => e.Alive && e.Super != null && e.Site == null))
+                {
+                    known.TryAdd(e.Id, false);
+                    known[e.Id] |= e.Super!.Ready;
+                    Interlocked.Increment(
+                        ref spent[
+                            e.Super.Ready ? 2
+                            : w.Players[e.Owner].Blackout ? 1
+                            : 0
+                        ]
+                    );
+                }
                 if (fired == 0 && w.Projectiles.Any(p => p.Def.Id.StartsWith("silo_")))
                     fired = w.Time / 60;
             }
+            Interlocked.Add(ref silos, known.Count);
+            Interlocked.Add(ref lost, known.Count(k => !k.Value && w.Get(k.Key) is not { Alive: true }));
             lines.Add((built, fired, w.Time / 60, w.Players.Take(2).Sum(p => p.Stats.MissilesLaunched), w.Players.Take(2).Sum(p => p.Stats.MissilesStopped)));
         });
         string Middle(IEnumerable<float> all)
@@ -619,6 +638,10 @@ int Launches(int matches)
         }
         Console.WriteLine(
             $"{level, -7} first silo {Middle(lines.Select(l => l.Built))}; first launch {Middle(lines.Select(l => l.Fired))}; end {lines.Average(l => l.End):0.0} min; {lines.Average(l => l.Count):0.0} missiles a match, {lines.Average(l => l.Stopped):0.0} stopped"
+        );
+        float all = MathF.Max(1, spent.Sum());
+        Console.WriteLine(
+            $"        {silos} silos, {lost} destroyed before they were loaded; time spent loading {spent[0] / all:P0}, without electricity {spent[1] / all:P0}, loaded and waiting {spent[2] / all:P0}"
         );
     }
     return 0;

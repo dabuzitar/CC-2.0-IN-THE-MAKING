@@ -275,7 +275,8 @@ public sealed partial class UnitRenderer
         var def = e.Def;
         Vector3 pos = at.To3(alt);
         float moved = V2.Distance(e.PrevPos, e.Pos) * World.TicksPerSecond;
-        bool off = _w.Tick < e.DisabledUntil;
+        bool off = _w.Tick < e.DisabledUntil,
+            unlit = off || def.IsBuilding && e.Owner != _w.NeutralId && _w.Players[e.Owner].Blackout;
 
         Basis basis = Convert.Facing(facing);
         switch (def.Kind)
@@ -358,6 +359,7 @@ public sealed partial class UnitRenderer
             off ? 1
             : _w.Tick < e.FortifiedUntil ? 3
             : e.Owner == _s.Me && def.Stealth && _w.Tick >= e.RevealedUntil && e.Air is not { Phase: AirPhase.Parked or AirPhase.Taxi or AirPhase.TaxiIn } ? 2
+            : unlit ? 5
             : 0;
         if (_s.SatelliteView && e.Owner != _s.Me && e.Owner != _w.NeutralId && (e.SeenBy & (1u << _s.Me)) == 0)
             state = _w.Vision.SatelliteDetail(_s.Me, e) >= 4 ? 0 : 4;
@@ -377,7 +379,7 @@ public sealed partial class UnitRenderer
         }
         DrawParts(l, owner + 16 * state, hurt, clip, l.Seed, e.Site != null, def);
         if (def.Kind != EntityKind.Defence || e.Site == null)
-            Atmosphere(e, l, dt, moved);
+            Atmosphere(e, l, dt, moved, off, unlit);
     }
 
     /// <summary>The monument of a city or trade route shows the colours of whoever holds the place.</summary>
@@ -570,7 +572,9 @@ public sealed partial class UnitRenderer
 
     // ----- smoke, dust, engines ---------------------------------------------------------
 
-    private void Atmosphere(Entity e, Look l, float dt, float moved)
+    /// <param name="off">switched off by an electronic attack</param>
+    /// <param name="unlit">no electricity for lamps</param>
+    private void Atmosphere(Entity e, Look l, float dt, float moved, bool off, bool unlit)
     {
         var fx = _s.Fx;
         var def = e.Def;
@@ -596,11 +600,11 @@ public sealed partial class UnitRenderer
                 case "wake" when moved > 1.5f && _rng.NextSingle() < dt * 11:
                     fx.Puff(at() with { Y = 0.15f }, new Vector3(0, 0.1f, 0), 1.6f + def.Radius * 0.18f, 3.2f, 2.6f, new Color(0.88f, 0.94f, 0.96f), 0.30f);
                     break;
-                case "smoke" when def.IsBuilding && e.Site == null && _rng.NextSingle() < dt * 2.4f:
+                case "smoke" when def.IsBuilding && !off && e.Site == null && _rng.NextSingle() < dt * 2.4f:
                     fx.Puff(at(), new Vector3(0.9f, 1.9f, 0.4f), 1.1f, 3.4f, 4.2f, new Color(0.62f, 0.62f, 0.63f), 0.30f, 0.1f);
                     break;
                 // white clouds over cooling towers, only while the station runs
-                case "steam" when def.IsBuilding && e.Site == null && health > 0.3f && _rng.NextSingle() < dt * 3.2f:
+                case "steam" when def.IsBuilding && !off && e.Site == null && health > 0.3f && _rng.NextSingle() < dt * 3.2f:
                     fx.Puff(
                         at() + new Vector3(_rng.NextSingle() - 0.5f, 0, _rng.NextSingle() - 0.5f) * 2.4f,
                         new Vector3(1.3f, 3.1f, 0.5f),
@@ -619,10 +623,10 @@ public sealed partial class UnitRenderer
                 case "flag" when def.IsBuilding && e.Site == null && OwnerOf(e) is var holder && holder != _w.NeutralId:
                     _s.FlagAt(e.Id, holder, at(), def.Role is Role.Headquarters or Role.Monument ? 3.2f : 2.2f);
                     break;
-                case "light" when night > 0.4f:
+                case "light" when night > 0.4f && !unlit:
                     fx.Now(at(), 1.5f, new Color(1, 0.88f, 0.62f, 0.55f * night), 1.7f);
                     break;
-                case "beacon" when night > 0.2f && ((float)_s.Clock * 0.8f + l.Seed) % 1 < 0.5f:
+                case "beacon" when night > 0.2f && !unlit && ((float)_s.Clock * 0.8f + l.Seed) % 1 < 0.5f:
                     fx.Now(at(), 1.6f, new Color(1, 0.16f, 0.1f, 0.8f), 2.4f);
                     break;
             }
