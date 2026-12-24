@@ -176,7 +176,20 @@ public static class ModelLibrary
     {
         if (mesh is not ArrayMesh source || mesh.GetSurfaceCount() != 1) return mesh;
         var arrays = source.SurfaceGetArrays(0);
-        if (arrays[(int)Mesh.ArrayType.Index].AsInt32Array().Length < 900) return mesh;
+        var index = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        if (index.Length < 900) return mesh;
+        // the panels in the colour of the owner stay as they are, a little raised, so that they can still be seen from far away
+        var paint = arrays[(int)Mesh.ArrayType.Color].AsColorArray();
+        List<int> panels = [], others = [];
+        for (int i = 0; i + 2 < index.Length; i += 3) (paint.Length > 0 && paint[index[i]].A > 0.87f ? panels : others).AddRange([index[i], index[i + 1], index[i + 2]]);
+        if (panels.Count > 0)
+        {
+            var (at, up) = (arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(), arrays[(int)Mesh.ArrayType.Normal].AsVector3Array());
+            foreach (int v in panels.Distinct()) at[v] += up[v] * 0.05f;
+            arrays[(int)Mesh.ArrayType.Vertex] = at;
+        }
+        arrays[(int)Mesh.ArrayType.Index] = others.ToArray();
+        if (others.Count < 900) return mesh;
         var importer = new ImporterMesh();
         importer.AddSurface(Mesh.PrimitiveType.Triangles, arrays);
         importer.GenerateLods(60, 25, []);
@@ -190,7 +203,7 @@ public static class ModelLibrary
             if (idx.Length < full * 0.3f) break;
         }
         if (best == null) return mesh;
-        arrays[(int)Mesh.ArrayType.Index] = best;
+        arrays[(int)Mesh.ArrayType.Index] = (int[])[.. best, .. panels];
         var result = new ArrayMesh();
         result.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
         result.SurfaceSetMaterial(0, mesh.SurfaceGetMaterial(0));

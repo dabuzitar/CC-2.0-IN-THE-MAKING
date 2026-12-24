@@ -11,16 +11,19 @@ uniform float wet = 0.0;
 uniform float snow_cover = 0.0;
 
 // How bright a place is for the player: a dark map picture where never explored, dimmed where not in sight.
-float seen(vec2 p) {
+// "screen" is true in the light renderer, which works with screen colours and would otherwise get too dark.
+#define seen(p) seen_in(p, OUTPUT_IS_SRGB)
+float seen_in(vec2 p, bool screen) {
 	float f = texture(fog_map, p / map_size).r;
-	float s = mix(0.24, 0.50, smoothstep(0.05, 0.45, f));
+	float s = screen ? mix(0.50, 0.70, smoothstep(0.05, 0.45, f)) : mix(0.24, 0.50, smoothstep(0.05, 0.45, f));
 	s = mix(s, 1.0, smoothstep(0.55, 0.95, f));
-	return mix(1.0, mix(s, max(s, 0.62), satellite), fog_of_war);
+	return mix(1.0, mix(s, max(s, screen ? 0.78 : 0.62), satellite), fog_of_war);
 }
 
 // Places nobody has looked at yet have the cool colours of an old map picture. s = result of seen().
-vec3 veil(vec3 c, float s) {
-	float k = 1.0 - smoothstep(0.25, 0.44, s);
+#define veil(c, s) veil_in(c, s, OUTPUT_IS_SRGB)
+vec3 veil_in(vec3 c, float s, bool screen) {
+	float k = 1.0 - (screen ? smoothstep(0.51, 0.66, s) : smoothstep(0.25, 0.44, s));
 	return mix(c, vec3(dot(c, vec3(0.32, 0.54, 0.14))) * vec3(0.72, 0.98, 1.34), k * 0.74);
 }
 

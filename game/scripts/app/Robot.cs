@@ -31,9 +31,11 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
     {
         _view = new SubViewport { Size = new Vector2I(int.Parse(A("w", "1920")), int.Parse(A("h", "1080"))), OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always, HandleInputLocally = true };
         host.AddChild(_view);
+        RenderingServer.ViewportSetMeasureRenderTime(_view.GetViewportRid(), true);
         Settings.Now.AutoLevel = int.Parse(A("level", "4"));
         Settings.Now.Computer = Hardware.Fingerprint;
         if (A("go", "") == "first") Settings.Now.AutoLevel = 0;
+        if (args.TryGetValue("mouse", out string? scheme)) Settings.Now.Mouse = Enum.Parse<MouseScheme>(scheme, true);
         _view.AddChild(_game = new Game());
         while (_game.Data == null || _game.Screen == null) await Frame();
         if (A("go", "") == "setup") _game.Skirmish();
@@ -137,7 +139,7 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
     private void Info()
     {
         var (w, p) = (Scene!.World, Scene.Player);
-        GD.Print($"info: {w.Time:0} s, money {p.Money:0}, income {p.Income.Total:0}/min, power {p.PowerUsed}/{p.PowerMade}, units {w.Production.UnitsOf(p)}, selected {string.Join(",", Find<Commander>(_view)!.Units.Select(e => e.Def.Id).Take(12))}, tool {Find<Commander>(_view)!.Tool}, frames {Engine.GetFramesPerSecond()}, rules {Scene.StepMs:0.00} ms, drawing {Scene.DrawMs:0.00} ms");
+        GD.Print($"info: {w.Time:0} s, money {p.Money:0}, income {p.Income.Total:0}/min, power {p.PowerUsed}/{p.PowerMade}, units {w.Production.UnitsOf(p)}, selected {string.Join(",", Find<Commander>(_view)!.Units.Select(e => e.Def.Id).Take(12))}, tool {Find<Commander>(_view)!.Tool}, frames {Engine.GetFramesPerSecond()}, rules {Scene.StepMs:0.00} ms, drawing {Scene.DrawMs:0.00} ms, graphics card {RenderingServer.ViewportGetMeasuredRenderTimeGpu(_view.GetViewportRid()):0.00} ms");
         GD.Print("info: own " + string.Join(", ", w.Of(p.Id).GroupBy(e => e.Def.Id + (e.Site != null ? "(site)" : "")).Select(g => $"{g.Count()} {g.Key}")));
         GD.Print("info: orders " + string.Join(", ", w.Of(p.Id).Where(e => !e.Def.IsBuilding).GroupBy(e => $"{e.Def.Id}:{e.Order.Kind}").Select(g => $"{g.Count()} {g.Key}")));
     }

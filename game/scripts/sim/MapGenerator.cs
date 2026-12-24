@@ -296,9 +296,12 @@ public sealed class MapGenerator
         _map.Zones.Add(new Zone { Id = 1, Kind = kind, Name = name, Pos = mid, Radius = 30, Extent = 30 });
     }
 
+    private readonly List<(Vector2 End, Vector2 Outward)> _bridgeEnds = [];
+
     /// <summary>Lays a passable strip over water and ramps its ends down to the banks.</summary>
     private void Bridge(Vector2 center, Vector2 dir, float reach)
     {
+        float first = float.MaxValue, last = float.MinValue;
         for (int y = 0; y < _n; y++)
             for (int x = 0; x < _n; x++)
             {
@@ -315,12 +318,19 @@ public sealed class MapGenerator
             float from = t;
             while (t < reach && _map.Kind[_map.IndexOf(center + dir * t)] == Ground.Bridge) t++;
             float length = t - from;
+            (first, last) = (MathF.Min(first, from), MathF.Max(last, t));
             RaiseBanks(center, dir, from, t);
             if (length < 6) continue;
             int n = Math.Max(1, (int)MathF.Round(length / 24));
             for (int k = 0; k < n; k++) AddSection(center + dir * (from + length * (k + 0.5f) / n), dir, length / n, k == 0, k == n - 1);
         }
-        _map.Roads.Add((center - dir * reach, center + dir * reach, 9));
+        if (first > last) return;
+        // the road itself ends just behind the banks; BuildRoads leads it on to the next town
+        const float approach = 16;
+        Vector2 a = center + dir * (first - approach), b = center + dir * (last + approach);
+        _map.Roads.Add((a, b, 9));
+        _bridgeEnds.Add((a, -dir));
+        _bridgeEnds.Add((b, dir));
     }
 
     private void AddSection(Vector2 pos, Vector2 dir, float length, bool first, bool last)
@@ -606,6 +616,23 @@ public sealed class MapGenerator
             foreach (var c in cities.OrderBy(c => Vector2.Distance(c, s)).Take(2)) if (Vector2.Distance(c, route) > 1) trips.Add((s, c));
         }
         foreach (var c in cities) if (Vector2.Distance(c, route) > 1) trips.Add((c, route));
+        // no bridge ends in the open: both ends are joined to the nearest town or base on their side
+        foreach (var (end, outward) in _bridgeEnds)
+        {
+            var near = cities.Concat(_map.Starts).Where(c => Vector2.Dot(c - end, outward) > 0).OrderBy(c => Vector2.Distance(c, end)).ToList();
+            if (near.Count > 0) trips.Add((end, near[0]));
+        }
+        // roads lead past oil wells and raw materials, not across them
+        var closed = new List<int>();
+        foreach (var (spot, room) in _map.OilWells.Select(o => (o, 13f)).Concat(_map.Fields.Select(f => (f.Pos, 15f))))
+            for (int i = 0; i < 81; i++)
+            {
+                var (cx, cy) = _map.CellOf(spot);
+                int x = cx + i % 9 - 4, y = cy + i / 9 - 4;
+                if (!_map.Inside(x, y) || Vector2.Distance(_map.Center(x, y), spot) > room || _map.Occupant[_map.Index(x, y)] != 0) continue;
+                _map.Occupant[_map.Index(x, y)] = -1;
+                closed.Add(_map.Index(x, y));
+            }
         foreach (var (from, to) in trips)
         {
             _map.Touch(0, 0, _n, _n); // earlier roads make the next one cheaper, so roads join instead of running side by side
@@ -614,6 +641,7 @@ public sealed class MapGenerator
             Vector2 a = from;
             foreach (var b in path) { PaintRoad(a, b); _map.Roads.Add((a, b, 7)); a = b; }
         }
+        foreach (int i in closed) _map.Occupant[i] = 0;
         RemoveStreetScraps(6);
         _map.Touch(0, 0, _n, _n);
     }

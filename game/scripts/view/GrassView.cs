@@ -29,7 +29,7 @@ public partial class GrassView : Node3D
         var biome = w.Data.Biomes[w.Location.Biome];
         var (amount, tint, height) = biome.Ground[0] switch
         {
-            "grass" => (1f, "#a3bd66", 0.62f), "lush_grass" => (1f, "#7fc04a", 0.8f), "alpine_grass" => (0.75f, "#93ab6a", 0.5f), "dry_grass" => (0.8f, "#d9c06f", 0.7f),
+            "grass" => (1f, "#9caa68", 0.62f), "lush_grass" => (1f, "#85a656", 0.8f), "alpine_grass" => (0.75f, "#8f9f6c", 0.5f), "dry_grass" => (0.8f, "#d9c06f", 0.7f),
             "steppe_grass" => (0.7f, "#bfae70", 0.7f), "sand" => (0.03f, "#c9b377", 0.7f), _ => (0f, "#ffffff", 0.5f)
         };
         if (w.Weather.Id is "snow" or "blizzard") amount *= 0.35f;

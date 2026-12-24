@@ -9,6 +9,46 @@
   ],
   "from": "{\"crop\": [0.1, 0.18, 1, 1], \"from\": \"land/aa_tracked/02\"}"
  },
+ "aa_tracked.east": {
+  "title": "ZSU-23-4-Camp-Pendleton.jpg",
+  "author": "Sgt. Ryan Ward, U.S. Marine Corps",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:ZSU-23-4-Camp-Pendleton.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"land/aa_tracked.east/03\"}"
+ },
+ "aa_wheeled": {
+  "title": "5-4th C-Battery M-SHORAD Striker Drivers Training (7782911).jpg",
+  "author": "U.S. Army photo by Georgios Moumoulidis",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:5-4th_C-Battery_M-SHORAD_Striker_Drivers_Training_(7782911).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/aa_wheeled/10\"}"
+ },
+ "apc": {
+  "title": "Allied Spirit I 150126-A-LO967-001.jpg",
+  "author": "Spc. Tyler Kingsbury",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Allied_Spirit_I_150126-A-LO967-001.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/apc/08\"}"
+ },
+ "apc.east": {
+  "title": "BTR70 004.jpg",
+  "author": "Torin",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:BTR70_004.jpg",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"from\": \"land/apc.east/06\"}"
+ },
  "attack_firefinch": {
   "title": "A U.S. Marine Corps AV-8B Harrier aircraft assigned to Marine Attack Squadron (VMA) 311 flies over Helmand province, Afghanistan, June 10, 2013 130610-M-SA716-070.jpg",
   "author": "Sgt Gabriela Garcia",
@@ -60,6 +100,57 @@
   ],
   "from": "{\"from\": \"air/drone_condor/04\"}"
  },
+ "ew_truck": {
+  "title": "11th Airborne Division and 17th Long Range Fires and Effects Brigade deploy alongside HIMARS 260803-F-LM252-2004.jpg",
+  "author": "Staff Sgt. Christopher Chen, U.S. Air Force",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:11th_Airborne_Division_and_17th_Long_Range_Fires_and_Effects_Brigade_deploy_alongside_HIMARS_260803-F-LM252-2004.jpg",
+  "tags": [
+   "PD-USGov missing SDC copyright status",
+   "PD US Air Force"
+  ],
+  "from": "{\"crop\": [0.05, 0, 0.95, 0.92], \"from\": \"land/ew_truck/00\"}"
+ },
+ "gun_truck": {
+  "title": "United States Navy SEALs 490.jpg",
+  "author": "United States Navy SEALs",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:United_States_Navy_SEALs_490.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"crop\": [0.12, 0.12, 0.98, 1], \"from\": \"land/gun_truck/02\"}"
+ },
+ "heavy_basalt": {
+  "title": "Gyeryong Ground Forces Festival 2025 (9326278).jpg",
+  "author": "Spc. Rylen Ciota",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Gyeryong_Ground_Forces_Festival_2025_(9326278).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"crop\": [0.1, 0.28, 1, 1], \"from\": \"land/heavy_basalt/06\"}"
+ },
+ "heavy_monolith": {
+  "title": "Azeri T-90, parad in Baku, 2013.JPG",
+  "author": "Rorsah-photo",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Azeri_T-90,_parad_in_Baku,_2013.JPG",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"crop\": [0.0, 0.22, 1, 0.95], \"from\": \"land/heavy_monolith/05\"}"
+ },
+ "heavy_rampart": {
+  "title": "Arrow 23 (7780458).jpg",
+  "author": "U.S. Army 2BCT-1CD by Spc. Jacob Nunnenkamp",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Arrow_23_(7780458).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/heavy_rampart/01\"}"
+ },
  "heli_dragonfly": {
   "title": "A US Army (USA) AH-64D Apache Longbow helicopter, armed with AGM-114 Hellfire air-to-ground missiles and 2.75-inch rocket pods in flight during a test conducted at the Boeing-McDonn - DPLA - 6f7f7964fad60140fa276733138106b9.jpeg",
   "author": "Department of Defense. American Forces Information Service. Defense Visual Information Center. 1994",
@@ -109,6 +200,66 @@
    "PD US Marines"
   ],
   "from": "{\"crop\": [0.2, 0.2, 1.0, 1.0], \"from\": \"air/heli_stork.east/00\"}"
+ },
+ "howitzer_tracked": {
+  "title": "M109A7 - 190313-A-GJ415-0387.jpg",
+  "author": "Sgt. Jeremiah Woods",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:M109A7_-_190313-A-GJ415-0387.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/howitzer_tracked/11\"}"
+ },
+ "howitzer_tracked.east": {
+  "title": "2S1 Gvozdika of the Iraqi Republican Guard during Operation Desert Storm.JPEG",
+  "author": "SSgt. Reeve",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:2S1_Gvozdika_of_the_Iraqi_Republican_Guard_during_Operation_Desert_Storm.JPEG",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"from\": \"land/howitzer_tracked.east/06\"}"
+ },
+ "ifv_tracked": {
+  "title": "1 ABCT, 3rd Infantry Division conducts live fire exercise (9200474).jpg",
+  "author": "U.S. Army photo by Spc. Josefina Garcia",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:1_ABCT,_3rd_Infantry_Division_conducts_live_fire_exercise_(9200474).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/ifv_tracked/00\"}"
+ },
+ "ifv_tracked.east": {
+  "title": "BMP-2 tank at the Open landmachtdagen 2010.jpg",
+  "author": "Alf van Beem",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:BMP-2_tank_at_the_Open_landmachtdagen_2010.jpg",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"crop\": [0, 0.22, 1, 1], \"from\": \"land/ifv_tracked.east/05\"}"
+ },
+ "ifv_wheeled": {
+  "title": "Mobile Gun System in Germany - 120425-A-BS310-295.jpg",
+  "author": "Markus Rauchenberger",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Mobile_Gun_System_in_Germany_-_120425-A-BS310-295.jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"crop\": [0.08, 0.12, 1, 1], \"from\": \"land/ifv_wheeled/05\"}"
+ },
+ "ifv_wheeled.east": {
+  "title": "Ukrainian BTR-80.jpg",
+  "author": "unknown",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Ukrainian_BTR-80.jpg",
+  "tags": [
+   "PD US Marines"
+  ],
+  "from": "{\"from\": \"land/ifv_wheeled.east/07\"}"
  },
  "jet_delta": {
   "title": "070723-N-6524M-004.jpg",
@@ -169,6 +320,86 @@
    "PD US Navy"
   ],
   "from": "{\"from\": \"air/jet_swiftlet/00\"}"
+ },
+ "launcher_ballistic": {
+  "title": "ТРК Точка на военном параде в Астане 7 мая 2015 года.JPG",
+  "author": "Kalabaha1969",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%A0%D0%9A_%D0%A2%D0%BE%D1%87%D0%BA%D0%B0_%D0%BD%D0%B0_%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D0%BE%D0%BC_%D0%BF%D0%B0%D1%80%D0%B0%D0%B4%D0%B5_%D0%B2_%D0%90%D1%81%D1%82%D0%B0%D0%BD%D0%B5_7_%D0%BC%D0%B0%D1%8F_2015_%D0%B3%D0%BE%D0%B4%D0%B0.JPG",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"crop\": [0, 0.3, 1, 1], \"from\": \"land/launcher_ballistic.east/02\"}"
+ },
+ "launcher_cruise": {
+  "title": "BGM-109G Gryphon - ID DF-ST-84-09188.JPEG",
+  "author": "TSGT ROB MARSHALL",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:BGM-109G_Gryphon_-_ID_DF-ST-84-09188.JPEG",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"crop\": [0.18, 0, 0.92, 0.72], \"from\": \"land/launcher_cruise/01\"}"
+ },
+ "mortar_carrier": {
+  "title": "12 cm Pz Mw 64-91 - Schweizer Armee - Steel Parade 2006.jpg",
+  "author": "Sandstein",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:12_cm_Pz_Mw_64-91_-_Schweizer_Armee_-_Steel_Parade_2006.jpg",
+  "tags": [
+   "PD-self"
+  ],
+  "from": "{\"crop\": [0.05, 0.1, 0.95, 1], \"from\": \"land/mortar_carrier/00\"}"
+ },
+ "rockets_guided": {
+  "title": "41st Field Artillery Brigade conducts maintenance on M270A2 Multiple Launch Rocket System (8802331).jpg",
+  "author": "U.S. Army photo by Spc. Hunter Carpenter",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:41st_Field_Artillery_Brigade_conducts_maintenance_on_M270A2_Multiple_Launch_Rocket_System_(8802331).jpg",
+  "tags": [
+   "PD US Army"
+  ],
+  "from": "{\"from\": \"land/rockets_guided/02\"}"
+ },
+ "rockets_heavy": {
+  "title": "Azeri \"Smerch\", parade in Baku, 2013.JPG",
+  "author": "Rorsah-photo",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Azeri_%22Smerch%22,_parade_in_Baku,_2013.JPG",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"from\": \"land/rockets_heavy/09\"}"
+ },
+ "rockets_light": {
+  "title": "RM-70 uses chassis of the Tatra 813 8x8 truck pic1.JPG",
+  "author": "AlfvanBeem",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:RM-70_uses_chassis_of_the_Tatra_813_8x8_truck_pic1.JPG",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"from\": \"land/rockets_light/04\"}"
+ },
+ "sam_long": {
+  "title": "220305-F-EI268-1046 - Arctic sky illuminates Patriot (Image 1 of 2).jpg",
+  "author": "Senior Airman Joseph Leveille",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:220305-F-EI268-1046_-_Arctic_sky_illuminates_Patriot_(Image_1_of_2).jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"land/sam_long/05\"}"
+ },
+ "sam_long.east": {
+  "title": "С-300 ВС РК - 2.JPG",
+  "author": "Kalabaha1969",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%A1-300_%D0%92%D0%A1_%D0%A0%D0%9A_-_2.JPG",
+  "tags": [
+   "CC-Zero"
+  ],
+  "from": "{\"crop\": [0, 0.15, 1, 1], \"from\": \"land/sam_long.east/02\"}"
  },
  "stealth_heron": {
   "title": "US Air Force F-117 Nighthawk.jpg",

@@ -4,13 +4,15 @@ One command for every step that produces game files. Nothing opens a window.
     python pipeline/make.py models [name ...]      3D models (Blender)            -> game/models
     python pipeline/make.py textures [kind ...]    painted by code (numpy)        -> game/textures
     python pipeline/make.py icons                  photos of all models (engine)  -> game/icons
-    python pipeline/make.py glyphs                 symbols of operations, strikes ...  -> game/icons
+    python pipeline/make.py glyphs                 symbols of operations, strikes ..., mouse pointers -> game/icons
+    python pipeline/make.py photos [id ...]        real photographs, chosen in photos/choices.json -> game/photos (needs the internet)
+    python pipeline/make.py effects [name ...]     explosions, fire and smoke as fluid simulation  -> game/textures/fx (hours)
     python pipeline/make.py flags [country ...]    flags, described in flags/flags.txt -> game/flags
     python pipeline/make.py globe                  the changed world map               -> game/globe
     python pipeline/make.py portraits [face ...]   the leaders, see portraits/leaders.txt -> game/portraits
     python pipeline/make.py sounds [name ...]      sound effects                       -> game/sounds
     python pipeline/make.py music [track ...]      composed and played by code         -> game/sounds/music
-    python pipeline/make.py all                    everything above, takes a while
+    python pipeline/make.py all                    everything above except photos and effects, takes a while
 
     python pipeline/make.py test                   checks all data files and plays a few matches without graphics
     python pipeline/make.py export                 the finished Windows game           -> build/IronMeridian.exe
@@ -78,10 +80,28 @@ def python(script, *args, isolated=False):
 
 def wait(*jobs): return all([j.wait() == 0 for j in jobs])
 GAME = os.path.join(ROOT, "game")
-def glyphs(names): return wait(python("icons/make_glyphs.py", *names))
+def glyphs(names):
+    if names: return wait(python("icons/make_glyphs.py", *names))
+    return wait(python("icons/make_glyphs.py"), python("icons/make_pointers.py"))
 def flags(names): return wait(python("flags/make_flags.py", GAME, *names))
 def globe(names): return wait(python("globe/make_globe.py", os.path.join(ROOT, "tools/download/natural_earth/ne_50m_admin_0_countries.geojson"), GAME, isolated=True))
 def portraits(names): return wait(python("portraits/make_portraits.py", GAME, *names))
+
+def photos(names):
+    """The candidates come from pipeline/photos/collect.py; only public domain and CC0 pictures are accepted."""
+    found = os.path.join(ROOT, "tools/photos")
+    return wait(python("photos/make_photos.py", os.path.join(ROOT, "pipeline/photos/choices.json"), found, os.path.join(found, "originals"), os.path.join(GAME, "photos"), *names, isolated=True))
+
+# name of the film -> fineness of the simulated space; every one takes between ten minutes and an hour
+FILMS = {"blast_a": 104, "blast_b": 104, "air": 100, "dirt": 100, "carpet": 112, "burn": 88, "puffs": 88, "nuke": 104}
+def effects(names):
+    good = True
+    for n in names or FILMS:
+        work = os.path.join(LOGS, "effects", n); shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
+        out, ok = hidden([[BLENDER, "--background", "--factory-startup", "--python", os.path.join(ROOT, "pipeline/effects/simulate.py"), "--", n, work, f"--res={FILMS[n]}", "--noise=2", "--size=448", "--samples=40"]], 3600)
+        shutil.rmtree(os.path.join(work, "cache"), ignore_errors=True)
+        good &= ok and wait(python("effects/pack.py", work, n, GAME))
+    return good
 
 def sounds(names):
     if names: return wait(python("sounds/effects.py", GAME, *names))
@@ -96,7 +116,7 @@ def music(names):
     return ok and all(os.path.exists(p) for p in pairs[1::2])
 
 
-LOOSE = ["data", "models", "textures", "icons", "flags", "globe", "portraits", "sounds"]
+LOOSE = ["data", "models", "textures", "icons", "photos", "flags", "globe", "portraits", "sounds"]
 
 def export(names):
     """Builds the finished game. The files the player may change lie as ordinary folders beside the program."""
@@ -137,7 +157,7 @@ def test(names):
 
 def everything(names): return all(step([]) for step in (textures, models, icons, glyphs, flags, globe, portraits, sounds, music))
 
-STEPS = {"models": models, "textures": textures, "icons": icons, "glyphs": glyphs, "flags": flags, "globe": globe, "portraits": portraits, "sounds": sounds, "music": music,
+STEPS = {"models": models, "textures": textures, "icons": icons, "glyphs": glyphs, "flags": flags, "globe": globe, "portraits": portraits, "sounds": sounds, "music": music, "photos": photos, "effects": effects,
          "sheet": sheet, "battle": battle, "play": play, "test": test, "export": export, "all": everything}
 
 if __name__ == "__main__":
