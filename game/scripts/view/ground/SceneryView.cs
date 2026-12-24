@@ -21,6 +21,7 @@ public partial class SceneryView : Node3D
         public V2 Pos;
         public Transform3D At;
         public float Radius,
+            Crown,
             Fall,
             Seed,
             Burn,
@@ -127,7 +128,8 @@ public partial class SceneryView : Node3D
             {
                 Pos = prop.Pos,
                 At = new Transform3D(Convert.Facing(prop.Angle).Scaled(new Vector3(1, 0.92f + h2 * 0.2f, 1) * prop.Scale), prop.Pos.To3(ground - 0.08f)),
-                Radius = kind == PropKind.Tree ? 1.3f * prop.Scale : 0.8f,
+                Radius = kind == PropKind.Tree ? 0.9f * prop.Scale : 0.8f,
+                Crown = kind == PropKind.Tree ? 4.2f * prop.Scale : 1f,
                 Seed = h2,
                 IsTree = kind != PropKind.Rock,
                 Home = tile,
@@ -329,8 +331,8 @@ public partial class SceneryView : Node3D
         var (w, h) = World.Footprint(house.Def, house.Facing);
         V2 half = new V2(w, h) * GameMap.Cell / 2;
         bool Inside(V2 p, float margin) => MathF.Abs(p.X - house.Pos.X) < half.X + margin && MathF.Abs(p.Y - house.Pos.Y) < half.Y + margin;
-        foreach (var p in Near(house.Pos, half.Length() + 1).ToList())
-            if (Inside(p.Pos, 0.6f + p.Radius * 0.6f))
+        foreach (var p in Near(house.Pos, half.Length() + 6).ToList())
+            if (Inside(p.Pos, 0.6f + p.Crown * 0.75f))
                 Remove(p);
         Mow(house.Pos, half.Length() + 1, p => Inside(p, 0.8f));
     }

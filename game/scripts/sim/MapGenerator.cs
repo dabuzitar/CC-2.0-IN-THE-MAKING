@@ -120,6 +120,9 @@ public sealed class MapGenerator
     /// <summary>Radius of the level ground every base starts on.</summary>
     public const float BaseRadius = 340;
 
+    /// <summary>From the middle of a headquarters to its gate, where the road begins.</summary>
+    private const float GateDistance = 42;
+
     private void Build()
     {
         string layout = _biome.Layouts.Length > 0 ? _biome.Layouts[_rng.Range(0, _biome.Layouts.Length)] : "river";
@@ -693,16 +696,17 @@ public sealed class MapGenerator
         }
     }
 
-    private static readonly (string Id, int Size, int People)[] CityKinds =
+    /// <summary>Buildings of a town. Narrow ones share a lot of 32 x 32 m with a neighbour, the others fill it.</summary>
+    private static readonly (string Id, bool Narrow, int People)[] CityKinds =
     [
-        ("house", 2, 40),
-        ("shop", 2, 30),
-        ("apartment", 3, 240),
-        ("office", 3, 200),
-        ("tower", 3, 420),
-        ("school", 4, 160),
-        ("hospital", 4, 200),
-        ("landmark", 4, 30),
+        ("house", true, 40),
+        ("shop", true, 60),
+        ("apartment", false, 240),
+        ("office", false, 200),
+        ("tower", false, 420),
+        ("school", false, 160),
+        ("hospital", false, 200),
+        ("landmark", false, 30),
     ];
 
     /// <summary>Street grid with taller buildings towards the middle. Returns the number of inhabitants.</summary>
@@ -727,20 +731,25 @@ public sealed class MapGenerator
             int x0 = cx + bx * pitch - lot,
                 y0 = cy + by * pitch - lot;
 
-            for (int y = y0 - 1; y <= y0 + lot * 2; y++)
-            for (int x = x0 - 1; x <= x0 + lot * 2; x++)
+            // streets on all four sides, shared with the neighbours
+            for (int y = y0 - street; y < y0 + lot * 2 + street; y++)
+            for (int x = x0 - street; x < x0 + lot * 2 + street; x++)
             {
                 if (!_map.Inside(x, y))
                     continue;
                 int i = _map.Index(x, y);
                 if (_map.Kind[i] is Ground.Water or Ground.Shallow or Ground.Cliff or Ground.Bridge)
                     continue;
-                bool isStreet = x == x0 - 1 || y == y0 - 1 || x == x0 + lot * 2 || y == y0 + lot * 2;
+                bool isStreet = x < x0 || y < y0 || x >= x0 + lot * 2 || y >= y0 + lot * 2;
                 _map.Kind[i] = isStreet ? Ground.Road : Ground.Urban;
             }
 
             if (keepMiddleOpen && ring < 0.3f)
                 continue; // the plaza around the control point
+            // the fronts of one block look to the two streets on its left and right, those of the next to the streets above and below
+            bool along = ((bx + by) & 1) == 0;
+            // a block of small houses has nothing else in it, so that its gardens lie side by side
+            string? all = ring >= 0.75f ? _rng.Pick(["house", "house", "house", "shop"]) : null;
             for (int q = 0; q < 4; q++)
             {
                 int lx = x0 + (q % 2) * lot,
@@ -753,7 +762,8 @@ public sealed class MapGenerator
                 string kind =
                     ring < 0.42f ? _rng.Pick(["tower", "tower", "office", "office", "apartment"])
                     : ring < 0.75f ? _rng.Pick(["office", "apartment", "apartment", "shop"])
-                    : _rng.Pick(["house", "house", "house", "shop", "apartment"]);
+                    : _rng.Chance(0.12f) ? "apartment"
+                    : all!;
                 if (landmarks < sites && ring < 0.5f && _rng.Chance(0.3f))
                 {
                     kind = "landmark";
@@ -771,38 +781,65 @@ public sealed class MapGenerator
                 }
 
                 var info = CityKinds.First(k => k.Id == kind);
-                if (info.Size == 2) // two small houses share a lot
+                float front = along ? (q % 2 == 0 ? MathF.PI : 0) : (q / 2 == 0 ? -MathF.PI / 2 : MathF.PI / 2);
+                if (!info.Narrow)
+                    people += TryAdd("city_" + kind, lx, ly, lot, lot, front) ? info.People : 0;
+                else // two long plots side by side, each with its house at the street
                     for (int k = 0; k < 2; k++)
-                        people += TryAdd("city_" + kind, lx + 2 * (k % 2), ly + 2 * k, 2) ? info.People : 0;
-                else
-                    people += TryAdd("city_" + kind, lx, ly, info.Size) ? info.People : 0;
+                    {
+                        bool built = along ? TryAdd("city_" + kind, lx, ly + 2 * k, lot, 2, front) : TryAdd("city_" + kind, lx + 2 * k, ly, 2, lot, front);
+                        people += built ? info.People : 0;
+                        if (built && kind == "house")
+                            AddGarden(new Vector2(lx + (along ? 2 : 2 * k + 1), ly + (along ? 2 * k + 1 : 2)) * GameMap.Cell, front);
+                    }
             }
         }
         return people;
     }
 
+    /// <summary>One to three trees behind a house. They stand where its model leaves room for them.</summary>
+    private void AddGarden(Vector2 plot, float front)
+    {
+        foreach (var spot in new Vector2[] { new(-13.6f, 1.6f), new(-9.4f, 5.6f), new(12.6f, 0.9f) })
+            if (_rng.Chance(0.6f))
+            {
+                Vector2 p = plot + Geo.Rotate(spot, front);
+                _map.Props.Add(new Prop((byte)PropKind.Tree, p, _rng.Range(0f, 6.28f), _rng.Range(0.34f, 0.55f)));
+            }
+    }
+
+    /// <summary>A lawn with old trees between the houses.</summary>
     private void AddPark(int lx, int ly, int lot)
     {
-        for (int k = 0; k < 3; k++)
+        for (int y = ly; y < ly + lot; y++)
+        for (int x = lx; x < lx + lot; x++)
+            if (!_map.Inside(x, y) || _map.Kind[_map.Index(x, y)] != Ground.Urban || _map.HeightAt(new Vector2(x + 0.5f, y + 0.5f) * GameMap.Cell) < 2f)
+                return;
+        for (int y = ly; y < ly + lot; y++)
+        for (int x = lx; x < lx + lot; x++)
         {
-            Vector2 p = new Vector2(lx + _rng.Range(0.6f, lot - 0.6f), ly + _rng.Range(0.6f, lot - 0.6f)) * GameMap.Cell;
-            float angle = _rng.Range(0f, 6.28f),
-                scale = _rng.Range(0.7f, 1f);
-            if (_map.Inside(p) && _map.Kind[_map.IndexOf(p)] == Ground.Urban && _map.HeightAt(p) > 1.2f)
-                _map.Props.Add(new Prop((byte)PropKind.Tree, p, angle, scale));
+            _map.Kind[_map.Index(x, y)] = Ground.Land;
+            _map.Parks.Add(_map.Index(x, y));
+        }
+        for (int k = 0; k < 11; k++)
+        {
+            Vector2 p = new Vector2(lx + _rng.Range(0.4f, lot - 0.4f), ly + _rng.Range(0.4f, lot - 0.4f)) * GameMap.Cell;
+            if (!_map.Props.Skip(Math.Max(0, _map.Props.Count - 11)).Any(o => Vector2.Distance(o.Pos, p) < 4.5f))
+                _map.Props.Add(new Prop((byte)(k > 8 ? PropKind.Bush : PropKind.Tree), p, _rng.Range(0f, 6.28f), _rng.Range(0.6f, 1.0f)));
         }
     }
 
-    private bool TryAdd(string def, int x, int y, int size)
+    /// <param name="front">Direction in which its entrance looks.</param>
+    private bool TryAdd(string def, int x, int y, int w, int h, float front)
     {
-        for (int yy = y; yy < y + size; yy++)
-        for (int xx = x; xx < x + size; xx++)
+        for (int yy = y; yy < y + h; yy++)
+        for (int xx = x; xx < x + w; xx++)
             if (!_map.Inside(xx, yy) || _map.Kind[_map.Index(xx, yy)] != Ground.Urban)
                 return false;
-        Vector2 p = new Vector2(x + size / 2f, y + size / 2f) * GameMap.Cell;
+        Vector2 p = new Vector2(x + w / 2f, y + h / 2f) * GameMap.Cell;
         if (_map.Starts.Any(s => Vector2.Distance(s, p) < BaseRadius + 40))
             return false;
-        _map.CityBuildings.Add((def, p, _rng.Range(0, 4) * MathF.PI / 2));
+        _map.CityBuildings.Add((def, p, front));
         return true;
     }
 
@@ -905,10 +942,13 @@ public sealed class MapGenerator
         // from every base to the trade route and the two nearest cities, then from city to city
         foreach (var s in _map.Starts)
         {
-            trips.Add((s, route, default));
+            // the road begins at the gate of the headquarters
+            var front = _map.Front(s);
+            var gate = s + front * GateDistance;
+            trips.Add((gate, route, front));
             foreach (var c in cities.OrderBy(c => Vector2.Distance(c, s)).Take(2))
                 if (Vector2.Distance(c, route) > 1)
-                    trips.Add((s, c, default));
+                    trips.Add((gate, c, front));
         }
         foreach (var c in cities)
             if (Vector2.Distance(c, route) > 1)
@@ -1028,7 +1068,7 @@ public sealed class MapGenerator
                         continue;
                     if (_map.Roads.Any(o => Geo.SegmentDistance(p, o.A, o.B) < o.Width / 2 + 4.6f))
                         continue;
-                    _map.Props.Add(new Prop((byte)PropKind.Tree, p, _rng.Range(0f, 6.28f), _rng.Range(0.95f, 1.2f)));
+                    _map.Props.Add(new Prop((byte)PropKind.Tree, p, _rng.Range(0f, 6.28f), _rng.Range(0.6f, 0.85f)));
                 }
             }
             next = t - len;

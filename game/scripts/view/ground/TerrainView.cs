@@ -110,6 +110,19 @@ public partial class TerrainView : Node3D
     /// <summary>Burns a mark of the given radius into the ground.</summary>
     public void Scorch(V2 pos, float radius, float strength = 0.9f, float soil = 0) => Traces.Scorch(pos, radius, strength, soil);
 
+    /// <summary>Bare soil around a new building.</summary>
+    public void Dig(Entity house)
+    {
+        var (w, h) = World.Footprint(house.Def, house.Facing);
+        Traces.Dig(house.Pos, new V2(w, h) * GameMap.Cell / 2);
+    }
+
+    /// <summary>0..1, how surely the land around a spot is tilled.</summary>
+    public float Farmed(V2 p) => _maps.Farmed(p);
+
+    /// <summary>0..1, how bare the soil is by nature.</summary>
+    public float Bare(V2 p) => _maps.Bare(p);
+
     /// <summary>Darkens the ground a little where heavy vehicles have driven.</summary>
     public void Track(V2 pos) => Traces.Track(pos);
 

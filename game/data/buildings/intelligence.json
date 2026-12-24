@@ -4,21 +4,21 @@
     "id": "radar", "name": "Radar Station",
     "description": "Sees aircraft and missiles from very far away, so that air defence can fire early. Opens artillery, missiles, drones and the Space Centre.",
     "kind": "building", "role": "radar", "section": "intelligence", "cost": 1200, "buildTime": 16, "health": 1000,
-    "armor": "structure", "sizeX": 5, "sizeY": 5, "radius": 18.4, "height": 26, "power": -5, "vision": 500,
-    "requires": ["logistics"], "radarRange": 3800, "detectRange": 85, "intelPerMinute": 3, "modelScale": 2.3
+    "armor": "structure", "sizeX": 6, "sizeY": 6, "radius": 22.1, "height": 26, "power": -5, "vision": 500,
+    "requires": ["logistics"], "radarRange": 3800, "detectRange": 85, "intelPerMinute": 3,
   },
   {
     "id": "intel_centre", "name": "Intelligence Centre",
     "description": "Finds out where the enemy buildings are, and opens secret operations.",
     "kind": "building", "role": "intelCentre", "section": "intelligence", "cost": 1400, "buildTime": 16, "health": 1200,
-    "armor": "structure", "sizeX": 7, "sizeY": 6, "radius": 22.1, "height": 22, "power": -6, "vision": 210,
-    "requires": ["radar"], "intelPerMinute": 9, "limit": 1, "modelScale": 2.4
+    "armor": "structure", "sizeX": 8, "sizeY": 7, "radius": 25.8, "height": 24, "power": -6, "vision": 210,
+    "requires": ["radar"], "intelPerMinute": 9, "limit": 1,
   },
   {
     "id": "satellite_uplink", "name": "Space Centre",
     "description": "Live satellite view: press Tab to see the enemy base, all movements and the cities from space. Opens the Discovery Satellite.",
     "kind": "building", "role": "satelliteUplink", "section": "satellite", "cost": 1800, "buildTime": 18, "health": 1200,
-    "armor": "structure", "sizeX": 7, "sizeY": 7, "radius": 25.8, "height": 22, "power": -7, "vision": 260,
-    "group": "satellites", "requires": ["radar"], "intelPerMinute": 7, "limit": 1, "modelScale": 2.5
+    "armor": "structure", "sizeX": 11, "sizeY": 9, "radius": 33.1, "height": 34, "power": -7, "vision": 260,
+    "group": "satellites", "requires": ["radar"], "intelPerMinute": 7, "limit": 1,
   }
 ]

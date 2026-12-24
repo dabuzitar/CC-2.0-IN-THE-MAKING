@@ -7,6 +7,7 @@ One command for every step that produces game files. Nothing opens a window.
     python pipeline/make.py glyphs                 symbols of operations, strikes ..., mouse pointers -> game/icons
     python pipeline/make.py photos [id ...]        real photographs, chosen in photos/choices.json -> game/photos (needs the internet)
     python pipeline/make.py surfaces               photographed concrete, brick, metal ... for buildings (free, ambientCG.com)  -> game/textures/surface
+    python pipeline/make.py leaves                 scanned leaves put together to branches (free, ambientCG.com)  -> game/textures/leaves.webp
     python pipeline/make.py effects [name ...]     explosions, fire and smoke as fluid simulation  -> game/textures/fx (hours)
     python pipeline/make.py flags [country ...]    flags, described in flags/flags.txt -> game/flags
     python pipeline/make.py globe                  the changed world map               -> game/globe
@@ -82,6 +83,11 @@ def surfaces(names):
         ).returncode
         == 0
     )
+
+
+def leaves(names):
+    """The branches that trees, bushes and grass wear."""
+    return wait(python("textures/make_leaves.py", os.path.join(ROOT, "tools/surfaces"), os.path.join(GAME, "textures/leaves.webp"), isolated=True))
 
 
 def engine(args, timeout=240, size="640x360"):
@@ -234,15 +240,16 @@ LOOSE = ["data", "models", "textures", "icons", "photos", "flags", "globe", "por
 
 
 def export(names):
-    """Builds the finished game. The files the player may change lie as ordinary folders beside the program."""
-    target = os.path.join(ROOT, "build")
+    """Builds the finished game. The files the player may change lie as ordinary folders beside the program.
+    Another folder can be named, so that a new version can be made while the old one is being played."""
+    target = os.path.join(ROOT, names[0] if names else "build")
     os.makedirs(target, exist_ok=True)
     exe = os.path.join(target, "IronMeridian.exe")
     try:
         if os.path.exists(exe):
             open(exe, "r+b").close()
     except OSError:
-        raise SystemExit("The game is running. Close it first, then export again.")
+        raise SystemExit("The game is running. Close it first, or export into another folder: python pipeline/make.py export build_next")
     out, ok = hidden([[GODOT, "--headless", "--path", GAME, "--export-release", "Windows", exe]], 300)
     for line in out[0].splitlines():
         if "ERROR" in line or "error CS" in line:
@@ -289,13 +296,14 @@ def test(names):
 
 
 def everything(names):
-    return all(step([]) for step in (textures, surfaces, models, icons, glyphs, flags, globe, portraits, sounds, music))
+    return all(step([]) for step in (textures, surfaces, leaves, models, icons, glyphs, flags, globe, portraits, sounds, music))
 
 
 STEPS = {
     "models": models,
     "textures": textures,
     "surfaces": surfaces,
+    "leaves": leaves,
     "icons": icons,
     "glyphs": glyphs,
     "flags": flags,

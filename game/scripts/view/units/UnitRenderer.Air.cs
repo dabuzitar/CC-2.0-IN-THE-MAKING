@@ -314,7 +314,7 @@ public sealed partial class UnitRenderer
     {
         if (!InView(at.Origin, def.Radius * 1.6f + 30))
             return;
-        var model = ModelLibrary.Get(ModelOf(def));
+        var model = ModelLibrary.Get(ModelOf(def, 0));
         var motions = MotionsOf(model);
         var global = new Transform3D[model.Parts.Length];
         float squared = Far(at.Origin);

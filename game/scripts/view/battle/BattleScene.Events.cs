@@ -132,7 +132,7 @@ public partial class BattleScene
                 {
                     if (World.Get(e.Entity) is { } house)
                     {
-                        Scenery.Clear(house);
+                        Settle(house);
                         var (hw, hh) = World.Footprint(made, house.Facing);
                         Terrain.Reshape(house.CellX, house.CellY, hw, hh);
                     }
@@ -176,7 +176,7 @@ public partial class BattleScene
             return;
         bool bullet = d.Projectile == ProjectileKind.Bullet;
         float size = FlashSize(d.Sound);
-        bool known = Units.Muzzle(e.Entity, bullet ? 0.25f : 1, out var muzzle, out var dir);
+        bool known = Units.Muzzle(e.Entity, bullet ? 0.25f : 1, out var muzzle, out var dir, d.Projectile is ProjectileKind.Missile or ProjectileKind.Cruise);
         if (known)
             from = muzzle;
         if (dir == Vector3.Zero)

@@ -186,14 +186,26 @@ public sealed partial class UnitRenderer
     [System.Text.RegularExpressions.GeneratedRegex(@"_\d+(?=_|$)")]
     private static partial System.Text.RegularExpressions.Regex Numbers();
 
-    /// <summary>City buildings exist in five regional styles.</summary>
-    private string ModelOf(EntityDef d) => ModelLibrary.Exists(d.Model) ? d.Model : d.Model + "_" + _w.Location.Style;
+    /// <summary>City buildings exist in five regional styles, and often in several versions: house_western, house_western_b, house_western_c.</summary>
+    /// <param name="which">Any number that stays the same for this building.</param>
+    private string ModelOf(EntityDef d, int which)
+    {
+        if (ModelLibrary.Exists(d.Model))
+            return d.Model;
+        string plain = d.Model + "_" + _w.Location.Style;
+        if (!_versions.TryGetValue(plain, out var all))
+            _versions[plain] = all = [plain, .. new[] { "_b", "_c", "_d", "_e", "_f" }.Select(e => plain + e).TakeWhile(ModelLibrary.Exists)];
+        // neighbours have consecutive numbers, so each one gets another version than the last
+        return all[(which + which / 7) % all.Length];
+    }
+
+    private readonly Dictionary<string, string[]> _versions = [];
 
     private Look LookOf(Entity e)
     {
         if (_looks.TryGetValue(e.Id, out var l))
             return l;
-        var model = ModelLibrary.Get(ModelOf(e.Def));
+        var model = ModelLibrary.Get(ModelOf(e.Def, e.Id));
         l = new Look
         {
             Model = model,
@@ -463,7 +475,7 @@ public sealed partial class UnitRenderer
                 continue;
             if (!_looks.TryGetValue(-id, out var l))
             {
-                var model = ModelLibrary.Get(ModelOf(def));
+                var model = ModelLibrary.Get(ModelOf(def, id));
                 _looks[-id] = l = new Look
                 {
                     Model = model,
@@ -484,8 +496,11 @@ public sealed partial class UnitRenderer
 
     // ----- shots leave the barrel ---------------------------------------------------------
 
-    /// <summary>Position and direction of the barrel that fires next. Also makes the gun kick back.</summary>
-    public bool Muzzle(int id, float kick, out Vector3 pos, out Vector3 dir)
+    /// <summary>
+    /// Position and direction of the barrel that fires next. Also makes the gun kick back.
+    /// Missiles leave from the marks called "rail" where a model has them, for example a lorry with tubes beside a heavy gun.
+    /// </summary>
+    public bool Muzzle(int id, float kick, out Vector3 pos, out Vector3 dir, bool missile = false)
     {
         pos = dir = default;
         if (!_looks.TryGetValue(id, out var l) || _w.Get(id) is not { } e || _frame - l.Frame > 3)
@@ -493,15 +508,13 @@ public sealed partial class UnitRenderer
         l.Recoil = MathF.Max(l.Recoil, kick);
         // an aircraft shoots where its nose points
         dir = e.Def.Kind == EntityKind.Jet ? l.Root.Basis.X.Normalized() : Geo.Dir(e.Weapons.Any(s => s.Mount.Turret) ? e.Turret : e.Facing).To3();
-        int n = 0;
-        foreach (var m in l.Model.Marks)
-            if (m.Name == "muzzle")
-                n++;
+        string place = missile && l.Model.Marks.Any(m => m.Name == "rail") ? "rail" : "muzzle";
+        int n = l.Model.Marks.Count(m => m.Name == place);
         if (e.Def.Kind == EntityKind.Infantry)
         {
             int k = l.Barrel++ % Math.Max(1, (int)MathF.Ceiling(SquadSize(e.Def) * e.HealthShare));
-            var place = SquadSize(e.Def) == 1 ? Vector2.Zero : Places[k];
-            pos = l.Root * new Vector3(place.X, 0, place.Y) + Vector3.Up * 1.35f * Lifesize + dir * 0.95f * Lifesize;
+            var man = SquadSize(e.Def) == 1 ? Vector2.Zero : Places[k];
+            pos = l.Root * new Vector3(man.X, 0, man.Y) + Vector3.Up * 1.35f * Lifesize + dir * 0.95f * Lifesize;
             return true;
         }
         if (n == 0)
@@ -511,7 +524,7 @@ public sealed partial class UnitRenderer
         }
         int pick = l.Barrel++ % n;
         foreach (var m in l.Model.Marks)
-            if (m.Name == "muzzle" && pick-- == 0)
+            if (m.Name == place && pick-- == 0)
             {
                 pos = (m.Part >= 0 ? l.Global[m.Part] : l.Root) * m.Pos;
                 break;

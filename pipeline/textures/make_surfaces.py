@@ -1,5 +1,5 @@
 """
-Turns photographed surfaces into the detail that buildings wear: concrete, asphalt, sheet metal, brick, plaster, gravel.
+Turns photographed surfaces into the detail that buildings wear: concrete, asphalt, sheet metal, brick, plaster, gravel, grass, soil, cloth, wood, roof tiles.
 
     python -I pipeline/textures/make_surfaces.py tools/surfaces game/textures/surface
 
@@ -9,12 +9,14 @@ The photographs come from ambientCG.com (CC0, free for every use). Each one lies
 To use your own, put two pictures with the same names into game/custom/textures/surface.
 """
 
-import glob, io, os, sys, urllib.request, zipfile
+import glob, os, sys
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ambient import fetch
+
 N = 512
-AGENT = "photo-icon-fetcher/1.0"
 PARTS = ("_Color", "_NormalGL", "_Roughness", "_Displacement")
 # name in the game: (photograph, how much of its colour, how strong its relief)
 SURFACES = {
@@ -26,22 +28,13 @@ SURFACES = {
     "brick": ("Bricks085", 0.6, 1.0),
     "plaster": ("PaintedPlaster017", 1.5, 1.0),
     "gravel": ("Gravel041", 1.0, 1.0),
+    "turf": ("Grass004", 1.0, 1.0),
+    "soil": ("Ground103", 1.5, 1.0),
+    "cloth": ("Fabric066", 1.4, 1.0),
+    "planks": ("Planks021", 1.0, 1.0),
+    "tiles": ("RoofingTiles012B", 0.32, 1.0),
+    "shingles": ("RoofingTiles003", 0.35, 1.0),
 }
-
-
-def fetch(root, asset):
-    """Loads the photographs of a surface once and keeps only its pictures."""
-    home = os.path.join(root, asset)
-    if glob.glob(os.path.join(home, "*_Color.jpg")):
-        return
-    os.makedirs(home, exist_ok=True)
-    ask = urllib.request.Request(f"https://ambientcg.com/get?file={asset}_1K-JPG.zip", headers={"User-Agent": AGENT})
-    with urllib.request.urlopen(ask, timeout=120) as r, zipfile.ZipFile(io.BytesIO(r.read())) as z:
-        for i in z.infolist():
-            n = os.path.basename(i.filename)
-            if n.lower().endswith(".jpg") and i.file_size < 60_000_000 and any(p in n for p in PARTS):
-                with open(os.path.join(home, n), "wb") as f:
-                    f.write(z.read(i))
 
 
 def smooth(v, radius):
@@ -59,7 +52,7 @@ def read(root, asset, part, mode):
 def main(root, out):
     os.makedirs(out, exist_ok=True)
     for name, (asset, colour, relief) in SURFACES.items():
-        fetch(root, asset)
+        fetch(root, asset, PARTS)
         c = read(root, asset, "Color", "RGB") ** 2.2
         # very large stains would show the tile, so the average is taken from the surroundings and only partly removed
         broad = np.stack([smooth(c[..., i], N / 5) for i in range(3)], -1)

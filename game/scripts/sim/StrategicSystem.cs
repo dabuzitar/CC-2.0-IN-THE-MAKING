@@ -177,6 +177,7 @@ public sealed class StrategicSystem(World w)
                                 return;
                             var from = new Vector3(silo.Pos.X, silo.Alt + 3, silo.Pos.Y);
                             w.Shots.Launch(weapon, p.Id, silo.Id, from, prey, prey?.Pos ?? spot, weapon.Power * p.Bonus("strategic.damage"), 100);
+                            silo.Super!.EmptyUntil = w.Tick + (int)(RefillSeconds * World.TicksPerSecond);
                             w.Events.Add(new SimEvent(SimEventKind.Launch, p.Id, silo.Id, from, new Vector3(spot.X, 0, spot.Y), weapon.Id, weapon.Splash));
                         });
                     }
@@ -445,6 +446,9 @@ public sealed class StrategicSystem(World w)
 
     // Aircraft from abroad: height above the ground in metres, metres per second,
     // and the seconds they need from the edge of the picture to the target.
+    /// <summary>So long the shaft of a silo is seen empty after its last missile left.</summary>
+    private const float RefillSeconds = 25;
+
     private const float LidSeconds = 1.9f; // until the lids of a silo stand open
 
     public const float RaidHeight = 116,

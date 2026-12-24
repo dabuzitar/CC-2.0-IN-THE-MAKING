@@ -1,437 +1,1071 @@
 """
-City buildings in five regional styles: western, eastern, desert, oriental, tropical.
-File names are <building>_<style>, for example city_house_desert. Walls painted with a FACADE or GLASS
-paint get their windows from the model shader, so they stay cheap and light up at night.
+Town buildings in five regional styles: western, eastern, desert, oriental, tropical. Each stands on its own plot, in real size,
+and its front looks to +X. Houses and shops have plots of 32 x 16 m, everything else has 32 x 32 m.
+File names are <building>_<style>; <building>_<style>_b, _c, _d are further versions, so that a street does not repeat itself.
+Walls painted with FACADE, OLD, BRICKWORK, PANEL_BLOCK, RIBBON or one of the glasses get their windows from the model shader:
+one bay is 2.4 m wide and one floor 3.2 m high, so the corners of such walls lie on multiples of 2.4 m.
 """
 
-import math
+import math, random
+import bmesh
 import kit
 from kit import model, paint
-from architecture import ac, container, flagpole, lattice, parapet, shed, windows, tank_v
+from architecture import FACE, ac, bollards, car, container, dish, flagpole, gable_roof, grow, hedge, helipad, lamp_post, lattice, parking, rounded, shed, solar, tank_v, truck, windows
 
-FACADE, GLASS = 0.25, 0.75
+BAY, FLOOR = 2.4, 3.2
 STYLES = {
-    # wall colours, trim, roof colour, flat roof?
     "western": dict(
-        walls=[(0.62, 0.36, 0.27), (0.80, 0.74, 0.62), (0.72, 0.70, 0.66), (0.55, 0.47, 0.40)],
-        trim=(0.88, 0.86, 0.80),
-        roof=(0.36, 0.17, 0.13),
-        flat=False,
-        glass=(0.30, 0.42, 0.50),
+        walls=[(0.52, 0.30, 0.22), (0.74, 0.68, 0.56), (0.70, 0.69, 0.66), (0.58, 0.45, 0.33)],
+        trim=(0.80, 0.78, 0.72),
+        roofs=[(0.46, 0.21, 0.14), (0.20, 0.21, 0.23), (0.40, 0.19, 0.13), (0.27, 0.25, 0.24)],
+        glass=(0.13, 0.20, 0.25),
+        flats=(kit.BRICKWORK, kit.OLD, kit.FACADE),
+        tile=kit.TILES,
+        shape="gable",
+        lawn=(0.25, 0.31, 0.13),
     ),
     "eastern": dict(
-        walls=[(0.66, 0.66, 0.62), (0.72, 0.62, 0.48), (0.56, 0.60, 0.62), (0.74, 0.70, 0.58)],
-        trim=(0.82, 0.82, 0.80),
-        roof=(0.20, 0.33, 0.30),
-        flat=False,
-        glass=(0.28, 0.36, 0.42),
+        walls=[(0.66, 0.65, 0.60), (0.70, 0.58, 0.38), (0.55, 0.61, 0.64), (0.67, 0.50, 0.41)],
+        trim=(0.78, 0.78, 0.75),
+        roofs=[(0.17, 0.29, 0.25), (0.36, 0.17, 0.13), (0.30, 0.32, 0.34), (0.22, 0.27, 0.33)],
+        glass=(0.12, 0.18, 0.22),
+        flats=(kit.PANEL_BLOCK, kit.PANEL_BLOCK, kit.OLD),
+        tile=kit.SHEET,
+        shape="gable",
+        lawn=(0.24, 0.29, 0.13),
     ),
     "desert": dict(
-        walls=[(0.80, 0.68, 0.50), (0.86, 0.80, 0.70), (0.74, 0.58, 0.42), (0.88, 0.84, 0.76)],
-        trim=(0.92, 0.88, 0.80),
-        roof=(0.70, 0.58, 0.43),
-        flat=True,
-        glass=(0.30, 0.44, 0.46),
+        walls=[(0.74, 0.61, 0.43), (0.80, 0.73, 0.62), (0.66, 0.51, 0.36), (0.80, 0.76, 0.68)],
+        trim=(0.84, 0.79, 0.69),
+        roofs=[(0.58, 0.49, 0.37), (0.62, 0.55, 0.44), (0.52, 0.44, 0.34), (0.60, 0.52, 0.41)],
+        glass=(0.13, 0.22, 0.24),
+        flats=(kit.FACADE, kit.OLD, kit.FACADE),
+        tile=kit.CAST,
+        shape="flat",
+        lawn=(0.52, 0.43, 0.30),
     ),
     "oriental": dict(
-        walls=[(0.84, 0.82, 0.77), (0.70, 0.70, 0.68), (0.78, 0.68, 0.56), (0.60, 0.58, 0.56)],
-        trim=(0.52, 0.13, 0.10),
-        roof=(0.19, 0.21, 0.23),
-        flat=False,
-        glass=(0.26, 0.40, 0.46),
+        walls=[(0.78, 0.76, 0.71), (0.64, 0.64, 0.62), (0.70, 0.60, 0.48), (0.53, 0.51, 0.49)],
+        trim=(0.70, 0.67, 0.62),
+        roofs=[(0.16, 0.18, 0.21), (0.21, 0.22, 0.23), (0.14, 0.19, 0.25), (0.25, 0.22, 0.20)],
+        glass=(0.11, 0.19, 0.23),
+        flats=(kit.FACADE, kit.PANEL_BLOCK, kit.FACADE),
+        tile=kit.TILES,
+        shape="curved",
+        lawn=(0.24, 0.31, 0.14),
     ),
     "tropical": dict(
-        walls=[(0.86, 0.72, 0.44), (0.52, 0.72, 0.70), (0.86, 0.60, 0.50), (0.80, 0.82, 0.74)],
-        trim=(0.94, 0.94, 0.90),
-        roof=(0.42, 0.24, 0.16),
-        flat=False,
-        glass=(0.28, 0.46, 0.50),
+        walls=[(0.80, 0.64, 0.36), (0.44, 0.64, 0.62), (0.79, 0.52, 0.42), (0.73, 0.75, 0.67)],
+        trim=(0.84, 0.84, 0.80),
+        roofs=[(0.44, 0.22, 0.13), (0.36, 0.20, 0.14), (0.45, 0.46, 0.46), (0.30, 0.35, 0.32)],
+        glass=(0.12, 0.22, 0.25),
+        flats=(kit.FACADE, kit.FACADE, kit.OLD),
+        tile=kit.TILES,
+        shape="hip",
+        lawn=(0.22, 0.33, 0.12),
     ),
 }
 
 
-def colours(m, name):
-    """Registers wall0..3, facade0..3, trim, roof and glasswall for the style in the model name."""
-    style = name.rsplit("_", 1)[1]
-    s = STYLES[style]
-    for i, w in enumerate(s["walls"]):
-        paint(f"wall{i}", *w, kit.PLAIN, 0, 0.85)
-        paint(f"facade{i}", *w, FACADE, 0, 0.85)
-    paint("trim", *s["trim"], kit.PLAIN, 0, 0.8)
-    paint("roof", *s["roof"], kit.PLAIN, 0.05, 0.75)
-    paint("glasswall", *s["glass"], GLASS, 0.55, 0.16)
-    paint("lawn", 0.22, 0.34, 0.13, kit.PLAIN, 0, 0.95)
-    paint("paving", 0.60, 0.57, 0.52, kit.PLAIN, 0, 0.9)
-    return style, s
-
-
-def styled(*names, longest=None):
-    """Registers one recipe for all five styles."""
+def styled(*names, versions=1):
+    """Registers one recipe for all styles and versions."""
 
     def wrap(fn):
-        return model(*[f"{n}_{s}" for n in names for s in STYLES], longest=longest)(fn)
+        return model(*[f"{n}_{s}" + ("_" + "abcd"[v] if v else "") for n in names for s in STYLES for v in range(versions)])(fn)
 
     return wrap
 
 
-def gable(m, L, W, h, x, y, z, color="roof", over=0.4, axis="x"):
-    """Pitched roof with the ridge along the axis."""
-    m.prism(
-        [(-W / 2 - over, -0.05), (W / 2 + over, -0.05), (0.12, h), (-0.12, h)],
-        L + over * 1.6,
-        (x, y, z),
-        color,
-        bevel=0.03,
-        rot=(0, 0, 90 if axis == "x" else 0),
-    )
+def colours(m, name):
+    """Registers the paints of the style in the model name. Returns the style, its data and the number of the version."""
+    words = name.split("_")
+    style = next(w for w in words if w in STYLES)
+    v = "abcd".index(words[-1]) if words[-1] in "abcd" else 0
+    s = STYLES[style]
+    for i in range(4):
+        w = s["walls"][(i + v) % 4]
+        paint(f"wall{i}", *w, kit.BRICK if style == "western" and (i + v) % 4 == 0 else kit.PLASTER, 0, 0.87)
+        paint(f"facade{i}", *w, kit.FACADE, 0, 0.86)
+        paint(f"old{i}", *w, kit.OLD, 0, 0.86)
+        paint(f"flat{i}", *w, s["flats"][v % 3], 0, 0.87)
+        paint(f"ribbon{i}", *w, kit.RIBBON, 0, 0.84)
+    paint("trim", *s["trim"], kit.PLASTER, 0, 0.82)
+    metal = s["tile"] == kit.SHEET
+    paint("tiles", *s["roofs"][v], s["tile"], 0.25 if metal else 0, 0.6 if metal else 0.82)
+    for word, k in (("glasswall", kit.GLASS), ("glassfins", kit.FINS), ("glassbands", kit.BANDS)):
+        paint(word, *s["glass"], k, 0.6, 0.12)
+    paint("lawn", *s["lawn"], kit.SOIL if style == "desert" else kit.TURF, 0, 0.98)
+    paint("hedge", 0.13, 0.20, 0.07, kit.TURF, 0, 0.95)
+    paint("path", 0.50, 0.47, 0.42, kit.CAST, 0, 0.92)
+    paint("pool", 0.08, 0.36, 0.44, kit.PLAIN, 0.2, 0.07)
+    paint("tar", 0.24, 0.24, 0.24, kit.CAST, 0, 0.95)
+    return style, s, v
 
 
-def hip(m, L, W, h, x, y, z, color="roof", over=0.5):
-    m.box((L + over * 2, W + over * 2, h), (x, y, z + h / 2), color, bevel=0.04, top=(max(0.05, 1 - 1.5 * h / L), 0.1))
-
-
-def eaves(m, L, W, h, x, y, z, color="roof"):
-    """Curved roof with raised corners."""
-    a, b = L / 2 + 0.9, W / 2 + 0.9
-    import bmesh
+# ---------------------------------------------------------------- roofs
+def slopes(m, faces, color, x, y, z, turn=0):
+    """Thin roof made of any flat pieces, given as lists of corners seen from outside."""
 
     def build():
         bm = bmesh.new()
-        n = 4
-        rows = []
-        for k in range(5):
-            t = k / 4
-            sx, sy = a * (1 - t * 0.62), b * (1 - t * 0.92)
-            zz = h * (t**1.5)
+        for pts in faces:
+            up = [bm.verts.new(p) for p in pts]
+            low = [bm.verts.new((p[0], p[1], p[2] - 0.16)) for p in pts]
+            bm.faces.new(up)
+            bm.faces.new(low[::-1])
+            for i in range(len(pts)):
+                k = (i + 1) % len(pts)
+                bm.faces.new((low[i], low[k], up[k], up[i]))
+        return bm
+
+    with m.at(x, y, z, turn):
+        m._emit(build, (0, 0, 0), (0, 0, 0), color)
+
+
+def gable(m, L, W, x, y, z, rise, wall="wall0", turn=0, over=0.5):
+    """Pitched roof, the ridge along local X, with gutters and a line of ridge tiles."""
+    a, b, d = L / 2 + over, W / 2 + over, rise * over / (W / 2)
+    with m.at(x, y, z, turn):
+        m.prism([(-W / 2, 0), (W / 2, 0), (0, rise - 0.12)], L, (0, 0, 0), wall, bevel=0, rot=(0, 0, 90))
+        slopes(m, [[(-a, -b, -d), (a, -b, -d), (a, 0, rise), (-a, 0, rise)], [(a, b, -d), (-a, b, -d), (-a, 0, rise), (a, 0, rise)]], "tiles", 0, 0, 0.10)
+        m.box((2 * a, 0.34, 0.14), (0, 0, rise + 0.12), "tiles", bevel=0)
+        m.box((2 * a, 0.16, 0.14), (0, b, -d), "trim", bevel=0, mirror=True)
+
+
+def hip(m, L, W, x, y, z, rise, turn=0, over=0.6):
+    """Roof that slopes to all four sides."""
+    a, b, d = L / 2 + over, W / 2 + over, rise * over / (W / 2)
+    r = max(0.05, (L - W) / 2)
+    e = [(-a, -b, -d), (a, -b, -d), (a, b, -d), (-a, b, -d)]
+    p, q = (-r, 0, rise), (r, 0, rise)
+    with m.at(x, y, z, turn):
+        slopes(m, [[e[0], e[1], q, p], [e[1], e[2], q], [e[2], e[3], p, q], [e[3], e[0], p]], "tiles", 0, 0, 0.10)
+        m.box((2 * r + 0.3, 0.34, 0.14), (0, 0, rise + 0.10), "tiles", bevel=0)
+        m.box((2 * a, 0.16, 0.16), (0, b, -d), "trim", bevel=0, mirror=True)
+        for s in (-1, 1):
+            m.box((0.16, 2 * b, 0.16), (s * a, 0, -d), "trim", bevel=0)
+        m.box((2 * a - 0.2, 2 * b - 0.2, 0.05), (0, 0, -d - 0.02), "trim", bevel=0)
+
+
+def curved(m, L, W, x, y, z, rise, turn=0, over=0.9):
+    """Roof that swings up towards its corners, with a heavy ridge."""
+    a, b = L / 2 + over, W / 2 + over
+    r = max(0.6, (L - W) / 2 + W * 0.18)
+
+    def build():
+        bm = bmesh.new()
+        n, steps, rows = 5, 5, []
+        for k in range(steps + 1):
+            t = k / steps
+            sx, sy = a + (r - a) * t, b * (1 - t) + 0.10 * t
             ring = []
             for (x0, y0), (x1, y1) in (((-sx, -sy), (sx, -sy)), ((sx, -sy), (sx, sy)), ((sx, sy), (-sx, sy)), ((-sx, sy), (-sx, -sy))):
                 for i in range(n):
                     u = i / n
-                    lift = (1 - t) ** 2 * 0.55 * abs(2 * u - 1) ** 3
-                    ring.append(bm.verts.new((x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, zz + lift)))
+                    lift = (1 - t) ** 2 * 0.62 * abs(2 * u - 1) ** 3
+                    ring.append(bm.verts.new((x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, rise * t**1.45 + lift)))
             rows.append(ring)
         c = len(rows[0])
         for p, q in zip(rows, rows[1:]):
             for i in range(c):
                 bm.faces.new((p[i], p[(i + 1) % c], q[(i + 1) % c], q[i]))
-        bm.faces.new(rows[-1])
         bm.faces.new(rows[0][::-1])
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.faces.new(rows[-1])
         return bm
 
-    m._emit(build, (x, y, z), (0, 0, 0), color)
-    m.box((L * 0.42, 0.28, 0.3), (x, y, z + h + 0.1), "trim", bevel=0.05)
+    with m.at(x, y, z, turn):
+        m._emit(build, (0, 0, 0), (0, 0, 0), "tiles")
+        m.box((2 * r + 0.5, 0.42, 0.42), (0, 0, rise + 0.16), "tiles", bevel=0)
+        for s in (-1, 1):
+            m.box((0.3, 0.5, 0.8), (s * (r + 0.2), 0, rise + 0.35), "tiles", bevel=0)
 
 
-def dome(m, r, x, y, z, color="copper", drum=1.2, spire=True):
-    m.cyl(r * 1.02, drum, (x, y, z + drum / 2), "trim", seg=24)
-    for a in range(10):
-        m.box(
-            (0.05, r * 0.2, drum * 0.6),
-            (x + math.cos(a * math.tau / 10) * r * 1.02, y + math.sin(a * math.tau / 10) * r * 1.02, z + drum / 2),
-            "window",
-            bevel=0,
-            rot=(0, 0, a * 36),
-        )
-    m.ball(r, (x, y, z + drum), color, scale=(1, 1, 0.95), seg=24, half=True)
-    if spire:
-        m.cyl(0.12, 1.8, (x, y, z + drum + r + 0.6), "gold", seg=8, r2=0.02)
-        m.ball(0.2, (x, y, z + drum + r + 0.2), "gold", seg=8)
+def flat(m, L, W, x, y, z, h=0.8, floor_="roof_gravel", wall="trim", turn=0):
+    """Flat roof with a low wall around it."""
+    with m.at(x, y, z, turn):
+        m.box((L - 0.3, W - 0.3, 0.12), (0, 0, 0.03), floor_, bevel=0)
+        for s in (-1, 1):
+            m.box((L + 0.12, 0.3, h), (0, s * (W / 2 - 0.09), h / 2), wall, bevel=0)
+            m.box((0.3, W + 0.12, h), (s * (L / 2 - 0.09), 0, h / 2), wall, bevel=0)
 
 
-def roof_for(m, style, s, L, W, x, y, z, big=False):
-    if style == "desert":
-        parapet(m, L + 0.1, W + 0.1, x, y, z, "wall1", 0.7)
-        m.cyl(0.55, 1.1, (x - L * 0.25, y + W * 0.2, z + 0.9), "white", seg=12)
-        m.box((0.9, 0.9, 0.3), (x - L * 0.25, y + W * 0.2, z + 0.2), "steel", bevel=0.02)
-    elif style == "oriental":
-        eaves(m, L, W, 1.9 if not big else 2.8, x, y, z)
-    elif style == "tropical":
-        hip(m, L, W, 1.6 if not big else 2.4, x, y, z, over=0.8)
+def roof(m, style, L, W, x, y, z, rise, wall="wall0", turn=0):
+    shape = STYLES[style]["shape"]
+    if shape == "gable":
+        gable(m, L, W, x, y, z, rise, wall, turn)
+    elif shape == "hip":
+        hip(m, L, W, x, y, z, rise * 0.8, turn, 0.9)
+    elif shape == "curved":
+        curved(m, L, W, x, y, z, rise * 0.95, turn)
     else:
-        gable(m, L, W, 2.0 if not big else 2.8, x, y, z)
+        flat(m, L, W, x, y, z, 0.9, "tiles", wall, turn)
 
 
-@styled("city_house", longest=4)
+def on_roof(m, L, W, x, y, z, seed=1, style="western", big=1.0):
+    """What stands on flat roofs: head of the stairs, coolers, vents, water tanks, dishes."""
+    r = random.Random(seed)
+    with m.at(x, y, z):
+        m.box((2.6 * big, 4.2 * big, 2.5), (-L * 0.16, W * r.uniform(-0.12, 0.12), 1.25), "wall1", bevel=0)
+        m.box((2.9 * big, 4.5 * big, 0.16), (-L * 0.16, W * 0.0, 2.56), "trim", bevel=0)
+        ac(m, L * 0.24, -W * 0.26, 0, 1.25 * big)
+        ac(m, L * 0.22, W * 0.22, 0, 1.05 * big, 90)
+        m.box((0.7, W * 0.30, 0.6), (L * 0.10, -W * 0.05, 0.34), "sheet", bevel=0)
+        for i in range(3):
+            m.cyl(0.16, 0.7, (-L * 0.34, -W * 0.34 + i * W * 0.16, 0.35), "steel", seg=6)
+        if style in ("desert", "tropical"):
+            for i in range(3):
+                m.cyl(0.75, 1.5, (-L * 0.32, W * (0.18 + 0.10 * i), 1.15), "white" if style == "desert" else "box_blue_plain", seg=10)
+                m.box((1.3, 1.3, 0.4), (-L * 0.32, W * (0.18 + 0.10 * i), 0.2), "steel", bevel=0)
+        else:
+            m.antenna((-L * 0.10, W * 0.05, 2.6), 3.2)
+        dish(m, L * 0.32, W * 0.02, 0, 0.7, 40, r.uniform(0, 360))
+
+
+# ---------------------------------------------------------------- parts of houses
+def window(m, y, z, w=1.2, h=1.35, shutters=False):
+    """Window in the wall X = 0: frame, glass, cross, sill."""
+    m.box((0.12, w + 0.18, h + 0.18), (0, y, z), "white", bevel=0)
+    m.box((0.16, w, h), (0, y, z), "window", bevel=0)
+    m.box((0.19, 0.07, h), (0, y, z), "white", bevel=0)
+    m.box((0.36, w + 0.3, 0.08), (0.02, y, z - h / 2 - 0.10), "trim", bevel=0)
+    if shutters:
+        for s in (-1, 1):
+            m.box((0.12, w * 0.5, h), (0.02, y + s * (w * 0.76 + 0.08), z), "shutter", bevel=0)
+
+
+def storey(m, x0, x1, y0, y1, z, h, color, sides="ENWS", spots=None, size=(1.2, 1.35), shutters=False):
+    """One floor of a house between these lines with its windows. spots: places of the windows along each side, in metres from its middle."""
+    m.box((x1 - x0, y1 - y0, h), ((x0 + x1) / 2, (y0 + y1) / 2, z + h / 2), color, bevel=0)
+    for s in sides:
+        L = (y1 - y0) if s in "EW" else (x1 - x0)
+        at = {"E": (x1, (y0 + y1) / 2), "W": (x0, (y0 + y1) / 2), "N": ((x0 + x1) / 2, y1), "S": ((x0 + x1) / 2, y0)}[s]
+        places = (spots or {}).get(s, (-L * 0.27, L * 0.27) if L > 5 else (0,))
+        with m.at(at[0], at[1], z, FACE[s]):
+            for q in places:
+                window(m, q, h * 0.55, *size, shutters)
+
+
+def front_door(m, x, y, z, turn=0, roof_=True):
+    with m.at(x, y, z, turn):
+        m.box((0.2, 1.3, 2.4), (0, 0, 1.2), "white", bevel=0)
+        m.box((0.26, 1.0, 2.1), (0, 0, 1.08), "door", bevel=0)
+        m.box((1.2, 1.7, 0.2), (0.6, 0, 0.10), "trim", bevel=0)
+        if roof_:
+            m.box((1.5, 2.2, 0.14), (0.7, 0, 2.62), "tiles", bevel=0, rot=(0, 9, 0))
+            for s in (-1, 1):
+                m.box((0.12, 0.12, 2.5), (1.25, s * 0.9, 1.25), "white", bevel=0)
+
+
+def chimney(m, x, y, z, h=1.8, smoke=False):
+    m.box((0.75, 0.95, h), (x, y, z + h / 2), "brick_red", bevel=0)
+    m.box((0.95, 1.15, 0.16), (x, y, z + h), "trim", bevel=0)
+    for s in (-0.22, 0.22):
+        m.cyl(0.13, 0.4, (x, y + s, z + h + 0.26), "rust", seg=6)
+    if smoke:
+        m.mark("smoke", (x, y, z + h + 0.6))
+
+
+def dormer(m, x, y, z, turn=0, w=1.7):
+    """Window that stands in a sloping roof."""
+    with m.at(x, y, z, turn):
+        m.box((2.4, w, 1.5), (-0.9, 0, 0.55), "wall1", bevel=0)
+        with m.at(0.31, 0, 0):
+            window(m, 0, 0.62, w - 0.6, 1.0)
+        slopes(m, [[(-2.6, -w * 0.68, 1.15), (0.6, -w * 0.68, 1.15), (0.6, 0, 1.95), (-2.6, 0, 1.95)], [(0.6, w * 0.68, 1.15), (-2.6, w * 0.68, 1.15), (-2.6, 0, 1.95), (0.6, 0, 1.95)]], "tiles", 0, 0, 0.1)
+
+
+def garage(m, x, y, z, style, w=3.4, d=6.2, turn=0):
+    with m.at(x, y, z, turn):
+        m.box((d, w, 2.7), (0, 0, 1.35), "wall1", bevel=0)
+        m.box((0.12, w - 0.7, 2.2), (d / 2 + 0.02, 0, 1.12), "white", bevel=0)
+        for i in range(4):
+            m.box((0.16, w - 0.7, 0.04), (d / 2 + 0.03, 0, 0.45 + i * 0.5), "grey", bevel=0)
+        if style in ("western", "eastern"):
+            gable(m, d, w, 0, 0, 2.7, 1.3, "wall1", 0, 0.3)
+        else:
+            m.box((d + 0.4, w + 0.4, 0.2), (0, 0, 2.78), "trim", bevel=0)
+
+
+def plank_fence(m, x0, y0, x1, y1, h=1.7, color="wood", z=0.1):
+    L = math.hypot(x1 - x0, y1 - y0)
+    with m.at((x0 + x1) / 2, (y0 + y1) / 2, z, math.degrees(math.atan2(y1 - y0, x1 - x0))):
+        m.box((L, 0.07, h), (0, 0, h / 2 + 0.05), color, bevel=0)
+        n = max(2, round(L / 2.6))
+        for i in range(n + 1):
+            m.box((0.13, 0.15, h + 0.18), (-L / 2 + L * i / n, 0, h / 2 + 0.06), color, bevel=0)
+
+
+def border(m, style, back=-15.8, front=15.6, gaps=()):
+    """What parts one plot from the next. gaps: openings in the front, as (from, to)."""
+    y = 7.85
+    if style == "desert" or style == "oriental":
+        h, c, cap = (2.1, "wall0", "trim") if style == "desert" else (1.7, "wall1", "tiles")
+        for s in (-1, 1):
+            m.box((front - back, 0.26, h), ((front + back) / 2, s * y, h / 2), c, bevel=0)
+            m.box((front - back, 0.42, 0.14), ((front + back) / 2, s * y, h + 0.05), cap, bevel=0)
+        m.box((0.26, 2 * y, h), (back, 0, h / 2), c, bevel=0)
+        marks = sorted(gaps) + [(y, y)]
+        at = -y
+        for a, b in marks:
+            if a - at > 0.3:
+                m.box((0.26, a - at, h), (front, (a + at) / 2, h / 2), c, bevel=0)
+                m.box((0.42, a - at + 0.1, 0.14), (front, (a + at) / 2, h + 0.05), cap, bevel=0)
+            at = b
+        return
+    for s in (-1, 1):
+        plank_fence(m, back, s * y, 2.0, s * y)
+    plank_fence(m, back, -y, back, y)
+    r = random.Random(len(gaps) + 3)
+    if style == "western":
+        for s in (-1, 1):
+            hedge(m, 2.4, s * (y - 0.3), front, s * (y - 0.3), 0.1, 0.9, 0.7, 5 + s)
+    at = -y
+    for a, b in sorted(gaps) + [(y, y)]:
+        if a - at > 0.8:
+            if style == "western":
+                hedge(m, front, at + 0.2, front, a - 0.2, 0.1, 0.8, 0.6, r.randrange(99))
+            else:
+                plank_fence(m, front, at, front, a, 1.0, "white" if style == "tropical" else "wood")
+        at = b
+
+
+def garden(m, style, r, pool=False):
+    """Back garden: terrace with table and chairs, shed, beds or a pool."""
+    m.box((3.4, 6.0, 0.10), (-6.2, -1.0, 0.13), "path" if style != "tropical" else "wood", bevel=0)
+    m.cyl(0.65, 0.06, (-6.3, -1.4, 0.95), "white", seg=10)
+    m.cyl(0.05, 0.8, (-6.3, -1.4, 0.55), "steel", seg=5)
+    for k in range(4):
+        a = k * math.pi / 2 + 0.4
+        m.box((0.45, 0.45, 0.5), (-6.3 + math.cos(a) * 1.15, -1.4 + math.sin(a) * 1.15, 0.42), "wood", bevel=0)
+    m.cyl(1.5, 0.5, (-6.3, -1.4, 2.55), r.choice(("white", "hazard", "navy", "sandbag")), seg=8, r2=0.05)
+    if pool:
+        m.box((4.6, 8.4, 0.12), (-10.6, -1.8, 0.13), "path", bevel=0)
+        m.box((3.4, 7.0, 0.10), (-10.6, -1.8, 0.16), "pool", bevel=0)
+        for k in range(2):
+            m.box((1.8, 0.7, 0.3), (-7.9, -4.4 + k * 1.1, 0.32), "white", bevel=0)
+    elif style in ("western", "eastern", "oriental"):
+        for k in range(3):
+            m.box((3.6, 0.9, 0.16), (-12.6, -5.6 + k * 1.35, 0.16), "earth", bevel=0)
+            for i in range(6):
+                m.ball(0.24, (-14.0 + i * 0.58, -5.6 + k * 1.35, 0.32), "hedge", seg=5)
+    if style in ("western", "eastern"):
+        m.box((2.6, 2.0, 2.0), (-13.6, 5.6, 1.05), "wood", bevel=0)
+        gable(m, 2.6, 2.0, -13.6, 5.6, 2.05, 0.7, "wood", 0, 0.25)
+
+
+# ---------------------------------------------------------------- houses
+@styled("city_house", versions=4)
 def house(m, n):
-    style, s = colours(m, n)
-    k = m.jitter.randrange(4)
-    m.box((7.6, 7.6, 0.16), (0, 0, 0.02), "lawn", bevel=0)
-    m.box((3.4, 1.2, 0.18), (2.1, 0.3, 0.03), "paving", bevel=0)
-    L, W, H = 5.0, 5.4, 4.6
-    m.box((L, W, H), (-0.6, 0.2, H / 2), f"wall{k}", bevel=0.05)
-    m.box((L + 0.1, W + 0.1, 0.3), (-0.6, 0.2, 0.15), "trim", bevel=0.02)
-    m.box((L + 0.08, W + 0.08, 0.16), (-0.6, 0.2, 2.4), "trim", bevel=0.02)
-    for y in (-1.5, 1.8):
-        windows(m, y - 0.01, y + 0.01, 1.92, 3.5, 1, axis="y")
-        windows(m, y - 0.01, y + 0.01, -3.12, 3.5, 1, axis="y")
-    windows(m, -1.71, -1.7, 1.92, 1.4, 1, 1.3, 1.1, axis="y")
-    windows(m, -2.8, 1.6, 2.92, 1.4, 2)
-    windows(m, -2.8, 1.6, 2.92, 3.5, 2)
-    windows(m, -2.8, 1.6, -2.52, 1.4, 2)
-    windows(m, -2.8, 1.6, -2.52, 3.5, 2)
-    m.box((0.1, 1.0, 2.0), (1.93, 0.6, 1.0), "wood", bevel=0.02)
-    m.box((0.9, 1.7, 0.12), (2.3, 0.6, 2.2), "roof", bevel=0.02)
-    roof_for(m, style, s, L, W, -0.6, 0.2, H)
-    if style in ("western", "eastern"):
-        m.box((0.6, 0.6, 1.8), (-1.8, 1.5, H + 1.6), "brick", bevel=0.03)
-        m.mark("smoke", (-1.8, 1.5, H + 2.6))
-    if style == "tropical":
-        m.box((1.8, 5.4, 0.1), (2.6, 0.2, 2.5), "roof", bevel=0.02, rot=(0, 6, 0))
-        for y in (-2.2, 2.6):
-            m.cyl(0.07, 2.4, (3.3, y, 1.2), "trim", seg=6)
-    for i in range(6):
-        if i not in (2, 3):
-            m.box((0.08, 0.9, 0.8), (3.6, -3.2 + i * 1.25, 0.45), "wood" if style != "desert" else "wall1", bevel=0.01)
-    m.ball(0.7, (-3.2, -3.1, 0.5), "leaf", seg=8, scale=(1, 1, 0.8))
-    m.ball(0.5, (2.8, 3.1, 0.4), "leaf", seg=8)
-
-
-@styled("city_shop", longest=4)
-def shop(m, n):
-    style, s = colours(m, n)
-    k = m.jitter.randrange(4)
-    m.box((7.8, 7.8, 0.16), (0, 0, 0.02), "paving", bevel=0)
-    H = 4.6
-    m.box((6.2, 6.6, H), (-0.5, 0, H / 2), f"wall{k}", bevel=0.05)
-    m.box((0.1, 5.8, 2.0), (2.62, 0, 1.25), "glass", bevel=0)
-    for i in range(5):
-        m.box((0.14, 0.1, 2.0), (2.63, -2.9 + i * 1.45, 1.25), "trim", bevel=0)
-    c = ("hazard", "navy", "copper", "warhead")[k]
-    for i in range(8):
-        m.box((1.3, 0.74, 0.06), (3.15, -2.6 + i * 0.745, 2.55), c if i % 2 else "white", bevel=0, rot=(0, 16, 0))
-    m.box((0.16, 4.6, 0.8), (2.66, 0, 3.4), c, bevel=0.03)
-    m.box((0.04, 3.6, 0.34), (2.76, 0, 3.4), "lamp", bevel=0)
-    windows(m, -2.8, 1.8, 3.32, 3.3, 3)
-    windows(m, -2.8, 1.8, -3.32, 3.3, 3)
-    parapet(m, 6.3, 6.7, -0.5, 0, H, "trim", 0.5)
-    ac(m, -1.6, 1.4, H, 0.8)
-    ac(m, -1.6, -1.2, H, 0.8)
-    m.crate((0.7, 0.7, 0.5), (3.2, 2.9, 0.35), "wood")
-    if style == "oriental":
-        eaves(m, 3.0, 4.6, 1.2, -0.4, 0, H + 0.4)
-
-
-@styled("city_apartment", longest=6)
-def apartment(m, n):
-    style, s = colours(m, n)
-    k = m.jitter.randrange(4)
-    m.box((11.6, 11.6, 0.16), (0, 0, 0.02), "paving", bevel=0)
-    m.box((3.0, 10.6, 0.2), (4.1, 0, 0.04), "lawn", bevel=0)
-    L, W, H = 7.0, 10.0, 19.2 if style != "desert" else 16.0
-    m.box((L, W, H), (-1.6, 0, H / 2), f"facade{k}", bevel=0.05)
-    m.box((L + 0.16, W + 0.16, 1.0), (-1.6, 0, 0.5), "trim", bevel=0.03)
-    for f in range(1, int(H / 3.2)):
-        z = f * 3.2
-        for y in (-3.3, 0, 3.3):
-            m.box((1.2, 2.3, 0.14), (2.4, y, z + 0.1), "trim", bevel=0.02)
-            m.box((0.06, 2.3, 0.75), (2.98, y, z + 0.5), "glass" if style == "western" else f"wall{(k + 1) % 4}", bevel=0.01)
-    parapet(m, L + 0.1, W + 0.1, -1.6, 0, H, "trim", 0.6)
-    m.box((2.4, 3.0, 2.2), (-2.4, 0, H + 1.1), f"wall{k}", bevel=0.05)
-    ac(m, -3.6, 3.2, H)
-    ac(m, -0.6, -3.2, H)
-    m.cyl(0.7, 1.6, (-0.2, 3.4, H + 1.2), "steel" if style != "desert" else "white", seg=12)
-    m.box((0.1, 1.8, 2.3), (1.92, 0, 1.2), "glass", bevel=0)
-    m.box((1.6, 2.8, 0.16), (2.6, 0, 2.6), "trim", bevel=0.02)
-    if style in ("oriental",):
-        eaves(m, L * 0.6, W * 0.5, 1.8, -1.6, 0, H + 2.1)
-    if style == "eastern":
-        gable(m, W, L, 2.2, -1.6, 0, H, axis="y")
-    for y in (-4.2, 4.2):
-        m.ball(0.8, (4.4, y, 0.7), "leaf", seg=8)
-
-
-@styled("city_office", longest=6)
-def office(m, n):
-    style, s = colours(m, n)
-    k = m.jitter.randrange(4)
-    m.box((11.6, 11.6, 0.16), (0, 0, 0.02), "paving", bevel=0)
-    H = 25.0
-    m.box((9.4, 9.4, 4.4), (0, 0, 2.2), "trim", bevel=0.06)
-    m.box((0.1, 7.0, 2.8), (4.7, 0, 1.7), "glass", bevel=0)
-    m.box((8.4, 8.4, H - 4.4), (0, 0, 4.4 + (H - 4.4) / 2), "glasswall" if k % 2 else f"facade{k}", bevel=0.06)
-    for sx in (-1, 1):
-        m.box((0.5, 0.5, H - 4), (sx * 4.1, 4.1, 4.4 + (H - 4) / 2), "trim", bevel=0.04, mirror=True)
-    m.box((8.8, 8.8, 0.7), (0, 0, H + 0.2), "trim", bevel=0.05)
-    m.box((3.6, 5.2, 2.2), (-1, 0, H + 1.5), f"wall{k}", bevel=0.05)
-    ac(m, 2.4, 2.2, H + 0.5, 1.2)
-    ac(m, 2.4, -2.2, H + 0.5, 1.2)
-    m.antenna((-2.4, 1.8, H + 2.5), 4.0)
-    m.box((2.0, 5.0, 0.18), (5.2, 0, 3.4), "trim", bevel=0.03)
-    m.box((0.06, 3.4, 1.0), (4.26, 0, H - 1.6), "lamp", bevel=0)
-
-
-@styled("city_tower", longest=8)
-def tower(m, n):
-    style, s = colours(m, n)
-    m.box((11.6, 11.6, 0.16), (0, 0, 0.02), "paving", bevel=0)
-    m.box((10.6, 10.6, 5.0), (0, 0, 2.5), "trim", bevel=0.08)
-    m.box((10.64, 8.4, 3.2), (0, 0, 1.9), "glass", bevel=0)
-    m.box((8.4, 10.64, 3.2), (0, 0, 1.9), "glass", bevel=0)
-    if style in ("western", "tropical"):
-        m.box((8.4, 8.4, 26), (0, 0, 18), "glasswall", bevel=0.08)
-        m.box((6.8, 6.8, 12), (0, 0, 37), "glasswall", bevel=0.08)
-        for sx in (-1, 1):
-            m.box((0.36, 0.36, 26), (sx * 4.2, 4.2, 18), "trim", bevel=0.03, mirror=True)
-        m.box((7.1, 7.1, 0.6), (0, 0, 43.2), "trim", bevel=0.05)
-        m.box((3.4, 3.4, 2.4), (0, 0, 44.6), "grey", bevel=0.05)
-        m.cyl(0.16, 8, (0, 0, 49.5), "steel", seg=8, r2=0.04)
-        m.ball(0.16, (0, 0, 53.6), "red_lamp", seg=8)
-    elif style == "eastern":
-        m.box((8.6, 8.6, 24), (0, 0, 17), "facade0", bevel=0.08)
-        m.box((6.4, 6.4, 8), (0, 0, 33), "facade3", bevel=0.08)
-        m.box((4.2, 4.2, 5), (0, 0, 39.5), "facade3", bevel=0.06)
-        m.cyl(1.6, 5, (0, 0, 44.4), "roof", seg=8, r2=0.1)
-        m.ball(0.4, (0, 0, 47), "gold", seg=8)
-        for sx in (-1, 1):
-            m.box((1.4, 1.4, 2.6), (sx * 3.4, 3.4, 30.2), "trim", bevel=0.05, mirror=True, top=(0.3, 0.3))
-    elif style == "desert":
-        m.loft(
-            [(5, 4.3, 4.3, 0, 3.0), (20, 3.7, 3.7, 0, 3.0), (34, 2.8, 2.8, 0, 2.6), (43, 1.7, 1.7, 0, 2.2), (46, 0.5, 0.5, 0, 2)],
-            "glasswall",
-            axis="z",
-            seg=24,
-            smooth=True,
-        )
-        for r0, z in ((4.05, 14), (3.5, 24), (2.7, 35)):
-            m.cyl(r0, 0.4, (0, 0, z), "trim", seg=28)
-        m.cyl(0.14, 7, (0, 0, 49), "gold", seg=8, r2=0.03)
-    else:
-        for i in range(5):
-            w = 8.6 - i * 0.9
-            m.box((w, w, 6.6), (0, 0, 8.4 + i * 7.2), "facade0" if i % 2 else "glasswall", bevel=0.06)
-            m.box((w + 1.1, w + 1.1, 0.5), (0, 0, 11.95 + i * 7.2), "roof", bevel=0.05, top=(0.9, 0.9))
-            m.box((w + 0.5, w + 0.5, 0.24), (0, 0, 11.6 + i * 7.2), "trim", bevel=0.02)
-        eaves(m, 3.6, 3.6, 2.4, 0, 0, 41.2)
-        m.cyl(0.14, 5, (0, 0, 46), "gold", seg=8, r2=0.03)
-    ac(m, 4.0, 4.0, 5.0)
-    ac(m, -4.0, -4.0, 5.0)
-
-
-@styled("city_school", longest=5)
-def school(m, n):
-    style, s = colours(m, n)
-    m.box((15.6, 15.6, 0.16), (0, 0, 0.02), "paving", bevel=0)
-    m.box((6.6, 9.0, 0.18), (3.6, -2.4, 0.03), "copper", bevel=0)
-    m.box((6.0, 0.1, 0.19), (3.6, -2.4, 0.035), "line", bevel=0)
-    m.cyl(1.2, 0.19, (3.6, -2.4, 0.036), "line", seg=20)
-    m.cyl(1.08, 0.192, (3.6, -2.4, 0.037), "copper", seg=20)
-    m.box((5.0, 14.0, 6.6), (-4.6, 0, 3.3), "facade1", bevel=0.06)
-    m.box((7.6, 4.4, 5.2), (2.0, 4.8, 2.6), "facade3", bevel=0.06)
-    m.box((5.2, 14.2, 0.5), (-4.6, 0, 0.25), "trim", bevel=0.02)
-    if style in ("desert",):
-        parapet(m, 5.1, 14.1, -4.6, 0, 6.6, "trim")
-        parapet(m, 7.7, 4.5, 2, 4.8, 5.2, "trim")
-        dome(m, 1.6, -4.6, 0, 6.6, "copper", 0.8)
-    else:
-        gable(m, 14, 5, 2.0, -4.6, 0, 6.6, axis="y")
-        gable(m, 7.6, 4.4, 1.6, 2.0, 4.8, 5.2)
-    m.box((1.8, 1.8, 3.6), (-4.6, 0, 8.6), "trim", bevel=0.05)
-    m.cyl(0.7, 0.06, (-3.66, 0, 9.4), "white", "x", seg=18)
-    m.box((0.06, 0.06, 0.5), (-3.6, 0, 9.6), "dark", bevel=0)
-    hip(m, 1.8, 1.8, 1.3, -4.6, 0, 10.4, over=0.2)
-    m.box((0.1, 2.0, 2.4), (-2.06, 0, 1.2), "glass", bevel=0)
-    flagpole(m, 0.2, 0.8, 0.1, 6)
-    m.box((0.1, 3.6, 0.7), (-2.04, 0, 3.0), "lamp", bevel=0)
-    for x, y in ((6.8, 6.8), (6.8, -7.0), (-0.8, -7.0)):
-        m.ball(0.9, (x, y, 0.7), "leaf", seg=8)
-
-
-@styled("city_hospital", longest=5)
-def hospital(m, n):
-    style, s = colours(m, n)
-    paint("cross", 0.05, 0.48, 0.24)
-    paint("facadew", 0.88, 0.89, 0.88, FACADE, 0, 0.7)
-    m.box((15.6, 15.6, 0.16), (0, 0, 0.02), "paving", bevel=0)
-    m.box((7.4, 13.4, 12.8), (-3.2, 0, 6.4), "facadew", bevel=0.08)
-    m.box((6.4, 7.0, 6.4), (3.6, 2.8, 3.2), "facadew", bevel=0.08)
-    parapet(m, 7.5, 13.5, -3.2, 0, 12.8, "trim")
-    parapet(m, 6.5, 7.1, 3.6, 2.8, 6.4, "trim")
-    m.cyl(2.7, 0.1, (-3.2, 3.0, 12.9), "asphalt", seg=24)
-    m.cyl(2.4, 0.11, (-3.2, 3.0, 12.91), "line", seg=24)
-    m.cyl(2.2, 0.12, (-3.2, 3.0, 12.915), "asphalt", seg=24)
-    m.box((0.4, 2.0, 0.13), (-3.8, 3.0, 12.92), "line", bevel=0)
-    m.box((0.4, 2.0, 0.13), (-2.6, 3.0, 12.92), "line", bevel=0)
-    m.box((1.0, 0.4, 0.13), (-3.2, 3.0, 12.92), "line", bevel=0)
-    for x, y, rot in ((0.56, -3.6, 0), (-3.2, 6.78, 90)):
-        m.box((0.1, 2.2, 0.7), (x, y, 10.6), "cross", bevel=0.01, rot=(0, 0, rot))
-        m.box((0.1, 0.7, 2.2), (x, y, 10.6), "cross", bevel=0.01, rot=(0, 0, rot))
-    m.box((3.4, 3.6, 0.3), (5.4, -3.4, 3.2), "trim", bevel=0.04)
-    for y in (-4.9, -1.9):
-        m.cyl(0.14, 3.1, (6.7, y, 1.6), "trim", seg=8)
-    m.box((0.1, 2.6, 2.3), (0.54, -3.4, 1.2), "glass", bevel=0)
-    m.box((0.12, 2.8, 0.5), (7.1, -3.4, 3.2), "red_lamp", bevel=0.02)
-    ac(m, -4.6, -4.4, 12.8, 1.2)
-    ac(m, -2.0, -4.4, 12.8, 1.2)
-    m.box((2.6, 2.4, 2.2), (-3.2, -1.6, 13.9), "trim", bevel=0.05)
-    flagpole(m, 6.8, 7.0, 0.1, 6)
-
-
-@styled("city_landmark", longest=5)
-def landmark(m, n):
-    style, s = colours(m, n)
-    m.box((15.8, 15.8, 0.16), (0, 0, 0.02), "paving", bevel=0)
-    for i in range(3):
-        m.box((13.6 - i * 0.8, 13.6 - i * 0.8, 0.3), (0, 0, 0.25 + i * 0.3), "concrete", bevel=0.04)
-    z = 1.0
-    if style in ("western", "eastern"):
-        m.box((9.4, 9.4, 7), (-0.8, 0, z + 3.5), "wall1", bevel=0.08)
-        m.box((9.8, 9.8, 0.7), (-0.8, 0, z + 7.2), "trim", bevel=0.06)
+    """Family house with front garden, drive, terrace and back garden."""
+    style, s, v = colours(m, n)
+    r = random.Random(v * 7 + len(style))
+    paint("shutter", *[(0.10, 0.22, 0.16), (0.12, 0.18, 0.30), (0.34, 0.10, 0.08), (0.24, 0.17, 0.11)][v], kit.PLAIN, 0, 0.7)
+    paint("door", *[(0.33, 0.08, 0.06), (0.08, 0.16, 0.26), (0.22, 0.14, 0.08), (0.07, 0.22, 0.17)][v], kit.PLAIN, 0, 0.5)
+    m.box((31.8, 15.8, 0.24), (0, 0, 0), "lawn", bevel=0)
+    H = 2.9
+    sh = style in ("western", "tropical") and v != 2
+    if style == "desert" and v != 2:
+        # courtyard house: rooms on three sides, one tower room, roof terraces
+        m.box((9, 15.2, 0.1), (11.2, 0, 0.13), "path", bevel=0)
+        storey(m, -3, 6, -7.4, 1.0, 0.1, 3.4, "wall0", "EWN", None, (0.9, 1.5))
+        flat(m, 9, 8.4, 1.5, -3.2, 3.5, 0.9, "tiles", "wall0")
+        storey(m, -10, -3, -7.4, 7.4, 0.1, 3.4, "wall0", "EW", {"E": (3.8,), "W": (-4.6, 0, 4.6)}, (0.9, 1.5))
+        flat(m, 7, 14.8, -6.5, 0, 3.5, 0.9, "tiles", "wall0")
+        storey(m, -9.8, -3.2, -7.2 if v else 1.0, -1.0 if v else 7.2, 3.5, 3.1, "wall0", "ENWS", None, (0.9, 1.4))
+        flat(m, 6.6, 6.2, -6.5, -4.1 if v else 4.1, 6.6, 0.8, "tiles", "wall0")
+        m.cyl(0.6, 1.2, (-7.6, -4.0 if v else 4.6, 7.5), "white", seg=10)
+        dish(m, 3.4, -5.4, 3.6, 0.6, 40, 60)
+        m.box((4.6, 0.1, 0.1), (1.6, 3.2, 2.7), "wood", bevel=0)
+        m.box((6.0, 4.6, 0.08), (0.2, 3.6, 2.8), "sandbag", bevel=0)
+        for q in ((3.0, 5.8), (3.0, 1.4), (-2.6, 5.8)):
+            m.cyl(0.08, 2.7, (*q, 1.45), "wood", seg=5)
+        for i in range(7):
+            m.box((0.5, 1.0, 0.24), (4.2 - i * 0.5, 1.6, 0.24 + i * 0.48), "wall0", bevel=0)
+        front_door(m, 6.02, -3.2, 0.1, 0, False)
+        car(m, 11.4, 3.6, 0.18, 0, "white")
+        border(m, style, gaps=[(1.4, 5.8)])
+        return
+    if v == 0:  # ridge along the street, garage beside the house
+        storey(m, -3.6, 5.4, -7.0, 3.2, 0.1, H, "wall0", "ENWS", {"E": (-3.4, 3.4), "W": (-3.0, 0.4, 3.2), "N": (), "S": (0,)}, (1.3, 1.4), sh)
+        storey(m, -3.6, 5.4, -7.0, 3.2, 0.1 + H, H - 0.2, "wall0", "ENWS", {"E": (-3.4, 0, 3.4), "W": (-3.0, 3.0), "N": (0,), "S": (0,)}, (1.2, 1.3), sh)
+        roof(m, style, 10.2, 9.0, 0.9, -1.9, 0.1 + 2 * H - 0.2, 3.6, "wall0", 90)
+        front_door(m, 5.42, -1.9, 0.1)
+        garage(m, -0.6, 5.4, 0.1, style)
+        if style in ("western", "eastern"):
+            chimney(m, -0.6, -5.2, 0.1 + 2 * H + 1.6, 2.6, style == "eastern")
+            for q in (-4.4, 0.6):
+                dormer(m, 3.6, q, 0.1 + 2 * H + 0.7)
+        m.box((13.0, 3.2, 0.08), (9.2, 5.4, 0.14), "path", bevel=0)
+        m.box((9.8, 1.3, 0.08), (10.6, -1.9, 0.14), "path", bevel=0)
+        car(m, 8.0, 5.4, 0.2, 0, "tank_grey")
+        border(m, style, gaps=[(-2.7, -1.1), (3.6, 7.2)])
+        garden(m, style, r)
+    elif v == 1:  # corner house with a wing towards the street and a pool
+        storey(m, -4.4, 4.0, -3.4, 7.0, 0.1, H, "wall0", "ENWS", {"E": (3.2,), "W": (-3, 0, 3), "N": (-2, 2), "S": (0,)}, (1.5, 1.5), sh)
+        storey(m, -4.4, 4.0, -3.4, 7.0, 0.1 + H, H - 0.2, "wall0", "ENWS", {"E": (-3.2, 0.2, 3.4), "W": (-3, 3), "N": (0,), "S": (0,)}, (1.2, 1.3), sh)
+        storey(m, 4.0, 8.2, -3.4, 2.0, 0.1, H, "wall0", "ENS", {"E": (-1.2, 1.2), "N": (), "S": (0,)}, (1.3, 1.5), sh)
+        if STYLES[style]["shape"] == "curved":
+            curved(m, 10.4, 8.4, -0.2, 1.8, 0.1 + 2 * H - 0.2, 3.0, 90)
+            curved(m, 5.6, 5.4, 6.2, -0.7, 0.1 + H, 1.7, 0, 0.7)
+        else:
+            hip(m, 10.4, 8.4, -0.2, 1.8, 0.1 + 2 * H - 0.2, 2.9, 90, 0.7)
+            hip(m, 5.8, 5.4, 6.0, -0.7, 0.1 + H, 1.7, 0, 0.5)
+        front_door(m, 4.02, 3.4, 0.1)
+        m.box((3.2, 4.2, 2.5), (-6.0, 4.4, 1.35), "glass", bevel=0)
+        for q in (2.4, 3.8, 5.2, 6.4):
+            m.box((3.3, 0.1, 2.6), (-6.0, q, 1.4), "white", bevel=0)
+        m.box((3.5, 4.5, 0.12), (-6.0, 4.4, 2.7), "white", bevel=0)
+        m.box((11.0, 3.4, 0.08), (10.2, -5.6, 0.14), "path", bevel=0)
+        m.box((11.0, 1.3, 0.08), (10.0, 3.4, 0.14), "path", bevel=0)
+        car(m, 9.6, -5.6, 0.2, 180, "paint_red")
+        border(m, style, gaps=[(-7.4, -3.8), (2.6, 4.2)])
+        garden(m, style, r, True)
+    elif v == 2:  # modern house of white blocks
+        w = "wall1" if style in ("desert", "tropical") else "plaster_white"
+        storey(m, -4.6, 5.0, -6.8, 5.0, 0.1, 3.0, w, "ENS", {"E": (-3.6,), "N": (-2,), "S": (-2.4, 2)}, (2.2, 1.6))
+        m.box((0.16, 7.2, 2.5), (-4.62, -1.6, 1.4), "window", bevel=0)
         for i in range(6):
-            m.cyl(0.36, 6.2, (5.0, -4.0 + i * 1.6, z + 3.1), "trim", seg=14, bevel=0.04)
-        m.box((2.2, 9.6, 0.8), (4.8, 0, z + 6.6), "trim", bevel=0.05)
-        m.prism([(-5, 0), (5, 0), (0, 1.9)], 2.2, (4.8, 0, z + 7.0), "trim", bevel=0.05, rot=(0, 0, 90))
-        windows(m, -4.4, 2.8, 4.76, z + 3.6, 5, 0.8, 2.8)
-        windows(m, -4.4, 2.8, -4.76, z + 3.6, 5, 0.8, 2.8)
-        m.box((0.1, 1.6, 3.2), (3.95, 0, z + 1.6), "wood", bevel=0.02)
-        dome(m, 3.0, -0.8, 0, z + 7.4, "copper" if style == "western" else "gold", 2.4)
-        if style == "eastern":
+            m.box((0.22, 0.08, 2.5), (-4.62, -5.2 + i * 1.44, 1.4), "dark", bevel=0)
+        m.box((10.4, 7.6, 3.0), (2.0, -3.0, 4.65), w, bevel=0)
+        m.box((0.16, 6.2, 2.1), (7.22, -3.0, 4.7), "window", bevel=0)
+        for i in range(5):
+            m.box((0.22, 0.08, 2.1), (7.22, -6.1 + i * 1.55, 4.7), "dark", bevel=0)
+        m.box((4.0, 0.12, 2.6), (0.0, 0.86, 4.6), "wood", bevel=0)
+        flat(m, 9.6, 11.8, 0.2, -0.9, 3.1, 0.4, "roof_gravel", w)
+        flat(m, 10.4, 7.6, 2.0, -3.0, 6.15, 0.4, "roof_gravel", w)
+        if style == "oriental":
+            curved(m, 10.4, 7.6, 2.0, -3.0, 6.5, 2.0)
+        else:
+            solar(m, 1.6, -3.0, 6.3, 2, 2, 0, 0.8)
+        for i in range(2):
+            m.cyl(0.12, 3.0, (6.8, -6.2 + i * 6.4, 1.6), "dark", seg=6)
+        front_door(m, 5.02, 2.6, 0.1, 0, False)
+        m.box((6.4, 3.6, 0.2), (8.0, 5.9, 2.7), w, bevel=0)
+        for q in (5.2, 10.8):
+            m.box((0.2, 0.2, 2.6), (q, 7.4, 1.4), "dark", bevel=0)
+        m.box((10.6, 5.0, 0.08), (10.4, 4.9, 0.14), "path", bevel=0)
+        car(m, 9.0, 5.8, 0.2, 180, "dark")
+        border(m, style, gaps=[(2.4, 7.4)])
+        garden(m, style, r, True)
+    else:  # two houses under one roof line, gables to the street
+        for t in (-1, 1):
+            y0, y1 = (0.05, 7.0) if t > 0 else (-7.0, -0.05)
+            c = "wall0" if t > 0 else "wall1"
+            side = "N" if t > 0 else "S"
+            storey(m, -4.4, 5.2, y0, y1, 0.1, H, c, "EW" + side, {"E": (t * 1.4,), "W": (-1.6, 1.6), side: (0,)}, (1.5, 1.5), sh)
+            storey(m, -4.4, 5.2, y0, y1, 0.1 + H, H - 0.2, c, "EW" + side, {"E": (-1.6, 1.6), "W": (-1.6, 1.6), side: (-2, 2)}, (1.2, 1.3), sh)
+            roof(m, style, 9.6, 6.95, 0.4, t * 3.52, 0.1 + 2 * H - 0.2, 3.4, c, 0)
+            front_door(m, 5.22, t * 1.6, 0.1)
+            if STYLES[style]["shape"] == "gable":
+                with m.at(5.2, t * 3.52, 2 * H):
+                    window(m, 0, 1.1, 0.9, 1.0)
+                chimney(m, -2.2, t * 1.2, 0.1 + 2 * H + 1.2, 2.2)
+            m.box((10.4, 2.8, 0.08), (10.4, t * 6.0, 0.14), "path", bevel=0)
+            m.box((10.4, 1.1, 0.08), (10.4, t * 1.6, 0.14), "path", bevel=0)
+            m.box((3.2, 6.0, 0.10), (-6.1, t * 3.9, 0.13), "path", bevel=0)
+            m.box((2.0, 1.7, 1.9), (-13.8, t * 5.9, 1.0), "wood", bevel=0)
+            m.box((2.3, 2.0, 0.12), (-13.8, t * 5.9, 2.0), "tar", bevel=0, rot=(0, 5, 0))
+        car(m, 10.0, 6.0, 0.2, 0, "navy")
+        car(m, 9.0, -6.0, 0.2, 180, "white")
+        plank_fence(m, -15.8, 0, -4.5, 0, 1.5)
+        border(m, style, gaps=[(-7.4, -4.6), (-2.2, 2.2), (4.6, 7.4)])
+
+
+# ---------------------------------------------------------------- street fronts with shops
+def shop_front(m, y0, y1, color, sign, x=0.0, awning=True):
+    """Ground floor of a shop in the wall X = x: glass, posts, sign, awning, door."""
+    w, y = y1 - y0, (y0 + y1) / 2
+    with m.at(x, y, 0.1):
+        m.box((0.24, w, 3.1), (0.02, 0, 1.55), "trim", bevel=0)
+        m.box((0.3, w - 0.6, 2.2), (0.03, 0, 1.25), "window", bevel=0)
+        n = max(2, round(w / 1.6))
+        for i in range(n + 1):
+            m.box((0.36, 0.09, 2.2), (0.03, -w / 2 + 0.3 + (w - 0.6) * i / n, 1.25), "dark", bevel=0)
+        m.box((0.34, w - 0.6, 0.35), (0.03, 0, 0.3), sign, bevel=0)
+        m.box((0.40, w - 0.5, 0.56), (0.06, 0, 2.78), sign, bevel=0)
+        m.box((0.44, w * 0.5, 0.26), (0.06, 0, 2.78), "lamp", bevel=0)
+        if awning:
+            k = max(4, round(w / 0.8))
+            for i in range(k):
+                m.box((1.7, w / k, 0.05), (0.95, -w / 2 + w * (i + 0.5) / k, 2.32), color if i % 2 else "white", bevel=0, rot=(0, 15, 0))
+
+
+def balcony(m, x, y, z, w=3.6, d=1.3, front="glass", slab="trim"):
+    m.box((d, w, 0.16), (x + d / 2, y, z + 0.02), slab, bevel=0)
+    m.box((0.07, w, 0.95), (x + d - 0.04, y, z + 0.55), front, bevel=0)
+    for s in (-1, 1):
+        m.box((d, 0.07, 0.95), (x + d / 2, y + s * (w / 2 - 0.04), z + 0.55), front, bevel=0)
+
+
+def back_yard(m, style, r, x0=-15.6, x1=0.0):
+    """Paved yard behind a row of shops: garages, bins, parked cars, washing."""
+    m.box((x1 - x0, 15.8, 0.08), ((x0 + x1) / 2, 0, 0.14), "asphalt", bevel=0)
+    for i in range(4):
+        with m.at(x0 + 2.9, -5.7 + i * 3.1, 0.15):
+            m.box((5.4, 3.0, 2.5), (0, 0, 1.25), "wall1", bevel=0)
+            m.box((0.12, 2.4, 2.1), (2.72, 0, 1.06), ("white", "navy", "box_green", "grey")[i], bevel=0)
+    m.box((5.8, 12.8, 0.14), (x0 + 2.9, -1.05, 2.72), "tar", bevel=0)
+    car(m, x1 - 3.4, 5.6, 0.2, 90, r.choice(("white", "navy", "paint_red", "tank_grey")))
+    car(m, x1 - 3.4, -5.4, 0.2, 90, r.choice(("white", "dark", "box_green", "tank_grey")))
+    for i in range(3):
+        m.box((0.9, 1.2, 1.15), (x0 + 6.8, 5.0 + i * 0.95 - 0.6, 0.7), ("box_green", "navy", "grey")[i], bevel=0.04)
+
+
+@styled("city_shop", versions=3)
+def shop(m, n):
+    """Shops with flats above. Its walls reach the borders of the plot, so that neighbours form one street front."""
+    style, s, v = colours(m, n)
+    r = random.Random(v * 5 + 2)
+    m.box((31.8, 15.98, 0.24), (0, 0, 0), "path", bevel=0)
+    signs = [("hazard", "navy"), ("copper", "warhead"), ("navy", "hazard")][v]
+    cloth = ("box_red", "box_green", "box_blue_plain")[v]
+    x0, x1 = 2.4, 14.4
+    if v == 0:  # one house over the whole width, four floors and a steep roof
+        H = 4 * FLOOR
+        m.box((x1 - x0, 14.4, H), ((x0 + x1) / 2, 0, H / 2), "old0", bevel=0)
+        for q in (-1, 1):
+            m.box((x1 - x0 + 0.1, 0.8, H), ((x0 + x1) / 2, q * 7.59, H / 2), "trim", bevel=0)
+        for i, y in enumerate((-4.9, 0, 4.9)):
+            shop_front(m, y - 2.3, y + 2.3, cloth, signs[i % 2], x1)
+        m.box((x1 - x0 + 0.7, 16, 0.34), ((x0 + x1) / 2, 0, H + 0.1), "trim", bevel=0)
+        for f in (1, 2, 3):
+            for y in (-4.8, 4.8):
+                balcony(m, x1, y, f * FLOOR + 0.1, 2.3, 0.8, "dark")
+        if STYLES[style]["shape"] == "flat":
+            flat(m, 12, 16, 8.4, 0, H + 0.2, 0.9, "tiles", "trim")
+            on_roof(m, 11, 14, 8.4, 0, H + 0.3, 3, style)
+        else:
+            roof(m, style, 15.9, 12, 8.4, 0, H + 0.2, 4.4, "wall0", 90)
+            if STYLES[style]["shape"] == "gable":
+                for y in (-4.8, 0, 4.8):
+                    dormer(m, 12.4, y, H + 1.4)
+                for y in (-7.2, 7.2):
+                    chimney(m, 8.4, y, H + 3.6, 2.4)
+    elif v == 1:  # a low and a high neighbour with flat roofs
+        for y0, y1, floors, c in ((-7.2, 0, 5, "facade0"), (0, 7.2, 3, "facade2")):
+            H = floors * FLOOR
+            m.box((x1 - x0, y1 - y0, H), ((x0 + x1) / 2, (y0 + y1) / 2, H / 2), c, bevel=0)
+            edge = -7.6 if y0 < 0 else 7.6
+            m.box((x1 - x0, 0.8, H), ((x0 + x1) / 2, edge, H / 2), "wall0" if y0 < 0 else "wall2", bevel=0)
+            shop_front(m, y0 + (0.2 if y0 == 0 else -0.6), y1 - (0.2 if y1 == 0 else -0.6), cloth, signs[0 if y0 else 1], x1)
+            mid = (y0 + y1) / 2 + (-0.4 if y0 < 0 else 0.4)
+            flat(m, x1 - x0, 8.0, (x0 + x1) / 2, mid, H, 0.8, "tar", "trim")
+            for f in range(1, floors):
+                balcony(m, x1, mid, f * FLOOR + 0.1, 4.6, 1.2, "glass")
+            on_roof(m, 10.5, 6.6, (x0 + x1) / 2, mid, H + 0.1, floors, style, 0.72)
+        if style in ("western", "oriental", "tropical"):  # tables of a café
+            for i in range(3):
+                with m.at(17.0 - 0.9, -6.0 + i * 2.2, 0.1):
+                    m.cyl(0.45, 0.06, (0, 0, 0.8), "white", seg=8)
+    else:  # three narrow houses of different height
+        for i, (y0, y1, floors, c) in enumerate(((-7.2, -2.4, 4, "old0"), (-2.4, 2.4, 3, "old1"), (2.4, 7.2, 4, "old2"))):
+            H = floors * FLOOR
+            y, w = (y0 + y1) / 2, y1 - y0
+            m.box((x1 - x0 - (0.3 if i == 1 else 0), w, H), ((x0 + x1) / 2, y, H / 2), c, bevel=0)
+            if i != 1:
+                m.box((x1 - x0, 0.8, H), ((x0 + x1) / 2, 7.6 if i else -7.6, H / 2), "wall0" if i == 0 else "wall2", bevel=0)
+            shop_front(m, y0 + 0.15, y1 - 0.15, cloth, signs[i % 2], x1 - (0.15 if i == 1 else 0), i != 1)
+            yy, ww = (y + (0 if i == 1 else 0.4 * (1 if i else -1))), w + (0 if i == 1 else 0.8)
+            if STYLES[style]["shape"] == "flat":
+                flat(m, x1 - x0, ww, (x0 + x1) / 2, yy, H, 0.9, "tiles", "trim")
+                m.cyl(0.6, 1.3, (5.0, yy, H + 0.8), "white", seg=10)
+                ac(m, 9.0, yy, H + 0.1)
+            else:
+                roof(m, style, x1 - x0, ww - 0.1, (x0 + x1) / 2, yy, H, 3.6, ("wall0", "wall1", "wall2")[i], 0)
+                chimney(m, 5.4, yy, H + 2.6, 2.0)
+    back_yard(m, style, r, -15.8, 2.2)
+
+
+# ---------------------------------------------------------------- blocks of flats
+@styled("city_apartment", versions=3)
+def apartment(m, n):
+    style, s, v = colours(m, n)
+    r = random.Random(v * 11 + 5)
+    m.box((31.8, 31.8, 0.24), (0, 0, 0), "lawn", bevel=0)
+    rail = {"western": "glass", "eastern": "wall1", "desert": "wall1", "oriental": "white", "tropical": "white"}[style]
+    if v == 0:  # long block of eight floors
+        x0, x1, H = 0.0, 12.0, 8 * FLOOR
+        m.box((12, 28.8, H), (6, 0, H / 2), "flat0", bevel=0)
+        m.box((12.2, 29.0, 0.7), (6, 0, 0.35), "concrete2", bevel=0)
+        for f in range(1, 8):
+            for y in (-9.6, 0, 9.6):
+                balcony(m, x1, y, f * FLOOR + 0.1, 4.6, 1.4, rail if (f + int(y)) % 5 else "wall2")
+        for y in (-7.2, 7.2):  # stairs behind, entrances in front
+            m.box((2.4, 4.8, H + 2.6), (-1.2, y, (H + 2.6) / 2), "wall1", bevel=0)
+            for f in range(8):
+                m.box((0.12, 1.6, 1.5), (-2.42, y, f * FLOOR + 2.0), "window", bevel=0)
+            m.box((0.3, 2.6, 2.6), (x1 + 0.02, y * 0.66, 1.35), "window", bevel=0)
+            m.box((2.4, 3.8, 0.2), (x1 + 1.1, y * 0.66, 2.9), "trim", bevel=0)
+            m.box((4.0, 2.0, 0.06), (x1 + 2.0, y * 0.66, 0.15), "path", bevel=0)
+        flat(m, 12, 28.8, 6, 0, H, 0.9, "tar", "trim")
+        on_roof(m, 11, 20, 6, 4, H + 0.1, 2, style)
+        ac(m, 8.4, -11, H + 0.1, 1.2)
+        if style == "oriental":
+            curved(m, 8, 6, 5, -7, H + 0.6, 2.2, 90)
+        parking(m, -8.6, 0, 0.13, 10, -90, 5.4, 2.7, 3 + v, 0.6)
+        m.box((3.0, 31.6, 0.06), (-13.9, 0, 0.13), "asphalt", bevel=0)
+    elif v == 1:  # old block around a courtyard, five floors
+        H = 5 * FLOOR
+        m.box((12, 28.8, H), (8.4, 0, H / 2), "old0", bevel=0)
+        m.box((16.8, 12, H), (-6.0, 8.4, H / 2), "old1", bevel=0)
+        for i in range(4):
+            shop_front(m, -13.6 + i * 7.0, -7.6 + i * 7.0, ("box_red", "box_green", "box_blue_plain", "hazard")[i], ("navy", "hazard", "copper", "warhead")[i], 14.4, i % 2 == 0)
+        for f in (1, 2, 3, 4):
+            for y in (-12, -4.8, 4.8, 12):
+                balcony(m, 14.4, y, f * FLOOR + 0.1, 2.3, 0.9, "dark")
+        m.box((12.5, 29.4, 0.4), (8.4, 0, H + 0.1), "trim", bevel=0)
+        m.box((17.0, 12.5, 0.4), (-6.2, 8.4, H + 0.1), "trim", bevel=0)
+        if STYLES[style]["shape"] == "flat":
+            flat(m, 12.2, 29, 8.4, 0, H + 0.3, 0.9, "tiles", "trim")
+            flat(m, 16.8, 12.2, -6.0, 8.4, H + 0.3, 0.9, "tiles", "trim")
+            on_roof(m, 11, 20, 8.4, -3, H + 0.4, 5, style)
+            on_roof(m, 14, 10, -6, 8.4, H + 0.4, 6, style)
+        else:
+            roof(m, style, 28.8, 12, 8.4, 0, H + 0.3, 4.6, "wall0", 90)
+            roof(m, style, 22.0, 12, -3.4, 8.4, H + 0.28, 4.5, "wall1", 0)
+            if STYLES[style]["shape"] == "gable":
+                for i in range(5):
+                    dormer(m, 12.4, -11.6 + i * 5.8, H + 1.6)
+                for y in (-12.4, -4, 5):
+                    chimney(m, 8.4, y, H + 3.8, 2.6)
+        m.box((14.4, 1.6, 0.06), (-5.6, -2.0, 0.15), "path", bevel=0)
+        m.box((5.0, 5.0, 0.12), (-8.6, -9.0, 0.12), "sandbag", bevel=0)
+        for k in (-1, 1):  # swing and slide
+            m.box((0.1, 0.1, 2.3), (-8.6 + k * 1.3, -10.2, 1.3), "paint_red", bevel=0)
+        m.box((2.8, 0.1, 0.1), (-8.6, -10.2, 2.4), "paint_red", bevel=0)
+        m.box((3.0, 0.8, 0.1), (-8.4, -7.8, 1.2), "box_blue_plain", bevel=0, rot=(0, 32, 0))
+        parking(m, -3.2, -13.0, 0.13, 6, 180, 5.0, 2.6, 4, 0.7)
+    else:  # two towers of ten floors on a common base
+        m.box((14.4, 28.8, FLOOR), (4.8, 0, FLOOR / 2), "trim", bevel=0)
+        for i in range(4):
+            shop_front(m, -13.8 + i * 7.0, -7.6 + i * 7.0, ("box_blue_plain", "box_red", "hazard", "box_green")[i], ("warhead", "navy", "copper", "navy")[i], 12.0, False)
+        flat(m, 14.4, 28.8, 4.8, 0, FLOOR, 0.6, "roof_gravel", "trim")
+        for t in (-1, 1):
+            H = (10 if t > 0 else 9) * FLOOR
+            m.box((12, 12, H), (3.6, t * 8.4, H / 2), "flat0" if t > 0 else "flat2", bevel=0)
+            for f in range(2, int(H / FLOOR)):
+                balcony(m, 9.6, t * 12.0, f * FLOOR + 0.1, 4.6, 1.3, rail)
+                balcony(m, 9.6, t * 4.8, f * FLOOR + 0.1, 4.6, 1.3, rail)
+            flat(m, 12, 12, 3.6, t * 8.4, H, 0.9, "tar", "trim")
+            on_roof(m, 10, 10, 3.6, t * 8.4, H + 0.1, 4 + t, style, 0.9)
+            if style == "oriental":
+                curved(m, 5, 4, 1.8, t * 8.4, H + 2.7, 1.4, 90)
+        parking(m, -8.0, 0, 0.13, 10, -90, 5.4, 2.7, 9, 0.7)
+        m.box((3.0, 31.6, 0.06), (-13.3, 0, 0.13), "asphalt", bevel=0)
+    for y in (-14.6, 14.6):
+        lamp_post(m, 15.0, y, 0.1, 5, 180)
+
+
+# ---------------------------------------------------------------- offices
+def lobby(m, x, y, w=8.0, h=3.6):
+    """Glazed entrance hall with a wide canopy on posts."""
+    m.box((0.5, w, h), (x + 0.1, y, h / 2 + 0.1), "window", bevel=0)
+    for i in range(6):
+        m.box((0.6, 0.1, h), (x + 0.1, y - w / 2 + w * i / 5, h / 2 + 0.1), "steel", bevel=0)
+    m.box((4.4, w + 2.0, 0.34), (x + 2.2, y, h + 0.3), "trim", bevel=0)
+    for s in (-1, 1):
+        m.cyl(0.16, h + 0.1, (x + 3.8, y + s * w / 2, h / 2 + 0.1), "steel", seg=8)
+
+
+def planters(m, x, y0, y1, n):
+    for i in range(n):
+        y = y0 + (y1 - y0) * i / max(1, n - 1)
+        m.box((1.5, 2.6, 0.7), (x, y, 0.45), "concrete", bevel=0.04)
+        m.box((1.2, 2.3, 0.7), (x, y, 0.95), "hedge", bevel=0.12)
+
+
+@styled("city_office", versions=3)
+def office(m, n):
+    style, s, v = colours(m, n)
+    m.box((31.8, 31.8, 0.24), (0, 0, 0), "path", bevel=0)
+    if v == 0:  # stone and long windows
+        H = 11 * FLOOR
+        m.box((19.2, 24.0, H - FLOOR), (-2.4, 0, FLOOR + (H - FLOOR) / 2), "ribbon1", bevel=0)
+        m.box((17.6, 22.4, FLOOR), (-2.4, 0, FLOOR / 2), "window", bevel=0)
+        for i in range(6):
+            m.box((0.7, 0.7, FLOOR), (6.7, -11.6 + i * 4.64, FLOOR / 2), "trim", bevel=0)
+            m.box((0.34, 0.5, H - FLOOR), (7.3, -11.6 + i * 4.64, FLOOR + (H - FLOOR) / 2), "trim", bevel=0)
+        for y in (-11.75, 11.75):
+            for x in (-11.0, -2.4, 6.2):
+                m.box((2.3, 0.8, H), (x, y, H / 2), "trim", bevel=0)
+        flat(m, 19.4, 24.2, -2.4, 0, H, 1.1)
+        m.box((8, 14, 2.6), (-4.4, 0, H + 1.3), "sheet", bevel=0)
+        for i in range(3):
+            m.cyl(1.3, 0.5, (-4.4, -4.4 + i * 4.4, H + 2.8), "dark", seg=14)
+        on_roof(m, 16, 18, -2.4, 0, H + 0.1, 8, style)
+        lobby(m, 7.0, 0)
+        m.box((0.14, 7.0, 1.3), (7.55, 0, H - 1.2), "lamp", bevel=0)
+    elif v == 1:  # slab of glass with a tower of stairs
+        H = 12 * FLOOR
+        m.box((12, 24, H), (1.2, 0, H / 2), "glasswall", bevel=0)
+        m.box((4.8, 9.6, H + 5), (-7.2, 0, (H + 5) / 2), "concrete", bevel=0)
+        m.box((4.9, 1.2, H - 4), (-7.2, 0, H / 2), "window", bevel=0)
+        for f in (0, 4, 8, 12):
+            m.box((12.5, 24.5, 0.5), (1.2, 0, max(0.3, f * FLOOR)), "trim", bevel=0)
+        flat(m, 12.4, 24.4, 1.2, 0, H + 0.2, 1.2)
+        ac(m, 3.6, -7, H + 0.3, 1.7)
+        ac(m, 3.6, 7, H + 0.3, 1.7)
+        m.box((5, 8, 2.4), (0, 0, H + 1.4), "sheet_dark", bevel=0)
+        m.box((7.2, 12, 2 * FLOOR), (10.8 - 1.2, -8.4 + 2.4, FLOOR), "glassbands", bevel=0)
+        flat(m, 7.4, 12.2, 9.6, -6, 2 * FLOOR, 0.6)
+        solar(m, 9.6, -6, 2 * FLOOR + 0.1, 2, 2, 0, 0.9)
+        lobby(m, 7.2, 6.2, 6.0)
+        parking(m, -13, 0, 0.13, 11, -90, 5.0, 2.6, 6, 0.7)
+    else:  # stepped block with roof gardens
+        steps = ((-12, 12, -12, 12, 0, 4, "old2"), (-9.6, 7.2, -9.6, 9.6, 4, 8, "old2"), (-7.2, 4.8, -7.2, 7.2, 8, 12, "old2"))
+        for x0, x1, y0, y1, f0, f1, c in steps:
+            m.box((x1 - x0, y1 - y0, (f1 - f0) * FLOOR), ((x0 + x1) / 2, (y0 + y1) / 2, (f0 + f1) / 2 * FLOOR), c, bevel=0)
+            flat(m, x1 - x0 + 0.3, y1 - y0 + 0.3, (x0 + x1) / 2, (y0 + y1) / 2, f1 * FLOOR, 0.9, "tar" if f1 == 12 else "path")
+        for z, a, b in ((4 * FLOOR, 9.8, 9.0), (8 * FLOOR, 6.2, 7.0)):
+            for i in range(4):
+                m.box((1.3, 2.4, 1.2), (a, -b + i * b * 2 / 3, z + 0.65), "hedge", bevel=0.1)
+        on_roof(m, 10, 12, -1.2, 0, 12 * FLOOR + 0.1, 3, style)
+        lobby(m, 12.0, 0, 7.0)
+        for y in (-8.6, 8.6):
+            shop_front(m, y - 3.2, y + 3.2, "navy", "navy", 12.0, False)
+        if style in ("western", "eastern"):
+            m.cyl(0.12, 7, (-1.2, 0, 12 * FLOOR + 6), "steel", seg=6, r2=0.03)
+    planters(m, 13.8, -13.4, -8.4, 2)
+    planters(m, 13.8, 8.4, 13.4, 2)
+    for i in range(3):
+        flagpole(m, 14.6, -2.4 + i * 2.4, 0.1, 9)
+
+
+# ---------------------------------------------------------------- high-rises
+def podium(m, style, r):
+    """Two floors with shops around the foot of a high-rise."""
+    m.box((31.8, 31.8, 0.24), (0, 0, 0), "path", bevel=0)
+    m.box((28.8, 28.8, 2 * FLOOR), (0, 0, FLOOR), "glassbands", bevel=0)
+    m.box((29.4, 29.4, 0.5), (0, 0, FLOOR + 0.1), "trim", bevel=0)
+    flat(m, 29.2, 29.2, 0, 0, 2 * FLOOR, 1.0, "path")
+    for s, t in ((14.4, 0), (14.4, 180)):
+        with m.at(0, 0, 0, t):
+            for i in range(4):
+                m.box((0.2, 5.0, 0.7), (s + 0.12, -10.6 + i * 7.1, 3.0), ("hazard", "navy", "copper", "warhead")[i], bevel=0)
+    for i in range(4):
+        m.box((1.4, 3.0, 1.1), (12.6, -11.2 + i * 7.4, 2 * FLOOR + 0.6), "hedge", bevel=0.12)
+        m.box((1.4, 3.0, 1.1), (-12.6, -11.2 + i * 7.4, 2 * FLOOR + 0.6), "hedge", bevel=0.12)
+    lobby(m, 14.4, 0, 6.4)
+
+
+def crown(m, x, y, z, w, d, mast=12.0):
+    """Technical floor, cranes for the window cleaners, mast with lights."""
+    m.box((w, d, 3.4), (x, y, z + 1.7), "sheet_dark", bevel=0)
+    m.box((w + 0.5, d + 0.5, 0.3), (x, y, z + 3.4), "trim", bevel=0)
+    for i in range(3):
+        m.cyl(min(w, d) * 0.12, 0.6, (x - w * 0.28 + i * w * 0.28, y - d * 0.2, z + 3.8), "dark", seg=12)
+    m.box((3.0, 0.5, 0.5), (x + w * 0.42, y + d * 0.3, z + 4.2), "hazard", bevel=0)
+    if mast:
+        lattice(m, x, y + d * 0.2, z + 3.4, mast * 0.5, 1.2, 0.7, "steel", 3, 0.12)
+        m.cyl(0.14, mast * 0.5, (x, y + d * 0.2, z + 3.4 + mast * 0.75), "white", seg=6, r2=0.05)
+        m.mark("beacon", (x, y + d * 0.2, z + 3.6 + mast))
+
+
+@styled("city_tower", versions=3)
+def tower(m, n):
+    style, s, v = colours(m, n)
+    r = random.Random(v + 3)
+    podium(m, style, r)
+    base = 2 * FLOOR
+    if v == 0 and style in ("western", "eastern"):  # glass with rounded corners
+        H = 25 * FLOOR
+        m.plan(rounded(21.6, 21.6, 4.0, 5), H, (0, 0, base), "glasswall", bevel=0)
+        for f in (8, 16):
+            m.plan(grow(rounded(21.6, 21.6, 4.0, 5), 0.25), 2.6, (0, 0, base + f * FLOOR), "trim", bevel=0)
+        m.plan(grow(rounded(21.6, 21.6, 4.0, 5), 0.15), 1.6, (0, 0, base + H), "trim", bevel=0)
+        m.plan(rounded(20.8, 20.8, 3.8, 5), 0.1, (0, 0, base + H + 0.9), "roof_gravel", bevel=0)
+        crown(m, 0, 0, base + H + 1.0, 12, 12)
+    elif v == 0 and style == "desert":  # like a sail
+        H = 27 * FLOOR
+        arc = [(9.6 - 0.074 * y * y, y) for y in [-11.4 + 22.8 * i / 12 for i in range(13)]]
+        back = [(-7.2 + 0.022 * y * y, y) for y in (10.4, 5, 0, -5, -10.4)]
+        m.plan(arc + back, H, (0, 0, base), "glasswall", bevel=0, top=0.62, shift=(-3.0, 0))
+        for f in (6, 12, 18, 24):
+            k = 1 - 0.38 * f / 27
+            m.plan([(x * k * 1.03, y * k * 1.03) for x, y in arc + back], 0.8, (-3.0 * f / 27, 0, base + f * FLOOR), "trim", bevel=0)
+        m.plan([(x * 0.62 * 1.04, y * 0.62 * 1.04) for x, y in arc + back], 1.6, (-3.0, 0, base + H - 0.2), "trim", bevel=0)
+        m.plan([(x * 0.62 * 0.95, y * 0.62 * 0.95) for x, y in arc + back], 0.1, (-3.0, 0, base + H + 1.35), "path", bevel=0)
+        m.box((4, 6, 2.6), (-2.6, 0, base + H + 2.6), "sheet_dark", bevel=0)
+        ac(m, 0.4, 3.4, base + H + 1.4, 1.3)
+        m.box((1.0, 1.0, H + 16), (-6.6, 0, base + (H + 16) / 2 - 1), "trim", bevel=0)
+        m.mark("beacon", (-6.6, 0, base + H + 15.4))
+    elif v == 0 and style == "oriental":  # five tiers with curved roofs
+        w, z = 21.6, base
+        for i in range(5):
+            h = 5 * FLOOR
+            m.box((w, w, h), (0, 0, z + h / 2), "facade0" if i % 2 else "glasswall", bevel=0)
             for sx in (-1, 1):
                 for sy in (-1, 1):
-                    dome(m, 1.1, -0.8 + sx * 3.4, sy * 3.4, z + 7.4, "copper", 1.6)
-    elif style == "desert":
-        m.box((10.4, 10.4, 6.4), (0, 0, z + 3.2), "wall1", bevel=0.08)
-        parapet(m, 10.6, 10.6, 0, 0, z + 6.4, "trim", 0.8)
-        dome(m, 3.6, 0, 0, z + 6.4, "wall3", 1.8)
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                m.cyl(0.8, 13, (sx * 5.6, sy * 5.6, z + 6.5), "wall1", seg=12, r2=0.6)
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                m.cyl(1.0, 0.5, (sx * 5.6, sy * 5.6, z + 10.4), "trim", seg=12)
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                m.ball(0.75, (sx * 5.6, sy * 5.6, z + 13.0), "copper", seg=12, scale=(1, 1, 1.3))
-        for i in range(3):
-            m.box((0.12, 1.7, 4.0), (5.22, -3.0 + i * 3.0, z + 2.2), "window", bevel=0.02)
-            m.cyl(0.85, 0.12, (5.22, -3.0 + i * 3.0, z + 4.2), "window", "x", seg=16)
-            windows(m, -3.8, 3.8, 5.24, z + 3, 3, 1.2, 3.0)
-            windows(m, -3.8, 3.8, -5.24, z + 3, 3, 1.2, 3.0)
-    elif style == "oriental":
-        for i, (w, h) in enumerate(((10.4, 4.0), (8.0, 3.4), (5.8, 3.0))):
-            base = z + (0, 5.6, 10.4)[i]
-            m.box((w, w, h), (0, 0, base + h / 2), "wall0", bevel=0.05)
-            for sx in (-1, 1):
-                for k in range(5):
-                    m.cyl(0.24, h, (sx * (w / 2 + 0.1), -w / 2 + k * w / 4, base + h / 2), "trim", seg=10)
-            for sy in (-1, 1):
-                for k in range(3):
-                    m.box((w / 6, 0.1, h * 0.6), (-w / 3 + k * w / 3, sy * (w / 2 + 0.02), base + h * 0.5), "window", bevel=0)
-            eaves(m, w + 1.0, w + 1.0, 1.7, 0, 0, base + h)
-        m.cyl(0.16, 3, (0, 0, z + 16.6), "gold", seg=8, r2=0.04)
+                    m.box((1.0, 1.0, h), (sx * w / 2, sy * w / 2, z + h / 2), "trim", bevel=0)
+            z += h
+            slopes(m, [[(-w / 2 - 1.6, -w / 2 - 1.6, 0), (w / 2 + 1.6, -w / 2 - 1.6, 0), (w / 2 - 1.2, -w / 2 + 1.2, 1.7), (-w / 2 + 1.2, -w / 2 + 1.2, 1.7)]], "tiles", 0, 0, z)
+            for t in (90, 180, 270):
+                slopes(m, [[(-w / 2 - 1.6, -w / 2 - 1.6, 0), (w / 2 + 1.6, -w / 2 - 1.6, 0), (w / 2 - 1.2, -w / 2 + 1.2, 1.7), (-w / 2 + 1.2, -w / 2 + 1.2, 1.7)]], "tiles", 0, 0, z, t)
+            m.box((w - 2.4, w - 2.4, 1.6), (0, 0, z + 0.8), "trim", bevel=0)
+            z += FLOOR * 0.0
+            w -= 2.4
+        curved(m, w + 1, w + 1, 0, 0, z + 1.4, 5.0, 0, 1.4)
+        m.cyl(0.25, 9, (0, 0, z + 10), "gold", seg=8, r2=0.05)
+        m.mark("beacon", (0, 0, z + 14.6))
+    elif v == 0:  # round, white balconies on every floor
+        ring = [(math.cos(a) * 10.4, math.sin(a) * 10.4) for a in [i * math.tau / 20 for i in range(20)]]
+        H = 25 * FLOOR
+        m.plan(ring, H, (0, 0, base), "glasswall", bevel=0)
+        for f in range(1, 26):
+            k = 1.10 + 0.05 * math.sin(f * 0.55)
+            m.plan([(x * k, y * k) for x, y in ring], 0.9, (0, 0, base + f * FLOOR - 0.15), "white", bevel=0)
+        m.plan([(x * 0.9, y * 0.9) for x, y in ring], 0.15, (0, 0, base + H + 0.8), "path", bevel=0)
+        m.cyl(3.4, 0.25, (3.0, 0, base + H + 0.95), "pool", seg=18)
+        crown(m, -4.2, 0, base + H + 0.8, 6, 9, 9)
+    elif v == 1:  # stone tower that becomes slimmer in steps
+        z = base
+        for w, floors in ((24.0, 9), (19.2, 9), (14.4, 6)):
+            h = floors * FLOOR
+            m.box((w, w, h), (0, 0, z + h / 2), "old1" if style != "tropical" else "facade3", bevel=0)
+            k = round(w / 4.8)
+            for i in range(k + 1):
+                q = -w / 2 + i * w / k
+                for t in range(4):
+                    with m.at(0, 0, 0, t * 90):
+                        m.box((0.44, 0.7, h + 0.8), (w / 2 + 0.1, q if 0 < i < k else q * 0.985, z + h / 2 + 0.4), "trim", bevel=0)
+            flat(m, w + 0.3, w + 0.3, 0, 0, z + h, 1.0, "tar")
+            z += h
+        if style == "desert":
+            m.ball(5.4, (0, 0, z + 0.4), "copper", seg=20, half=True)
+            m.cyl(0.2, 7, (0, 0, z + 8.6), "gold", seg=6, r2=0.04)
+        elif style == "oriental":
+            curved(m, 12, 12, 0, 0, z + 0.8, 5.2, 0, 1.6)
+        else:
+            m.box((9.6, 9.6, 6.4), (0, 0, z + 3.2), "facade1", bevel=0)
+            m.box((10.0, 10.0, 0.6), (0, 0, z + 6.6), "trim", bevel=0)
+            m.cyl(4.6, 7.5, (0, 0, z + 10.6), "copper" if style == "western" else "tiles", seg=8, r2=0.5)
+            m.cyl(0.18, 9, (0, 0, z + 18.2), "gold", seg=6, r2=0.04)
+            m.mark("beacon", (0, 0, z + 22.8))
+    else:  # two slabs of different height side by side
+        a, b = 27 * FLOOR, 21 * FLOOR
+        m.box((9.6, 14.4, a), (-4.8, -4.8, base + a / 2), "glassfins", bevel=0)
+        m.box((9.6, 14.4, b), (4.8, 4.8, base + b / 2), "glassbands", bevel=0)
+        m.box((3.0, 6.0, a + 2), (-0.2, 5.0 - 9.8, base + a / 2 + 1), "concrete", bevel=0)
+        for x, y, h in ((-4.8, -4.8, a), (4.8, 4.8, b)):
+            flat(m, 9.9, 14.7, x, y, base + h, 1.6)
+            m.box((5, 8, 2.8), (x, y, base + h + 1.4), "sheet_dark", bevel=0)
+            ac(m, x + 3, y + 5.2, base + h + 0.1, 1.4)
+        m.cyl(0.16, 11, (-4.8, -6, base + a + 8), "white", seg=6, r2=0.05)
+        m.mark("beacon", (-4.8, -6, base + a + 13.6))
+
+
+# ---------------------------------------------------------------- public buildings
+@styled("city_school")
+def school(m, n):
+    style, s, v = colours(m, n)
+    paint("court", 0.46, 0.17, 0.12, kit.ASPHALT, 0, 0.9)
+    paint("court2", 0.12, 0.27, 0.20, kit.ASPHALT, 0, 0.9)
+    m.box((31.8, 31.8, 0.24), (0, 0, 0), "lawn", bevel=0)
+    H = 3 * FLOOR
+    m.box((9.6, 28.8, H), (-9.6, 0, H / 2), "flat1" if style != "western" else "flat0", bevel=0)
+    m.box((14.4, 9.6, 2 * FLOOR), (2.4, 9.6, FLOOR), "flat3", bevel=0)
+    if STYLES[style]["shape"] == "flat":
+        flat(m, 9.8, 29, -9.6, 0, H, 0.9, "tiles", "trim")
+        flat(m, 14.6, 9.8, 2.4, 9.6, 2 * FLOOR, 0.9, "tiles", "trim")
+        on_roof(m, 9, 20, -9.6, 0, H + 0.1, 3, style)
     else:
-        m.box((10.4, 7.2, 6.2), (-0.8, 0, z + 3.1), "wall0", bevel=0.08)
-        gable(m, 10.4, 7.2, 3.4, -0.8, 0, z + 6.2, over=0.6)
-        m.box((3.0, 3.0, 12), (4.2, 0, z + 6), "wall3", bevel=0.08)
-        m.box((3.3, 3.3, 0.4), (4.2, 0, z + 8.0), "trim", bevel=0.03)
-        hip(m, 3.0, 3.0, 3.6, 4.2, 0, z + 12, over=0.3)
-        for h in (6.0, 10.2):
-            m.box((0.1, 1.0, 1.8), (5.74, 0, z + h), "window", bevel=0.02)
-        m.cyl(0.8, 0.08, (5.74, 0, z + 3.9), "glass", "x", seg=18)
-        m.box((0.1, 1.6, 2.6), (5.74, 0, z + 1.3), "wood", bevel=0.02)
-        windows(m, -5.4, 2.0, 3.66, z + 3.2, 5, 0.8, 2.6)
-        windows(m, -5.4, 2.0, -3.66, z + 3.2, 5, 0.8, 2.6)
-    flagpole(m, 7.0, 6.6, 0.1, 6)
+        roof(m, style, 28.8, 9.6, -9.6, 0, H + 0.1, 3.6, "wall1", 90)
+        roof(m, style, 17.0, 9.6, 1.4, 9.6, 2 * FLOOR + 0.1, 3.2, "wall3", 0)
+    # clock over the entrance
+    m.box((3.2, 4.0, H + 3.4), (-5.2, 0, (H + 3.4) / 2), "trim", bevel=0)
+    m.cyl(1.05, 0.1, (-3.56, 0, H + 1.9), "white", "x", seg=20)
+    m.box((0.06, 0.1, 0.8), (-3.48, 0, H + 2.2), "dark", bevel=0)
+    m.box((0.06, 0.6, 0.1), (-3.48, 0.25, H + 1.9), "dark", bevel=0)
+    hip(m, 4.0, 3.2, -5.2, 0, H + 3.4, 2.0, 90, 0.4)
+    m.box((0.24, 2.6, 2.7), (-3.56, 0, 1.5), "window", bevel=0)
+    m.box((2.6, 4.4, 0.2), (-2.4, 0, 3.0), "trim", bevel=0)
+    m.box((11.6, 2.4, 0.06), (2.6, 0, 0.15), "path", bevel=0)
+    m.box((8.0, 14.0, 0.06), (-0.4, -8.6, 0.14), "asphalt", bevel=0)
+    # sports ground
+    m.box((9.4, 15.4, 0.08), (10.6, -7.6, 0.14), "court2", bevel=0)
+    m.box((8.0, 14.0, 0.10), (10.6, -7.6, 0.14), "court", bevel=0)
+    for q in (-14.6, -7.6, -0.6):
+        m.box((8.0, 0.1, 0.12), (10.6, q, 0.14), "line", bevel=0)
+    for q in (6.6, 14.6):
+        m.box((0.1, 14.0, 0.12), (q, -7.6, 0.14), "line", bevel=0)
+    m.cyl(1.8, 0.11, (10.6, -7.6, 0.14), "line", seg=24)
+    m.cyl(1.68, 0.12, (10.6, -7.6, 0.14), "court", seg=24)
+    for q, t in ((-14.4, 1), (-0.8, -1)):
+        m.cyl(0.08, 3.2, (10.6, q, 1.7), "steel", seg=6)
+        m.box((1.8, 0.08, 1.1), (10.6, q + t * 0.5, 3.4), "white", bevel=0)
+    for i in range(6):
+        m.box((0.05, 1.4, 0.8), (4.0 + i * 0.6, 3.0, 0.5), "steel", bevel=0)
+    m.box((4.0, 2.2, 0.08), (5.5, 3.0, 2.1), "sheet_blue", bevel=0)
+    flagpole(m, 1.6, 2.4, 0.1, 9)
+
+
+@styled("city_hospital")
+def hospital(m, n):
+    style, s, v = colours(m, n)
+    paint("cross", 0.03, 0.42, 0.20, kit.PLAIN, 0, 0.5, 0.45)
+    paint("ward", 0.78, 0.79, 0.78, kit.RIBBON, 0, 0.75)
+    paint("ward2", 0.74, 0.74, 0.71, kit.FACADE, 0, 0.8)
+    m.box((31.8, 31.8, 0.24), (0, 0, 0), "asphalt", bevel=0)
+    m.box((9.0, 31.4, 0.27), (-11.2, 0, 0), "lawn", bevel=0)
+    H = 7 * FLOOR
+    m.box((12, 28.8, H), (-6.0, 0, H / 2), "ward", bevel=0)
+    for y in (-14.5, 0, 14.5):
+        m.box((12.3, 1.3, H + 1.0), (-6.0, y, (H + 1) / 2), "plaster_white", bevel=0)
+    flat(m, 12.2, 29, -6, 0, H, 1.0)
+    m.box((9.6, 19.2, 3 * FLOOR), (4.8, 4.8, 1.5 * FLOOR), "ward2", bevel=0)
+    flat(m, 9.8, 19.4, 4.8, 4.8, 3 * FLOOR, 0.9)
+    helipad(m, 4.8, 7.6, 3 * FLOOR + 0.55, 4.6)
+    m.box((8.6, 9.4, 0.4), (4.8, 7.6, 3 * FLOOR + 0.35), "concrete", bevel=0)
+    m.box((4, 6, 2.8), (-6, 5, H + 1.5), "sheet", bevel=0)
+    for i in range(3):
+        ac(m, -6 + (i - 1) * 3.4, -7, H + 0.1, 1.5)
+    solar(m, -6, -11.4, H + 0.1, 2, 1, 0, 0.8)
+    for x, y, t in ((0.1, -9.0, 0), (-6.0, -15.2, -90), (-6.0, 15.2, 90)):
+        with m.at(x, y, H - 3.6, t):
+            m.box((0.2, 3.6, 1.1), (0.1, 0, 0), "cross", bevel=0)
+            m.box((0.2, 1.1, 3.6), (0.1, 0, 0), "cross", bevel=0)
+    # covered bay for ambulances
+    m.box((8.4, 8.4, 0.4), (5.4, -9.6, 4.0), "trim", bevel=0)
+    m.box((0.2, 8.0, 0.8), (9.7, -9.6, 4.0), "warhead", bevel=0)
+    for q in (-13.2, -6.0):
+        m.cyl(0.2, 3.8, (9.0, q, 2.0), "white", seg=8)
+    m.box((0.3, 6.4, 2.8), (0.06, -9.6, 1.6), "window", bevel=0)
+    for y in (-11.4, -8.0):
+        with m.at(6.6, y, 0.14):
+            m.box((5.4, 2.1, 1.9), (0, 0, 1.45), "paint_white", bevel=0.08)
+            m.box((5.5, 2.14, 0.34), (0, 0, 1.2), "warhead", bevel=0)
+            m.box((1.0, 1.8, 0.8), (2.4, 0, 1.8), "window", bevel=0.04)
+            m.box((0.3, 1.2, 0.2), (1.3, 0, 2.5), "box_blue_plain", bevel=0)
+            for q in (-1.7, 1.7):
+                m.cyl(0.4, 0.26, (q, 0.95, 0.4), "rubber", "y", seg=10, mirror=True)
+    lobby(m, 9.6, 6.0, 7.0)
+    parking(m, 13.4, -9.6, 0.13, 4, 90, 4.6, 2.6, 2, 0.7)
+    hedge(m, 15.4, -1.0, 15.4, 15.2, 0.1, 0.8, 0.8, 4)
+
+
+def columns(m, x, y0, y1, n, z, h, r=0.5, color="trim"):
+    for i in range(n):
+        y = y0 + (y1 - y0) * i / (n - 1)
+        m.cyl(r, h, (x, y, z + h / 2), color, seg=12, r2=r * 0.86)
+        m.box((r * 2.5, r * 2.5, 0.35), (x, y, z + 0.17), color, bevel=0)
+        m.box((r * 2.6, r * 2.6, 0.4), (x, y, z + h - 0.2), color, bevel=0)
+
+
+def dome(m, r, x, y, z, color="copper", drum=1.2, spire=True, ribs=0):
+    m.cyl(r * 1.03, drum, (x, y, z + drum / 2), "trim", seg=24)
+    for a in range(12):
+        with m.at(x, y, z, a * 30):
+            m.box((0.1, r * 0.24, drum * 0.62), (r * 1.03, 0, drum * 0.5), "window", bevel=0)
+    m.ball(r, (x, y, z + drum), color, scale=(1, 1, 1.08), seg=24, half=True)
+    if spire:
+        m.cyl(r * 0.16, r * 0.42, (x, y, z + drum + r * 1.2), "trim", seg=10)
+        m.cyl(r * 0.05, r * 0.7, (x, y, z + drum + r * 1.7), "gold", seg=8, r2=0.02)
+
+
+@styled("city_landmark")
+def landmark(m, n):
+    """Town hall or temple, the pride of every city."""
+    style, s, v = colours(m, n)
+    paint("stone", *s["walls"][1], kit.PLASTER, 0, 0.85)
+    m.box((31.8, 31.8, 0.24), (0, 0, 0), "path", bevel=0)
+    for i in range(5):
+        m.box((28.4 - i * 0.8, 28.4 - i * 0.8, 0.22), (0, 0, 0.2 + i * 0.2), "concrete", bevel=0)
+    z = 1.1
+    if style in ("western", "eastern"):
+        m.box((18, 24, 11), (-2.4, 0, z + 5.5), "stone", bevel=0)
+        for f, h in ((2.6, 2.6), (7.6, 2.8)):
+            for side, at, L, k in (("N", (-2.4, 12.0), 16, 5), ("S", (-2.4, -12.0), 16, 5), ("W", (-11.4, 0), 22, 7)):
+                with m.at(at[0], at[1], z, FACE[side]):
+                    for i in range(k):
+                        q = -L / 2 + L * (i + 0.5) / k
+                        window(m, q, f, 1.4, h)
+        m.box((18.6, 24.6, 0.8), (-2.4, 0, z + 11.2), "trim", bevel=0)
+        m.box((18.4, 24.4, 0.5), (-2.4, 0, z + 5.2), "trim", bevel=0)
+        columns(m, 10.4, -7.5, 7.5, 6, z, 9.0, 0.62)
+        m.box((4.6, 18.4, 1.3), (8.8, 0, z + 9.6), "trim", bevel=0)
+        m.prism([(-9.2, 0), (9.2, 0), (0, 3.2)], 4.6, (8.8, 0, z + 10.2), "trim", bevel=0, rot=(0, 0, 90))
+        for q in (-5, 0, 5):
+            m.box((0.24, 2.0, 4.4), (6.64, q, z + 2.3), "wood", bevel=0)
+        flat(m, 18.4, 24.4, -2.4, 0, z + 11.5, 1.0, "tar")
+        if style == "western":
+            m.box((8, 8, 2.4), (-2.4, 0, z + 12.6), "stone", bevel=0)
+            columns(m, 1.0, -2.8, 2.8, 4, z + 13.8, 4.0, 0.3)
+            dome(m, 4.6, -2.4, 0, z + 13.8, "copper", 5.0)
+        else:
+            dome(m, 4.4, -2.4, 0, z + 12.0, "gold", 5.0)
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    dome(m, 2.0, -2.4 + sx * 6.6, sy * 8.6, z + 12.0, "copper", 3.4)
+    elif style == "desert":
+        m.box((20, 20, 10), (-1.6, 0, z + 5), "stone", bevel=0)
+        for side in "ENWS":
+            at = {"E": (8.4, 0), "W": (-11.6, 0), "N": (-1.6, 10), "S": (-1.6, -10)}[side]
+            with m.at(at[0], at[1], z, FACE[side]):
+                for i in range(5):
+                    q = -7.6 + i * 3.8
+                    m.box((0.24, 1.8, 4.6), (0.02, q, 3.0), "window", bevel=0)
+                    m.cyl(0.9, 0.24, (0.02, q, 5.3), "window", "x", seg=16)
+                    m.box((0.4, 0.5, 7.4), (0.08, q + 1.9, 3.7), "trim", bevel=0)
+                m.box((0.5, 20.2, 0.7), (0.08, 0, 8.2), "trim", bevel=0)
+        m.box((1.2, 6.0, 9.0), (8.6, 0, z + 4.5), "trim", bevel=0)
+        m.box((1.3, 3.0, 5.0), (8.7, 0, z + 2.5), "wood", bevel=0)
+        m.cyl(1.5, 1.3, (8.7, 0, z + 5.0), "wood", "x", seg=18)
+        flat(m, 20.2, 20.2, -1.6, 0, z + 10, 1.0, "tiles", "trim")
+        dome(m, 6.4, -1.6, 0, z + 10.2, "wall3", 3.0)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                x, y = -1.6 + sx * 11.4, sy * 11.6
+                m.cyl(1.25, 17, (x, y, z + 8.5), "stone", seg=12, r2=1.05)
+                m.cyl(1.75, 0.5, (x, y, z + 17.2), "trim", seg=12)
+                m.cyl(0.85, 5, (x, y, z + 19.8), "stone", seg=12)
+                m.cyl(1.25, 0.4, (x, y, z + 22.4), "trim", seg=12)
+                m.ball(1.05, (x, y, z + 22.8), "copper", seg=12, scale=(1, 1, 1.4))
+                m.cyl(0.08, 1.6, (x, y, z + 24.8), "gold", seg=6, r2=0.02)
+    elif style == "oriental":
+        paint("pillar", 0.42, 0.08, 0.05, kit.PLAIN, 0, 0.5)
+        base = z
+        for w, h in ((21, 5.4), (16, 4.4), (11.5, 4.0)):
+            m.box((w - 3, w - 3, h), (0, 0, base + h / 2), "wall0", bevel=0)
+            k = max(4, round(w / 3.4))
+            for t in range(4):
+                with m.at(0, 0, 0, t * 90):
+                    for i in range(k):
+                        q = -w / 2 + 0.6 + (w - 1.2) * i / (k - 1)
+                        m.cyl(0.32, h, (w / 2 - 0.5, q, base + h / 2), "pillar", seg=8)
+                    for i in range(k - 1):
+                        q = -w / 2 + 0.6 + (w - 1.2) * (i + 0.5) / (k - 1)
+                        m.box((0.16, 1.7, h * 0.62), (w / 2 - 1.46, q, base + h * 0.45), "window" if i % 2 else "wood", bevel=0)
+                    m.box((0.4, w - 0.6, 0.6), (w / 2 - 0.5, 0, base + h - 0.4), "gold", bevel=0)
+            curved(m, w, w, 0, 0, base + h, 3.0 if w > 12 else 4.6, 0, 1.9)
+            base += h + (2.4 if w > 12 else 4.6)
+        m.cyl(0.22, 4.5, (0, 0, base + 1.9), "gold", seg=8, r2=0.05)
+        for y in (-5, 5):
+            m.box((1.4, 1.4, 1.0), (13.0, y, 0.7), "concrete", bevel=0.05)
+            m.box((0.9, 0.9, 1.6), (13.0, y, 2.0), "concrete2", bevel=0.2)
+    else:
+        m.box((22, 14, 9), (-3.0, 0, z + 4.5), "wall0", bevel=0)
+        for side, sy in (("N", 7.0), ("S", -7.0)):
+            with m.at(-3.0, sy, z, FACE[side]):
+                for i in range(6):
+                    q = -9 + i * 3.6
+                    window(m, q, 4.6, 1.3, 3.6)
+                    m.box((0.9, 0.7, 7.6), (0.3, q + 1.8, 3.8), "trim", bevel=0)
+        gable(m, 22, 14, -3.0, 0, z + 9, 6.0, "wall0", 0, 0.7)
+        for sy in (-1, 1):
+            m.box((6.2, 5.4, 19), (9.2, sy * 5.2, z + 9.5), "wall3", bevel=0)
+            for h in (6.2, 12.4, 18.8):
+                m.box((6.6, 5.8, 0.5), (9.2, sy * 5.2, z + h), "trim", bevel=0)
+            with m.at(12.3, sy * 5.2, z):
+                window(m, 0, 9.6, 1.5, 3.0)
+                window(m, 0, 15.8, 1.5, 3.2)
+            hip(m, 6.2, 5.4, 9.2, sy * 5.2, z + 19, 5.5, 0, 0.4)
+            m.cyl(0.08, 2.2, (9.2, sy * 5.2, z + 25.6), "gold", seg=6)
+        m.box((0.6, 5.2, 12), (11.6, 0, z + 6), "wall0", bevel=0)
+        m.cyl(1.5, 0.3, (11.9, 0, z + 9.0), "glass", "x", seg=20)
+        m.box((0.3, 2.6, 4.4), (11.95, 0, z + 2.2), "wood", bevel=0)
+    for y in (-13.4, 13.4):
+        flagpole(m, 14.2, y, 0.1, 10)
+        lamp_post(m, 14.4, y * 0.55, 0.1, 4.6, 180)
 
 
 @model("route_strait", "route_canal", "route_port", "route_pass", "route_pipeline", "route_bridge", longest=3)

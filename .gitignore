@@ -1,6 +1,7 @@
 # Downloaded programs and finished builds are not part of the source
 /tools/
 /build/
+/build_next/
 /shots/
 
 # Godot and .NET working files

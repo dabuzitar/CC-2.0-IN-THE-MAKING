@@ -5,42 +5,42 @@
     "description": "Stops infantry, light vehicles and helicopters.",
     "kind": "defence", "role": "gunTurret", "section": "defence", "cost": 600, "buildTime": 9, "health": 900,
     "armor": "fortified", "sizeX": 2, "sizeY": 2, "radius": 7.4, "height": 5, "power": -1, "vision": 300,
-    "requires": ["barracks"], "weapons": [{"weapon": "post_autocannon"}], "modelScale": 1.4
+    "requires": ["barracks"], "weapons": [{"weapon": "post_autocannon"}]
   },
   {
     "id": "missile_post", "name": "Anti-Armour Post",
     "description": "Guided missiles against tanks: one hit, one tank. Four missiles are ready, new ones follow.",
     "kind": "defence", "role": "antiTankTurret", "section": "defence", "cost": 850, "buildTime": 11, "health": 850,
     "armor": "fortified", "sizeX": 2, "sizeY": 2, "radius": 7.4, "height": 5, "power": -2, "vision": 430,
-    "requires": ["barracks"], "weapons": [{"weapon": "post_missile", "ammo": 4, "regain": 8}], "modelScale": 1.4
+    "requires": ["barracks"], "weapons": [{"weapon": "post_missile", "ammo": 4, "regain": 8}]
   },
   {
     "id": "sam_site", "name": "Air-Defence Battery",
     "description": "Long-range missiles against aircraft. A radar station doubles their reach, research adds more.",
     "kind": "defence", "role": "samSite", "section": "defence", "cost": 1200, "buildTime": 15, "health": 900,
-    "armor": "fortified", "sizeX": 4, "sizeY": 4, "radius": 14.7, "height": 8, "power": -4, "vision": 420,
-    "requires": ["radar"], "detectRange": 75, "weapons": [{"weapon": "site_sam"}], "modelScale": 1.7
+    "armor": "fortified", "sizeX": 5, "sizeY": 5, "radius": 18.4, "height": 9, "power": -4, "vision": 420,
+    "requires": ["radar"], "detectRange": 75, "weapons": [{"weapon": "site_sam"}]
   },
   {
     "id": "interceptor_site", "name": "Interceptor Battery",
     "description": "Shoots down ballistic and cruise missiles far away from your base. A radar station doubles its reach.",
     "kind": "defence", "role": "interceptorSite", "section": "defence", "cost": 1600, "buildTime": 19, "health": 850,
-    "armor": "fortified", "sizeX": 4, "sizeY": 4, "radius": 14.7, "height": 8, "power": -6, "vision": 320,
-    "requires": ["radar", "factory"], "weapons": [{"weapon": "site_interceptor"}], "modelScale": 1.7
+    "armor": "fortified", "sizeX": 6, "sizeY": 5, "radius": 18.4, "height": 10, "power": -6, "vision": 320,
+    "requires": ["radar", "factory"], "weapons": [{"weapon": "site_interceptor"}]
   },
   {
     "id": "coastal_battery", "name": "Coastal Battery",
     "description": "A heavy gun and sea missiles that keep ships away.",
     "kind": "defence", "role": "coastalBattery", "section": "defence", "cost": 1400, "buildTime": 17, "health": 1300,
-    "armor": "fortified", "sizeX": 4, "sizeY": 4, "radius": 14.7, "height": 7, "power": -3, "vision": 800, "group": "ships",
+    "armor": "fortified", "sizeX": 5, "sizeY": 5, "radius": 18.4, "height": 12, "power": -3, "vision": 800, "group": "ships",
     "requires": ["factory"],
-    "weapons": [{"weapon": "coast_gun"}, {"weapon": "coast_missile"}], "modelScale": 1.7
+    "weapons": [{"weapon": "coast_gun"}, {"weapon": "coast_missile"}]
   },
   {
     "id": "strongpoint", "name": "Strongpoint",
     "description": "Protected position for five teams of soldiers.",
     "kind": "defence", "role": "bunker", "section": "defence", "cost": 450, "buildTime": 8, "health": 1300,
-    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 11, "height": 6, "power": 0, "vision": 300,
-    "requires": ["barracks"], "seats": 5, "seatsShoot": true, "modelScale": 1.6
+    "armor": "fortified", "sizeX": 3, "sizeY": 3, "radius": 11.0, "height": 8, "power": 0, "vision": 300,
+    "requires": ["barracks"], "seats": 5, "seatsShoot": true
   }
 ]

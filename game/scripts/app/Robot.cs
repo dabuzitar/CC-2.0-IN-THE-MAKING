@@ -223,7 +223,8 @@ public sealed class Robot(Node host, Dictionary<string, string> args)
                 var d = Scene!.World.Data.Strikes[a];
                 Scene.Player.Upgrades.UnionWith(Scene.World.Data.Upgrades.Keys);
                 var able = Scene.World.Strategic.Carriers(Scene.Player, d).Take(f.Length > 3 ? int.Parse(f[3]) : 1).Select(e => e.Id).ToArray();
-                GD.Print($"strike {a}: {able.Length} aircraft");
+                string why = able.Length > 0 ? "" : ", " + Scene.World.Strategic.WhyNot(Scene.Player, d);
+                GD.Print($"strike {a}: {able.Length} carriers{why}");
                 Scene.Order(
                     new Command(CommandKind.Strike, Scene.Me)
                     {

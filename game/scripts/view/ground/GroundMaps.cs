@@ -25,7 +25,12 @@ public sealed class GroundMaps
     private readonly bool[] _street;
     private readonly int _rw,
         _rh;
-    private byte[] _roads = [];
+    private byte[] _roads = [],
+        _soil = [],
+        _plants = [];
+
+    /// <summary>Metres per pixel of the picture of woods and farmland.</summary>
+    private const int PlantPixel = 32;
 
     public GroundMaps(World w)
     {
@@ -85,8 +90,9 @@ public sealed class GroundMaps
                     pave = kind is Ground.Urban ? 1 : 0;
                 // high up only rock is left
                 rock = MathF.Max(rock, Smooth(66 + n * 22, 112 + n * 22, h) * 0.8f);
+                // the ground of a base is trodden bare in patches
                 foreach (var s in starts)
-                    dirt = MathF.Max(dirt, Smooth(230 + n * 120, 50, V2.Distance(p, s)) * 0.8f);
+                    dirt = MathF.Max(dirt, Smooth(0.02f, 0.42f, n) * Smooth(310, 150, V2.Distance(p, s)) * 0.7f);
                 foreach (var f in fields)
                     dirt = MathF.Max(dirt, Smooth(32 + n * 14, 13, V2.Distance(p, f.Pos)));
                 foreach (var o in wells)
@@ -124,7 +130,18 @@ public sealed class GroundMaps
                 bytes[(y * sw + x) * 4 + c] = (byte)Math.Clamp(sum / 9 * 255, 0, 255);
             }
         });
+        _soil = bytes;
         return Image.CreateFromData(sw, sh, false, Image.Format.Rgba8, bytes);
+    }
+
+    /// <summary>0..1, how much dirt, rock or sand a spot has instead of grass.</summary>
+    public float Bare(V2 p)
+    {
+        int sw = _map.W * GameMap.Fine,
+            x = Math.Clamp((int)(p.X / SoilPixel), 0, sw - 1),
+            y = Math.Clamp((int)(p.Y / SoilPixel), 0, _map.H * GameMap.Fine - 1),
+            i = (y * sw + x) * 4;
+        return _soil.Length == 0 ? 0 : MathF.Max(_soil[i], MathF.Max(_soil[i + 1], _soil[i + 2])) / 255f;
     }
 
     /// <summary>Smooth random hills between -1 and 1, four layers of them.</summary>
@@ -166,7 +183,7 @@ public sealed class GroundMaps
     /// <summary>One pixel per 32 metres. Red: where people till the ground, around the cities on flat land without woods. Green: how dense the trees are.</summary>
     public Image Plants()
     {
-        const int size = 32;
+        const int size = PlantPixel;
         int fw = (int)_map.SizeX / size,
             fh = (int)_map.SizeY / size;
         var trees = new float[fw * fh];
@@ -197,12 +214,30 @@ public sealed class GroundMaps
                     low = MathF.Min(low, h);
                 }
                 float home = _map.Starts.Min(s => V2.Distance(s, p));
-                float farm = Smooth(0.25f, 0.6f, near) * Smooth(3.2f, 1.2f, wood) * Smooth(9, 4, steep) * Smooth(2.2f, 4, low) * Smooth(330, 440, home);
+                // nobody ploughs between the houses of a town
+                bool town = false;
+                const int cells = size / (int)GameMap.Cell;
+                for (int cy = y * cells; cy < (y + 1) * cells; cy++)
+                for (int cx = x * cells; cx < (x + 1) * cells; cx++)
+                    town |= _map.Inside(cx, cy) && _map.Index(cx, cy) is var i && (_map.Kind[i] == Ground.Urban || _map.Parks.Contains(i));
+                float farm = town
+                    ? 0
+                    : Smooth(0.25f, 0.6f, near) * Smooth(3.2f, 1.2f, wood) * Smooth(9, 4, steep) * Smooth(2.2f, 4, low) * Smooth(330, 440, home);
                 bytes[(y * fw + x) * 2] = (byte)(farm * 255);
                 bytes[(y * fw + x) * 2 + 1] = (byte)(Math.Clamp(wood / 9, 0, 1) * 255);
             }
         });
+        _plants = bytes;
         return Image.CreateFromData(fw, fh, false, Image.Format.Rg8, bytes);
+    }
+
+    /// <summary>0..1, how surely the land around a spot is tilled.</summary>
+    public float Farmed(V2 p)
+    {
+        int fw = (int)_map.SizeX / PlantPixel,
+            x = Math.Clamp((int)p.X / PlantPixel, 0, fw - 1),
+            y = Math.Clamp((int)p.Y / PlantPixel, 0, (int)_map.SizeY / PlantPixel - 1);
+        return _plants.Length == 0 ? 0 : _plants[(y * fw + x) * 2] / 255f;
     }
 
     // ----- roads ----------------------------------------------------------------
@@ -211,7 +246,8 @@ public sealed class GroundMaps
     private bool[] Streets()
     {
         var street = new bool[_map.W * _map.H];
-        bool Urban(int x, int y) => _map.Inside(x, y) && _map.Kind[_map.Index(x, y)] == Ground.Urban;
+        // streets run past houses and past the lawns between them
+        bool Urban(int x, int y) => _map.Inside(x, y) && _map.Index(x, y) is var i && (_map.Kind[i] == Ground.Urban || _map.Parks.Contains(i));
         for (int y = 0; y < _map.H; y++)
         for (int x = 0; x < _map.W; x++)
         {

@@ -99,7 +99,7 @@ public sealed partial class UnitRenderer
                     t = new Transform3D(t.Basis, t.Origin + new Vector3(0, 0, l.Door * (parts[i].Mesh?.GetAabb().Size.Z ?? 0) * 0.95f));
                     break;
                 case Motion.Missile:
-                    if (e.Weapons.Length > 0 && !e.Weapons[0].HasAmmo)
+                    if (e.Weapons.Length > 0 && !e.Weapons[0].HasAmmo || e.Super is { } silo && _w.Tick < silo.EmptyUntil)
                         t = Hidden;
                     break;
             }

@@ -169,20 +169,51 @@ void Maps()
     string[] sizes = args.Length > 2 && args[2] != "all" ? [args[2]] : ["small", "medium", "large"];
     int players = int.Parse(Arg(3, "2"));
     string pictures = Arg(4, "");
-    var jobs = places.Where(data.Countries.ContainsKey).SelectMany(p => sizes.Select(s => (p, s))).ToList();
+    int seeds = int.Parse(Arg(5, "1")); // more than one: only shows the maps with something wrong
+    var jobs = places
+        .Where(data.Countries.ContainsKey)
+        .SelectMany(p => sizes.SelectMany(s => Enumerable.Range(int.Parse(Arg(6, "77")), seeds).Select(k => (p, s, k))))
+        .ToList();
     var lines = new ConcurrentBag<string>();
     Parallel.ForEach(jobs, parallel, j =>
     {
         var clock = Stopwatch.StartNew();
-        var m = MapGenerator.Create(data.Countries[j.p], data.Biomes[data.Countries[j.p].Biome], j.s, players, 77);
+        var m = MapGenerator.Create(data.Countries[j.p], data.Biomes[data.Countries[j.p].Biome], j.s, players, j.k);
+        if (seeds > 1 && m.Flaw == "" && LooseEnds(m).Count == 0)
+            return;
         if (pictures != "")
-            Paint(m, Path.Combine(pictures, $"{j.p}_{j.s}_{players}.ppm"));
+            Paint(m, Path.Combine(pictures, $"{j.p}_{j.s}_{players}_{j.k}.ppm"));
         lines.Add(
-            $"{j.p, -13} {j.s, -7} {m.Layout, -8} {m.W}x{m.H}, bases {Vector2.Distance(m.Starts[0], m.Starts[1]):0} m apart, trees {m.Props.Count(p => p.Kind == 0)}, bushes {m.Props.Count(p => p.Kind == 1)}, rocks {m.Props.Count(p => p.Kind == 2)}, houses {m.CityBuildings.Count}, zones {m.Zones.Count} ({string.Join(" ", m.Zones.Select(z => $"{z.Extent:0}"))}), roads {m.Roads.Count}, bridges {m.Bridges.Count}, heights {m.Heights.Min():0} to {m.Heights.Max():0} m, {clock.ElapsedMilliseconds} ms, attempts {m.Attempts}{(m.Flaw == "" ? "" : ", WRONG: " + m.Flaw)}"
+            $"{j.p, -13} {j.s, -7} seed {j.k} {m.Layout, -8} {m.W}x{m.H}, bases {Vector2.Distance(m.Starts[0], m.Starts[1]):0} m apart, trees {m.Props.Count(p => p.Kind == 0)}, bushes {m.Props.Count(p => p.Kind == 1)}, rocks {m.Props.Count(p => p.Kind == 2)}, houses {m.CityBuildings.Count}, zones {m.Zones.Count} ({string.Join(" ", m.Zones.Select(z => $"{z.Extent:0}"))}), roads {m.Roads.Count}, bridges {m.Bridges.Count}, heights {m.Heights.Min():0} to {m.Heights.Max():0} m, {clock.ElapsedMilliseconds} ms, attempts {m.Attempts}{(m.Flaw == "" ? "" : ", WRONG: " + m.Flaw)}{(LooseEnds(m) is { Count: > 0 } ends ? ", ROADS THAT END NOWHERE: " + string.Join(" ", ends.Select(e => $"{e.X:0},{e.Y:0}")) : "")}"
         );
     });
     foreach (string l in lines.OrderBy(l => l))
         Console.WriteLine(l);
+}
+
+/// Country roads have to end at another road, in a town, at a bridge or at the gate of a base.
+List<Vector2> LooseEnds(GameMap m)
+{
+    var loose = new List<Vector2>();
+    for (int i = 0; i < m.Roads.Count; i++)
+        foreach (var end in new[] { m.Roads[i].A, m.Roads[i].B })
+        {
+            bool joined = m.Starts.Any(s => Vector2.Distance(s, end) < 60);
+            for (int k = 0; k < m.Roads.Count && !joined; k++)
+                joined = k != i && Geo.SegmentDistance(end, m.Roads[k].A, m.Roads[k].B) < 5;
+            joined |= m.Zones.Any(z => z.IsRoute && Vector2.Distance(z.Pos, end) < 30);
+            for (int a = 0; a < 48 && !joined; a++)
+            {
+                Vector2 p = m.Clamp(end + Geo.Dir(a * MathF.PI / 8) * (5 + a / 16 * 4));
+                // its own surface counts as a road as well, so only streets beside it prove a town
+                joined =
+                    m.Kind[m.IndexOf(p)] is Ground.Urban or Ground.Bridge
+                    || m.Kind[m.IndexOf(p)] == Ground.Road && !m.Roads.Any(r => Geo.SegmentDistance(m.Center(m.IndexOf(p)), r.A, r.B) < 9.5f);
+            }
+            if (!joined)
+                loose.Add(end);
+        }
+    return loose;
 }
 
 // Every class of ship sails from its own harbour to the enemy's, and back below the bridge in the middle.

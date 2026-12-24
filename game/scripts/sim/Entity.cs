@@ -256,6 +256,9 @@ public sealed class SuperPart
     /// <summary>The lids stand open until this step: they open before a launch and close after it.</summary>
     public int OpenUntil;
 
+    /// <summary>The shaft stays empty until this step, then the next missile stands in it.</summary>
+    public int EmptyUntil;
+
     /// <summary>Enough in stock for this strike.</summary>
     public bool Can(StrikeDef s) => Charge >= s.Charge - 0.001f;
 }

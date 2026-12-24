@@ -4,56 +4,84 @@ Start the game: `build\IronMeridian.exe`. It opens in full screen, measures the 
 
 ## Mouse
 
-**Right selects and sends. Left attacks.** The right button never attacks anything.
+**Right selects. Left attacks what it points at, and otherwise simply sends your units there.** The right button never attacks anything.
 
 | Button | What it does |
 |---|---|
 | **Right** on your own unit or building | selects it |
-| **Right**, hold and drag | selects everything in the box |
-| **Right** on the ground | **go there** |
+| **Right** or **left**, hold and drag | selects everything in the box |
+| **Right** on the ground | go there |
 | **Right** on an enemy | shows what it is |
 | **Left** on an enemy, a city, a building, a bridge | **attack it** |
-| **Left** on the ground | **attack that place**: the army fights its way there, jets bomb the spot |
+| **Left** on empty ground | **go there**, without shooting at the ground |
 | **Left** with nothing selected | selects, like the right button |
+| **Ctrl + left** on the ground | fire at that spot |
 
 `Esc` or the Deselect button lets go of the units. The mouse pointer and the line next to it always say what a click will do. You don't have to hit exactly: a click close to an enemy counts.
 
-Options has two other schemes: "left does everything" (like the old classics) and "right gives orders" (like most newer games).
+Options has two other schemes: "left does everything" (like the old classics) and "left selects, right gives orders" (like most newer games).
 
 ## A match in five steps
 
 1. **Skirmish**: choose your country, the opponent, easy / medium / hard, map, weather and time of day. Weapon groups such as nuclear weapons can be switched off here.
 2. **Build**: select a construction rig, then a power station, a logistics centre and a barracks. Trucks fetch raw materials by themselves.
 3. **Earn**: put oil pumps on oil wells, take cities with soldiers and hold the trade route in the middle. The list at the top left always shows what to **take**, **attack** and **protect** and what it is worth. A click on a line jumps there.
-4. **Grow**: fighting, building and research raise your rank. A new rank opens new projects in the Research Institute.
+4. **Research**: a project takes 6 to 24 seconds. Click any project, however far away: the Research Institute works through everything it needs before it, one after the other.
 5. **Win**: destroy every building of the enemy.
 
 Watch the power bar at the top. With too little electricity everything is built more slowly, and below 75 percent radar, defences and silos switch off.
 
-## Weapons
+## Strikes with aircraft
 
-- The five sections at the bottom (F1 to F5) hold everything you can build or order: Offensive, Defensive, Economy, Intelligence, Satellites. Point at a picture to read what it does, what it is good against and what stops it.
-- **Strike planner** (Offensive > Strikes): pick a type of strike, choose aircraft and air base, click the target, press Enter. The jets fly there, strike and come back.
-- **Super weapons** are on the right side: every one you have, its loading time and one click to aim. Aiming switches to the satellite picture when you have one. You can also click a silo and then the target.
-- **Research** (F6 or T): the tree starts with F-16 and F-15 class jets. Stealth jets, heavy bombers, the flying wing, small nuclear bombs for jets, ballistic missiles, the hydrogen bomb and the secret projects have to be researched.
+Offensive > Strikes opens the strike planner:
+
+1. Pick the bomb. Every aircraft carries what the real one carries, and every bomb has its price: plain bombs are cheap, guided ones cost more, the big bunker busters cost most. The planner shows how many each jet takes along.
+2. Pick the aircraft and the air base.
+3. Click the target and press Enter.
+
+Everything on the way and at the target lights up: enemies, buildings, air defence and how far it reaches. While the strike is on its way you see the bombs and what they destroy, and the film window shows the moment of the hit. Ride along with a jet or a bomb with a click on that window.
+
+Aircraft fly like aircraft: they need a runway, they climb, bank and circle, and never stand still in the air. Above Mach 1 you see the cone of vapour and hear the double bang when it reaches you.
+
+**Bunker busters** go through concrete: the deep bomb for normal buildings, the heavy one (F-15 class jets and the flying wing) for silos and headquarters, the giant one only in the flying wing.
+
+## Missile silos
+
+Click a silo (or its picture on the right edge), choose the missile, then the target. The lid opens, the missile climbs out and flies to the target; the shaft stays empty for a while and then loads again.
+
+- **Missile Silo**: cruise missile, ballistic missile, salvo of six, hypersonic missiles.
+- **ICBM Silo**: intercontinental missile with a conventional, nuclear or hydrogen warhead. The last two need research.
+
+## Seeing the enemy
+
+- **Radar** makes air defence and interceptors reach much further, so that aircraft and missiles are stopped long before they arrive. Research extends this once more.
+- **Discovery Satellite** (research, needs the Space Centre): one click shows every enemy on the whole map. Ready again every 60 seconds, free of charge.
+- **Tab** switches to the live satellite picture: bases, movements and cities from above.
+- An enemy who comes close or shoots at you always stays visible. `F` jumps from one known enemy to the next.
 - **Stealth aircraft** cannot be seen by radar. They strike and come home unharmed, unless they fly above the enemy for too long. Then he sees them for some seconds and shoots.
-- **Radar** makes air defence and interceptors reach much further. With a radar station, missiles are stopped far outside the base.
-- **Live pictures** open above the radar when your defences meet a missile or your own strike arrives somewhere outside the view. Click on the picture to go there, or on the cross to close it. They can be switched off in the options.
-- Everything can be destroyed: cities, bridges, oil wells, harbours, power lines. World opinion falls when civilians die, and that costs trade.
+
+## Secure an area
+
+Select soldiers, vehicles or aircraft, press `G`, click the middle of the area and drag to make the circle bigger. A shield marks the middle. The units spread out inside, aircraft take turns patrolling, everybody attacks whatever comes in and returns to their post afterwards. Click the shield to see who is there, to change the size or to end it. Send more units there by clicking the shield with them.
+
+## Against tanks
+
+Anti-tank missiles destroy a tank with one hit: the **Anti-Armour Post** (Defensive), soldiers with guided missiles, attack helicopters and most infantry fighting vehicles. The heaviest tanks have a protection system that catches the first missiles.
 
 ## Keys
 
 | Key | Action | Key | Action |
 |---|---|---|---|
 | Q | whole army | A | attack move |
-| W | all aircraft | G | guard |
+| W | all aircraft | G | secure an area |
 | E | all of the same type | S | stop |
 | Ctrl + 1-9, 1-9 | set and call a group | H | hold position |
 | Space | jump to the last alarm | X | scatter |
 | Home | jump to your base | B | aircraft return |
 | Tab | satellite view | U | unload |
+| F | next known enemy | P | pause |
 | F1-F5 | sections | F6 or T | research |
-| R | turn a building before placing | P | pause |
+| R | turn a building before placing | Esc | one step back |
 
 Arrow keys or the screen edge scroll, the wheel zooms, dragging with the middle button turns the view, End turns it back. A click on the radar jumps there.
 
@@ -76,6 +104,7 @@ The recipes that make the models, pictures and sounds are in `pipeline\`:
 
     python pipeline/make.py models tank_citadel     one model (no name = all)
     python pipeline/make.py photos                  the photographs named in pipeline/photos/choices.json
+    python pipeline/make.py surfaces | leaves       concrete, brick, soil ... and the leaves of the trees, from free photographs
     python pipeline/make.py textures | effects | icons | flags | globe | portraits | sounds | music
     python pipeline/make.py check                   lists missing files
     python pipeline/make.py test                    checks all data and the three difficulty levels
@@ -93,7 +122,7 @@ All tests run through `pipeline/hidden_run.py`: invisible and silent.
 
 ## Where the pictures come from
 
-All photographs are real and in the public domain or released under CC0; most were taken by photographers of the US government. Author, licence and original page of each one are in `game\photos\credits.json` and in the main menu under "Photos and sources". `make.py photos` reads the licence again before it uses a picture and refuses everything else. Models, textures, explosions, flags, faces, music and sounds are made by the recipes in this project.
+All photographs are real and in the public domain or released under CC0; most were taken by photographers of the US government. Author, licence and original page of each one are in `game\photos\credits.json` and in the main menu under "Photos and sources". `make.py photos` reads the licence again before it uses a picture and refuses everything else. Surfaces (concrete, brick, soil) and leaves are made from photographs by ambientCG.com (CC0), the coastlines after Natural Earth (public domain). Models, explosions, flags, faces, music and sounds are made by the recipes in this project.
 
 The game is made with the Godot Engine and .NET, both free under the MIT licence.
 

@@ -59,6 +59,16 @@
   ],
   "from": "{\"from\": \"land/apc.east/06\"}"
  },
+ "armour": {
+  "title": "US Air Force 071023-F-9930C-001 Bringing precision to the fight.jpg",
+  "author": "U.S. Air Force photo/Tech. Sgt. D. Clare",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:US_Air_Force_071023-F-9930C-001_Bringing_precision_to_the_fight.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"crop\": [0, 0.12, 0.68, 1], \"from\": \"bombs/armour/05\"}"
+ },
  "attack_firefinch": {
   "title": "A U.S. Marine Corps AV-8B Harrier aircraft assigned to Marine Attack Squadron (VMA) 311 flies over Helmand province, Afghanistan, June 10, 2013 130610-M-SA716-070.jpg",
   "author": "Sgt Gabriela Garcia",
@@ -381,6 +391,16 @@
   ],
   "from": "{\"crop\": [0.12, 0, 0.95, 0.72], \"from\": \"places/oil_well/01\"}"
  },
+ "deep_giant": {
+  "title": "DTRA personnel prepare to lift the MOP in preparation for a test.jpg",
+  "author": "DoD photo",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:DTRA_personnel_prepare_to_lift_the_MOP_in_preparation_for_a_test.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"crop\": [0, 0.12, 1, 0.86], \"from\": \"bombs/deep_giant/04\"}"
+ },
  "derrick": {
   "title": "DEEP STEAM GENERATOR, BAKERFIELD, CA - DPLA - 9e98fd0b66037a738524030231ec0d28.jpg",
   "author": "Department of Energy. National Nuclear Security Administration. Sandia National Laboratories. 3/1/2000",
@@ -521,6 +541,16 @@
    "PD-self"
   ],
   "from": "{\"from\": \"weapons/ghost_signal/03\"}"
+ },
+ "giant_buster": {
+  "title": "Off loading of MOP cropped.jpg",
+  "author": "unknown",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Off_loading_of_MOP_cropped.jpg",
+  "tags": [
+   "PD US Military"
+  ],
+  "from": "{\"crop\": [0.1, 0.05, 1, 0.82], \"from\": \"bombs/deep_giant/02\"}"
  },
  "grid_attack": {
   "title": "412 DSP Waste2Energy 0038 - DPLA - 3fda31fa3befd21b8e4a26a1958c455d.jpg",
@@ -1013,6 +1043,16 @@
   ],
   "from": "{\"crop\": [0.07, 0, 0.8, 0.75], \"from\": \"sides/interceptor_site.east/03\"}"
  },
+ "iron": {
+  "title": "Defense by destruction, MXG receives rare EDM training 141023-F-ES731-012.jpg",
+  "author": "Senior Airman Katrina Heikkinen",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Defense_by_destruction,_MXG_receives_rare_EDM_training_141023-F-ES731-012.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"from\": \"bombs/iron/08\"}"
+ },
  "jet_delta": {
   "title": "070723-N-6524M-004.jpg",
   "author": "DoD photo by: Mass Communication Specialist Seaman Brandon Morris",
@@ -1166,14 +1206,14 @@
   "from": "{\"crop\": [0.1, 0.02, 0.95, 0.75], \"from\": \"research/smart_shells/01\"}"
  },
  "missile_complex": {
-  "title": "BGM-109G Gryphon - ID DF-ST-84-09187 (cropped).JPEG",
-  "author": "TSGT ROB MARSHALL",
+  "title": "Peacekeeper Missile silo.jpg",
+  "author": "DoD photo by: SSGT ANDY DUNAWAY",
   "licence": "Public domain",
-  "page": "https://commons.wikimedia.org/wiki/File:BGM-109G_Gryphon_-_ID_DF-ST-84-09187_(cropped).JPEG",
+  "page": "https://commons.wikimedia.org/wiki/File:Peacekeeper_Missile_silo.jpg",
   "tags": [
    "PD US Air Force"
   ],
-  "from": "{\"from\": \"places/missile_complex/03\"}"
+  "from": "{\"from\": \"bombs/icbm/01\"}"
  },
  "missile_fuel": {
   "title": "Engines-2021-03-19-10h30m00s692.jpg",
@@ -1845,6 +1885,16 @@
    "PD US NOAA"
   ],
   "from": "{\"from\": \"places/radar/07\", \"light\": 1.1}"
+ },
+ "small": {
+  "title": "Defense.gov News Photo 060801-F-2907C-067.jpg",
+  "author": "Master Sgt. Lance Cheung, U.S. Air Force",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Defense.gov_News_Photo_060801-F-2907C-067.jpg",
+  "tags": [
+   "PD US Air Force"
+  ],
+  "from": "{\"crop\": [0, 0.1, 0.665, 0.92], \"from\": \"bombs/small/05\"}"
  },
  "smart_bombs": {
   "title": "011017-N-2383B-506 JDAM munition on the move.jpg",

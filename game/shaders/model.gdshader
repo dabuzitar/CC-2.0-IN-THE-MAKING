@@ -37,6 +37,12 @@ float groove(float u, float half_width) {
 }
 #endif
 
+// 1 inside a rectangle with soft edges
+float slot(vec2 p, vec2 lo, vec2 hi, vec2 w) {
+	vec2 m = smoothstep(lo - w, lo + w, p) * (1.0 - smoothstep(hi - w, hi + w, p));
+	return m.x * m.y;
+}
+
 void vertex() {
 	opos = VERTEX;
 	onorm = NORMAL;
@@ -59,7 +65,8 @@ void fragment() {
 	float metal = surf.x, rough = surf.y, glow = surf.z, ao = surf.w;
 	float powered = state == 1 || state == 5 ? 0.0 : 1.0; // 5: the whole base has no electricity
 	vec3 light = base * glow * (glow > 1.0 ? 1.0 : night) * powered;
-	float kind = paint.a;
+	float kind = paint.a, solid = 1.0; // solid: 0 where a window is drawn
+	vec2 tilt = vec2(0.0); // no two panes hang exactly alike
 #ifdef WALLS
 	if (glow > 0.45 && glow < 0.55 && rough < 0.13) { // window panes: at night some rooms are lit
 		vec3 room = floor(opos / vec3(4.1, 3.0, 4.1) + 0.35);
@@ -68,26 +75,79 @@ void fragment() {
 	}
 #endif
 
+#ifdef WALLS
+	// no two houses in a street were painted in the same year
+	if ((kind > 0.167 && kind < 0.197) || (kind > 0.2335 && kind < 0.395))
+		base *= mix(vec3(1.09, 1.0, 0.89), vec3(0.90, 0.97, 1.05), fract(inst.w * 7.31)) * (0.84 + 0.30 * fract(inst.w * 3.77));
+#endif
 	if (kind > 0.87) {
 		base *= team_color[who];
-	} else if (kind > 0.62 || (kind > 0.22 && kind < 0.37)) {
-		// windows drawn by the shader: a grid of 2.4 x 3.2 m
+	} else if (kind > 0.62 || (kind > 0.24 && kind < 0.37)) {
+		// house fronts: one bay is 2.4 m wide, one floor 3.2 m high. The kinds are named in kit.py
 		bool curtain = kind > 0.5;
 		if (an.y < 0.6) {
-			vec2 cell = side / vec2(curtain ? 1.6 : 2.4, 3.2);
-			vec2 f = fract(cell), id = floor(cell);
-			vec2 w = fwidth(cell) * 0.75 + 0.001;
-			vec2 lo = curtain ? vec2(0.05, 0.14) : vec2(0.24, 0.30), hi = curtain ? vec2(0.95, 0.97) : vec2(0.76, 0.80);
-			vec2 m = smoothstep(lo - w, lo + w, f) * (1.0 - smoothstep(hi - w, hi + w, f));
-			float win = m.x * m.y * step(1.0, id.y + 1.0);
-			float r = hash12(id + inst.w * 91.0 + float(who));
-			vec3 glass = curtain ? base * (0.55 + 0.5 * r) : INK(vec3(0.02, 0.03, 0.042)) * (0.7 + r);
-			base = mix(base * (curtain ? 0.55 : 1.0), glass, win);
-			rough = mix(rough, 0.12, win); metal = mix(metal, 0.6, win);
-			float lit = step(0.62, hash12(id * 1.7 + inst.w * 37.0));
-			light += win * lit * night * powered * mix(vec3(1.0, 0.72, 0.36), vec3(0.75, 0.88, 1.0), step(0.82, r)) * (0.5 + 0.7 * r);
+			vec2 px = fwidth(side) + 0.002, w = px * 0.6; // metres per dot of the screen
+			float fine = clamp(1.25 - px.y * 4.0, 0.0, 1.0); // thin lines vanish before they could flicker
+			vec2 bay = vec2(curtain ? 1.2 : 2.4, 3.2), id = floor(side / bay);
+			vec2 p = side - (id + vec2(0.5, 0.0)) * bay; // from the middle of the bay, above the floor
+			vec2 room = floor(side / vec2(2.4, 3.2));
+			float r = hash12(room + inst.w * 91.0 + float(who)), q = hash12(id * 1.7 + inst.w * 37.0);
+			float lit = step(0.62, hash12(room * 1.3 + inst.w * 53.0)) * night * powered;
+			vec3 lamp = mix(vec3(1.0, 0.72, 0.36), vec3(0.75, 0.88, 1.0), step(0.82, r)) * (0.5 + 0.7 * r);
+			vec3 blind = INK(vec3(0.44, 0.42, 0.38)) * (0.65 + 0.5 * r);
+			if (curtain) {
+				bool fins = kind < 0.725, bands = kind > 0.775;
+				// a closed strip hides the floor between two storeys
+				float closed = 1.0 - smoothstep(-w.y, w.y, p.y - (bands ? 1.05 : 0.55));
+				vec3 pane = base * (0.75 + 0.5 * r);
+				// the sky shows in the glass, more of it higher up, where no other house stands in front
+				pane += INK(vec3(0.13, 0.19, 0.25)) * (0.35 + 0.65 * smoothstep(4.0, 70.0, opos.y)) * (0.8 + 0.4 * q) * (1.0 - 0.9 * night);
+				pane = mix(pane, blind, step(0.80, q) * smoothstep(-w.y, w.y, p.y - 1.4 - 1.5 * fract(q * 17.0)) * 0.42);
+				float post = (1.0 - smoothstep(0.03, 0.03 + px.x * 1.3, 0.6 - abs(p.x))) * fine;
+				vec3 strip = bands ? min(base * 2.2 + 0.10, vec3(0.8)) : base * 0.62;
+				base = mix(pane, strip, closed);
+				base = mix(base, fins ? vec3(0.55) : base * 0.5 + 0.03, post * (fins ? 0.9 : 0.8));
+				base *= 1.0 - 0.35 * fine * (1.0 - closed) * smoothstep(2.9, 3.15, p.y);
+				rough = mix(0.07, bands ? 0.6 : 0.25, closed);
+				metal = mix(0.45, bands ? 0.0 : 0.4, closed);
+				tilt = (vec2(q, r) - 0.5) * 0.022 * (1.0 - closed);
+				solid = 0.0;
+				light += (1.0 - closed) * lit * lamp;
+			} else {
+				bool old = kind > 0.265 && kind < 0.295, panel = kind > 0.325 && kind < 0.35, ribbon = kind > 0.35;
+				vec2 hi = old ? vec2(0.55, 2.70) : panel ? vec2(0.88, 2.36) : ribbon ? vec2(1.26, 2.55) : vec2(0.68, 2.42);
+				vec2 lo = vec2(-hi.x, old ? 0.72 : ribbon ? 1.0 : 0.92);
+				float open = slot(p, lo, hi, w) * step(0.0, id.y);
+				// stone around the opening, a sill that throws a shadow
+				float around = clamp(slot(p, lo - vec2(0.17, 0.0), hi + vec2(0.17, 0.22), w) - open, 0.0, 1.0) * fine;
+				base = mix(base, min(base * 1.2 + 0.09, vec3(0.85)), around * (old ? 0.85 : ribbon ? 0.0 : 0.22));
+				float sill = slot(p, vec2(lo.x - 0.14, lo.y - 0.13), vec2(hi.x + 0.14, lo.y), w) * fine;
+				base = mix(base, min(base * 1.25 + 0.06, vec3(0.85)), sill * 0.9);
+				base *= 1.0 - 0.34 * fine * slot(p, vec2(lo.x - 0.10, lo.y - 0.36), vec2(hi.x + 0.10, lo.y - 0.13), w + 0.05);
+				// old houses have a ledge between the floors, prefabricated ones a joint around every slab
+				if (old) {
+					base = mix(base, min(base * 1.2 + 0.07, vec3(0.85)), 0.8 * fine * slot(p, vec2(-9.0, -0.01), vec2(9.0, 0.14), w));
+					base *= 1.0 - 0.30 * fine * smoothstep(3.0, 3.2, p.y);
+				}
+				if (panel) base *= 1.0 - 0.42 * fine * max(1.0 - smoothstep(0.02, 0.02 + px.y * 1.3, p.y), 1.0 - smoothstep(0.02, 0.02 + px.x * 1.3, 1.2 - abs(p.x)));
+				// what can be seen in the opening: dark room, blind, white frame, shadow of the lintel
+				vec3 pane = INK(vec3(0.018, 0.027, 0.036)) * (0.7 + 0.9 * r);
+				float covered = step(0.50, q) * smoothstep(-w.y, w.y, p.y - mix(lo.y, hi.y, 0.15 + 0.8 * fract(q * 13.0)));
+				pane = mix(pane, blind, covered);
+				float bars = max(1.0 - smoothstep(0.025, 0.025 + px.x, abs(p.x)), 1.0 - smoothstep(0.05, 0.05 + px.x, min(hi.x - abs(p.x), min(p.y - lo.y, hi.y - p.y))));
+				bars = max(bars, old ? 1.0 - smoothstep(0.025, 0.025 + px.y, abs(p.y - 2.05)) : 0.0) * fine;
+				pane = mix(pane, INK(vec3(0.62, 0.61, 0.58)), bars * 0.85);
+				pane *= 1.0 - 0.62 * smoothstep(hi.y - 0.42, hi.y - 0.20, p.y);
+				pane *= 1.0 - 0.45 * smoothstep(hi.x - 0.24, hi.x - 0.12, p.x);
+				base = mix(base, pane, open);
+				float glassy = open * (1.0 - covered) * (1.0 - bars);
+				rough = mix(rough, 0.08, glassy); metal = mix(metal, 0.5, glassy);
+				tilt = (vec2(q, r) - 0.5) * 0.03 * glassy;
+				solid = 1.0 - open;
+				light += open * lit * lamp * mix(1.0, 0.5, covered);
+			}
 		} else if (curtain) base = INK(vec3(0.16));
-	} else if (kind > 0.37) {
+	} else if (kind > 0.395) {
 		vec3 c = camo_a[who];
 #ifndef SIMPLE
 		vec2 p = texture(camo_tex, side * 0.11 + inst.w).rg;
@@ -116,19 +176,34 @@ void fragment() {
 		else if (kind > 0.152 && kind < 0.167) { layer = 3.0; size = 2.5; }
 		else if (kind > 0.167 && kind < 0.182) { layer = 5.0; size = 1.9; }
 		else if (kind > 0.182 && kind < 0.197) { layer = 6.0; size = 3.2; }
-		else if (kind > 0.197 && kind < 0.215) { layer = 7.0; size = 2.2; }
+		else if (kind > 0.197 && kind < 0.209) { layer = 7.0; size = 2.2; }
+		else if (kind > 0.209 && kind < 0.2155) { layer = 8.0; size = 4.0; }
+		else if (kind > 0.2155 && kind < 0.2215) { layer = 9.0; size = 4.6; }
+		else if (kind > 0.2215 && kind < 0.2275) { layer = 10.0; size = 0.8; }
+		else if (kind > 0.2275 && kind < 0.2335) { layer = 11.0; size = 2.0; }
+		else if (kind > 0.2335 && kind < 0.24) { layer = 12.0; size = 4.4; }
+		else if (kind > 0.37 && kind < 0.395) { layer = 13.0; size = 3.2; }
+		else if ((kind > 0.24 && kind < 0.295) || (kind > 0.35 && kind < 0.37)) { layer = 6.0; size = 3.2; }
+		else if (kind > 0.295 && kind < 0.325) { layer = 5.0; size = 1.9; }
+		else if (kind > 0.325 && kind < 0.35) { layer = 0.0; size = 4.5; }
+		else if (kind > 0.40 && kind < 0.44) { layer = 8.0; size = 2.6; } // camouflage net
 		if (layer > -0.5) {
 			vec2 uv = vec2(side.x, -side.y) / size;
+			// rows of tiles follow the slope of the roof, whichever way it falls
+			if (layer > 11.5) uv = (an.x > an.z ? vec2(opos.z, opos.x * sign(onorm.x)) : vec2(opos.x, opos.z * sign(onorm.z))) / size;
 			vec4 shape = texture(surface_nrm, vec3(uv, layer));
 			// a much larger copy keeps the tile from showing and gives big surfaces their stains
 			vec3 stains = texture(surface_tex, vec3(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * side * 0.031 + inst.w, layer > 3.5 && layer < 6.5 ? 1.0 : layer)).rgb;
-			base *= texture(surface_tex, vec3(uv, layer)).rgb * 2.0 * mix(vec3(1.0), stains * 2.0, 0.5);
+			vec3 look = texture(surface_tex, vec3(uv, layer)).rgb;
+			if (kind > 0.395) look = stains = vec3(dot(look, vec3(0.3, 0.5, 0.2))); // nets keep the colours of the country
+			base *= mix(vec3(1.0), look * 2.0 * mix(vec3(1.0), stains * 2.0, 0.5), solid);
 			vec2 tip = shape.xy * 2.0 - 1.0;
-			slope = -tip / sqrt(max(0.05, 1.0 - dot(tip, tip)));
-			rough = clamp(rough + (shape.z - 0.5) * 0.7, 0.08, 1.0);
+			slope = -tip / sqrt(max(0.05, 1.0 - dot(tip, tip))) * solid;
+			rough = clamp(rough + (shape.z - 0.5) * 0.7 * solid, 0.07, 1.0);
 		}
 	}
 #endif
+	slope += tilt;
 #ifndef SIMPLE
 	// surfaces that the shader draws: ribbed metal, concrete, riveted panels
 	if (kind > 0.02 && kind < 0.055) {

@@ -4,6 +4,7 @@ Everything is in real size: a floor is 3.4 m high, a door 2.1 m, a lorry 2.5 m w
 """
 
 import math, random
+from mathutils import Matrix
 from kit import PAINT as KIT
 
 
@@ -307,7 +308,35 @@ def dish(m, x, y, z, r, tilt=48, yaw=0, name=None, color="steam_white"):
             f.smooth = True
         return bm
 
+    def back():
+        """Ribs behind the reflector and the hub that holds them."""
+        bm = bmesh.new()
+        N, w = 12 if r < 9 else 20, 0.008 * r + 0.03
+        curve = lambda q: q * q * r * 0.30 - 0.035 * r - 0.02
+        for i in range(N):
+            a = math.tau * i / N
+            ca, sa = math.cos(a), math.sin(a)
+            rows = []
+            for q in (0.16, 0.4, 0.65, 0.97):
+                deep = r * (0.13 * (1 - q) + 0.012)
+                rows.append([bm.verts.new((ca * q * r - sa * k * w, sa * q * r + ca * k * w, curve(q) - e)) for k, e in ((-1, 0), (1, 0), (1, deep), (-1, deep))])
+            for f, g in zip(rows, rows[1:]):
+                for k in range(4):
+                    bm.faces.new((f[k], f[(k + 1) % 4], g[(k + 1) % 4], g[k]))
+            bm.faces.new(rows[0][::-1])
+            bm.faces.new(rows[-1])
+        for q in (0.55, 0.95):
+            ring = [[bm.verts.new((math.cos(a) * u, math.sin(a) * u, v)) for a in (math.tau * i / 28 for i in range(28))] for u, v in ((q * r - w, curve(q)), (q * r + w, curve(q)), (q * r + w, curve(q) - w * 2.4), (q * r - w, curve(q) - w * 2.4))]
+            for k in range(4):
+                for i in range(28):
+                    bm.faces.new((ring[k][i], ring[k][(i + 1) % 28], ring[(k + 1) % 4][(i + 1) % 28], ring[(k + 1) % 4][i]))
+        bmesh.ops.create_cone(bm, segments=20, radius1=r * 0.20, radius2=r * 0.24, depth=r * 0.22, cap_ends=True, matrix=Matrix.Translation((0, 0, curve(0.1) - r * 0.12)))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        return bm
+
     def head():
+        if r > 2.4:
+            m._emit(back, (x, y, cz), (0, 90 - tilt, yaw), "tank_grey")
         m.box((r * 0.42, r * 0.34, r * 0.5), (x - c * r * 0.10, y - s * r * 0.10, z + r * 0.92), "tank_grey", bevel=0.04, rot=(0, 0, yaw))
         m._emit(build, (x, y, cz), (0, 90 - tilt, yaw), color)
         ax, ay, az = math.cos(t) * c, math.cos(t) * s, math.sin(t)
@@ -325,8 +354,6 @@ def dish(m, x, y, z, r, tilt=48, yaw=0, name=None, color="steam_white"):
             mid = tuple((i + j) / 2 for i, j in zip(p, q))
             dx, dy, dz = (q[0] - p[0]) / L, (q[1] - p[1]) / L, (q[2] - p[2]) / L
             m.cyl(0.018 * r + 0.012, L, mid, "steel", seg=5, rot=(0, math.degrees(math.acos(max(-1, min(1, dz)))), math.degrees(math.atan2(dy, dx))))
-        for i in range(6):
-            a = i * math.tau / 6
 
     m.cyl(r * 0.24, r * 0.55, (x, y, z + r * 0.275), "tank_grey", seg=16, r2=r * 0.16)
     m.cyl(r * 0.36, 0.12, (x, y, z + 0.06), "slab", seg=16)
@@ -917,3 +944,398 @@ def mast_light(m, x, y, z, h=20, turn=0):
             m.box((0.05, 0.64, 0.46), (0.40, q, h + 0.13), "lamp", bevel=0, rot=(0, 30, 0))
         m.mark("light", (0.6, 0, h))
         m.mark("beacon", (0, 0, h + 0.8))
+
+
+# ---------------------------------------------------------------- things that stand in yards
+def wall_line(m, pts, h=2.6, t=0.3, color="bunker", z=0.0, step=4.0):
+    """Concrete wall around a site, with posts and a coping."""
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        L = math.dist((x0, y0), (x1, y1))
+        n = max(1, round(L / step))
+        with m.at(x0, y0, z, math.degrees(math.atan2(y1 - y0, x1 - x0))):
+            m.box((L, t, h + 0.6), (L / 2, 0, (h - 0.6) / 2), color, bevel=0)
+            m.box((L + 0.1, t + 0.18, 0.14), (L / 2, 0, h + 0.05), "concrete", bevel=0)
+            for i in range(n + 1):
+                m.box((0.5, t + 0.24, h + 0.2), (L * i / n, 0, h / 2), color, bevel=0)
+
+
+def guard_house(m, x, y, z, turn=0, gate_=7.0):
+    """Booth with windows all around, a barrier, a stop line and posts against cars. The barrier lies to local -Y."""
+    with m.at(x, y, z, turn):
+        m.box((3.4, 3.0, 0.3), (0, 0, 0.15), "concrete", bevel=0.03)
+        m.box((2.8, 2.4, 2.5), (0, 0, 1.5), "plaster_white", bevel=0)
+        m.box((2.84, 2.44, 0.95), (0, 0, 1.95), "window", bevel=0)
+        for s in (-1, 1):
+            for q in (-1, 1):
+                m.box((0.2, 0.2, 2.5), (s * 1.34, q * 1.14, 1.5), "plaster_white", bevel=0)
+        m.box((3.6, 3.2, 0.24), (0, 0, 2.85), "team2", bevel=0.03)
+        m.box((0.7, 0.7, 0.45), (0.4, 0.2, 3.15), "box_grey", bevel=0.03)
+        m.box((0.5, 0.5, 1.1), (0, -2.2, 0.55), "band_yellow", bevel=0.04)
+        for i in range(8):
+            m.box((0.14, gate_ / 8, 0.16), (0, -2.2 - gate_ * (i + 0.5) / 8, 1.02), "band_red" if i % 2 else "steam_white", bevel=0)
+        stripe(m, 1.3, -2.4, 1.3, -2.2 - gate_, 0.4, 0.02)
+
+
+def bollards(m, x0, y0, x1, y1, n, z):
+    for i in range(n):
+        q = (i + 0.5) / n
+        m.cyl(0.15, 0.95, (x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, z + 0.47), "steel", seg=8)
+        m.cyl(0.156, 0.14, (x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, z + 0.78), "band_yellow", seg=8)
+
+
+def hedge(m, x0, y0, x1, y1, z, h=1.0, w=1.0, seed=1):
+    """Cut hedge, a little uneven."""
+    rng = random.Random(seed)
+    L, t = math.dist((x0, y0), (x1, y1)), math.degrees(math.atan2(y1 - y0, x1 - x0))
+    n = max(1, round(L / 1.6))
+    with m.at(x0, y0, z, t):
+        for i in range(n):
+            k = rng.uniform(0.9, 1.08)
+            m.box((L / n * 1.06, w * k, h * k), (L * (i + 0.5) / n, 0, h * k / 2), "leaf", bevel=0.18, rot=(0, 0, rng.uniform(-3, 3)))
+
+
+def parking(m, x, y, z, n=8, turn=0, deep=5.4, width=2.7, seed=1, fill=0.6, ground="asphalt"):
+    """Row of parking bays with cars; they open to local -Y."""
+    rng = random.Random(seed)
+    colors = ("tank_grey", "steam_white", "navy", "band_black", "paint_red", "sky_dark", "paint_white", "navy2")
+    with m.at(x, y, z, turn):
+        w = n * width
+        if ground:
+            paving(m, -w / 2 - 0.4, -deep - 6.2, w / 2 + 0.4, 0.4, 0.02, ground)
+        for i in range(n + 1):
+            stripe(m, -w / 2 + i * width, -deep, -w / 2 + i * width, 0, 0.12, 0.03)
+        for i in range(n):
+            if rng.random() < fill:
+                car(m, -w / 2 + (i + 0.5) * width + rng.uniform(-0.1, 0.1), -deep / 2 + rng.uniform(-0.2, 0.3), 0.02, 90 * rng.choice((1, -1)) + rng.uniform(-2, 2), rng.choice(colors), rng.random() < 0.2)
+
+
+def helipad(m, x, y, z, r=10):
+    m.cyl(r, 0.04, (x, y, z + 0.01), "tarmac", seg=36)
+    for q, c in ((0.97, "steam_white"), (0.90, "tarmac"), (0.62, "band_yellow"), (0.58, "tarmac")):
+        m.cyl(r * q, 0.02, (x, y, z + 0.035 + (1 - q) * 0.03), c, seg=36)
+    k = r / 13.4
+    for s in (-1, 1):
+        stripe(m, x - 3.6 * k, y + s * 2.2 * k, x + 3.6 * k, y + s * 2.2 * k, 0.9 * k, z + 0.07)
+    stripe(m, x, y - 2.2 * k, x, y + 2.2 * k, 0.9 * k, z + 0.07)
+    for i in range(10):
+        a = math.tau * i / 10
+        m.cyl(0.14, 0.14, (x + math.cos(a) * r * 1.04, y + math.sin(a) * r * 1.04, z + 0.07), "green_lamp", seg=6)
+
+
+def transformer(m, x, y, z, turn=0, k=1.0):
+    """Power transformer: tank, radiators, oil drum on top, three bushings."""
+    with m.at(x, y, z, turn, k):
+        m.box((6.4, 4.2, 0.4), (0, 0, 0.2), "concrete", bevel=0.03)
+        m.box((4.4, 2.2, 3.0), (0, 0, 1.95), "tank_grey", bevel=0.10)
+        for s in (-1, 1):
+            for i in range(9):
+                m.box((0.10, 0.75, 2.3), (-1.8 + i * 0.45, s * 1.55, 1.9), "box_grey", bevel=0)
+        m.cyl(0.42, 3.0, (-0.2, 0.8, 4.05), "tank_grey", "x", seg=12)
+        for i in range(3):
+            m.cyl(0.12, 1.7, (-1.4 + i * 1.4, -0.5, 4.2), "insulator", seg=8, r2=0.07)
+            for q in range(5):
+                m.cyl(0.24 - q * 0.02, 0.09, (-1.4 + i * 1.4, -0.5, 3.65 + q * 0.28), "insulator", seg=10)
+        m.box((0.7, 0.5, 1.5), (2.5, 0.6, 1.3), "box_grey", bevel=0.03)
+
+
+def fire_wall(m, x, y, z, d=6, h=5.5):
+    m.box((0.4, d, h), (x, y, z + h / 2), "bunker", bevel=0)
+
+
+def portal(m, x, y, z, w, h, n=6, turn=0):
+    """Steel gate of a switchyard with insulators and wires."""
+    with m.at(x, y, z, turn):
+        for s in (-1, 1):
+            lattice(m, 0, s * w / 2, 0, h, 1.1, 0.7, "steel", 5, 0.12)
+        for q in (-0.35, 0.35):
+            m.box((0.12, w, 0.12), (q, 0, h - 0.1), "steel", bevel=0)
+            m.box((0.12, w, 0.12), (q, 0, h - 0.9), "steel", bevel=0)
+        for i in range(int(w / 1.2)):
+            m.box((0.8, 0.08, 0.08), (0, -w / 2 + 0.6 + i * 1.2, h - 0.5), "steel", bevel=0, rot=(0, 45 if i % 2 else -45, 0))
+        for i in range(n):
+            q = -w / 2 + w * (i + 0.5) / n
+            m.cyl(0.05, 1.5, (0, q, h - 1.7), "steel", seg=5)
+            for j in range(4):
+                m.cyl(0.2, 0.09, (0, q, h - 1.2 - j * 0.32), "insulator", seg=8)
+
+
+def wires(m, a, b, n, w, sag=0.6, t=0.05):
+    """n sagging wires from the line through a to the line through b; they lie w apart along Y."""
+    for i in range(n):
+        q = -w / 2 + w * (i + 0.5) / n
+        pts = [(a[0] + (b[0] - a[0]) * k / 4, a[1] + (b[1] - a[1]) * k / 4 + q, a[2] + (b[2] - a[2]) * k / 4 - sag * math.sin(math.pi * k / 4)) for k in range(5)]
+        for p, r in zip(pts, pts[1:]):
+            L = math.dist(p, r)
+            m.box((L, t, t), tuple((u + v) / 2 for u, v in zip(p, r)), "wire", bevel=0, rot=(0, -math.degrees(math.asin((r[2] - p[2]) / L)), math.degrees(math.atan2(r[1] - p[1], r[0] - p[0]))))
+
+
+def fan_deck(m, x, y, z, nx, ny, s=6.0, h=9.0, color="sheet"):
+    """Air cooler on columns, seen from above as a field of large fans; pitched rows of ribs under a wind wall."""
+    with m.at(x, y, z):
+        w, d = nx * s, ny * s
+        for i in range(nx + 1):
+            for k in range(ny + 1):
+                m.box((0.45, 0.45, h), (-w / 2 + i * s, -d / 2 + k * s, h / 2), "steel", bevel=0)
+        for i in range(nx):
+            for k in (0, ny):
+                m.box((s * 1.3, 0.2, 0.2), (-w / 2 + (i + 0.5) * s, -d / 2 + k * s, h * 0.5), "steel", bevel=0, rot=(0, 52 if (i + k) % 2 else -52, 0))
+        m.box((w + 0.6, d + 0.6, 0.5), (0, 0, h), "dark", bevel=0)
+        for s_, (a, b, L, W) in enumerate(((0, d / 2, w, 0.25), (0, -d / 2, w, 0.25), (w / 2, 0, 0.25, d), (-w / 2, 0, 0.25, d))):
+            m.box((L + 0.3, W + 0.3, 2.6), (a, b, h + 1.2), color, bevel=0)
+        for i in range(nx):
+            for k in range(ny):
+                px, py = -w / 2 + (i + 0.5) * s, -d / 2 + (k + 0.5) * s
+                m.cyl(s * 0.45, 1.1, (px, py, h + 1.0), "tank_grey", seg=20, cap=False)
+                m.cyl(s * 0.44, 0.1, (px, py, h + 0.8), "hole", seg=20)
+                for q in range(6):
+                    m.box((s * 0.38, 0.55, 0.07), (px + math.cos(q * math.tau / 6) * s * 0.23, py + math.sin(q * math.tau / 6) * s * 0.23, h + 1.2), "tank_white", bevel=0, rot=(14, 0, q * 60))
+                m.cyl(s * 0.07, 0.4, (px, py, h + 1.25), "steel", seg=8)
+        for i in range(1, nx):
+            m.box((0.7, d, 0.1), (-w / 2 + i * s, 0, h + 1.75), "steel", bevel=0)
+
+
+def pipe_rack(m, x0, y0, x1, y1, z, h=5.0, n=4, r=0.22):
+    """Bridge of steel that carries a bundle of pipes. Runs along X or along Y."""
+    L, t = math.dist((x0, y0), (x1, y1)), math.degrees(math.atan2(y1 - y0, x1 - x0))
+    k = max(1, round(L / 6))
+    with m.at(x0, y0, z, t):
+        for i in range(k + 1):
+            for s in (-1, 1):
+                m.box((0.3, 0.3, h + 0.8), (L * i / k, s * 1.5, (h + 0.8) / 2), "steel", bevel=0)
+            m.box((0.24, 3.2, 0.3), (L * i / k, 0, h - 0.15), "steel", bevel=0)
+        for i in range(n):
+            q = -1.1 + 2.2 * i / max(1, n - 1)
+            m.cyl(r * (1.3 if i == 1 else 0.8), L + 1, (L / 2, q, h + r), ("pipe", "tank_grey", "band_yellow", "pipe")[i % 4], "x", seg=10)
+
+
+def stacks(m, x, y, z, nx, ny, seed=1, high=3, turn=0, L=12.2):
+    """Containers in rows, up to 'high' on top of each other."""
+    rng = random.Random(seed)
+    colors = ("box_red", "box_green", "sheet_blue", "box_orange", "box_grey", "sheet_rust", "sheet_white", "sheet_green")
+    with m.at(x, y, z, turn):
+        for i in range(nx):
+            for k in range(ny):
+                for f in range(rng.choice((1, 2, 2, 3, 3)) if high > 2 else rng.randint(1, high)):
+                    if f < high:
+                        container(m, (i - (nx - 1) / 2) * (L + 0.9), (k - (ny - 1) / 2) * 2.75, f * 2.62, rng.choice(colors), 0, L)
+
+
+def solar(m, x, y, z, nx, ny, turn=0, k=1.0):
+    """Rows of solar panels on a roof."""
+    with m.at(x, y, z, turn, k):
+        for i in range(ny):
+            m.box((nx * 1.1, 1.75, 0.08), (0, (i - (ny - 1) / 2) * 2.6, 0.55), "curtain_dark", bevel=0, rot=(22, 0, 0))
+            m.box((nx * 1.1 + 0.1, 0.08, 0.12), (0, (i - (ny - 1) / 2) * 2.6 - 0.82, 0.26), "chrome", bevel=0)
+            m.box((nx * 1.1, 0.1, 0.8), (0, (i - (ny - 1) / 2) * 2.6 + 0.7, 0.4), "steel", bevel=0)
+
+
+def rounded(w, d, r, n=5):
+    """Outline of a rectangle with round corners."""
+    pts = []
+    for cx, cy, a in ((w / 2 - r, d / 2 - r, 0), (-w / 2 + r, d / 2 - r, 90), (-w / 2 + r, -d / 2 + r, 180), (w / 2 - r, -d / 2 + r, 270)):
+        for i in range(n + 1):
+            q = math.radians(a + 90 * i / n)
+            pts.append((cx + math.cos(q) * r, cy + math.sin(q) * r))
+    return pts
+
+
+def grow(pts, d):
+    """The same outline, d metres larger on every side (for convex outlines around the origin)."""
+    out = []
+    for i, p in enumerate(pts):
+        a, b = pts[i - 1], pts[(i + 1) % len(pts)]
+        nx, ny = b[1] - a[1], a[0] - b[0]
+        L = math.hypot(nx, ny) or 1
+        out.append((p[0] + nx / L * d, p[1] + ny / L * d))
+    return out
+
+
+def glass_house(m, pts, floors, x=0, y=0, z=0, fh=3.8, glass="curtain", slab="concrete", turn=0, roof="roof_gravel", parapet_=0.9, first=None):
+    """Modern building with any outline: glass from floor to ceiling between thin slabs."""
+    with m.at(x, y, z, turn):
+        m.plan(grow(pts, 0.25), 0.5, (0, 0, -0.15), "concrete2", bevel=0)
+        for f in range(floors):
+            m.plan(pts, fh - 0.45, (0, 0, f * fh + 0.2), first if first and f == 0 else glass, bevel=0)
+            m.plan(grow(pts, 0.45), 0.45, (0, 0, (f + 1) * fh - 0.25), slab, bevel=0)
+        top = floors * fh + 0.2
+        m.plan(grow(pts, 0.45), parapet_, (0, 0, top), slab, bevel=0)
+        m.plan(grow(pts, 0.05), 0.06, (0, 0, top + parapet_ - 0.03), roof, bevel=0)
+    return z + floors * fh + 0.2 + parapet_
+
+
+# ---------------------------------------------------------------- army things
+def gable_roof(m, L, W, x, y, z, rise=3.0, color="sheet_dark", wall="plaster_sand", over=0.6, turn=0):
+    """Pitched roof on top of a house; its ridge runs along local X."""
+    a = math.degrees(math.atan2(rise, W / 2))
+    S = math.hypot(rise, W / 2) + over
+    ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
+    with m.at(x, y, z, turn):
+        m.prism([(-W / 2, 0), (W / 2, 0), (0, rise)], L, (0, 0, -0.02), wall, bevel=0, rot=(0, 0, 90))
+        for s in (-1, 1):
+            m.box((L + 2 * over, S, 0.16), (0, s * (S / 2) * ca, rise - (S / 2) * sa + 0.08), color, bevel=0, rot=(-s * a, 0, 0))
+            m.box((L + 2 * over, 0.2, 0.18), (0, s * S * ca, rise - S * sa), "tank_grey", bevel=0)
+        m.box((L + 2 * over, 0.6, 0.14), (0, 0, rise + 0.10), "tank_grey", bevel=0)
+
+
+def watch_tower(m, x, y, z, h=8.0, turn=0):
+    """Guard tower: steel legs, cabin with windows all around, search light, ladder."""
+    with m.at(x, y, z, turn):
+        lattice(m, 0, 0, 0, h, 3.0, 2.3, "steel", 3, 0.18)
+        m.box((3.4, 3.4, 0.25), (0, 0, h), "steel", bevel=0)
+        m.box((2.8, 2.8, 1.1), (0, 0, h + 0.65), "sheet_green", bevel=0)
+        m.box((2.7, 2.7, 1.0), (0, 0, h + 1.65), "window", bevel=0)
+        for s in (-1, 1):
+            for q in (-1, 1):
+                m.box((0.16, 0.16, 2.2), (s * 1.36, q * 1.36, h + 1.2), "sheet_green", bevel=0)
+        m.box((3.9, 3.9, 0.22), (0, 0, h + 2.3), "sheet_green", bevel=0.04)
+        m.box((1.0, 1.0, 0.04), (0, 0, h + 2.43), "team2", bevel=0)
+        m.cyl(0.32, 0.4, (1.5, 0, h + 2.7), "dark", "x", seg=12)
+        m.cyl(0.27, 0.05, (1.72, 0, h + 2.7), "lamp", "x", seg=12)
+        for i in range(int(h / 0.45)):
+            m.box((0.05, 0.5, 0.05), (-1.75, 0, 0.3 + i * 0.45), "steel", bevel=0)
+
+
+def tank_dummy(m, x, y, z, turn=0, color="olive", barrel=True, turret=True, bare=False):
+    """Battle tank as it stands in a yard; bare: only the hull, in red primer."""
+    c = "rust" if bare else color
+    d = "rust" if bare else "olive_dark"
+    with m.at(x, y, z, turn):
+        m.prism([(-3.4, 0.55), (3.0, 0.55), (3.7, 1.1), (2.6, 1.5), (-3.5, 1.5)], 2.1, (0, 0, 0), c, bevel=0)
+        m.box((6.6, 3.5, 0.36), (-0.2, 0, 1.36), c, bevel=0)
+        for s in (-1, 1):
+            m.prism([(-3.3, 0.35), (-2.6, 0.02), (2.4, 0.02), (3.4, 0.6), (3.2, 1.05), (-3.4, 1.05)], 0.6, (0, s * 1.46, 0), "track", bevel=0)
+            for i in range(6):
+                m.cyl(0.33, 0.12, (-2.3 + i * 0.93, s * 1.78, 0.42), "dark", "y", seg=10)
+        if turret:
+            m.plan([(1.7, 0.7), (0.7, 1.45), (-1.7, 1.4), (-2.2, 1.0), (-2.2, -1.0), (-1.7, -1.4), (0.7, -1.45), (1.7, -0.7)], 0.75, (-0.2, 0, 1.55), d if bare else c, bevel=0, top=0.86)
+            m.cyl(0.32, 0.12, (-0.9, 0.5, 2.36), d, seg=10)
+            if barrel:
+                m.cyl(0.085, 4.6, (3.7, 0, 1.92), "gun" if not bare else "rust", "x", seg=8)
+                m.cyl(0.13, 0.8, (3.4, 0, 1.92), "gun" if not bare else "rust", "x", seg=8)
+
+
+def column_crane(m, x, y, z, h=14, reach=20, name="crane", color="band_yellow", slab_=True):
+    """Tower crane: only its upper part turns."""
+    if slab_:
+        m.box((4.6, 4.6, 0.6), (x, y, z + 0.3), "concrete", bevel=0.03)
+    lattice(m, x, y, z + 0.5, h, 1.7, 1.7, color, max(4, round(h / 2.2)), 0.16)
+    with m.part(name, (x, y, z + h + 0.5)):
+        with m.at(x, y, z + h + 0.5):
+            m.cyl(1.2, 0.5, (0, 0, 0.25), "steel", seg=16)
+            m.box((1.7, 1.7, 1.8), (0, 0, 1.3), color, bevel=0.05)
+            m.box((1.3, 1.2, 1.7), (1.2, -1.3, 1.2), "glass", bevel=0.05)
+            lattice(m, 0, 0, 2.2, 4.4, 1.3, 0.4, color, 3, 0.13)
+            for s in (-1, 1):
+                m.box((reach, 0.16, 0.16), (reach / 2, s * 0.6, 2.3), color, bevel=0)
+            m.box((reach, 0.16, 0.16), (reach / 2, 0, 3.4), color, bevel=0)
+            n = round(reach / 1.5)
+            for i in range(n):
+                for s in (-1, 1):
+                    m.box((1.8, 0.09, 0.09), ((i + 0.5) * reach / n, s * 0.3, 2.85), color, bevel=0, rot=(s * 28, 38 if i % 2 else -38, 0))
+            m.box((6.4, 1.3, 0.3), (-3.4, 0, 2.3), color, bevel=0)
+            m.box((2.0, 1.7, 1.8), (-5.6, 0, 1.7), "concrete2", bevel=0.04)
+            L = math.hypot(reach * 0.72, 3.2)
+            m.box((L, 0.07, 0.07), (reach * 0.36, 0, 5.0), "wire", bevel=0, rot=(0, math.degrees(math.atan2(3.2, reach * 0.72)), 0))
+            m.box((7.0, 0.07, 0.07), (-2.8, 0, 4.6), "wire", bevel=0, rot=(0, -36, 0))
+            q = reach * 0.68
+            m.box((1.1, 1.3, 0.4), (q, 0, 2.05), "steel", bevel=0)
+            m.cyl(0.04, h * 0.45, (q, 0, 2.0 - h * 0.225), "wire", seg=4)
+            m.box((0.4, 0.4, 0.7), (q, 0, 1.8 - h * 0.45), "dark", bevel=0.04)
+
+
+def missile_body(m, L, r, color="tank_white", nose="round_grey", fins_=True):
+    """Ballistic missile lying along X, its middle at the origin."""
+    m.hull([(L / 2, 0.02, 0.02, 0.02, 0), (L / 2 - r * 1.2, r * 0.5, r * 0.5, r * 0.5, 0), (L / 2 - r * 3.4, r, r, r, 0), (-L / 2 + 0.2, r, r, r, 0), (-L / 2, r * 0.92, r * 0.92, r * 0.92, 0)], color, seg=16, fine=2)
+    for q, c in ((0.24, "band_black"), (-0.06, "band_black"), (-0.38, "band_yellow")):
+        m.cyl(r * 1.015, 0.16, (L * q, 0, 0), c, "x", seg=16)
+    m.cyl(r * 0.62, 0.5, (-L / 2 - 0.2, 0, 0), "burnt", "x", seg=12)
+    if fins_:
+        for a in (45, 135):
+            m.box((L * 0.09, r * 4.0, 0.05), (-L * 0.45, 0, 0), "round_grey", bevel=0, rot=(a, 0, 0))
+
+
+def transporter(m, x, y, z, turn=0, L=17, tube="olive", r=1.0, up=0):
+    """Heavy lorry with many axles that carries a missile in its tube. up: how far the tube is raised, in degrees."""
+    with m.at(x, y, z, turn):
+        m.box((L, 1.7, 0.6), (0, 0, 1.15), "dark", bevel=0)
+        m.box((2.4, 3.0, 1.9), (L / 2 - 1.2, 0, 2.1), "olive", bevel=0.10, top=(0.84, 0.94), shift=(-0.15, 0))
+        m.box((0.06, 2.6, 0.8), (L / 2 - 0.12, 0, 2.5), "glass", bevel=0, rot=(0, -9, 0))
+        m.box((1.0, 3.04, 0.6), (L / 2 - 1.0, 0, 2.45), "glass", bevel=0)
+        m.box((L * 0.72, 3.0, 0.24), (-L * 0.12, 0, 1.5), "olive_dark", bevel=0)
+        n = round(L / 2.4)
+        wheels(m, [L / 2 - 1.4 - i * (L - 2.6) / (n - 1) for i in range(n)], 1.3, 0.72, 0.5)
+        for s in (-1, 1):
+            m.box((1.6, 0.5, 0.8), (L * 0.18, s * 1.3, 1.1), "olive", bevel=0.04)
+        K = L * 0.9
+        with m.at(-L / 2 + 0.6, 0, 2.7):
+            m.cyl(r, K, (math.cos(math.radians(up)) * K / 2, 0, math.sin(math.radians(up)) * K / 2), tube, "x", seg=18, rot=(0, -up, 0), bevel=0.05)
+            for q in (0.06, 0.34, 0.62, 0.92):
+                m.cyl(r * 1.06, 0.3, (math.cos(math.radians(up)) * K * q, 0, math.sin(math.radians(up)) * K * q), "olive_dark", "x", seg=18, rot=(0, -up, 0))
+            if up:
+                m.cyl(0.2, K * 0.5, (K * 0.3 * math.cos(math.radians(up)) + 1.4, 0, K * 0.16), "chrome", "x", seg=10, rot=(0, -up * 0.55, 0))
+
+
+def magazine(m, x, y, turn=0, k=1.0):
+    """Store for ammunition: a concrete vault under earth and grass. Only its front with the steel doors is open; it looks to local +Y."""
+    with m.at(x, y, 0, turn, k):
+        earth_bank(m, 23, 25, 6.4, 0, -2.2, 0, "turf", 0.42)
+        m.box((17.5, 0.8, 5.2), (0, 9.4, 2.6), "bunker", bevel=0.04)
+        for s in (-1, 1):
+            m.prism([(0, 0), (0, 5.2), (-6.4, 1.0), (-6.4, 0)], 0.6, (s * 8.6, 9.6, 0), "bunker", bevel=0, rot=(0, 0, -90 - s * 24))
+        with m.at(0, 9.8, 0, 90):
+            for s in (-1, 1):
+                m.box((0.3, 2.3, 3.9), (0.08, s * 1.2, 2.0), "sheet_green", bevel=0.03)
+                m.box((0.1, 0.12, 1.5), (0.3, s * 0.35, 2.0), "steel", bevel=0)
+            m.box((0.9, 6.0, 0.5), (0.2, 0, 4.4), "concrete", bevel=0.03)
+            m.box((0.08, 1.3, 1.3), (0.02, 4.6, 3.3), "box_orange", bevel=0)
+        for q in (-6, 1):
+            m.cyl(0.35, 1.6, (0, q, 7.0), "steel", seg=10)
+            m.cyl(0.6, 0.2, (0, q, 7.8), "steel", seg=10)
+
+
+def camouflage(m, x, y, z, w, d, h, turn=0, seed=1, color="net_green"):
+    """Camouflage net in the colours of the country: held up by poles, sagging between them, pegged down around its rim."""
+    import bmesh
+    from mathutils import noise, Vector
+
+    rng = random.Random(seed)
+    nx, ny = max(6, round(w / 0.7)), max(6, round(d / 0.7))
+    px, py = max(1, round(w / 4.2)), max(1, round(d / 4.2))
+    poles = [
+        (-w / 2 + w * (i + 0.5) / px + rng.uniform(-0.3, 0.3), -d / 2 + d * (k + 0.5) / py + rng.uniform(-0.3, 0.3), h * rng.uniform(0.90, 1.0))
+        for i in range(px)
+        for k in range(py)
+    ]
+
+    def height(u, v):
+        X, Y = -w / 2 + w * u, -d / 2 + d * v
+        near = min(math.hypot(X - p[0], Y - p[1]) for p in poles)
+        top = sum(p[2] / (0.2 + math.hypot(X - p[0], Y - p[1]) ** 2) for p in poles) / sum(1 / (0.2 + math.hypot(X - p[0], Y - p[1]) ** 2) for p in poles)
+        q = top * (0.86 + 0.14 * math.exp(-near * 0.75))
+        # straight ropes lead from the outer poles down to the pegs, with folds between them
+        rim = min(1, min(u, 1 - u) * w / 2.4) * min(1, min(v, 1 - v) * d / 2.4)
+        q *= rim**0.7
+        fold = 0.14 * (1 - rim) * math.sin((X + Y) * 3.1) + 0.20 * noise.noise(Vector((X * 0.6, Y * 0.6, seed)))
+        out = 1 + 0.03 * math.sin((X - Y) * 2.2)
+        return X * out, Y * out, max(0.03, q + fold * min(1, q))
+
+    grid = [[height(i / nx, k / ny) for k in range(ny + 1)] for i in range(nx + 1)]
+
+    def build():
+        bm = bmesh.new()
+        v = [[bm.verts.new(p) for p in row] for row in grid]
+        for i in range(nx):
+            for k in range(ny):
+                a, b, c, e = v[i][k], v[i + 1][k], v[i + 1][k + 1], v[i][k + 1]
+                for t in ((a, b, c), (a, c, e)) if (i + k) % 2 else ((a, b, e), (b, c, e)):
+                    bm.faces.new(t)
+        return bm
+
+    with m.at(x, y, z, turn):
+        m._emit(build, (0, 0, 0), (0, 0, 0), color, smooth=True)
+        for q in poles:
+            m.cyl(0.05, q[2], (q[0], q[1], q[2] / 2), "steel", seg=5)
+        for i in range(0, nx + 1, 3):  # pegs and ropes
+            for s in (0, ny):
+                X, Y, Z = grid[i][s]
+                m.box((0.05, 0.9, 0.05), (X, Y + (0.35 if s else -0.35), 0.12), "sandbag", bevel=0, rot=(-14 if s else 14, 0, 0))

@@ -22,7 +22,23 @@ public sealed class Materials
         Leaves;
 
     /// <summary>Photographed surfaces of buildings, in the order that the shader "model" expects.</summary>
-    private static readonly string[] Surfaces = ["cast", "worn", "board", "asphalt", "sheet", "brick", "plaster", "gravel"];
+    private static readonly string[] Surfaces =
+    [
+        "cast",
+        "worn",
+        "board",
+        "asphalt",
+        "sheet",
+        "brick",
+        "plaster",
+        "gravel",
+        "turf",
+        "soil",
+        "cloth",
+        "planks",
+        "tiles",
+        "shingles",
+    ];
 
     /// <param name="simple">Leaves out fine detail so that weak computers stay fluent.</param>
     public Materials(bool simple)

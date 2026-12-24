@@ -124,7 +124,7 @@ public sealed class RoadBuilder
         return points;
     }
 
-    private bool InTown(Vector2 p) => _map.Inside(p) && _map.IndexOf(p) is var i && (_street[i] || _map.Kind[i] == Ground.Urban);
+    private bool InTown(Vector2 p) => _map.Inside(p) && _map.IndexOf(p) is var i && (_street[i] || _map.Kind[i] == Ground.Urban || _map.Parks.Contains(i));
 
     private bool OnDeck(Vector2 p) => _map.Kind[_map.IndexOf(_map.Clamp(p))] == Ground.Bridge;
 

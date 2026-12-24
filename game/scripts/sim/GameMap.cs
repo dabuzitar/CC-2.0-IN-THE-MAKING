@@ -147,6 +147,9 @@ public sealed class GameMap
     public readonly List<Zone> Zones = [];
     public readonly List<Vector2> OilWells = [];
     public readonly List<(string Def, Vector2 Pos, float Angle)> CityBuildings = [];
+
+    /// <summary>Cells of the lawns between the houses of a town.</summary>
+    public readonly HashSet<int> Parks = [];
     public readonly List<Prop> Props = [];
     public readonly List<(Vector2 A, Vector2 B, float Width)> Roads = [];
     public readonly List<BridgeSection> Bridges = [];
@@ -186,6 +189,9 @@ public sealed class GameMap
     public int Index(int x, int y) => y * W + x;
 
     public bool Inside(int x, int y) => x >= 0 && y >= 0 && x < W && y < H;
+
+    /// <summary>Direction in which a headquarters at this place looks: towards the middle of the map, but along the grid.</summary>
+    public Vector2 Front(Vector2 start) => Geo.Dir(MathF.Round(Geo.Angle(new Vector2(SizeX, SizeY) / 2 - start) / (MathF.PI / 2)) * (MathF.PI / 2));
 
     public bool Inside(Vector2 p) => p.X >= 0 && p.Y >= 0 && p.X < SizeX && p.Y < SizeY;
 

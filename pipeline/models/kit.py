@@ -19,6 +19,11 @@ from mathutils.bvhtree import BVHTree
 
 PLAIN, SHEET, BLOCK, PANEL, PLATE, CAMO, TEAM = 0.0, 0.04, 0.07, 0.10, 0.115, 0.5, 1.0
 CAST, BOARD, ASPHALT, BRICK, PLASTER, GRAVEL = 0.13, 0.145, 0.16, 0.175, 0.19, 0.205
+TURF, SOIL, CLOTH, PLANKS = 0.2125, 0.2185, 0.2245, 0.2305
+NET, SHINGLES, TILES = 0.42, 0.385, 0.2365
+# house fronts with windows drawn by the shader, one bay 2.4 m wide and one floor 3.2 m high
+FACADE, OLD, BRICKWORK, PANEL_BLOCK, RIBBON = 0.25, 0.28, 0.31, 0.34, 0.36
+FINS, GLASS, BANDS = 0.70, 0.75, 0.80
 # name: (red, green, blue, kind, metallic, roughness, glow)
 PAINT = {
     "camo": (0.78, 0.78, 0.78, CAMO, 0.05, 0.62, 0),
@@ -50,8 +55,8 @@ PAINT = {
     "grey": (0.52, 0.54, 0.56, PLAIN, 0.1, 0.6, 0),
     "navy": (0.40, 0.45, 0.50, PLAIN, 0.2, 0.52, 0),
     "navy2": (0.28, 0.32, 0.36, PLAIN, 0.2, 0.6, 0),
-    "wood": (0.36, 0.24, 0.14, PLAIN, 0, 0.82, 0),
-    "sandbag": (0.55, 0.47, 0.33, PLAIN, 0, 0.95, 0),
+    "wood": (0.36, 0.24, 0.14, PLANKS, 0, 0.82, 0),
+    "sandbag": (0.47, 0.42, 0.33, CLOTH, 0, 0.95, 0),
     "brick": (0.47, 0.25, 0.18, BRICK, 0, 0.88, 0),
     "rust": (0.40, 0.22, 0.12, PLAIN, 0.3, 0.8, 0),
     "skin": (0.66, 0.47, 0.35, PLAIN, 0, 0.65, 0),
@@ -123,8 +128,8 @@ PAINT = {
     "plaster_sand": (0.72, 0.64, 0.50, PLASTER, 0, 0.88, 0),
     "plaster_grey": (0.58, 0.59, 0.58, PLASTER, 0, 0.86, 0),
     "plaster_olive": (0.42, 0.43, 0.33, PLASTER, 0, 0.88, 0),
-    "earth": (0.36, 0.29, 0.21, PLAIN, 0, 1.0, 0),
-    "turf": (0.27, 0.33, 0.16, PLAIN, 0, 0.98, 0),
+    "earth": (0.36, 0.28, 0.20, SOIL, 0, 1.0, 0),
+    "turf": (0.27, 0.32, 0.15, TURF, 0, 0.98, 0),
     "pipe": (0.62, 0.64, 0.65, PLAIN, 0.7, 0.35, 0),
     "tank_white": (0.82, 0.83, 0.82, PLATE, 0.15, 0.42, 0),
     "tank_grey": (0.55, 0.57, 0.58, PLATE, 0.3, 0.45, 0),
@@ -133,8 +138,8 @@ PAINT = {
     "curtain": (0.17, 0.25, 0.31, 0.75, 0.55, 0.16, 0),
     "curtain_dark": (0.09, 0.11, 0.13, 0.75, 0.6, 0.14, 0),
     "curtain_bronze": (0.28, 0.22, 0.15, 0.75, 0.55, 0.18, 0),
-    "net_green": (0.25, 0.30, 0.17, PLAIN, 0, 0.98, 0),
-    "net_tan": (0.50, 0.43, 0.29, PLAIN, 0, 0.98, 0),
+    "net_green": (0.30, 0.30, 0.30, NET, 0, 0.98, 0),
+    "net_tan": (0.40, 0.40, 0.40, NET, 0, 0.98, 0),
     "brick_red": (0.50, 0.27, 0.20, BRICK, 0, 0.9, 0),
     "brick_pale": (0.62, 0.53, 0.42, BRICK, 0, 0.9, 0),
     "brick_dark": (0.33, 0.21, 0.17, BRICK, 0, 0.9, 0),
@@ -145,6 +150,7 @@ PAINT = {
     "stain": (0.44, 0.43, 0.41, CAST, 0, 0.7, 0),
     "paint_red": (0.50, 0.05, 0.035, PLAIN, 0.2, 0.38, 0),
     "paint_white": (0.80, 0.81, 0.80, PLAIN, 0.1, 0.42, 0),
+    "box_blue_plain": (0.16, 0.30, 0.46, PLAIN, 0.2, 0.45, 0),
     "skylight": (0.62, 0.68, 0.70, PLAIN, 0.1, 0.25, 0.5),
     "oil": (0.025, 0.022, 0.02, PLAIN, 0.4, 0.10, 0),
     "coal": (0.06, 0.06, 0.062, PLAIN, 0, 0.9, 0),
@@ -177,6 +183,7 @@ class Part:
         self.uv1 = self.bm.loops.layers.uv.new("Mat")
         self.uv2 = self.bm.loops.layers.uv.new("Fx")
         self.shade = {}
+        self.nrm = None  # layer with a light direction for every corner, only for leaves
 
 
 class Model:
@@ -976,6 +983,8 @@ class Model:
                 ob = bpy.data.objects.new(p.name, mesh)
                 mesh.color_attributes.active_color_index = 0
                 mesh.color_attributes.render_color_index = 0
+                if p.nrm:
+                    mesh.normals_split_custom_set_from_vertices([tuple(v[p.nrm]) for v in p.bm.verts])
             else:
                 ob = bpy.data.objects.new(p.name, None)
             bpy.context.scene.collection.objects.link(ob)

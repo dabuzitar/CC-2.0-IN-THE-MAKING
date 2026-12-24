@@ -25,7 +25,8 @@ public partial class SkyView : Node3D
     private Light _light;
     private MeshInstance3D? _fall;
     private ShaderMaterial? _fallMat;
-    private float _baseSun,
+    private float _exposure = 1.05f,
+        _baseSun,
         _baseAmbient,
         _saturation;
     private double _nextBolt = 6,
@@ -48,6 +49,7 @@ public partial class SkyView : Node3D
         _paint = paint;
         _weather = w.Weather;
         _light = Of(w.Settings.Time);
+        var biome = w.Data.Biomes[w.Location.Biome];
         float gloom = _weather.Id switch
         {
             "overcast" => 0.5f,
@@ -143,7 +145,7 @@ public partial class SkyView : Node3D
             AmbientLightColor = skyTop.Lerp(Colors.White, 0.4f),
             ReflectedLightSource = Godot.Environment.ReflectionSource.Sky,
             TonemapMode = Godot.Environment.ToneMapper.Aces,
-            TonemapExposure = 1.05f,
+            TonemapExposure = _exposure = 1.05f * (_weather.Id is "snow" or "blizzard" ? MathF.Min(1, biome.Exposure) : biome.Exposure),
             TonemapWhite = 5.5f,
             AdjustmentEnabled = true,
             AdjustmentContrast = 1.04f,
@@ -214,7 +216,7 @@ public partial class SkyView : Node3D
             _ => 0f,
         };
         paint.Share("snow_cover", fresh);
-        paint.Share("snow_on_things", MathF.Max(fresh, w.Data.Biomes[w.Location.Biome].Ground[0] == "snow" ? 0.66f : 0));
+        paint.Share("snow_on_things", MathF.Max(fresh, biome.Ground[0] == "snow" ? 0.66f : 0));
 
         FallKind = _weather.Id switch
         {
@@ -342,7 +344,7 @@ public partial class SkyView : Node3D
             return;
         Sun.LightEnergy = _baseSun + amount * 4;
         Env.AmbientLightEnergy = _baseAmbient + amount * 2;
-        Env.TonemapExposure = 1.05f + amount * 0.6f;
+        Env.TonemapExposure = _exposure + amount * 0.6f;
     }
 
     /// <summary>A satellite looks down from above the rain and has no haze between itself and the ground.</summary>

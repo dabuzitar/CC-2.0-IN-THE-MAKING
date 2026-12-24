@@ -139,7 +139,7 @@ public partial class BattleScene : Node3D
         RefreshFog(true);
         foreach (var e in world.Entities)
             if (e.Def.IsBuilding)
-                Scenery.Clear(e);
+                Settle(e);
         foreach (var f in world.Map.Fields)
             Scenery.Clear(f.Pos, 14);
         world.Events.Clear();
@@ -298,6 +298,16 @@ public partial class BattleScene : Node3D
         Paint.Share("satellite", _live ? 1f : 0f);
     }
 
+    /// <summary>Clears the plot of a building of a base and digs it up. Town houses keep the trees in their gardens.</summary>
+    private void Settle(Entity house)
+    {
+        if (house.Owner == World.NeutralId && house.Def.Population > 0 || house.Def.Open)
+            return;
+        Scenery.Clear(house);
+        if (house.Owner != World.NeutralId)
+            Terrain.Dig(house);
+    }
+
     /// <summary>Brings ground and plants up to date after the rules ran without being watched.</summary>
     public void Resync()
     {
@@ -309,7 +319,7 @@ public partial class BattleScene : Node3D
                 continue;
             var (w, h) = World.Footprint(e.Def, e.Facing);
             Terrain.Reshape(e.CellX, e.CellY, w, h);
-            Scenery.Clear(e);
+            Settle(e);
         }
     }
 

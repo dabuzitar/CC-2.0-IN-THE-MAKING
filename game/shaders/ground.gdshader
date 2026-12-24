@@ -50,7 +50,17 @@ vec4 scattered(sampler2DArray t, vec2 uv, float layer, float place) {
 // A patchwork of crops with rows, hedges and tracks between them. rgb = colour, a = how much of it shows.
 vec4 farmland(vec2 p, float fine, bool screen) {
 	// every village has drawn its borders at another angle
-	float village = floor(texture(cloud_map, p * 0.00021 + 0.13).r * 6.0);
+	// the land of one village ends at a dirt track with hedges on both sides
+	vec2 g = p / 560.0, home = floor(g);
+	float d1 = 9.0, d2 = 9.0;
+	for (int j = -1; j <= 1; j++)
+	for (int i = -1; i <= 1; i++) {
+		vec2 c = floor(g) + vec2(float(i), float(j));
+		float d = distance(g, c + 0.15 + 0.7 * vec2(hash12(c + 0.5), hash12(c.yx + 7.3)));
+		if (d < d1) { d2 = d1; d1 = d; home = c; }
+		else d2 = min(d2, d);
+	}
+	float village = floor(hash12(home + 3.1) * 6.0), track = (d2 - d1) * 280.0;
 	float turn = 0.35 + village * 0.9;
 	mat2 way = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn)));
 	vec2 q = way * p / farm_size;
@@ -72,7 +82,9 @@ vec4 farmland(vec2 p, float fine, bool screen) {
 	// rows of plants close up, the lanes of the machines from higher up
 	c *= 1.0 + 0.30 * fine * sin(across * 4.2) + 0.09 * step(0.9, fract(across / 14.0));
 	vec3 hedge = mix(vec3(0.045, 0.075, 0.028), vec3(0.24, 0.19, 0.13), step(0.6, id2));
-	c = mix(screen ? pow(hedge, vec3(0.4545)) : hedge, c, smoothstep(1.4, 2.6, border));
+	c = mix(screen ? pow(hedge, vec3(0.4545)) : hedge, c, smoothstep(1.4, 2.6, min(border, track - 2.0)));
+	vec3 mud = vec3(0.20, 0.155, 0.105);
+	c = mix(screen ? pow(mud, vec3(0.4545)) : mud, c, smoothstep(1.7, 2.3, track));
 	return vec4(c, here * farm_strength);
 }
 
@@ -147,7 +159,7 @@ void fragment() {
 		color = mix(color, pc, pave);
 		rough = mix(rough, 0.85, pave);
 		// rolled asphalt: even, a little darker where the wheels run
-		vec3 ac = mix(textureLod(ground_tex, vec3(p * 0.14, 4.0), 7.0).rgb, texture(ground_tex, vec3(p * 0.14, 4.0)).rgb, 0.30) * (0.93 + 0.14 * n1);
+		vec3 ac = mix(textureLod(ground_tex, vec3(p * 0.14, 4.0), 9.0).rgb, texture(ground_tex, vec3(p * 0.14, 4.0)).rgb, 0.30) * (0.93 + 0.14 * n1);
 		ac *= 1.0 - 0.10 * smoothstep(1.1, 0.2, abs(abs(centre) - 1.9));
 		float dash = step(0.45, fract((abs(p.x) + abs(p.y)) * 0.11));
 		float blur = 0.5 * fwidth(edge);
@@ -179,7 +191,8 @@ void fragment() {
 	vec3 dm = texture(damage_map, vec3((clamp(p, vec2(0.0), map_size) - tile * 254.0 + 1.0) / 256.0, layer)).rgb * step(0.5, layer);
 	// fresh earth from a crater
 	float clod = smoothstep(0.1, 0.55, dm.b + (n2 - 0.5) * 0.5 * step(0.02, dm.b));
-	color = mix(color, INK(vec3(0.20, 0.145, 0.095)) * (0.62 + 0.75 * n2) * (0.8 + 0.5 * b.g), clod * 0.92);
+	vec3 dug = mix(INK(vec3(0.20, 0.145, 0.095)) * (0.8 + 0.5 * b.g), b.rgb * tint * 1.12, 0.72);
+	color = mix(color, dug * (0.62 + 0.75 * n2), clod * 0.92);
 	rough = mix(rough, 1.0, clod);
 	float scorch = clamp(smoothstep(0.02, 0.66, dm.r + (n1 - 0.5) * 0.30 * smoothstep(0.0, 0.3, dm.r)) * (0.78 + 0.4 * n2), 0.0, 1.0);
 	color = mix(color, INK(mix(vec3(0.105, 0.080, 0.058), vec3(0.030, 0.026, 0.023), smoothstep(0.45, 1.0, scorch))) * (0.7 + 0.6 * n2), scorch * 0.93);

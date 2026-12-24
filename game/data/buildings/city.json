@@ -2,37 +2,37 @@
 [
   {
     "id": "city_house", "name": "Town House", "kind": "building", "role": "house", "health": 420, "armor": "structure",
-    "sizeX": 2, "sizeY": 2, "radius": 7.4, "height": 9, "vision": 0, "population": 60, "modelScale": 2
+    "sizeX": 4, "sizeY": 2, "radius": 7.4, "height": 9, "vision": 0, "population": 60
   },
   {
     "id": "city_shop", "name": "Corner Shop", "kind": "building", "role": "house", "health": 420, "armor": "structure",
-    "sizeX": 2, "sizeY": 2, "radius": 7.4, "height": 9, "vision": 0, "population": 40, "modelScale": 2
+    "sizeX": 4, "sizeY": 2, "radius": 7.4, "height": 17, "vision": 0, "population": 40
   },
   {
     "id": "city_apartment", "name": "Apartment Block", "kind": "building", "role": "apartment", "health": 1100,
-    "armor": "structure", "sizeX": 3, "sizeY": 3, "radius": 11, "height": 28, "vision": 0, "population": 420, "seats": 6,
-    "seatsShoot": true, "modelScale": 2
+    "armor": "structure", "sizeX": 4, "sizeY": 4, "radius": 14.7, "height": 29, "vision": 0, "population": 420, "seats": 6,
+    "seatsShoot": true
   },
   {
     "id": "city_office", "name": "Office Building", "kind": "building", "role": "office", "health": 1200,
-    "armor": "structure", "sizeX": 3, "sizeY": 3, "radius": 11, "height": 42, "vision": 0, "population": 350, "seats": 6,
-    "seatsShoot": true, "modelScale": 2
+    "armor": "structure", "sizeX": 4, "sizeY": 4, "radius": 14.7, "height": 39, "vision": 0, "population": 350, "seats": 6,
+    "seatsShoot": true
   },
   {
     "id": "city_tower", "name": "High-Rise", "kind": "building", "role": "tower", "health": 1700, "armor": "structure",
-    "sizeX": 3, "sizeY": 3, "radius": 11, "height": 92, "vision": 0, "population": 900, "modelScale": 2
+    "sizeX": 4, "sizeY": 4, "radius": 14.7, "height": 96, "vision": 0, "population": 900
   },
   {
     "id": "city_school", "name": "School", "kind": "building", "role": "school", "health": 900, "armor": "structure",
-    "sizeX": 4, "sizeY": 4, "radius": 14.8, "height": 14, "vision": 0, "population": 260, "modelScale": 2
+    "sizeX": 4, "sizeY": 4, "radius": 14.7, "height": 14, "vision": 0, "population": 260
   },
   {
     "id": "city_hospital", "name": "Hospital", "kind": "building", "role": "hospital", "health": 1200, "armor": "structure",
-    "sizeX": 4, "sizeY": 4, "radius": 14.8, "height": 30, "vision": 0, "population": 300, "modelScale": 2
+    "sizeX": 4, "sizeY": 4, "radius": 14.7, "height": 25, "vision": 0, "population": 300
   },
   {
     "id": "city_landmark", "name": "Old Hall", "kind": "building", "role": "landmark", "health": 1500, "armor": "structure",
-    "sizeX": 4, "sizeY": 4, "radius": 14.8, "height": 40, "vision": 0, "population": 50, "modelScale": 2
+    "sizeX": 4, "sizeY": 4, "radius": 14.7, "height": 24, "vision": 0, "population": 50
   },
   {
     "id": "oil_well", "description": "Build an oil pump on it to earn money.", "name": "Oil Well", "kind": "building", "role": "oilWell", "health": 700, "armor": "structure",

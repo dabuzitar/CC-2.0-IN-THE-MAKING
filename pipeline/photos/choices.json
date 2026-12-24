@@ -619,7 +619,7 @@
   ]
  },
  "missile_complex": {
-  "from": "places/missile_complex/03"
+  "from": "bombs/icbm/01"
  },
  "missile_fuel": {
   "from": "research/missile_fuel/03",
@@ -1172,5 +1172,98 @@
  },
  "well_fire": {
   "from": "places/well_fire/00"
+ },
+ "iron": {
+  "from": "bombs/iron/08"
+ },
+ "small": {
+  "from": "bombs/small/05",
+  "crop": [
+   0,
+   0.1,
+   0.665,
+   0.92
+  ]
+ },
+ "armour": {
+  "from": "bombs/armour/05",
+  "crop": [
+   0,
+   0.12,
+   0.68,
+   1
+  ]
+ },
+ "deep_giant": {
+  "from": "bombs/deep_giant/04",
+  "crop": [
+   0,
+   0.12,
+   1,
+   0.86
+  ]
+ },
+ "giant_buster": {
+  "from": "bombs/deep_giant/02",
+  "crop": [
+   0.1,
+   0.05,
+   1,
+   0.82
+  ]
+ },
+ "silo_cruise": {
+  "from": "bombs/silo_cruise/00",
+  "crop": [
+   0.12,
+   0,
+   1,
+   1
+  ],
+  "blur": [
+   [
+    0.355,
+    0.72,
+    0.43,
+    0.83
+   ]
+  ]
+ },
+ "silo_ballistic": {
+  "from": "bombs/silo_ballistic/02",
+  "crop": [
+   0,
+   0,
+   1,
+   1
+  ],
+  "center": [
+   0.5,
+   0.35
+  ]
+ },
+ "icbm": {
+  "from": "bombs/icbm/06"
+ },
+ "discovery_scan": {
+  "from": "bombs/discovery_scan/08",
+  "center": [
+   0.5,
+   0.45
+  ]
+ },
+ "deep_heavy": {
+  "from": "bombs2/deep_heavy/02",
+  "blur": [
+   [
+    0.72,
+    0.06,
+    0.92,
+    0.34
+   ]
+  ]
+ },
+ "satnav": {
+  "from": "bombs2/satnav/23"
  }
 }

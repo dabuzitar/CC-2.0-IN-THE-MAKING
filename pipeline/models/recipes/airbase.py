@@ -215,24 +215,6 @@ def fuel_farm(m, x, y):
         truck(m, 27.2, 6.4, 0.18, 90, "tank_grey", "tank", 9.6)
 
 
-def magazine(m, x, y):
-    """Store for bombs: a concrete vault under earth and grass. Only its front with the steel doors is open."""
-    with m.at(x, y, 0):
-        earth_bank(m, 23, 25, 6.4, 0, -2.2, 0, "turf", 0.42)
-        m.box((17.5, 0.8, 5.2), (0, 9.4, 2.6), "bunker", bevel=0.04)
-        for s in (-1, 1):
-            m.prism([(0, 0), (0, 5.2), (-6.4, 1.0), (-6.4, 0)], 0.6, (s * 8.6, 9.6, 0), "bunker", bevel=0, rot=(0, 0, -90 - s * 24))
-        with m.at(0, 9.8, 0, 90):
-            for s in (-1, 1):
-                m.box((0.3, 2.3, 3.9), (0.08, s * 1.2, 2.0), "sheet_green", bevel=0.03)
-                m.box((0.1, 0.12, 1.5), (0.3, s * 0.35, 2.0), "steel", bevel=0)
-            m.box((0.9, 6.0, 0.5), (0.2, 0, 4.4), "concrete", bevel=0.03)
-            m.box((0.08, 1.3, 1.3), (0.02, 4.6, 3.3), "box_orange", bevel=0)
-        for q in (-6, 1):
-            m.cyl(0.35, 1.6, (0, q, 7.0), "steel", seg=10)
-            m.cyl(0.6, 0.2, (0, q, 7.8), "steel", seg=10)
-
-
 @model("airbase", longest=11)
 def airbase(m, n):
     runway(m)
@@ -319,7 +301,7 @@ def airbase(m, n):
         m.box((4.6, 3.4, 0.14), (-4.6, 0, 2.75), "sheet_dark", bevel=0)
         lattice(m, 0, 0, 0, 7.5, 2.4, 1.7, "steel", 4, 0.16)
         m.box((3.0, 3.0, 0.2), (0, 0, 7.6), "steel", bevel=0)
-        with m.part("spinner2", (0, 0, 7.8)):
+        with m.part("spinner_2", (0, 0, 7.8)):
             m.cyl(0.4, 1.0, (0, 0, 8.3), "steel", seg=10)
             m.hull([(-0.35, 3.6, 1.5, 1.1, 9.7, 3), (0.0, 3.8, 1.7, 1.3, 9.7, 3), (0.28, 3.4, 1.4, 1.0, 9.7, 3)], "box_orange", seg=20, fine=1)
             m.box((1.7, 0.4, 0.3), (1.0, 0, 8.9), "steel", bevel=0, rot=(0, 12, 0))

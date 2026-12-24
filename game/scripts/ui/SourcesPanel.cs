@@ -51,6 +51,14 @@ public partial class SourcesPanel : ColorRect
         foreach (var (id, s) in Read().OrderBy(p => Name(data, p.Key), StringComparer.OrdinalIgnoreCase))
             grid.AddChild(Line(data, id, s));
 
+        all.AddChild(Look.Label("SURFACES, LEAVES AND MAP", 15, Look.Accent, true));
+        all.AddChild(
+            Look.Paragraph(
+                "Concrete, brick, wood, soil and other surfaces, and the leaves of the plants, are made from photographs by ambientCG.com (CC0). The coastlines of the world map are drawn after Natural Earth (naturalearthdata.com, public domain) and were changed.",
+                14,
+                1160
+            )
+        );
         all.AddChild(Look.Label("ENGINE", 15, Look.Accent, true));
         all.AddChild(
             Look.Paragraph("This game is made with the Godot Engine (godotengine.org) and Microsoft .NET (dot.net), both under the MIT licence.", 14, 1160)

@@ -34,24 +34,33 @@ public partial class GrassView : Node3D
     {
         (_w, _ground) = (w, ground);
         var biome = w.Data.Biomes[w.Location.Biome];
-        var (amount, tint, height) = biome.Ground[0] switch
+        var (amount, height) = biome.Ground[0] switch
         {
-            "grass" => (1f, "#9caa68", 0.62f),
-            "lush_grass" => (1f, "#85a656", 0.8f),
-            "alpine_grass" => (0.75f, "#8f9f6c", 0.5f),
-            "dry_grass" => (0.8f, "#d9c06f", 0.7f),
-            "steppe_grass" => (0.7f, "#bfae70", 0.7f),
-            "sand" => (0.03f, "#c9b377", 0.7f),
-            _ => (0f, "#ffffff", 0.5f),
+            "grass" => (1f, 0.60f),
+            "lush_grass" => (1f, 0.78f),
+            "alpine_grass" => (0.75f, 0.5f),
+            "dry_grass" => (0.8f, 0.68f),
+            "steppe_grass" => (0.7f, 0.68f),
+            "sand" => (0.03f, 0.7f),
+            _ => (0f, 0.5f),
         };
         if (w.Weather.Id is "snow" or "blizzard")
             amount *= 0.35f;
         _amount = amount * q.Grass;
-        _reach = 110 + 80 * q.Grass;
+        _reach = 90 + 60 * q.Grass;
         _paint = paint.Make("leaves");
-        _paint.SetShaderParameter("leaf_tex", Content.Texture("textures/leaves")!);
+        var leaves = Content.Texture("textures/leaves")!;
+        _paint.SetShaderParameter("leaf_tex", leaves);
         _paint.SetShaderParameter("mid_height", -3f);
-        _paint.SetShaderParameter("tint", Color.FromHtml(tint).Lightened(0.06f));
+        _paint.SetShaderParameter("gone", _reach);
+        // the tufts are as bright as the meadow, whichever pictures are used for the two
+        Color meadow = Mean(Content.LoadImage("textures/ground/" + biome.Ground[0]), new Rect2(0, 0, 1, 1), false) * Color.FromHtml(biome.Tint).SrgbToLinear(),
+            blades = Mean(leaves.GetImage(), new Rect2(0.75f, 0.5f, 0.25f, 0.5f), true);
+        float light = Light(meadow) / MathF.Max(0.01f, Light(blades));
+        // the blades keep most of their own green, otherwise their dry parts would turn grey
+        float Part(float wanted, float own) => light * Math.Clamp(wanted / MathF.Max(0.004f, own) / light, 0.82f, 1.22f);
+        _paint.SetShaderParameter("tint", new Color(Part(meadow.R, blades.R), Part(meadow.G, blades.G), Part(meadow.B, blades.B)).LinearToSrgb());
+        _paint.SetShaderParameter("ball", 0.86f);
         _tuft = Tuft(height);
     }
 
@@ -122,6 +131,10 @@ public partial class GrassView : Node3D
             int c = map.IndexOf(p);
             if (map.Kind[c] != Ground.Land || map.Occupant[c] != 0)
                 continue;
+            // meadows have thick tufts, bare soil hardly any
+            float bare = _ground.Bare(p);
+            if (bare > 0.16f && clump < bare * 1.9f || _ground.Farmed(p) > 0.4f)
+                continue;
             float h = map.HeightAt(p);
             if (h < 1.7f || map.Slope(c % map.W, c / map.W) > 4.6f || _ground.RoadEdge(p) > -2 || _ground.Traces.Burnt(p) > 0.25f)
                 continue;
@@ -176,18 +189,46 @@ public partial class GrassView : Node3D
         }
     }
 
+    private static float Light(Color c) => 0.3f * c.R + 0.55f * c.G + 0.15f * c.B;
+
+    /// <summary>Average colour (linear) of a part of a picture.</summary>
+    /// <param name="cut">Counts only what the alpha channel shows.</param>
+    private static Color Mean(Image? picture, Rect2 part, bool cut)
+    {
+        if (picture == null)
+            return Colors.Gray;
+        if (picture.IsCompressed())
+            picture.Decompress();
+        const int steps = 64;
+        float r = 0,
+            g = 0,
+            b = 0,
+            sum = 0;
+        for (int y = 0; y < steps; y++)
+        for (int x = 0; x < steps; x++)
+        {
+            Vector2 at = part.Position + part.Size * new Vector2(x + 0.5f, y + 0.5f) / steps;
+            Color c = picture.GetPixel((int)(at.X * picture.GetWidth()), (int)(at.Y * picture.GetHeight()));
+            float k = cut ? c.A : 1;
+            c = c.SrgbToLinear();
+            (r, g, b, sum) = (r + c.R * k, g + c.G * k, b + c.B * k, sum + k);
+        }
+        return new Color(r / sum, g / sum, b / sum);
+    }
+
     private static ArrayMesh Tuft(float height)
     {
         var st = new SurfaceTool();
         st.Begin(Mesh.PrimitiveType.Triangles);
-        // the cards lean outwards like a real clump, because the camera mostly looks down on them
-        for (int k = 0; k < 5; k++)
+        // cards that stand beside each other and lean a little to all sides: a patch of high grass, not a single plant
+        for (int k = 0; k < 7; k++)
         {
-            float a = k * Mathf.Tau / 5 + 0.3f * (k % 2),
-                w = height * 0.62f,
-                lean = height * (0.62f + 0.16f * (k % 3)),
-                top = height * (1 - 0.12f * (k % 2));
+            float a = k * 2.4f,
+                w = height * (0.85f + 0.12f * (k % 3)),
+                lean = height * (0.2f + 0.16f * (k % 3)),
+                top = height * (1 - 0.13f * (k % 3));
             Vector3 outward = new(MathF.Cos(a), 0, MathF.Sin(a)),
+                spot = outward * height * 0.42f * MathF.Sqrt(k),
                 side = new Vector3(-outward.Z, 0, outward.X) * w;
             void V(Vector3 p, float u, float v)
             {
@@ -197,8 +238,8 @@ public partial class GrassView : Node3D
                 st.SetUV2(new Vector2(1 - v, 0.72f + 0.28f * (1 - v)));
                 st.AddVertex(p);
             }
-            Vector3 foot = -outward * height * 0.12f,
-                tip = outward * lean + Vector3.Up * top;
+            Vector3 foot = spot,
+                tip = spot + outward * lean + Vector3.Up * top;
             V(foot - side, 0, 1);
             V(foot + side, 1, 1);
             V(tip + side * 1.25f, 1, 0);

@@ -9,6 +9,8 @@ uniform sampler2D leaf_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float wind = 0.35;
 uniform float mid_height = 4.0;
+uniform float gone = 0.0; // metres from the camera at which grass has sunk into the meadow, 0 = never
+uniform float ball = 0.25; // how much of the light falls as on one round ball instead of on every bough
 
 varying vec4 inst;
 varying vec2 fx;
@@ -20,7 +22,8 @@ void vertex() {
 	fx = vec2(UV2.x, UV2.y);
 	tone = COLOR.r;
 	vec3 round_normal = normalize(VERTEX - vec3(0.0, mid_height * 0.55, 0.0));
-	NORMAL = normalize(mix(NORMAL, round_normal, 0.86));
+	NORMAL = normalize(mix(NORMAL, round_normal, ball));
+	if (gone > 0.0) VERTEX *= 1.0 - smoothstep(gone * 0.55, gone, distance(MODEL_MATRIX[3].xyz, CAMERA_POSITION_WORLD));
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 #ifndef SIMPLE
 	float t = TIME * (1.1 + wind * 1.6) + world.x * 0.11 + world.z * 0.07;
@@ -33,7 +36,9 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(leaf_tex, UV);
-	ALPHA = t.a;
+	// small copies of the picture lose their thin leaves, so crowns far away get some of them back
+	vec2 px = UV * vec2(textureSize(leaf_tex, 0)), dx = dFdx(px), dy = dFdy(px);
+	ALPHA = t.a * (1.0 + 0.24 * clamp(0.5 * log2(max(dot(dx, dx), dot(dy, dy))), 0.0, 5.0));
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 	vec3 c = t.rgb * tint * tone * mix(0.8, 1.2, inst.z);
 	c = mix(c, vec3(dot(c, vec3(0.33))) * vec3(0.25, 0.2, 0.16), inst.y);
@@ -44,7 +49,7 @@ void fragment() {
 	ALBEDO = c * mix(0.35, 1.0, fx.y) * s * cloud(world.xz, TIME) * (1.0 - wet * 0.2);
 	ROUGHNESS = 0.72 - wet * 0.25;
 	SPECULAR = 0.25 * s;
-	if (!FRONT_FACING) NORMAL = -NORMAL;
+	if (!FRONT_FACING) NORMAL = -NORMAL; // the engine turns the light of the back around, leaves have none
 	BACKLIGHT = c * 0.35 * s;
 	AO = mix(0.4, 1.0, fx.y);
 }

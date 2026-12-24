@@ -703,6 +703,9 @@ public sealed class BiomeDef
     public string[] Ground { get; set; } = ["grass", "dirt", "rock", "sand"];
     public string TreeKind { get; set; } = "broadleaf";
     public string Tint { get; set; } = "#ffffff";
+
+    /// <summary>How far the camera opens: green land swallows more light than sand or snow.</summary>
+    public float Exposure { get; set; } = 1;
     public string WaterColor { get; set; } = "#1c5a78";
     public string MapColor { get; set; } = "#5a7a3a";
 

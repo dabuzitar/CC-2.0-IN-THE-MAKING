@@ -4,19 +4,19 @@
     "id": "barracks", "name": "Barracks",
     "description": "Trains soldiers.",
     "kind": "building", "role": "barracks", "section": "offence", "cost": 550, "buildTime": 10, "health": 1100,
-    "armor": "structure", "sizeX": 8, "sizeY": 5, "radius": 18.4, "height": 12, "power": -2, "vision": 210,
+    "armor": "structure", "sizeX": 10, "sizeY": 7, "radius": 25.8, "height": 16, "power": -2, "vision": 210,
     "requires": ["power"],
     "produces": ["rifle", "antiTankInfantry", "antiAirInfantry", "specialForces", "engineer"],
-    "repairAura": 62, "modelScale": 2.6
+    "repairAura": 62,
   },
   {
     "id": "factory", "name": "Vehicle Works",
     "description": "Builds every ground vehicle and drone.",
     "kind": "building", "role": "factory", "section": "offence", "cost": 1900, "buildTime": 23, "health": 2100,
-    "armor": "structure", "sizeX": 10, "sizeY": 8, "radius": 29.4, "height": 20, "power": -5, "vision": 210,
+    "armor": "structure", "sizeX": 13, "sizeY": 10, "radius": 36.8, "height": 30, "power": -5, "vision": 210,
     "requires": ["logistics"],
     "produces": ["scout", "ifv", "tank", "heavyTank", "artillery", "rocketArtillery", "antiAir", "sam", "electronic", "missileLauncher", "reconDrone", "strikeDrone", "harvester"],
-    "repairAura": 80, "modelScale": 2.6
+    "repairAura": 80,
   },
   {
     "id": "airbase", "name": "Air Base",
@@ -31,30 +31,30 @@
     "id": "shipyard", "name": "Naval Yard",
     "description": "Builds ships and submarines. Must touch deep water.",
     "kind": "building", "role": "shipyard", "section": "offence", "cost": 1700, "buildTime": 21, "health": 2000,
-    "armor": "structure", "sizeX": 11, "sizeY": 8, "radius": 29.4, "height": 30, "power": -5, "vision": 420, "group": "ships",
+    "armor": "structure", "sizeX": 12, "sizeY": 9, "radius": 33.1, "height": 36, "power": -5, "vision": 420, "group": "ships",
     "requires": ["factory"],
     "produces": ["patrolBoat", "missileBoat", "destroyer", "submarine", "carrier"],
-    "repairAura": 140, "modelScale": 2.6
+    "repairAura": 140,
   },
   {
     "id": "research", "name": "Research Institute",
     "description": "Research here opens stealth jets, bombers, missiles, nuclear weapons and secret projects. Quick and cheap.",
     "kind": "building", "role": "research", "section": "offence", "cost": 1200, "buildTime": 14, "health": 1500,
-    "armor": "structure", "sizeX": 7, "sizeY": 6, "radius": 22.1, "height": 20, "power": -6, "vision": 210,
-    "requires": ["logistics"], "limit": 1, "modelScale": 2.4
+    "armor": "structure", "sizeX": 8, "sizeY": 7, "radius": 25.8, "height": 22, "power": -6, "vision": 210,
+    "requires": ["logistics"], "limit": 1,
   },
   {
     "id": "missile_complex", "name": "Missile Silo",
     "description": "Click it, choose a missile, click a target: it launches from here to any place on the map. Loads new missiles by itself.",
     "kind": "building", "role": "missileComplex", "section": "offence", "cost": 2600, "buildTime": 24, "health": 1900,
-    "armor": "structure", "sizeX": 9, "sizeY": 8, "radius": 29.4, "height": 14, "power": -8, "vision": 210,
-    "group": "longRange", "requires": ["radar"], "limit": 1, "super": {"strike": "silo_cruise", "also": ["hypersonic", "salvo", "silo_ballistic"], "chargeSeconds": 200}, "modelScale": 2.6
+    "armor": "structure", "sizeX": 11, "sizeY": 9, "radius": 33.1, "height": 14, "power": -8, "vision": 210,
+    "group": "longRange", "requires": ["radar"], "limit": 1, "super": {"strike": "silo_cruise", "also": ["hypersonic", "salvo", "silo_ballistic"], "chargeSeconds": 200}
   },
   {
     "id": "nuclear_silo", "name": "ICBM Silo",
     "description": "Click it, choose a warhead, click a target: one intercontinental missile, nuclear after research. Everybody will know that it exists.",
     "kind": "building", "role": "nuclearSilo", "section": "offence", "cost": 4200, "buildTime": 38, "health": 2200,
-    "armor": "structure", "sizeX": 8, "sizeY": 8, "radius": 29.4, "height": 12, "power": -12, "vision": 210, "group": "longRange",
-    "requires": ["research"], "limit": 1, "super": {"strike": "icbm", "also": ["hydrogen", "nuclear"], "chargeSeconds": 340}, "modelScale": 2.5
+    "armor": "structure", "sizeX": 10, "sizeY": 10, "radius": 36.8, "height": 14, "power": -12, "vision": 210, "group": "longRange",
+    "requires": ["research"], "limit": 1, "super": {"strike": "icbm", "also": ["hydrogen", "nuclear"], "chargeSeconds": 340}
   }
 ]

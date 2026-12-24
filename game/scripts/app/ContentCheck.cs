@@ -64,8 +64,9 @@ public static class ContentCheck
     private static IEnumerable<string> WithoutPhoto(GameData data)
     {
         bool Has(string id) => Content.FindAny("photos/" + id, ".jpg", ".png", ".webp") != null;
-        var shown = data.Entities.Values.Where(e => e.Cost > 0).Select(e => e.Id).Concat(data.Strikes.Keys).Concat(data.Upgrades.Keys).Where(id => !Has(id));
-        return shown.Concat(data.Operations.Values.Where(o => !Has(o.Id) && !Has(Ui.Catalogue.KindOf(o))).Select(o => o.Id)).Distinct();
+        var shown = data.Entities.Values.Where(e => e.Cost > 0).Select(e => e.Id).Concat(data.Strikes.Keys).Where(id => !Has(id));
+        var research = data.Upgrades.Values.Where(u => !Has(u.Id) && !(u.Photo != "" && Has(u.Photo)) && !u.Unlocks.Any(Has)).Select(u => u.Id);
+        return shown.Concat(research).Concat(data.Operations.Values.Where(o => !Has(o.Id) && !Has(Ui.Catalogue.KindOf(o))).Select(o => o.Id)).Distinct();
     }
 
     private static bool HasSound(string name) => new[] { name, name + "_1" }.Any(n => Content.FindAny("sounds/" + n, ".wav", ".ogg", ".mp3") != null);

@@ -1,7 +1,7 @@
 """
 Paints every texture of the game from code, so nothing has to be licensed.
 
-    python pipeline/make.py textures [ground|leaves|noise|fire|smoke|fx ...]
+    python pipeline/make.py textures [ground|noise|fire|smoke|fx ...]
 
 Ground textures tile seamlessly. <name>.webp holds colour plus height (alpha),
 <name>_n.webp holds the surface normal (red, green), roughness (blue) and crevice shadow (alpha).
@@ -260,118 +260,6 @@ GROUND = {
 }
 
 
-# ---------------------------------------------------------------- leaves
-def leaf_atlas():
-    S, k = 256, 4
-    atlas = Image.new("RGBA", (S * 4, S * 2), (0, 0, 0, 0))
-    rng = np.random.default_rng(3)
-
-    def tile(draw_fn, i):
-        im = Image.new("RGBA", (S * k, S * k), (0, 0, 0, 0))
-        draw_fn(ImageDraw.Draw(im), S * k)
-        im = im.resize((S, S), Image.LANCZOS)
-        atlas.paste(im, ((i % 4) * S, (i // 4) * S))
-
-    def col(c, v=0.16):
-        return tuple(int(np.clip(x * rng.uniform(1 - v, 1 + v), 0, 1) * 255) for x in c) + (255,)
-
-    def leaf(d, x, y, a, L, w, c):
-        pts = [
-            (
-                x + math.cos(a) * L * t + math.cos(a + math.pi / 2) * w * s * math.sin(math.pi * t**0.8),
-                y + math.sin(a) * L * t + math.sin(a + math.pi / 2) * w * s * math.sin(math.pi * t**0.8),
-            )
-            for s, ts in ((1, np.linspace(0, 1, 9)), (-1, np.linspace(1, 0, 9)))
-            for t in ts
-        ]
-        d.polygon(pts, fill=c)
-        d.line([(x, y), (x + math.cos(a) * L * 0.95, y + math.sin(a) * L * 0.95)], fill=tuple(int(v * 0.7) for v in c[:3]) + (255,), width=3)
-
-    def broad(c0, c1, n=150, L=0.15, w=0.045):
-        def fn(d, s):
-            for _ in range(7):
-                a = rng.random() * math.tau
-                d.line([(s / 2, s / 2), (s / 2 + math.cos(a) * s * 0.36, s / 2 + math.sin(a) * s * 0.36)], fill=(70, 52, 34, 255), width=9)
-            for i in range(n):
-                t = i / n
-                r = (1 - t) ** 0.6 * 0.40 * s
-                a = rng.random() * math.tau
-                c = np.array(c0) * (1 - t) + np.array(c1) * t
-                leaf(d, s / 2 + math.cos(a) * r, s / 2 + math.sin(a) * r, a + rng.uniform(-1, 1), L * s * rng.uniform(0.6, 1.05), w * s, col(c))
-
-        return fn
-
-    def needles(c0, c1, white=0):
-        def fn(d, s):
-            d.line([(s / 2, s * 0.98), (s / 2, s * 0.04)], fill=(80, 58, 38, 255), width=12)
-            for side in range(2):
-                for i in range(20):
-                    y = s * (0.94 - i * 0.044)
-                    L = s * (0.44 - i * 0.017)
-                    sx = 1 if side else -1
-                    ex, ey = s / 2 + sx * L, y - L * 0.34
-                    d.line([(s / 2, y), (ex, ey)], fill=(78, 60, 40, 255), width=6)
-                    for j in range(26):
-                        t = j / 26
-                        x0, y0 = s / 2 + (ex - s / 2) * t, y + (ey - y) * t
-                        q = rng.random()
-                        c = np.array(c0) * (1 - q) + np.array(c1) * q
-                        if white and rng.random() < white:
-                            c = np.array((0.90, 0.94, 0.98))
-                        for u in (-1, 1):
-                            a = math.atan2(ey - y, ex - s / 2) + u * rng.uniform(0.5, 0.95)
-                            d.line([(x0, y0), (x0 + math.cos(a) * s * 0.055, y0 + math.sin(a) * s * 0.055)], fill=col(c), width=5)
-
-        return fn
-
-    def frond(d, s):
-        d.line([(s / 2, s), (s / 2, 0)], fill=(120, 116, 60, 255), width=16)
-        for i in range(74):
-            t = i / 73
-            y = s * (1 - t)
-            L = s * 0.47 * (math.sin(math.pi * min(1, t * 0.86 + 0.1)) ** 0.6)
-            for u in (-1, 1):
-                leaf(
-                    d,
-                    s / 2,
-                    y,
-                    (0 if u > 0 else math.pi) - u * rng.uniform(0.45, 0.7),
-                    L * rng.uniform(0.9, 1.05),
-                    s * 0.012,
-                    col((0.20 + 0.12 * t, 0.36 + 0.1 * t, 0.10)),
-                )
-
-    def blades(d, s):
-        for i in range(90):
-            x = s * rng.uniform(0.12, 0.88)
-            h = s * rng.uniform(0.45, 0.96)
-            b = (x / s - 0.5) * s * rng.uniform(0.1, 0.8)
-            w = s * 0.012
-            c = col((0.36, 0.44, 0.17) if rng.random() < 0.7 else (0.60, 0.54, 0.28), 0.2)
-            d.polygon([(x - w, s), (x + w, s), (x + b * 0.4 + w * 0.5, s - h * 0.6), (x + b, s - h), (x + b * 0.4 - w * 0.5, s - h * 0.6)], fill=c)
-
-    tile(broad((0.09, 0.17, 0.04), (0.32, 0.44, 0.13)), 0)
-    tile(broad((0.13, 0.20, 0.05), (0.46, 0.53, 0.18), 170, 0.12, 0.036), 1)
-    tile(needles((0.07, 0.15, 0.08), (0.17, 0.28, 0.14)), 2)
-    tile(needles((0.12, 0.19, 0.13), (0.24, 0.33, 0.22), 0.5), 3)
-    tile(frond, 4)
-    tile(broad((0.13, 0.18, 0.07), (0.40, 0.44, 0.20), 190, 0.10, 0.03), 5)
-    tile(broad((0.16, 0.20, 0.06), (0.42, 0.46, 0.18), 260, 0.06, 0.02), 6)
-    tile(blades, 7)
-    a = np.asarray(atlas).astype(float) / 255
-    rgb, al = a[..., :3].copy(), a[..., 3]
-    for _ in range(10):  # spread colour under transparent pixels so that no dark rims appear
-        m = (al > 0.02).astype(float)
-        fill = np.stack(
-            [np.asarray(Image.fromarray((rgb[..., c] * m * 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(4))) / 255.0 for c in range(3)], -1
-        )
-        w = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.BoxBlur(4))) / 255.0
-        rgb = np.where((al > 0.02)[..., None], rgb, fill / np.maximum(w, 0.02)[..., None])
-        al = np.where(al > 0.02, al, np.where(w > 0.02, 0, al))
-        break
-    save("leaves", np.dstack([rgb, a[..., 3]]), 95)
-
-
 # ---------------------------------------------------------------- noise
 def noises():
     save(
@@ -607,11 +495,11 @@ def _ground(n):
 
 
 if __name__ == "__main__":
-    want = sys.argv[1:] or ["ground", "leaves", "noise", "billows", "fire", "smoke", "fx"]
+    want = sys.argv[1:] or ["ground", "noise", "billows", "fire", "smoke", "fx"]
     with ProcessPoolExecutor(8) as pool:
         if "ground" in want:
             print("ground", len(list(pool.map(_ground, GROUND))))
-        jobs = [pool.submit(f) for k, f in (("leaves", leaf_atlas), ("noise", noises), ("billows", billows), ("fx", fx)) if k in want]
+        jobs = [pool.submit(f) for k, f in (("noise", noises), ("billows", billows), ("fx", fx)) if k in want]
         if "fire" in want:
             fire(pool)
         if "smoke" in want:

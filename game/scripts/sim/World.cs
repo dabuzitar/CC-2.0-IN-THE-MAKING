@@ -210,18 +210,22 @@ public sealed class World
         {
             Vector2 start = Map.Starts[p.Id];
             p.Home = start;
-            float face = Geo.Angle(new Vector2(Map.SizeX, Map.SizeY) / 2 - start);
-            float quarter = MathF.Round(face / (MathF.PI / 2)) * (MathF.PI / 2);
-            if (FindDef(p, Role.Headquarters) is { } hq)
-                Create(hq, p.Id, start, quarter);
-            Vector2 f = Geo.Dir(face),
+            Vector2 f = Map.Front(start),
                 side = new(-f.Y, f.X);
+            float face = Geo.Angle(f),
+                gate = 0;
+            if (FindDef(p, Role.Headquarters) is { } hq)
+            {
+                Create(hq, p.Id, start, face);
+                gate = hq.SizeX * GameMap.Cell / 2;
+            }
+            // on both sides of the road that begins at the gate
             if (FindDef(p, Role.Builder) is { } builder)
                 for (int i = 0; i < 2; i++)
-                    Create(builder, p.Id, start + f * 44 + side * (i * 14 - 7), face);
+                    Create(builder, p.Id, start + f * (gate + 12) + side * (i * 30 - 15), face);
             if (FindDef(p, Role.Rifle) is { } rifle)
                 for (int i = 0; i < 4; i++)
-                    Create(rifle, p.Id, start + f * 58 + side * (i * 8 - 12), face);
+                    Create(rifle, p.Id, start + f * (gate + 26) + side * (i < 2 ? i * 9 - 20 : i * 9 - 7), face);
         }
     }
 

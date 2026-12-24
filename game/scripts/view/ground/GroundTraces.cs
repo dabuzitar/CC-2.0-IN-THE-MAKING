@@ -149,6 +149,25 @@ public sealed class GroundTraces
         });
     }
 
+    /// <summary>Bare soil under and around a building, with a ragged edge a few metres outside of its yard.</summary>
+    public void Dig(V2 pos, V2 half, float rim = 7)
+    {
+        float reach = rim * 1.7f;
+        Paint((int)(pos.X - half.X - reach), (int)(pos.Y - half.Y - reach), (int)(pos.X + half.X + reach), (int)(pos.Y + half.Y + reach), (x, y, picture, i) =>
+        {
+            float dx = MathF.Abs(x + 0.5f - pos.X) - half.X,
+                dy = MathF.Abs(y + 0.5f - pos.Y) - half.Y,
+                far = MathF.Max(dx, dy) < 0 ? MathF.Max(dx, dy) : new V2(MathF.Max(dx, 0), MathF.Max(dy, 0)).Length(),
+                rag =
+                    MathF.Sin(x * 0.31f + 1.7f * MathF.Sin(y * 0.13f)) + MathF.Sin(y * 0.27f + 1.9f * MathF.Sin(x * 0.17f)) + 0.6f * MathF.Sin((x + y) * 0.71f);
+            float b = 0.44f * Math.Clamp(1 - (far - rag * rim * 0.22f) / rim, 0, 1);
+            if (b < 0.02f || picture[i + 2] >= b * 255)
+                return false;
+            picture[i + 2] = (byte)(b * 255);
+            return true;
+        });
+    }
+
     /// <summary>Darkens the ground a little where heavy vehicles have driven.</summary>
     public void Track(V2 pos)
     {
