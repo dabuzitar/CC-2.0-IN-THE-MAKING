@@ -17,6 +17,8 @@
   { "key": "super_detected", "text": "Strategic weapon detected! {0}", "tone": "bad", "sound": "alarm", "say": "Warning. Strategic weapon detected.", "every": 2, "ping": true },
   { "key": "nuclear_launch", "text": "NUCLEAR LAUNCH DETECTED: {0}", "tone": "alert", "sound": "siren", "say": "Warning. Nuclear launch detected.", "every": 2, "ping": true },
   { "key": "missile_launch", "text": "Ballistic missiles in the air: {0}", "tone": "alert", "sound": "siren", "say": "Warning. Missile launch detected.", "every": 5, "ping": true },
+  { "key": "missile_stopped", "text": "Shot down: {0}", "tone": "good", "sound": "ready", "say": "Missile intercepted.", "every": 4, "ping": true },
+  { "key": "missile_lost", "text": "The enemy has shot down our missile: {0}", "tone": "warn", "sound": "alarm", "say": "Our missile was intercepted.", "every": 4, "ping": true },
   { "key": "money_stolen", "text": "Hackers took ${0} from our accounts", "tone": "bad", "sound": "alarm", "say": "Our accounts have been raided.", "every": 3 },
   { "key": "money_gained", "text": "We took ${0} from enemy accounts", "tone": "good", "sound": "cash", "say": "Funds acquired.", "every": 3 },
   { "key": "blackout", "text": "The enemy has shut down our power grid", "tone": "bad", "sound": "alarm", "say": "Our power grid is down.", "every": 3 },

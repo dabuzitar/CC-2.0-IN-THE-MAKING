@@ -6,6 +6,7 @@ fields first, so the coastlines and borders of this world are its own. Results i
   map.webp     colours of land and sea, alpha = land
   places.json  number, position and size of every country
 """
+
 import json, re, sys
 from pathlib import Path
 import numpy as np
@@ -46,8 +47,11 @@ def ball(rng, shape, size):
     p = [np.outer(np.cos(lat), np.sin(lon)), np.repeat(np.sin(lat)[:, None], w, 1), np.outer(np.cos(lat), np.cos(lon))]
     i, k = [], []
     for a in p:
-        a = (a + 1) * f; j = a.astype(np.int32); u = (a - j).astype(np.float32)
-        i.append(j); k.append(u * u * (3 - 2 * u))
+        a = (a + 1) * f
+        j = a.astype(np.int32)
+        u = (a - j).astype(np.float32)
+        i.append(j)
+        k.append(u * u * (3 - 2 * u))
     out = np.zeros(shape, np.float32)
     for x in (0, 1):
         for y in (0, 1):
@@ -59,10 +63,10 @@ def ball(rng, shape, size):
 def blur(a, r):
     """Fast box blur, applied three times, wraps around the planet."""
     for _ in range(3):
-        p = np.concatenate([a[:, -r - 1:], a, a[:, :r]], 1).cumsum(1, dtype=np.float64)
-        a = ((p[:, 2 * r + 1:] - p[:, :-2 * r - 1]) / (2 * r + 1)).astype(np.float32)
+        p = np.concatenate([a[:, -r - 1 :], a, a[:, :r]], 1).cumsum(1, dtype=np.float64)
+        a = ((p[:, 2 * r + 1 :] - p[:, : -2 * r - 1]) / (2 * r + 1)).astype(np.float32)
         p = np.concatenate([np.repeat(a[:1], r + 1, 0), a, np.repeat(a[-1:], r, 0)], 0).cumsum(0, dtype=np.float64)
-        a = ((p[2 * r + 1:] - p[:-2 * r - 1]) / (2 * r + 1)).astype(np.float32)
+        a = ((p[2 * r + 1 :] - p[: -2 * r - 1]) / (2 * r + 1)).astype(np.float32)
     return a
 
 
@@ -73,7 +77,9 @@ def near(mask, reach):
         old = d
         for dy, dx, c in ((0, 1, 1), (0, -1, 1), (1, 0, 1), (-1, 0, 1), (1, 1, 1.414), (1, -1, 1.414), (-1, 1, 1.414), (-1, -1, 1.414)):
             s = np.roll(old, dx, 1)
-            if dy: s = np.roll(s, dy, 0); s[0 if dy > 0 else -1] = reach
+            if dy:
+                s = np.roll(s, dy, 0)
+                s[0 if dy > 0 else -1] = reach
             d = np.minimum(d, s + c)
     return np.minimum(d, reach)
 
@@ -83,11 +89,13 @@ def main(source, game):
     countries = {}
     for f in Path(game, "data/countries").rglob("*.json"):
         got = json.loads(re.sub(r"^\s*//.*$", "", f.read_text("utf8"), flags=re.M))
-        for c in got if isinstance(got, list) else [got]: countries[c["id"]] = c
+        for c in got if isinstance(got, list) else [got]:
+            countries[c["id"]] = c
     biomes = {}
     for f in Path(game, "data/biomes").rglob("*.json"):
         got = json.loads(re.sub(r"^\s*//.*$", "", f.read_text("utf8"), flags=re.M))
-        for b in got if isinstance(got, list) else [got]: biomes[b["id"]] = b
+        for b in got if isinstance(got, list) else [got]:
+            biomes[b["id"]] = b
     ids = {c: i + 1 for i, c in enumerate(sorted(countries))}
     by_code = {code: ids[c] for c, code in shapes.items()}
 
@@ -99,8 +107,10 @@ def main(source, game):
         p = f["properties"]
         code = p.get("ADM0_A3", "")
         code = OWN_CODES.get(code, code)
-        if code not in by_code: code = p.get("ISO_A3_EH", "")
-        if code not in by_code: code = OVERSEAS.get(p.get("SOV_A3", ""), "")
+        if code not in by_code:
+            code = p.get("ISO_A3_EH", "")
+        if code not in by_code:
+            code = OVERSEAS.get(p.get("SOV_A3", ""), "")
         number = by_code.get(code, 5000)  # 5000: land that belongs to nobody
         g = f["geometry"]
         for poly in g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]:
@@ -109,15 +119,24 @@ def main(source, game):
                 xs, ys = [q[0] for q in pts], [q[1] for q in pts]
                 rings.append(((max(xs) - min(xs)) * (max(ys) - min(ys)), k > 0, number, pts))
     rings.sort(key=lambda r: -r[0])
-    for _, hole, number, pts in rings: draw.polygon(pts, fill=0 if hole else number)
+    for _, hole, number, pts in rings:
+        draw.polygon(pts, fill=0 if hole else number)
     src = np.asarray(img).astype(np.int32)
 
     # bend the world
     rng = np.random.default_rng(2031)
     lat = (0.5 - (np.arange(H) + 0.5) / H) * np.pi
     calm = np.clip(np.cos(lat) * 1.6, 0.12, 1)[:, None]  # less movement near the poles
-    dx = BEND * (smooth(rng, (H, W), 14) * 3.1 + smooth(rng, (H, W), 34) * 1.5 + smooth(rng, (H, W), 130) * 0.42 + smooth(rng, (H, W), 420) * 0.14) * calm
-    dy = BEND * (smooth(rng, (H, W), 12) * 2.6 + smooth(rng, (H, W), 34) * 1.3 + smooth(rng, (H, W), 130) * 0.42 + smooth(rng, (H, W), 420) * 0.14) * calm
+    dx = (
+        BEND
+        * (smooth(rng, (H, W), 14) * 3.1 + smooth(rng, (H, W), 34) * 1.5 + smooth(rng, (H, W), 130) * 0.42 + smooth(rng, (H, W), 420) * 0.14)
+        * calm
+    )
+    dy = (
+        BEND
+        * (smooth(rng, (H, W), 12) * 2.6 + smooth(rng, (H, W), 34) * 1.3 + smooth(rng, (H, W), 130) * 0.42 + smooth(rng, (H, W), 420) * 0.14)
+        * calm
+    )
     X, Y = np.meshgrid(np.arange(W), np.arange(H))
     sx = np.round((X + 0.5 + dx / 360 * W) * SRC).astype(int) % (W * SRC)
     sy = np.clip(np.round((Y + 0.5 + dy / 180 * H) * SRC).astype(int), 0, H * SRC - 1)
@@ -146,45 +165,59 @@ def main(source, game):
             mx, my = np.median(xs[m]), np.median(ys[m])
             k = np.argmin((xs[m] - mx) ** 2 + (ys[m] - my) ** 2)
             centre[c] = moved(90 - ys[m][k] / SRC / H * 180, xs[m][k] / SRC / W * 360 - 180)
-        elif code in MISSING: centre[c] = moved(*MISSING[code])
-        else: print("no outline for", c, code)
+        elif code in MISSING:
+            centre[c] = moved(*MISSING[code])
+        else:
+            print("no outline for", c, code)
     for c, (cx, cy) in centre.items():
         n = ids[c]
-        around = world[int(np.clip(cy - 12, 0, H - 1)):int(cy + 13), np.arange(int(cx) - 12, int(cx) + 13) % W]
+        around = world[int(np.clip(cy - 12, 0, H - 1)) : int(cy + 13), np.arange(int(cx) - 12, int(cx) + 13) % W]
         island = np.mean((around == 0) | (around == n)) > 0.7
         want = ISLANDS_AT_LEAST if island else INLAND_AT_LEAST
-        if area[n] >= want * want * 3.1: continue
+        if area[n] >= want * want * 3.1:
+            continue
         r = int(want + 3)
         for yy in range(int(cy) - r, int(cy) + r + 1):
-            if not 0 <= yy < H: continue
+            if not 0 <= yy < H:
+                continue
             for xx in range(int(cx) - r, int(cx) + r + 1):
                 a = np.arctan2(yy - cy, xx - cx)
                 stretch = max(0.35, np.cos((0.5 - yy / H) * np.pi))
                 wob = want * (1 + 0.22 * np.sin(3 * a + n) + 0.12 * np.sin(5 * a + 2.0 * n))
-                if ((xx - cx) * stretch) ** 2 + (yy - cy) ** 2 < wob * wob: world[yy, xx % W] = n
+                if ((xx - cx) * stretch) ** 2 + (yy - cy) ** 2 < wob * wob:
+                    world[yy, xx % W] = n
     area = np.bincount(world.ravel().clip(0, 5000), minlength=5001)
     lost = [c for c, n in ids.items() if area[n] == 0]
-    if lost: print("LOST", lost)
+    if lost:
+        print("LOST", lost)
 
     land = world > 0
     own = np.where(world < 5000, world, 0)
     # borders: a point whose neighbour belongs to someone else
     edge = (np.roll(world, 1, 1) != world) | (np.roll(world, -1, 1) != world)
-    edge[1:] |= world[1:] != world[:-1]; edge[:-1] |= world[1:] != world[:-1]
+    edge[1:] |= world[1:] != world[:-1]
+    edge[:-1] |= world[1:] != world[:-1]
     dist = near(edge, 16) / 16
     out = np.zeros((H, W, 3), np.uint8)
-    out[..., 0] = own & 255; out[..., 1] = own >> 8; out[..., 2] = np.round(dist * 255)
-    folder = Path(game, "globe"); folder.mkdir(exist_ok=True); (folder / ".gdignore").touch()
+    out[..., 0] = own & 255
+    out[..., 1] = own >> 8
+    out[..., 2] = np.round(dist * 255)
+    folder = Path(game, "globe")
+    folder.mkdir(exist_ok=True)
+    (folder / ".gdignore").touch()
     Image.fromarray(out).save(folder / "ids.png", optimize=True)
 
     # colours: climate of each country, mixed softly across the borders
-    table = np.zeros((5001, 3), np.float32); table[5000] = (0.55, 0.56, 0.5)
-    hexa = lambda s: np.array([int(s[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)
-    for c, n in ids.items(): table[n] = hexa(biomes[countries[c]["biome"]]["mapColor"])
+    table = np.zeros((5001, 3), np.float32)
+    table[5000] = (0.55, 0.56, 0.5)
+    hexa = lambda s: np.array([int(s[i : i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)
+    for c, n in ids.items():
+        table[n] = hexa(biomes[countries[c]["biome"]]["mapColor"])
     n1, n2, n3 = ball(rng, (H, W), 60), ball(rng, (H, W), 200), ball(rng, (H, W), 700)
     paint = table[world]
     # cold countries are green in the south: grass, then pine forest, then tundra, and snow only in the far north
-    cold = np.zeros(5001, bool); cold[[n for c, n in ids.items() if countries[c]["biome"] == "arctic"]] = True
+    cold = np.zeros(5001, bool)
+    cold[[n for c, n in ids.items() if countries[c]["biome"] == "arctic"]] = True
     where = np.nonzero(cold[world])
     north = np.abs(90 - (where[0] + 0.5) / H * 180) + n1[where] * 4 + n2[where] * 2
     steps = [(46, "#7f9b52"), (53, "#4f7d45"), (60, "#5c7a50"), (66, "#a3ab8c"), (71, "#dde7ee")]
@@ -211,7 +244,9 @@ def main(source, game):
     soft = blur(land.astype(np.float32), 1)[..., None]
     rgb = np.clip(sea * (1 - soft) + color * soft, 0, 1)
     rgba = np.dstack([rgb, np.clip(land.astype(np.float32), 0, 1)])
-    Image.fromarray(np.round(rgba * 255).astype(np.uint8)).save(folder / "map.webp", quality=88, method=4, exact=True)  # exact: keep the colours of the sea, where alpha is 0
+    Image.fromarray(np.round(rgba * 255).astype(np.uint8)).save(
+        folder / "map.webp", quality=88, method=4, exact=True
+    )  # exact: keep the colours of the sea, where alpha is 0
 
     # lights of the cities: clusters of small dots, more of them in strong countries
     night = np.zeros((H, W), np.float32)
@@ -225,8 +260,10 @@ def main(source, game):
             spread = rng.random() ** 2 * (3 + power * 2.2) + 1.2
             m = int(6 + spread * 7)
             py, px = np.round(yy[k] + rng.normal(0, spread, m)).astype(int), np.round(xx[k] + rng.normal(0, spread, m)).astype(int) % W
-            ok = (py >= 0) & (py < H); py, px = py[ok], px[ok]
-            ok = land[py, px]; np.maximum.at(night, (py[ok], px[ok]), rng.random(ok.sum()) ** 1.5 * 0.8 + 0.2)
+            ok = (py >= 0) & (py < H)
+            py, px = py[ok], px[ok]
+            ok = land[py, px]
+            np.maximum.at(night, (py[ok], px[ok]), rng.random(ok.sum()) ** 1.5 * 0.8 + 0.2)
     night = np.clip(night * 0.75 + blur(night, 1) * 2.2 + blur(night, 4) * 1.6, 0, 1)
     Image.fromarray(np.round(night * 255).astype(np.uint8)).save(folder / "lights.webp", quality=82, method=4)
 
@@ -241,7 +278,12 @@ def main(source, game):
         score = dist[yy, xx] * 16 - np.hypot(rel * np.cos((0.5 - yy / H) * np.pi), yy - cy) * 0.12
         k = int(np.argmax(score))
         size = np.sqrt(np.sum(np.cos((0.5 - yy / H) * np.pi)) / np.pi) * 360 / W
-        places[c] = {"index": n, "lat": round(90 - (yy[k] + 0.5) / H * 180, 3), "lon": round((xx[k] + 0.5) / W * 360 - 180, 3), "size": round(float(size), 2)}
+        places[c] = {
+            "index": n,
+            "lat": round(90 - (yy[k] + 0.5) / H * 180, 3),
+            "lon": round((xx[k] + 0.5) / W * 360 - 180, 3),
+            "size": round(float(size), 2),
+        }
     (folder / "places.json").write_text(json.dumps(places, indent=0))
     print("globe:", len(places), "countries, smallest", min(places, key=lambda c: area[ids[c]]), int(min(area[n] for n in ids.values())), "points")
 

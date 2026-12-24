@@ -1,9 +1,12 @@
 """Run by Blender, which brings a free sound encoder: blender --background --python to_ogg.py -- <in.wav> <out.ogg> [...]"""
+
 import os, sys
 import bpy
-files = sys.argv[sys.argv.index("--") + 1:]
+
+files = sys.argv[sys.argv.index("--") + 1 :]
 for source, target in zip(files[::2], files[1::2]):
-    scene = bpy.data.scenes.new("s"); bpy.context.window.scene = scene
+    scene = bpy.data.scenes.new("s")
+    bpy.context.window.scene = scene
     scene.render.fps = 100
     ed = scene.sequence_editor_create()
     strip = (ed.strips if hasattr(ed, "strips") else ed.sequences).new_sound("s", source, 1, 1)

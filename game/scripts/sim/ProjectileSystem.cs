@@ -182,7 +182,7 @@ public sealed class ProjectileSystem(World w)
         Projectile? prey = null;
         foreach (var o in w.Projectiles) if (o.Id == p.TargetProjectile && o.Alive) { prey = o; break; }
         if (prey == null || p.Age > p.Life) { p.Alive = false; w.Events.Add(new SimEvent(SimEventKind.Explosion, p.Owner, 0, p.Pos, p.Pos, "airburst", 1.5f)); return; }
-        float speed = p.Speed * MathF.Min(1, 0.3f + p.Age * 0.8f), step = speed * World.Dt, left = Vector3.Distance(prey.Pos, p.Pos);
+        float speed = p.Speed * MathF.Min(1, 0.3f + p.Age), step = speed * World.Dt, left = Vector3.Distance(prey.Pos, p.Pos);
         if (left <= step + Vector3.Distance(prey.Pos, prey.Prev) + 2)
         {
             p.Alive = false;
@@ -193,10 +193,15 @@ public sealed class ProjectileSystem(World w)
             prey.Alive = false;
             if (w.Get(prey.Target) is { } t) t.IncomingDamage = MathF.Max(0, t.IncomingDamage - prey.Damage);
             w.Players[p.Owner].Stats.MissilesStopped++;
+            if (prey.Def.Projectile == ProjectileKind.Ballistic)
+            {
+                w.Notice(p.Owner, "missile_stopped", Flat(prey.Pos), $"{prey.Def.Name}, {Vector2.Distance(Flat(prey.Pos), prey.Aim):0} m before its target");
+                w.Notice(prey.Owner, "missile_lost", Flat(prey.Pos), prey.Def.Name);
+            }
             return;
         }
         Vector3 meet = prey.Pos + (prey.Pos - prey.Prev) * World.TicksPerSecond * MathF.Min(1.2f, left / (speed + 60));
-        float bend = p.Age < 0.25f ? 0 : left < 70 ? 12 : 1.7f + p.Age * 1.5f;
+        float bend = p.Age < 0.2f ? 0 : left < 70 ? 12 : 2.8f + p.Age * 2.5f;
         p.Velocity = Turn(p.Velocity, Vector3.Normalize(meet - p.Pos), bend * World.Dt);
         p.Pos += p.Velocity * step;
     }

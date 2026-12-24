@@ -35,6 +35,7 @@ Watch the power bar at the top. With too little electricity everything is built 
 - **Research** (F6 or T): the tree starts with F-16 and F-15 class jets. Stealth jets, heavy bombers, the flying wing, small nuclear bombs for jets, ballistic missiles, the hydrogen bomb and the secret projects have to be researched.
 - **Stealth aircraft** cannot be seen by radar. They strike and come home unharmed, unless they fly above the enemy for too long. Then he sees them for some seconds and shoots.
 - **Radar** makes air defence and interceptors reach much further. With a radar station, missiles are stopped far outside the base.
+- **Live pictures** open above the radar when your defences meet a missile or your own strike arrives somewhere outside the view. Click on the picture to go there, or on the cross to close it. They can be switched off in the options.
 - Everything can be destroyed: cities, bridges, oil wells, harbours, power lines. World opinion falls when civilians die, and that costs trade.
 
 ## Keys

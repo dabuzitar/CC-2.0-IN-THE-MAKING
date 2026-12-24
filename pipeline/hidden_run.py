@@ -9,6 +9,7 @@ Everything it starts is closed when this script ends.
 With --as-player the game behaves as on a player's first start (full screen, saved settings, restart
 with another renderer), but still on the invisible desktop, with an empty profile and muted.
 """
+
 import ctypes
 import ctypes.wintypes as w
 import os
@@ -27,10 +28,18 @@ UNICODE_ENV, STARTF_USESTDHANDLES = 0x00000400, 0x00000100
 
 
 class STARTUPINFO(ctypes.Structure):
-    _fields_ = [("cb", w.DWORD), ("lpReserved", w.LPWSTR), ("lpDesktop", w.LPWSTR), ("lpTitle", w.LPWSTR)] + \
-        [(n, w.DWORD) for n in ("dwX", "dwY", "dwXSize", "dwYSize", "dwXCountChars", "dwYCountChars", "dwFillAttribute", "dwFlags")] + \
-        [("wShowWindow", w.WORD), ("cbReserved2", w.WORD), ("lpReserved2", ctypes.c_void_p),
-         ("hStdInput", w.HANDLE), ("hStdOutput", w.HANDLE), ("hStdError", w.HANDLE)]
+    _fields_ = (
+        [("cb", w.DWORD), ("lpReserved", w.LPWSTR), ("lpDesktop", w.LPWSTR), ("lpTitle", w.LPWSTR)]
+        + [(n, w.DWORD) for n in ("dwX", "dwY", "dwXSize", "dwYSize", "dwXCountChars", "dwYCountChars", "dwFillAttribute", "dwFlags")]
+        + [
+            ("wShowWindow", w.WORD),
+            ("cbReserved2", w.WORD),
+            ("lpReserved2", ctypes.c_void_p),
+            ("hStdInput", w.HANDLE),
+            ("hStdOutput", w.HANDLE),
+            ("hStdError", w.HANDLE),
+        ]
+    )
 
 
 class PROCESS_INFORMATION(ctypes.Structure):
@@ -38,9 +47,22 @@ class PROCESS_INFORMATION(ctypes.Structure):
 
 
 class JOB_LIMITS(ctypes.Structure):
-    _fields_ = [("a", ctypes.c_int64), ("b", ctypes.c_int64), ("LimitFlags", w.DWORD), ("c", ctypes.c_size_t), ("d", ctypes.c_size_t),
-                ("e", w.DWORD), ("f", ctypes.c_size_t), ("g", w.DWORD), ("h", w.DWORD), ("io", ctypes.c_uint64 * 6),
-                ("i", ctypes.c_size_t), ("j", ctypes.c_size_t), ("k", ctypes.c_size_t), ("l", ctypes.c_size_t)]
+    _fields_ = [
+        ("a", ctypes.c_int64),
+        ("b", ctypes.c_int64),
+        ("LimitFlags", w.DWORD),
+        ("c", ctypes.c_size_t),
+        ("d", ctypes.c_size_t),
+        ("e", w.DWORD),
+        ("f", ctypes.c_size_t),
+        ("g", w.DWORD),
+        ("h", w.DWORD),
+        ("io", ctypes.c_uint64 * 6),
+        ("i", ctypes.c_size_t),
+        ("j", ctypes.c_size_t),
+        ("k", ctypes.c_size_t),
+        ("l", ctypes.c_size_t),
+    ]
 
 
 ENUM = ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
@@ -99,21 +121,26 @@ def run(cmd, timeout=60, log=None, cwd=None, sandbox=True, as_player=False):
 
     env = dict(os.environ, MERIDIAN_HIDDEN="1")
     if as_player:
-        env.pop("MERIDIAN_HIDDEN"); env["MERIDIAN_SILENT"] = "1"
+        env.pop("MERIDIAN_HIDDEN")
+        env["MERIDIAN_SILENT"] = "1"
     if sandbox:  # keep saves and caches of test runs out of the user's profile
-        env["APPDATA"] = os.path.join(tempfile.gettempdir() if "CLAUDE_JOB_DIR" not in os.environ
-                                      else os.path.join(os.environ["CLAUDE_JOB_DIR"], "tmp"), "appdata_player" if as_player else "appdata")
+        env["APPDATA"] = os.path.join(
+            tempfile.gettempdir() if "CLAUDE_JOB_DIR" not in os.environ else os.path.join(os.environ["CLAUDE_JOB_DIR"], "tmp"),
+            "appdata_player" if as_player else "appdata",
+        )
         os.makedirs(env["APPDATA"], exist_ok=True)
     env_block = "".join(f"{k}={v}\0" for k, v in sorted(env.items(), key=lambda p: p[0].upper())) + "\0"
 
     log = log or os.path.join(tempfile.gettempdir(), f"hidden_{os.getpid()}.log")
     import msvcrt
+
     out = open(log, "wb")
     handle = msvcrt.get_osfhandle(out.fileno())
     os.set_handle_inheritable(handle, True)
 
-    si = STARTUPINFO(cb=ctypes.sizeof(STARTUPINFO), lpDesktop=f"WinSta0\\{DESKTOP}", dwFlags=STARTF_USESTDHANDLES,
-                     hStdOutput=handle, hStdError=handle)
+    si = STARTUPINFO(
+        cb=ctypes.sizeof(STARTUPINFO), lpDesktop=f"WinSta0\\{DESKTOP}", dwFlags=STARTF_USESTDHANDLES, hStdOutput=handle, hStdError=handle
+    )
     pi = PROCESS_INFORMATION()
     job = k32.CreateJobObjectW(None, None)
     limits = JOB_LIMITS(LimitFlags=0x2000)  # close everything when this script ends
@@ -121,15 +148,26 @@ def run(cmd, timeout=60, log=None, cwd=None, sandbox=True, as_player=False):
 
     front, size = u32.GetForegroundWindow(), (u32.GetSystemMetrics(0), u32.GetSystemMetrics(1))
     line = ctypes.create_unicode_buffer(subprocess.list2cmdline(cmd))
-    if not k32.CreateProcessW(None, line, None, None, True, CREATE_NO_WINDOW | BELOW_NORMAL | SUSPENDED | UNICODE_ENV,
-                              ctypes.create_unicode_buffer(env_block, len(env_block) + 1), cwd, ctypes.byref(si), ctypes.byref(pi)):
+    if not k32.CreateProcessW(
+        None,
+        line,
+        None,
+        None,
+        True,
+        CREATE_NO_WINDOW | BELOW_NORMAL | SUSPENDED | UNICODE_ENV,
+        ctypes.create_unicode_buffer(env_block, len(env_block) + 1),
+        cwd,
+        ctypes.byref(si),
+        ctypes.byref(pi),
+    ):
         raise SystemExit(f"could not start {cmd[0]} (error {ctypes.get_last_error()})")
     k32.AssignProcessToJobObject(job, pi.hProcess)
     k32.ResumeThread(pi.hThread)
 
     start, leaked, hidden, focus_moved = time.time(), 0, 0, False
     while k32.WaitForSingleObject(pi.hProcess, 150) != 0 or as_player and job_pids(job):  # the game may start itself again
-        if as_player: time.sleep(0.1)
+        if as_player:
+            time.sleep(0.1)
         pids = job_pids(job)
         leaked = max(leaked, len(visible_windows_of(pids)))
         hidden = max(hidden, len(visible_windows_of(pids, desktop)))
@@ -149,8 +187,10 @@ def run(cmd, timeout=60, log=None, cwd=None, sandbox=True, as_player=False):
     k32.TerminateJobObject(job, 1)
     out.close()
     same = size == (u32.GetSystemMetrics(0), u32.GetSystemMetrics(1))
-    audit = f"[hidden] {time.time() - start:.1f}s exit={code.value if code.value != 259 else 'stopped'} | on real screen: {leaked} windows, " \
-            f"took focus: {'YES' if focus_moved else 'no'}, screen mode changed: {'no' if same else 'YES'} | on hidden desktop: {hidden}"
+    audit = (
+        f"[hidden] {time.time() - start:.1f}s exit={code.value if code.value != 259 else 'stopped'} | on real screen: {leaked} windows, "
+        f"took focus: {'YES' if focus_moved else 'no'}, screen mode changed: {'no' if same else 'YES'} | on hidden desktop: {hidden}"
+    )
     return code.value, log, audit
 
 
@@ -159,11 +199,13 @@ if __name__ == "__main__":
     if "--" not in args:
         raise SystemExit(__doc__)
     split = args.index("--")
-    opts, command = args[:split], args[split + 1:]
+    opts, command = args[:split], args[split + 1 :]
     get = lambda name, default: opts[opts.index(name) + 1] if name in opts else default
-    exit_code, path, summary = run(command, float(get("--timeout", 60)), get("--log", None), get("--cwd", None), "--no-sandbox" not in opts, "--as-player" in opts)
+    exit_code, path, summary = run(
+        command, float(get("--timeout", 60)), get("--log", None), get("--cwd", None), "--no-sandbox" not in opts, "--as-player" in opts
+    )
     with open(path, encoding="utf-8", errors="replace") as f:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        print(f.read().strip()[-int(get("--tail", 6000)):])
+        print(f.read().strip()[-int(get("--tail", 6000)) :])
     print(summary)
     sys.exit(0 if exit_code == 0 else 1)
