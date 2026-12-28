@@ -1,7 +1,7 @@
 Trying to build something that reflect real life warfare from a strategy based one ! 
 
 
-[![Download and play Iron and Blood for Windows](docs/play-button.svg)](https://github.com/dabuzitar/CC-2.0-IN-THE-MAKING/releases/latest/download/Iron-and-Blood-Windows.zip)
+[![Download and play Iron and Blood for Windows](docs/play-button.svg)](https://github.com/dabuzitar/Iron-And-Blood/releases/latest/download/Iron-and-Blood-Windows.zip)
 
 ## How to play
 
